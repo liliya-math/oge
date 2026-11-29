@@ -370,6 +370,13 @@ body .intro-content > p, .intro-content > .coordinate-graph { flex: 0 0 100%; }
 body .choices .choice :is(.math-var-k,.math-var-b){font-size:inherit;line-height:inherit}
 .question .math-fraction{font-size:1em}
 
+
+/* Keep a formula together, with local horizontal scrolling for long formulas. */
+.definition-parts li .theory-cell{display:block;overflow-wrap:normal}
+.math-nowrap{vertical-align:middle;overflow-wrap:normal}
+.math-nowrap :is(.math-var-k,.math-var-b){font-size:inherit;line-height:inherit}
+.question,.quiz-item legend,.quiz-item h3,.quiz-options label>span{min-width:0}
+.quiz-options label>span{max-width:100%;overflow-wrap:break-word}
 .test-links{display:grid;gap:6px;margin:12px 0}
 .test-links .secondary{font-size:13px;min-height:40px;padding:6px 8px}
 .test-links [aria-current="page"]{border-color:var(--trainer-gold);color:var(--trainer-gold)}
@@ -499,23 +506,57 @@ window.TrainerData={"id":"polynomials-grade-7","version":1,"title":"Многоч
   let state=readState();state.solved=[...new Set(state.solved)];
   const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-  const number = /\d+(?:[.,]\d+)?/.source;
-  const coefficient = `(?:${number}(?:\\s*/\\s*[−-]?${number})?)`;
-  const scalar = `[+−-]?(?:${coefficient}(?:[xykb]|kx)?|kx|[xykb])`;
-  const term = `(?:\\(${scalar}\\)|${scalar})`;
-  const point = `\\(\\s*[−-]?${number}\\s*;\\s*[−-]?${number}\\s*\\)`;
-  const expression = new RegExp(`(?<![A-Za-z0-9])(?:${point}|${term}(?:\\s*[=<>≤≥+−·×:/÷*-]\\s*${term})+)(?![A-Za-z0-9])`,'g');
   const colorVariables = text => esc(text).replace(/[a-z]+/gi, token =>
-    /^[abcdnmkxy]+$/i.test(token) ? [...token].map(letter => `<span class="math-var-${letter}">${letter}</span>`).join('') : token);
-  function plainMath(value) {
+    /^[abcdkmnpxy]+$/i.test(token) ? [...token].map(letter => `<span class="math-var-${letter.toLowerCase()}">${letter}</span>`).join('') : token);
+
+  function mathText(value) {
     const text = String(value);
-    let result = '', end = 0;
-    for (const match of text.matchAll(expression)) {
-      result += colorVariables(text.slice(end,match.index));
-      result += `<span class="math-nowrap">${colorVariables(match[0])}</span>`;
-      end = match.index + match[0].length;
+    const parts = [...text.matchAll(/\d+(?:[ \u00a0]\d{3})*(?:[.,]\d+)?|[A-Za-z]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+|[ \t\u00a0]+|./gu)]
+      .map(match => ({text: match[0], start: match.index, end: match.index + match[0].length}));
+    const kind = part => {
+      if (!part) return 'boundary';
+      if (/^[\d¼-¾⅐-↉]/.test(part.text) || /^[abcdkmnpxy]+$/i.test(part.text)) return 'term';
+      if (/^[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/.test(part.text)) return 'power';
+      if (/^[ \t\u00a0]/.test(part.text)) return 'space';
+      if (part.text === '(') return 'open';
+      if (part.text === ')') return 'close';
+      if (/^[=≠<>≤≥+−·×:/⁄∕÷*^→-]$/.test(part.text)) return 'operator';
+      return 'boundary';
+    };
+    const kinds = parts.map(kind);
+    const canEnd = type => ['term', 'power', 'close'].includes(type);
+    let result = '', cursor = 0, index = 0;
+    while (index < parts.length) {
+      const first = kinds[index];
+      const unary = first === 'operator' && /^[+−-]$/.test(parts[index].text);
+      if (first !== 'term' && first !== 'open' && !unary) {
+        index++;
+        continue;
+      }
+      let last = -1;
+      let hasTerm = false;
+      for (let i = index; i < parts.length; i++) {
+        const type = kinds[i];
+        if (type === 'boundary' || (i > index && parts[i].start !== parts[i - 1].end)) break;
+        if (type === 'space') {
+          const previous = kinds[i - 1], next = kinds[i + 1];
+          if (parts[i].text.length > 1 || !next || next === 'boundary' ||
+              (previous !== 'operator' && previous !== 'open' && next !== 'operator' && next !== 'close')) break;
+        }
+        if (type === 'term') hasTerm = true;
+        if (hasTerm && canEnd(type)) last = i;
+      }
+      if (last < index) {
+        index++;
+        continue;
+      }
+      const start = parts[index].start, end = parts[last].end;
+      result += esc(text.slice(cursor,start));
+      result += `<span class="math-nowrap">${formatFractions(text.slice(start,end),colorVariables)}</span>`;
+      cursor = end;
+      index = last + 1;
     }
-    return result + colorVariables(text.slice(end));
+    return result + esc(text.slice(cursor));
   }
   const fractionSymbols={ '¼':[1,4],'½':[1,2],'¾':[3,4],'⅐':[1,7],'⅑':[1,9],'⅒':[1,10],
     '⅓':[1,3],'⅔':[2,3],'⅕':[1,5],'⅖':[2,5],'⅗':[3,5],'⅘':[4,5],'⅙':[1,6],'⅚':[5,6],
@@ -537,10 +578,9 @@ window.TrainerData={"id":"polynomials-grade-7","version":1,"title":"Многоч
     }
     return result+format(text.slice(end));
   }
-  function mathText(value){return formatFractions(value,plainMath);}
   function mathMarkup(markup){
     return markup.split(/(<svg\b[\s\S]*?<\/svg\s*>|<!--[^]*?-->|<[^>]*>)/gi)
-      .map((piece,i)=>i%2?piece:formatFractions(piece,plainMath)).join('');
+      .map((piece,i)=>i%2?piece:mathText(piece)).join('');
   }
   const key=()=>`${state.stage}-${state.task}`,task=()=>C.stages[state.stage].tasks[state.task],done=()=>state.solved.includes(key());
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;}catch(e){storageOK=false;}window.LiliStudy?.report({current:state.solved.length,total:TOTAL,label:'Этап '+(state.stage+1)+' · задание '+(state.task+1),done:state.solved.length===TOTAL});updateStorage();}
