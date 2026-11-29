@@ -1071,7 +1071,7 @@ const avgMark=G=>{const n=(G||[]).filter(g=>typeof g.p==='number');return n.leng
 /* ---------- каталог страниц и список школьных тем (для выбора темы занятия) ---------- */
 let catalogRequest=null;
 function loadCatalog(){
- if(!catalogRequest)catalogRequest=fetch('catalog.json',{cache:'default'}).then(r=>{if(!r.ok)throw new Error('catalog');return r.json()}).then(j=>{if(!j||!Array.isArray(j.items))throw new Error('catalog');return j}).catch(e=>{catalogRequest=null;throw e});
+ if(!catalogRequest)catalogRequest=fetch('catalog.json?v=20261129-homework',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('catalog');return r.json()}).then(j=>{if(!j||!Array.isArray(j.items))throw new Error('catalog');return j}).catch(e=>{catalogRequest=null;throw e});
  return catalogRequest;
 }
 let GG=null;
