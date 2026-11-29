@@ -32,6 +32,7 @@ html.new-year body { isolation: isolate; }
 }
 
 .new-year-music-toggle,
+.new-year-snow-toggle,
 .new-year-track,
 .new-year-music-credit summary {
   display: inline-flex;
@@ -49,7 +50,9 @@ html.new-year body { isolation: isolate; }
 
 .new-year-music-toggle::before { content: "♫"; font-size: 16px; }
 .new-year-music-toggle[data-playing="true"] { color: #f2cb73; border-color: #e2b04a; }
+.new-year-snow-toggle[hidden] { display: none; }
 .new-year-music-toggle:focus-visible,
+.new-year-snow-toggle:focus-visible,
 .new-year-music-credit :focus-visible { outline: 2px solid #f2cb73; outline-offset: 3px; }
 
 .new-year-music-credit p {
@@ -168,7 +171,7 @@ html.new-year body { isolation: isolate; }
 @media (prefers-reduced-motion: reduce) {
   .new-year-garland::after { opacity: 0; }
 
-  .new-year-snowflakes span {
+  .new-year-snowflakes:not(.snow-motion-enabled) span {
     top: var(--y);
     animation: none;
   }

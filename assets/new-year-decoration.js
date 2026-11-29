@@ -1,7 +1,7 @@
 (() => {
   // Новогодний сезон 2026–2027, время Самары (UTC+4).
   const endsAt = Date.parse('2027-01-11T00:00:00+04:00');
-  const stylesheetUrl = new URL('new-year-decoration.css?v=20261127-no-header-garland', document.currentScript.src);
+  const stylesheetUrl = new URL('new-year-decoration.css?v=20261129-snow-motion', document.currentScript.src);
   const assetBase = document.currentScript.src;
   // Note attacks measured from this recording, in hundredths of a second.
   const noteAttacks = [
@@ -168,7 +168,30 @@
     musicControls = document.createElement('div');
     musicControls.className = 'new-year-music-controls';
     musicControls.hidden = true;
-    musicControls.append(musicButton, select, credit);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const snowPreference = 'lilimath-holiday-snow-motion';
+    let snowMotionEnabled = false;
+    try { snowMotionEnabled = sessionStorage.getItem(snowPreference) === 'true'; } catch {}
+
+    const snowButton = document.createElement('button');
+    snowButton.type = 'button';
+    snowButton.className = 'new-year-snow-toggle';
+
+    function updateSnowMotion() {
+      snowButton.hidden = !reducedMotion.matches;
+      snowButton.textContent = snowMotionEnabled ? 'Остановить снег' : 'Включить снегопад';
+      snow.classList.toggle('snow-motion-enabled', snowMotionEnabled);
+    }
+
+    snowButton.addEventListener('click', () => {
+      snowMotionEnabled = !snowMotionEnabled;
+      try { sessionStorage.setItem(snowPreference, String(snowMotionEnabled)); } catch {}
+      updateSnowMotion();
+    });
+    reducedMotion.addEventListener('change', updateSnowMotion);
+    updateSnowMotion();
+
+    musicControls.append(musicButton, select, credit, snowButton);
     document.body.append(music);
     (document.querySelector('[data-new-year-music-slot]') ?? document.body).append(musicControls);
   }
