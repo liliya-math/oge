@@ -114,7 +114,7 @@ const C = {bg: '#14211e', bg2: '#1b2b28', fg: '#f3ece2', muted: '#a9b6ad', cobal
 const STUDENT_COLS = {name: 2, dat: 3, goal: 4, days: 5, time: 6, topic: 7, board: 8, work: 9, lessonsPlan: 10, lessonsDone: 11, active: 12, prog: 14,
                       fname: 15, bdate: 16, parent: 17, phone: 18, cls: 19, show: 20, pet: 21, nick: 22, routes: 23, note: 24, noteTill: 25, memo: 26, parts: 27};
 const STUDENT_NCOL = 27;
-const SERVER_VERSION = '8.4'; /* поднимать вместе с REQ_SERVER в kabinet.html, когда меняется серверная часть */
+const SERVER_VERSION = '8.5'; /* поднимать вместе с REQ_SERVER в kabinet.html, когда меняется серверная часть */
 const ROUTE_PROGS = ['5', '6', '7A', '7G', '8A', '8G', '9A', '9G', 'OGE', 'ERR'];
 function routesOf_(r) { return String(r[22] || '').split(',').map(x => x.trim()).filter(x => ROUTE_PROGS.indexOf(x) >= 0); }
 const SHOW_KEYS = ['work', 'grades', 'exams', 'notebook', 'rewards', 'letter', 'library'];
@@ -610,7 +610,7 @@ function adminRun_(b) {
       case 'quizSave': return quizSave_(b);
       case 'quizAssign': { need(); return quizAssign_(code,b); }
       case 'hwReview': { need(); const result = workflowHw_(code, b, true); return result.ok ? fresh() : result; }
-      case 'lessonDefaultsGet': return {ok: true, minutes: lrDefaults_(), availability: lrAvailability_(), lessonCalendar: 1};
+      case 'lessonDefaultsGet': return {ok: true, minutes: lrDefaults_(), availability: lrAvailability_(), lessonCalendar: 2};
       case 'lessonAvailabilitySet': {
         const current = lrAvailability_();
         if (b.expected && JSON.stringify(lrValidateAvailability_(b.expected)) !== JSON.stringify(lrValidateAvailability_(current))) return {error: 'changed'};
@@ -620,6 +620,10 @@ function adminRun_(b) {
       }
       case 'lessonStatus': {
         const result = lrSetStatus_(ss, code, need(), b, Date.now());
+        return result.error ? result : fresh();
+      }
+      case 'lessonExtra': {
+        const result = lrAddExtra_(ss, code, need(), b.start, Date.now());
         return result.error ? result : fresh();
       }
       case 'lessonBlock': return lrSetBlock_(ss, b, Date.now());
@@ -659,13 +663,15 @@ function adminRun_(b) {
         if (!previous && !lrUpcoming_(slots, now, 8).includes(from)) return {error: 'bad_value'};
         if ((previous ? previous.to : from) !== b.expected) return {error: 'changed'};
         const target = to === null ? from : to;
+        if (previous?.extra && to === null) return {error: 'bad_value'};
         if (!lrFits_(target, lrAvailability_())) return {error: 'lesson_unavailable'};
         const day = lrSamaraDay_(target);
         const busy = lrBusy_(ss, day - LR_BREAK_LOOKAROUND_MS, day + 86400000 + LR_BREAK_LOOKAROUND_MS, code, from);
         const error = lrMoveError_(target, busy);
         if (error) return {error};
         cfg.moves = cfg.moves.filter(m => m.from !== from);
-        if (to !== null && to !== from) cfg.moves.push({from, to});
+        if (previous?.extra) cfg.moves.push({from, to, extra: true});
+        else if (to !== null && to !== from) cfg.moves.push({from, to});
         lrSave_(code, cfg);
         return fresh();
       }
@@ -1961,10 +1967,13 @@ function lrBusy_(ss, after, before, skipCode, skipFrom, weekly = false) {
     if (!code || r[11] === false) return;
     const slots = lrParse_(r[4], times[i][0], 'Europe/Samara').slots;
     const cfg = lrConfig_(code), moves = cfg.moves;
-    const skipped = new Set(moves.map(m => m.from));
+    const skipped = new Set(moves.filter(m => !m.extra).map(m => m.from));
     const replaces = start => code === skipCode && (weekly ? (start - skipFrom) % (7 * 86400000) === 0 : start === skipFrom);
-    const regular = lrUpcoming_(slots, after, days).filter(t => !skipped.has(t) && !replaces(t) && lrStatus_(cfg, t, t) !== 'cancelled');
-    const moved = moves.filter(m => !replaces(m.from) && lrStatus_(cfg, m.from, m.to) !== 'cancelled').map(m => m.to);
+    const extraSources = new Set(moves.filter(m => m.extra).map(m => m.from));
+    const regular = lrUpcoming_(slots, after, days).filter(t =>
+      !skipped.has(t) && (!replaces(t) || extraSources.has(t)) && lrStatus_(cfg, t, t) !== 'cancelled');
+    const moved = moves.filter(m =>
+      (!replaces(m.from) || (weekly && m.extra)) && lrStatus_(cfg, m.from, m.to) !== 'cancelled').map(m => m.to);
     regular.concat(moved).forEach(t => { if (t > after && t < before) busy.push(t); });
   });
   return busy.sort((a, b) => a - b);
@@ -2025,7 +2034,7 @@ function lrRequestWindows_(ss, code, st, cfg, kind, from, expected, now, end) {
   const move = cfg.moves.find(item => item.from === from);
   if (expected <= now || lrStatus_(cfg, from, expected) || (move?.to ?? from) !== expected ||
       (!move && !lrUpcoming_(slots, now, 8).includes(from))) return [];
-  if (weekly && cfg.moves.some(item => Math.max(item.from, item.to) > now && (item.from - from) % week === 0)) return [];
+  if (weekly && (move?.extra || cfg.moves.some(item => Math.max(item.from, item.to) > now && (item.from - from) % week === 0))) return [];
   const busy = lrBusy_(ss, day - LR_BREAK_LOOKAROUND_MS, end + LR_BREAK_LOOKAROUND_MS, code, from, weekly);
   const availability = lrAvailability_();
   if (!weekly) return lrWindows_(availability, busy, now, end, expected);
@@ -2079,8 +2088,9 @@ function lrDecideRequest_(ss, code, st, body, now) {
       lrSave_(code, cfg);
       ss.getSheetByName('Ученики').getRange(st.index, STUDENT_COLS.days).setValue(request.appliedDays);
     } else if (kind === 'once') {
+      const extra = cfg.moves.some(item => item.from === from && item.extra);
       cfg.moves = cfg.moves.filter(move => move.from !== from);
-      if (to !== from) cfg.moves.push({from, to});
+      if (extra || to !== from) cfg.moves.push(extra ? {from, to, extra:true} : {from, to});
     }
   }
   request.status = body.approve === true ? 'approved' : 'rejected';
@@ -2100,9 +2110,28 @@ function lrConfig_(code) {
   const raw = PropertiesService.getScriptProperties().getProperty('LESSON_' + code);
   return raw ? JSON.parse(raw) : {minutes: null, moves: []};
 }
+function lrAddExtra_(ss, code, student, start, now) {
+  if (student.row[11] === false) return {error: 'inactive'};
+  if (!Number.isSafeInteger(start) || start <= now || start % LR_LESSON_MS ||
+      start >= lrSamaraDay_(now) + LR_TRANSFER_DAYS * 86400000) return {error: 'bad_value'};
+  const cfg = lrConfig_(code);
+  if (cfg.moves.some(item => item.from === start)) return {error: 'lesson_conflict'};
+  if (!lrFits_(start, lrAvailability_())) return {error: 'lesson_unavailable'};
+  const day = lrSamaraDay_(start);
+  const busy = lrBusy_(ss, day - LR_BREAK_LOOKAROUND_MS, day + 86400000 + LR_BREAK_LOOKAROUND_MS);
+  const conflict = lrMoveError_(start, busy);
+  if (conflict) return {error: conflict};
+  if (cfg.moves.filter(item => Math.max(item.from, item.to) >= now).length >= 25) return {error: 'lesson_extra_limit'};
+  cfg.moves.push({from:start, to:start, extra:true});
+  lrSave_(code, cfg);
+  return {ok: true};
+}
 function lrSave_(code, config) {
   const cutoff = Date.now() - 3600000;
-  config.moves = config.moves.filter(m => Math.max(m.from, m.to) > cutoff);
+  const recent = config.moves.filter(m => Math.max(m.from, m.to) > cutoff);
+  const pastExtras = config.moves.filter(m => m.extra && Math.max(m.from, m.to) <= cutoff)
+    .sort((a, b) => b.to - a.to);
+  config.moves = recent.concat(pastExtras.slice(0, Math.max(0, 25 - recent.length)));
   const props = PropertiesService.getScriptProperties(), key = 'LESSON_' + code;
   if (config.minutes === null && !config.moves.length && !config.request && !config.states?.length) props.deleteProperty(key);
   else props.setProperty(key, JSON.stringify(config));
@@ -2131,8 +2160,9 @@ function lrSetStatus_(ss, code, student, body, now) {
     const conflict = lrMoveError_(start, busy);
     if (conflict) return {error: conflict};
   }
+  const previous = (cfg.states || []).find(item => item.from === from);
   cfg.states = (cfg.states || []).filter(item => item.from !== from);
-  if (status) cfg.states.push({from, start, status});
+  if (status) cfg.states.push(moved?.extra || previous?.extra ? {from, start, status, extra:true} : {from, start, status});
   // Store future cancellations first. Bound past marks to avoid the property size limit.
   const current = cfg.states.filter(item => Math.max(item.from, item.start) >= now);
   const history = cfg.states.filter(item => Math.max(item.from, item.start) < now).sort((a, b) => b.start - a.start);
@@ -2143,7 +2173,7 @@ function lrSetStatus_(ss, code, student, body, now) {
   return {ok: true};
 }
 function lrApplyMoves_(regular, moves, now, states = []) {
-  const skipped = new Set(moves.map(m => m.from));
+  const skipped = new Set(moves.filter(m => !m.extra).map(m => m.from));
   const cfg = {states};
   const fixed = regular.filter(t => !skipped.has(t) && lrStatus_(cfg, t, t) !== 'cancelled');
   const moved = moves.filter(m => m.to > now && lrStatus_(cfg, m.from, m.to) !== 'cancelled').map(m => m.to);

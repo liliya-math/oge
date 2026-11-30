@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preload" href="/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/inter.css">
 <link rel="stylesheet" href="assets/lili-teaching.css?v=20261031-stage3">
-<link rel="stylesheet" href="assets/lili-week.css?v=3">
+<link rel="stylesheet" href="assets/lili-week.css?v=4">
 <style>
 /* Layout: one centered column; sticky progress bar; glass task card over a slow warm ambient glow */
 :root{
@@ -800,8 +800,8 @@ a.gc{text-decoration:none}
 <script src="assets/lili-board-cloud.js?v=20261031-recovery"></script>
 <script src="assets/lili-personal-board.js?v=20261031-personal"></script>
 <script src="assets/lili-board-window.js?v=20261031-stage3"></script>
-<script src="assets/lili-teaching.js?v=20261130-calendar-state"></script>
-<script src="assets/lili-week.js?v=3"></script>
+<script src="assets/lili-teaching.js?v=20261130-calendar-extra"></script>
+<script src="assets/lili-week.js?v=4"></script>
 <script src="assets/lili-lesson-flow.js?v=20261031-stage3"></script>
 <script>
 (() => {
@@ -1193,7 +1193,7 @@ function SCH(){return parseSched(D.days,D.time)}
 function stuTz(){const z=SCH().tz;return z||devTz()}
 function lessonTimes(now=Date.now()){
  const moves=D.lessonMoves||[], cancelled=(D.lessonStates||[]).filter(item=>item.status==='cancelled');
- const skipped=new Set([...moves.map(m=>m.from),...cancelled.map(item=>item.from)]);
+ const skipped=new Set([...moves.filter(m=>!m.extra).map(m=>m.from),...cancelled.filter(item=>!item.extra).map(item=>item.from)]);
  const regular=SCH().slots.flatMap(slot=>{
   const first=+slotNext(slot,now);
   return first?Array.from({length:7},(_,i)=>first+i*7*86400000):[];
@@ -1207,7 +1207,7 @@ function lessonSchedule(teach,t){
  return `<details class="formbox"><summary>Расписание</summary>
  <p class="note">${teach?'Регулярно, по Самаре':'Регулярно'} · ${esc(weekLine(tz))}</p>
  ${(D.lessonStates||[]).filter(item=>item.status==='cancelled'&&item.start+3600000>Date.now()).sort((a,b)=>a.start-b.start).map(item=>`<p class="note">${esc(fmtWhen(new Date(item.start),tz))} · отменено</p>`).join('')}
- <ul>${times.slice(0,8).map(ms=>`<li>${fmtWhen(new Date(ms),tz)}${(D.lessonMoves||[]).some(m=>m.to===ms)?' · перенос':''}</li>`).join('')}</ul></details>
+ <ul>${times.slice(0,8).map(ms=>`<li>${fmtWhen(new Date(ms),tz)}${(D.lessonMoves||[]).some(m=>m.to===ms&&m.extra)?' · дополнительное занятие':(D.lessonMoves||[]).some(m=>m.to===ms)?' · перенос':''}</li>`).join('')}</ul></details>
  ${teach&&D.active&&D.lessonReminders!==undefined&&+t>Date.now()?'<button class="btn ghost tsm" type="button" id="lesson-move">Перенести урок</button>':''}
  ${!teach&&!D.demo&&D.lessonRequest!==undefined?`<button class="btn ghost tsm" type="button" id="pupil-lesson-move">Запросить перенос</button>${lessonRequestCard(false)}`:''}`;
 }
@@ -1724,7 +1724,7 @@ setInterval(()=>{const e=document.getElementById('cd');if(!e||!D)return;const t=
 /* ===== Режим учителя: kabinet.html#lilia ===== */
 let PASS='';try{PASS=localStorage.getItem('cab-admin')||''}catch(e){}
 let busy=0,busyWrites=0,LIST=null;
-const ERR={lesson_request_pending:'Один запрос уже ждёт решения преподавателя.',lesson_request_stale:'Это окно или исходный урок изменились. Проверь расписание и выбери другое время.',lesson_day_limit:'С этим переносом в выбранный день будет больше семи часов занятий. Выбери другую дату.',lesson_break:'После трёх уроков подряд нужен перерыв не меньше часа. Выбери другое окно.',lesson_conflict:'Это окно уже занято. Обнови список и выбери другое время.',lesson_unavailable:'Это время вне рабочих часов или закрыто. Обнови список и выбери другое окно.',board_library_corrupt:'Не удалось прочитать библиотеку аккаунта. Локальные материалы сохранены.',board_library_too_large:'Библиотека превышает 40 МБ или 100 материалов. Выгрузи резервную копию.',board_library_bad_template:'Сервер отклонил повреждённый шаблон.',board_library_bad_link:'Не удалось проверить ссылку личной доски.',board_library_bad_request:'Запрос синхронизации некорректен. Открой синхронизацию ещё раз.',locked:'Слишком много неверных паролей. Подожди 15 минут.',too_many:'Слишком много сообщений за час. Попробуй позже.',telegram_not_configured:'Сначала подключи Telegram-бота через меню Google-таблицы.',telegram_not_connected:'Ученик ещё не подключил Telegram-бота.',telegram_paused:'Уведомления на паузе.',telegram_blocked:'Ученик отключил бота. Нужно подключить его заново.',telegram_api_error:'Telegram временно недоступен. Попробуй уведомить позже.',telegram_network_error:'Не удалось связаться с Telegram. Попробуй уведомить позже.',no_password:'Сначала задай пароль в таблице: меню «Кабинет → Пароль для режима учителя».',
+const ERR={lesson_extra_limit:'У ученика уже 25 запланированных дополнительных занятий и переносов.',lesson_request_pending:'Один запрос уже ждёт решения преподавателя.',lesson_request_stale:'Это окно или исходный урок изменились. Проверь расписание и выбери другое время.',lesson_day_limit:'С этим переносом в выбранный день будет больше семи часов занятий. Выбери другую дату.',lesson_break:'После трёх уроков подряд нужен перерыв не меньше часа. Выбери другое окно.',lesson_conflict:'Это окно уже занято. Обнови список и выбери другое время.',lesson_unavailable:'Это время вне рабочих часов или закрыто. Обнови список и выбери другое окно.',board_library_corrupt:'Не удалось прочитать библиотеку аккаунта. Локальные материалы сохранены.',board_library_too_large:'Библиотека превышает 40 МБ или 100 материалов. Выгрузи резервную копию.',board_library_bad_template:'Сервер отклонил повреждённый шаблон.',board_library_bad_link:'Не удалось проверить ссылку личной доски.',board_library_bad_request:'Запрос синхронизации некорректен. Открой синхронизацию ещё раз.',locked:'Слишком много неверных паролей. Подожди 15 минут.',too_many:'Слишком много сообщений за час. Попробуй позже.',telegram_not_configured:'Сначала подключи Telegram-бота через меню Google-таблицы.',telegram_not_connected:'Ученик ещё не подключил Telegram-бота.',telegram_paused:'Уведомления на паузе.',telegram_blocked:'Ученик отключил бота. Нужно подключить его заново.',telegram_api_error:'Telegram временно недоступен. Попробуй уведомить позже.',telegram_network_error:'Не удалось связаться с Telegram. Попробуй уведомить позже.',no_password:'Сначала задай пароль в таблице: меню «Кабинет → Пароль для режима учителя».',
  old:'В таблице старая версия скрипта. Вставь новый код и сделай новую версию развёртывания.',
  not_found:'Такого ученика нет в таблице.',changed:'В таблице что-то поменялось. Данные обновлены, попробуй ещё раз.',
  bad_value:'Проверь, что всё заполнено правильно.',no_name:'Впиши имя ученика.',net:'Таблица пока не ответила. Попробуй ещё раз через несколько секунд.',save_unknown:'Не удалось подтвердить сохранение. Сначала обнови данные кабинета и проверь результат, прежде чем повторять действие.',
@@ -1828,7 +1828,7 @@ function renderTeacherWeek(){
  if(!box)return;
  LiliWeek.render(box,{students:LIST||[],parse:parseSched,zoneLabel:tzLabel,state:teacherWeekState,
   availability:teacherWeekAvailability,add:openWeekAdd,move:openWeekMove,status:openWeekStatus,
-  block:block=>openWeekBlock(null,block),workHours:openWeekHours});
+  block:block=>openWeekBlock(null,block,!block[3]||block[3]===LiliWeek.CLOSED),workHours:openWeekHours});
 }
 function updateWeekStudent(student){
  tCacheSet('cab-t-get:'+student.code,student);
@@ -1846,8 +1846,8 @@ function bindTeacherToday(students){
 }
 const weekServerMessage='Для этого действия нужно развернуть версию 8.4 скрипта таблицы.';
 const weekServerUpdate=`<a href="kabinet-code.html" target="_blank" rel="noopener">Открыть код для таблицы</a>`;
-function weekServerAvailable(){return (LIST||[]).some(s=>Array.isArray(s.lessonStates))||teacherWeekCalendarEnabled}
-let teacherWeekCalendarEnabled=false;
+function weekServerAvailable(){return (LIST||[]).some(s=>Array.isArray(s.lessonStates))||teacherWeekCalendarVersion>=1}
+let teacherWeekCalendarVersion=0;
 async function openWeekHours(){
  try{
   const result=await adm('lessonDefaultsGet');
@@ -1855,20 +1855,42 @@ async function openWeekHours(){
   openAvailabilityDialog(result.availability);
  }catch(err){toast(errText(err))}
 }
-function openWeekAdd(time,canAdd){
- if(!canAdd){openWeekBlock(time);return}
+function openWeekAdd(time,canAdd,canExtra){
 
  const when=fmtWhen(new Date(time),'Europe/Samara');
  const active=(LIST||[]).filter(s=>s.active);
  const label=s=>[s.name,s.fname].filter(Boolean).join(' ');
- if(!active.length){openWeekBlock(time);return}
- const dlg=settingsDialog('Добавить занятие',`<p>${esc(when)} · Самара</p>
-  <div class="boardrow"><button class="btn ghost" type="button" data-week-open-block>Занять личным делом</button></div>
-  <label class="fld"><span>Ученик</span><select name="student" required><option value="">Выбери ученика</option>${active.map(s=>`<option value="${esc(s.code)}">${esc(label(s))}</option>`).join('')}</select></label>
-  <p class="note">Занятие длится 60 минут и повторяется каждую неделю.</p>`);
+ const hasLessons=active.length&&canExtra;
+ const dlg=settingsDialog('Действия с клеткой',`<p>${esc(when)} · Самара</p>
+  <div class="boardrow">
+   <button class="btn ghost" type="button" data-week-close-slot>Недоступно для записи</button>
+   <button class="btn ghost" type="button" data-week-open-block>Занять личным делом</button>
+  </div>
+  ${hasLessons?`<label class="fld"><span>Ученик</span><select name="student" required><option value="">Выбери ученика</option>${active.map(s=>`<option value="${esc(s.code)}">${esc(label(s))}</option>`).join('')}</select></label>
+  <label class="fld"><span>Вид занятия</span><select name="kind"><option value="extra">Дополнительное, один раз</option>${canAdd?'<option value="weekly">Регулярное, каждую неделю</option>':''}</select></label>
+  <p class="note" data-week-extra-note hidden>Для дополнительных занятий нужно обновить скрипт таблицы до 8.5. ${weekServerUpdate}</p>`:''}`);
  dlg.querySelector('[data-week-open-block]').onclick=()=>{dlg.close();openWeekBlock(time)};
+ dlg.querySelector('[data-week-close-slot]').onclick=()=>{dlg.close();openWeekBlock(time,null,true)};
+ const save=dlg.querySelector('[type=submit]');
+ save.hidden=!hasLessons;
+ if(!hasLessons)return;
+ const kind=dlg.querySelector('[name=kind]');
+ const updateSave=()=>{
+  const needsUpdate=kind.value==='extra'&&teacherWeekCalendarVersion<2;
+  save.disabled=needsUpdate;
+  dlg.querySelector('[data-week-extra-note]').hidden=!needsUpdate;
+ };
+ kind.onchange=updateSave;
+ if(teacherWeekCalendarVersion<2&&canAdd)kind.value='weekly';
+ updateSave();
  bindSettingsSave(dlg,async form=>{
   const code=form.elements.student.value;
+  if(form.elements.kind.value==='extra'){
+   const {d}=await adm('lessonExtra',{t:code,start:time});
+   updateWeekStudent(d);
+   toast('Дополнительное занятие добавлено');
+   return;
+  }
   const {students}=await adm('list');
   const current=students.find(s=>s.code===code&&s.active);
   if(!current)throw new Error('not_found');
@@ -1911,16 +1933,16 @@ function openWeekStatus(event){
   toast(next==='done'?'Занятие отмечено как проведённое':next==='cancelled'?'Занятие отменено':'Отметка снята');
  });
 }
-function openWeekBlock(time,original){
+function openWeekBlock(time,original,closed=false){
  const local=time===null?null:new Date(time+SAMARA_OFF*60000);
  const date=original?.[0]||local.toISOString().slice(0,10);
  const minute=local?local.getUTCHours()*60+local.getUTCMinutes():0;
  const from=original?.[1]??minute,to=original?.[2]??minute+60;
  const clock=n=>hhmm(Math.floor(n/60)%24,n%60);
  const minutes=text=>{const [hour,m]=text.split(':').map(Number);return hour*60+m};
- const enabled=weekServerAvailable();
- const dlg=settingsDialog(original?'Личное дело или закрытое время':'Занять время',`
-  <label class="fld"><span>Название</span><input name="title" maxlength="100" placeholder="Например, маникюр" value="${esc(original?.[3]||'')}" required></label>
+ const enabled=closed||weekServerAvailable();
+ const dlg=settingsDialog(closed?LiliWeek.CLOSED:original?'Личное дело или закрытое время':'Занять время',`
+  ${closed?'':`<label class="fld"><span>Название</span><input name="title" maxlength="100" placeholder="Например, маникюр" value="${esc(original?.[3]||'')}" required></label>`}
   <label class="fld"><span>Дата</span><input type="date" name="date" value="${esc(date)}" required></label>
   <div class="fgrid">
    <label class="fld"><span>С (по Самаре)</span><input type="time" name="from" value="${clock(from)}" required></label>
@@ -1929,16 +1951,35 @@ function openWeekBlock(time,original){
   ${enabled?'':`<p class="note">${weekServerMessage}</p>${weekServerUpdate}`}
   ${original?`<button class="btn ghost" type="button" data-remove-block ${enabled?'':'disabled'}>Освободить время</button>`:''}`);
  const applyBlock=async block=>{
-  const result=await adm('lessonBlock',{original:original||null,block});
-  teacherWeekAvailability=result.availability;
+  if(closed&&!weekServerAvailable()){
+   const {availability}=await adm('lessonDefaultsGet');
+   if(!availability?.week)throw new Error('bad_op');
+   const equal=row=>original&&row[0]===original[0]&&row[1]===original[1]&&row[2]===original[2];
+   if(original&&!availability.blocks.some(equal))throw new Error('changed');
+   const blocks=availability.blocks.filter(row=>!equal(row));
+   if(block){
+    const [day,from,to]=block, midnight=Date.parse(day+'T00:00:00+04:00');
+    if(midnight+to*60000<=Date.now())throw new Error('bad_value');
+    if(blocks.some(row=>row[0]===day&&row[1]<to&&row[2]>from))throw new Error('lesson_unavailable');
+    const {students}=await adm('list');
+    if(LiliWeek.events(students,parseSched,midnight+from*60000,midnight+to*60000).some(event=>event.status!=='cancelled'))throw new Error('lesson_conflict');
+    blocks.push(block.slice(0,3));
+   }
+   const updated={...availability,blocks};
+   await adm('lessonAvailabilitySet',{availability:updated,expected:availability});
+   teacherWeekAvailability=updated;
+  }else{
+   const result=await adm('lessonBlock',{original:original||null,block});
+   teacherWeekAvailability=result.availability;
+  }
   renderTeacherWeek();
-  toast(block?'Личное дело добавлено в расписание':'Время освобождено');
+  toast(block?(closed?'Время закрыто для записи':'Личное дело сохранено'):'Время освобождено');
  };
  dlg.querySelector('[type=submit]').disabled=!enabled;
  bindSettingsSave(dlg,async form=>{
   const end=minutes(form.elements.to.value)||1440,start=minutes(form.elements.from.value);
   if(end<=start)throw new Error('Время окончания должно быть позже начала.');
-  const title=form.elements.title.value.trim();
+  const title=closed?LiliWeek.CLOSED:form.elements.title.value.trim();
   if(!title)throw new Error('Введи название личного дела.');
   await applyBlock([form.elements.date.value,start,end,title]);
  });
@@ -1948,9 +1989,9 @@ function openWeekBlock(time,original){
   try{await applyBlock(null);dlg.close()}catch(err){dlg.querySelector('[role=alert]').textContent=errText(err);remove.disabled=false}
  };
 }
-function openWeekMove({student,from,start}){
+function openWeekMove({student,from,start,extra}){
  if(!student.active||start<=Date.now())return;
- openLessonMove({code:student.code,from,expected:start,onSaved:result=>updateWeekStudent(result.d)});
+ openLessonMove({code:student.code,from,expected:start,extra,onSaved:result=>updateWeekStudent(result.d)});
 }
 /* ===== Сводка недели: квадратики ближайших 14 дней по всем ученикам, с пометкой чего не хватает ===== */
 function weekCard(L){
@@ -1965,7 +2006,7 @@ function weekCard(L){
  paint(null);adm('routeEdits',{}).then(j=>paint(j&&j.mats||{})).catch(()=>{});
 }
 /* ===== Версия сервера, устаревший календарь, результаты старых страниц ===== */
-const REQ_SERVER='8.4';
+const REQ_SERVER='8.5';
 function srvVersion(){const el=document.getElementById('srv-ver');if(!el)return;
  adm('ping').then(j=>{const v=j&&j.ver;el.innerHTML=v===REQ_SERVER?'<span class="note">Сервер кабинета '+REQ_SERVER+': актуален.</span>':'<span style="color:var(--amber);font-size:14px">Сервер кабинета: '+(v?esc(v):'старый, без номера')+', на сайте нужен '+REQ_SERVER+'. Скопируй код со страницы kabinet-code.html и вставь в Apps Script.</span>'}).catch(()=>{})}
 /* ===== Чего не хватает впереди: ближайшие квадратики всех учеников без теории/работ, по главам ===== */
@@ -2051,7 +2092,7 @@ function tListRender(){const L=LIST||[];const act=L.filter(s=>s.active);
  adm('lessonDefaultsGet',{}, {background:true}).then(j=>{
   if(!week.isConnected||!j.availability?.week)return;
   teacherWeekAvailability=j.availability;
-  teacherWeekCalendarEnabled=j.lessonCalendar===1;
+  teacherWeekCalendarVersion=j.lessonCalendar||0;
   renderTeacherWeek();
  }).catch(()=>{});
  tFeed(L);weekCard(L);gapCard(L);calStaleCard(L);diagCard();srvVersion();if(GOSTU)setTimeout(()=>{const e=document.getElementById('teacher-students');if(e)e.scrollIntoView({block:'start'})},60);
@@ -2369,12 +2410,13 @@ function openLessonMove(options){
  const expected=options?.expected??+nextLesson();
  const existing=options ? options.from!==expected : (D.lessonMoves||[]).find(m=>m.to===expected);
  const from=options?.from??(existing?existing.from:expected), target=options?{t:options.code}:{};
+ const extra=options?.extra||existing?.extra;
  const dlg=settingsDialog(options?'Перенести занятие':'Перенести ближайший урок',`<p class="note">Сейчас · ${fmtWhen(new Date(expected),'Europe/Samara')} по Самаре</p>
  <p class="note">Свободные окна на 35 дней. Уроки начинаются в ровный час. После трёх уроков подряд нужен перерыв от часа. Не больше семи часов занятий в день.</p>
  <label class="fld"><span>Новая дата и время по Самаре</span><select name="when" required disabled></select></label>
  <p class="note" data-windows-status role="status"></p>
  <div class="boardrow"><button class="btn ghost tsm" type="button" data-refresh>Обновить окна</button><button class="btn ghost tsm" type="button" data-hours hidden>Задать рабочие часы</button>
- ${existing&&from>Date.now()?'<button class="btn ghost tsm" type="button" data-undo disabled>Вернуть в обычное расписание</button>':''}</div>`);
+ ${existing&&!extra&&from>Date.now()?'<button class="btn ghost tsm" type="button" data-undo disabled>Вернуть в обычное расписание</button>':''}</div>`);
  const form=dlg.querySelector('form'),select=form.elements.when,save=form.querySelector('[type=submit]');
  const status=dlg.querySelector('[data-windows-status]'),refresh=dlg.querySelector('[data-refresh]');
  const undo=dlg.querySelector('[data-undo]'),hours=dlg.querySelector('[data-hours]');
@@ -2407,7 +2449,7 @@ function openLessonMove(options){
   }finally{refresh.disabled=false}
  };
  const move=async to=>{
-  const restore=to===null||to===from;
+  const restore=to===null||(!extra&&to===from);
   const j=await adm('lessonMove',{...target,from,to:restore?null:to,expected});
   if(options)options.onSaved(j);
   else{tCacheSet('cab-t-list',null);apply(j)}

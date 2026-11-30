@@ -36,7 +36,7 @@
     students.filter(s => s.active !== false).forEach(s => {
       const moves = s.lessonMoves || [];
       const cancelled = (s.lessonStates || []).filter(item => item.status === 'cancelled');
-      const skipped = new Set([...moves.map(m => m.from), ...cancelled.map(item => item.from)]);
+      const skipped = new Set([...moves.filter(m => !m.extra).map(m => m.from), ...cancelled.filter(item => !item.extra).map(item => item.from)]);
       const regular = parse(s.days,s.time).slots
         .filter(x => x.wd === wd && x.h >= 0 && x.h < 24 && x.m >= 0 && x.m < 60)
         .map(x => Date.parse(`${day}T${String(x.h).padStart(2,'0')}:${String(x.m).padStart(2,'0')}:00+04:00`))

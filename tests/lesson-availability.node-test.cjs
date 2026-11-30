@@ -197,3 +197,23 @@ test('marking a lesson as conducted requires its scheduled start and is availabl
   assert.equal(ctx.lrSetStatus_(sheet,'pupil',student,{from:start,start,status:'done',expected:''},start+hour).ok,true);
   assert.equal(ctx.lrConfig_('pupil').states[0].status,'done');
 });
+
+test('additional lesson appears only on its date and respects closures and occupied times', () => {
+  const now = samara(friday, '08:00');
+  const start = samara(friday, '10:00');
+  const {ctx, sheet, rows} = load(
+    [{code:'pupil',days:'пт 09:00',active:true}], {},
+    {week:workweek,blocks:[[friday,660,720,'Недоступно для записи']]}
+  );
+  const student = {row:rows[0],time:''};
+  assert.equal(ctx.lrAddExtra_(sheet,'pupil',student,samara(friday,'09:00'),now).error,'lesson_conflict');
+  assert.equal(ctx.lrAddExtra_(sheet,'pupil',student,samara(friday,'11:00'),now).error,'lesson_unavailable');
+  assert.equal(ctx.lrAddExtra_(sheet,'pupil',student,start,now).ok,true);
+  assert.equal(ctx.lrAddExtra_(sheet,'pupil',student,start,now).error,'lesson_conflict');
+  assert.equal(rows[0][4],'пт 09:00');
+  const cfg = ctx.lrConfig_('pupil');
+  assert.equal(cfg.moves[0].extra,true);
+  assert.deepEqual(Array.from(ctx.lrApplyMoves_([],cfg.moves,now)),[start]);
+  assert.equal(ctx.lrSetStatus_(sheet,'pupil',student,{from:start,start,status:'done',expected:''},start+hour).ok,true);
+  assert.equal(ctx.lrConfig_('pupil').states[0].extra,true);
+});

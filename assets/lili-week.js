@@ -4,6 +4,7 @@
   const HOUR = 3600000;
   const DAY = 24 * HOUR;
   const OFFSET = 4 * HOUR;
+  const CLOSED = 'Недоступно для записи';
   const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
   const dateFormat = new Intl.DateTimeFormat('ru-RU', {timeZone: ZONE, day: 'numeric', month: 'long', year: 'numeric'});
   const headerFormat = new Intl.DateTimeFormat('ru-RU', {timeZone: ZONE, day: 'numeric', month: 'long', weekday: 'long'});
@@ -27,8 +28,8 @@
       const parsed = parse(student.days, student.time);
       const moves = (student.lessonMoves || []).filter(move => Number.isSafeInteger(move.from) && Number.isSafeInteger(move.to));
       const states = (student.lessonStates || []).filter(item => Number.isSafeInteger(item.from) && Number.isSafeInteger(item.start));
-      const skipped = new Set(moves.map(move => move.from));
-      for (const item of states) if (item.start !== item.from) skipped.add(item.from);
+      const skipped = new Set(moves.filter(move => !move.extra).map(move => move.from));
+      for (const item of states) if (!item.extra && item.start !== item.from) skipped.add(item.from);
       const entries = new Map();
       for (let day = dayStart(start); day < end; day += DAY) {
         for (const slot of parsed.slots) {
@@ -37,7 +38,7 @@
           if (!skipped.has(time)) entries.set(time, {start: time, from: time, moved: false});
         }
       }
-      for (const move of moves) entries.set(move.to, {start: move.to, from: move.from, moved: true});
+      for (const move of moves) entries.set(move.to, {start: move.to, from: move.from, moved: move.from !== move.to, extra: move.extra});
       for (const item of states) entries.set(item.start, {...item, moved: item.from !== item.start});
       for (const event of entries.values()) {
         if (event.start + HOUR > start && event.start < end) result.push({...event, student, parsed});
@@ -74,15 +75,15 @@
   }
 
   function lessonHTML(event, now, zoneLabel, index, list) {
-    const {student, start, from, moved, parsed, status: mark = ''} = event;
+    const {student, start, from, moved, extra, parsed, status: mark = ''} = event;
     const past = start + HOUR <= now;
-    const canMove = !mark && start > now && (moved || start < dayStart(now) + 8 * DAY);
+    const canMove = !mark && start > now && (extra || moved || start < dayStart(now) + 8 * DAY);
     const conflict = mark !== 'cancelled' && list.some(other => other !== event && other.status !== 'cancelled' && overlaps(start, other.start));
     if (parsed.tz && !pupilClocks.has(parsed.tz)) pupilClocks.set(parsed.tz, new Intl.DateTimeFormat('ru-RU', {timeZone: parsed.tz, hour: '2-digit', minute: '2-digit'}));
     const local = pupilClocks.get(parsed.tz)?.format(start);
-    const status = [mark === 'done' && 'проведено', mark === 'cancelled' && 'отменено', moved && 'перенесено', past && !mark && 'прошло по расписанию', conflict && 'пересечение'].filter(Boolean).join(' · ');
+    const status = [mark === 'done' && 'проведено', mark === 'cancelled' && 'отменено', extra && 'дополнительное', moved && 'перенесено', past && !mark && 'прошло по расписанию', conflict && 'пересечение'].filter(Boolean).join(' · ');
     const date = localDate(start).toISOString().slice(0, 10);
-    return `<article class="week-lesson${moved ? ' week-moved' : ''}${past ? ' week-past' : ''}${mark ? ' week-' + mark : ''}">
+    return `<article class="week-lesson${moved ? ' week-moved' : ''}${extra ? ' week-extra' : ''}${past ? ' week-past' : ''}${mark ? ' week-' + mark : ''}">
       <a href="#lilia-${esc(student.code)}" data-week-date="${date}">
         <span class="week-lesson-time">${range(start)} ${status ? `<span class="week-lesson-status">· ${status}</span>` : ''}</span>
         <strong>${esc(name(student))}</strong>
@@ -113,7 +114,7 @@
     for (const day of days) {
       const work = availability && hoursFor(day, availability);
       for (const row of blocks) {
-        if (row[0] !== key(day) || !row[3]) continue;
+        if (row[0] !== key(day) || (!row[3] && row[1] === 0 && row[2] === 1440)) continue;
         firstHours.push(Math.floor(row[1] / 60));
         lastHours.push(Math.ceil(row[2] / 60) - 1);
       }
@@ -152,7 +153,7 @@
     <ul class="week-legend" aria-label="Обозначения">
       <li><i></i> Свободно</li><li><i class="week-key-regular"></i> Постоянный ученик</li>
       <li><i class="week-key-moved"></i> Перенесено</li><li><i class="week-key-personal"></i> Личное дело</li>
-      <li><i class="week-key-closed"></i> Закрыто</li>
+      <li><i class="week-key-extra"></i> Дополнительное занятие</li><li><i class="week-key-closed"></i> Недоступно для записи</li>
     </ul>
     <div class="week-day-tabs" aria-label="Дни недели">${days.map((day, i) => `<button type="button" data-week-pick="${i}" aria-label="${headerFormat.format(day)}" aria-pressed="${i === state.day}">${DAYS[i]}<br>${localDate(day).getUTCDate()}</button>`).join('')}</div>
     <div class="week-grid" tabindex="0" role="region" aria-label="Сетка занятий">
@@ -169,18 +170,20 @@
           const formatMinute = m => m === 1440 ? '24:00' : clock(day + m * 60000);
           let content = '';
           let style = 'week-cell-off';
-          const canAdd = time < now + 7 * DAY && openAt(time, availability);
+          const withinWork = openAt(time, availability);
+          const canAdd = time < now + 7 * DAY && withinWork;
+          const canExtra = time < dayStart(now) + 35 * DAY && withinWork;
           if (continuing.length || starting.length) {
             content = continuing.map(event => `<div class="week-continuation">${esc(name(event.student))} · до ${clock(event.start + HOUR)}</div>`).join('') +
               starting.map(event => lessonHTML(event, now, zoneLabel, list.indexOf(event), list)).join('');
           }
           if (personal.length) {
-            content += personal.map(({row, index}) => `<button type="button" class="week-personal" data-week-block="${index}">
-              <strong>${esc(row[3] || 'Закрыто')}</strong><span>${formatMinute(row[1])}–${formatMinute(row[2])}</span>
+            content += personal.map(({row, index}) => `<button type="button" class="week-personal${!row[3] || row[3] === CLOSED ? ' week-blocked' : ''}" data-week-block="${index}">
+              <strong>${esc(row[3] || CLOSED)}</strong><span>${formatMinute(row[1])}–${formatMinute(row[2])}</span>
             </button>`).join('');
           } else if (time > now && !occupied.some(event => event.status !== 'cancelled')) {
-            if (canAdd) style = 'week-cell-open';
-            content += `<button type="button" class="week-plus" data-week-add="${time}" data-week-can-add="${canAdd}" aria-label="${canAdd ? 'Добавить занятие или личное дело' : 'Добавить личное дело'}: ${headerFormat.format(day)}, ${clock(time)}">+</button>`;
+            if (canExtra) style = 'week-cell-open';
+            content += `<button type="button" class="week-plus" data-week-add="${time}" data-week-can-add="${canAdd}" data-week-can-extra="${canExtra}" aria-label="${canExtra ? 'Добавить занятие или личное дело' : 'Занять время'}: ${headerFormat.format(day)}, ${clock(time)}">+</button>`;
           }
           return `<td class="${style}${i === state.day ? ' week-selected' : ''}" data-week-day="${i}">${content}</td>`;
         }).join('')}</tr>`).join('')}</tbody>
@@ -203,7 +206,7 @@
       render(box, {students, parse, zoneLabel, state, availability, add, move, status, block, workHours});
       box.querySelector(`[data-week-pick="${state.day}"]`).focus({preventScroll: true});
     });
-    box.querySelectorAll('[data-week-add]').forEach(button => button.onclick = () => add(Number(button.dataset.weekAdd), button.dataset.weekCanAdd === 'true'));
+    box.querySelectorAll('[data-week-add]').forEach(button => button.onclick = () => add(Number(button.dataset.weekAdd), button.dataset.weekCanAdd === 'true', button.dataset.weekCanExtra === 'true'));
     box.querySelectorAll('[data-week-move]').forEach(button => button.onclick = () => move(list[Number(button.dataset.weekMove)]));
     box.querySelectorAll('[data-week-status]').forEach(button => button.onclick = () => status(list[Number(button.dataset.weekStatus)]));
     box.querySelectorAll('[data-week-block]').forEach(button => button.onclick = () => block(blocks[Number(button.dataset.weekBlock)]));
@@ -215,7 +218,7 @@
     if (focus.weekPick !== undefined) box.querySelector(`[data-week-pick="${focus.weekPick}"]`)?.focus({preventScroll: true});
   }
 
-  const api = {render, dayIndex, events, openAt, regularConflict, overlaps};
+  const api = {render, CLOSED, dayIndex, events, openAt, regularConflict, overlaps};
   if (typeof module !== 'undefined') module.exports = api;
   else root.LiliWeek = api;
 })(typeof window !== 'undefined' ? window : globalThis);
