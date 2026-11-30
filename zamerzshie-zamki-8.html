@@ -19,10 +19,9 @@
 
 .quest-map{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none;margin:0 0 18px}.quest-map li{border:1px solid #dcc58a66;border-radius:20px;padding:4px 10px;font-size:.875rem}.quest-map [aria-current]{background:var(--gold);color:#16231a}.gift-scene{position:relative;overflow:hidden;isolation:isolate;display:grid;place-items:center;min-height:235px;border-radius:18px;background:radial-gradient(ellipse at 50% 100%,#50705c,#153227 66%);margin:15px 0}.quest-flake{position:absolute;top:-1em;color:#fff4e2;pointer-events:none;animation:quest-snow var(--speed) linear infinite;animation-delay:var(--delay)}@keyframes quest-snow{to{transform:translate(12px,250px)}}@media(prefers-reduced-motion:reduce){.quest-flake{display:none}}.workbench{display:grid;grid-template-columns:repeat(4,minmax(0,64px));gap:7px;margin:12px 0}.workbench button{padding:0;aspect-ratio:1;min-height:44px;font-size:1.4rem}.workbench .chocolate{background:linear-gradient(135deg,#855038,#4f2c24);border:2px outset #a66c4e}.workbench button[aria-pressed=true]{background:#b97044;outline:2px solid var(--gold);outline-offset:1px}.workbench .candy{aspect-ratio:auto;min-height:55px}
 .ribbon{display:block;width:clamp(58px,20vw,105px);height:12px;margin:.55em auto .15em;border-radius:4px;background:linear-gradient(to right,#e69560 var(--fraction),#182b22 var(--fraction));border:1px solid #d7ae71}#math-answer{font:inherit;color:var(--cream);background:#101e19;border:1px solid var(--gold);border-radius:10px;padding:10px 12px;width:min(100%,16rem);min-height:48px;margin-top:6px}.parcel{width:116px;height:90px;border-radius:18px;background:radial-gradient(circle at 50% 48%,#27392f 0 8px,transparent 9px),linear-gradient(145deg,#e1ae62,#965431);border:3px solid #f2c778}.parcel:before{inset:auto;left:27px;top:-44px;width:56px;height:51px;border:9px solid #d3dadd;border-bottom:0;border-radius:34px 34px 0 0;background:none;box-sizing:border-box}.parcel:after{display:none}
-.quest-art{position:relative;display:block;aspect-ratio:1;width:min(100%,240px)}
-.quest-art img,.stage-lock img{display:block;width:100%;height:auto}
-.quest-box{display:block;filter:drop-shadow(0 5px 8px #081610aa)}
-.quest-lock{position:absolute;right:-4%;bottom:5%;width:43%;filter:drop-shadow(0 2px 3px #081610)}
+.quest-box{position:relative;display:block;aspect-ratio:1;width:min(100%,170px)}
+.quest-box img,.stage-lock img,.scene-lock img{display:block;width:100%;height:auto}
+.quest-box{filter:drop-shadow(0 5px 8px #081610aa)}
 .gift-scene .quest-flake{z-index:1}
 .stage-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .stage-lock{flex:0 0 3.75rem;filter:drop-shadow(0 2px 3px #081610)}
@@ -30,7 +29,6 @@
 .gift-grid button{display:grid;justify-items:center;align-content:start;gap:8px;padding:10px;line-height:1.25;text-align:center}
 .gift-grid button[data-open=true]{border-color:var(--gold);background:#3a3b28}
 .gift-grid button[aria-disabled=true]{cursor:default}
-.gift-grid .quest-art{width:min(100%,170px)}
 .gift-grid .gift-mascot{margin:0;width:2.1rem;height:2.1rem}
 @media(max-width:550px){
   .gift-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -63,7 +61,7 @@ html.new-year .new-year-decoration::before{
  background-image:url("/img/quests/zamerzshie-zamki/workshop.webp");
 }
 
-.gift-scene .quest-lock{width:52%;right:-7%}
+.scene-lock{position:relative;display:block;width:min(100%,240px);filter:drop-shadow(0 5px 8px #081610aa)}
 .lock-snow{
  position:absolute;top:0;left:24%;width:52%;height:37%;
  overflow:visible;touch-action:none;user-select:none;cursor:grab;
@@ -128,12 +126,8 @@ function lockSnow(){
   '<path fill="#d8e6ef" opacity=".9" d="M36 19a.9.9 0 1 0 1.8 0 .9.9 0 1 0-1.8 0m9-6a.75.75 0 1 0 1.5 0 .75.75 0 1 0-1.5 0m8-1a1 1 0 1 0 2 0 1 1 0 1 0-2 0m8 4a.7.7 0 1 0 1.4 0 .7.7 0 1 0-1.4 0m5 3a.8.8 0 1 0 1.6 0 .8.8 0 1 0-1.6 0"/>'+
   '</g></svg>';
 }
-function questArt(opened, snowy = false){
- return '<span class="quest-art" aria-hidden="true"><span class="quest-box">'+questImage('box',opened)+'</span>'+
-  '<span class="quest-lock">'+questImage('lock',opened)+(snowy?lockSnow():'')+'</span></span>';
-}
 function showGift(chapter){
- game.innerHTML=gate(chapter)+'<small>'+(levels[chapter]&&chapter<4?levels[chapter]:chapter===lessons.length?'Финальная проверка':'Следующий заказ')+'</small><h2 tabindex="-1">'+route[chapter]+'</h2><p>'+(chapter===lessons.length?stations[4]:stations[chapter]&&chapter<4?stations[chapter]:'Под инеем видна обледеневшая табличка.')+'</p><div class="gift-scene" aria-hidden="true">'+Array.from({length:16},(_,i)=>'<span class="quest-flake" style="left:'+((i*23)%99)+'%;--speed:'+(4+i%4)+'s;--delay:-'+(i*.67)+'s">❄</span>').join('')+questArt(false,true)+'</div><p id="snow-note" role="status">Проведи пальцем или мышью по снегу на замке.</p><button id="brush">Смахнуть снег</button> <button id="open-gift" class="primary" disabled>Осмотреть замок</button>';
+ game.innerHTML=gate(chapter)+'<small>'+(levels[chapter]&&chapter<4?levels[chapter]:chapter===lessons.length?'Финальная проверка':'Следующий заказ')+'</small><h2 tabindex="-1">'+route[chapter]+'</h2><p>'+(chapter===lessons.length?stations[4]:stations[chapter]&&chapter<4?stations[chapter]:'Под инеем видна обледеневшая табличка.')+'</p><div class="gift-scene" aria-hidden="true">'+Array.from({length:16},(_,i)=>'<span class="quest-flake" style="left:'+((i*23)%99)+'%;--speed:'+(4+i%4)+'s;--delay:-'+(i*.67)+'s">❄</span>').join('')+'<span class="scene-lock">'+questImage('lock',false)+lockSnow()+'</span>'+'</div><p id="snow-note" role="status">Проведи пальцем или мышью по снегу на замке.</p><button id="brush">Смахнуть снег</button> <button id="open-gift" class="primary" disabled>Осмотреть замок</button>';
  const drift=game.querySelector('.lock-snow');
  const strips=[...drift.querySelectorAll('.snow-strip')];
  const open=document.getElementById('open-gift');
@@ -187,7 +181,7 @@ function render(focus=false){
    const opened=state.gifts.includes(i);
    const status=opened?'Открыто':state.coins<2?'Нужно 2 снежинки':'Открыть за 2 снежинки';
    return '<button type="button" id="gift'+i+'" data-open="'+opened+'" aria-disabled="'+(opened||state.coins<2)+'">'+
-    questArt(opened)+'<img class="gift-mascot" src="'+avatar+'" alt="" width="34" height="34"><span>'+name+'</span><small>'+status+'</small></button>';
+    '<span class="quest-box" aria-hidden="true">'+questImage('box',opened)+'</span><img class="gift-mascot" src="'+avatar+'" alt="" width="34" height="34"><span>'+name+'</span><small>'+status+'</small></button>';
   }).join('')+'</div><p role="status">Открыто подарков: '+state.gifts.length+' из '+gifts.length+'.</p><button id="restart">Начать заново</button>';
   gifts.forEach((_,i)=>action('gift'+i,()=>{
    if(state.coins<2||state.gifts.includes(i))return;
