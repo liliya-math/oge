@@ -70,7 +70,15 @@
     .day-head p { color: var(--soft); font-size: 13px; }
     .times { gap: 6px; }
     .time { font-variant-numeric: tabular-nums; }
+    .time.weekly { background: #29444f; border-color: #8ab3bf; color: #e4f6fb; }
+    .time.once { background: #4b3b2b; border-color: #c99461; color: #ffe4c5; }
     .time.selected { border-color: var(--gold); background: #57482e; color: #ffdfa0; }
+    .legend { display: flex; flex-wrap: wrap; gap: 7px 18px; margin: 0 0 14px; padding: 0; list-style: none; }
+    .legend[hidden], .request-links a[hidden] { display: none; }
+    .legend li { display: flex; align-items: center; gap: 7px; color: var(--soft); font-size: 13px; }
+    .swatch { width: 14px; height: 14px; border: 1px solid; border-radius: 4px; }
+    .swatch.weekly { background: #29444f; border-color: #8ab3bf; }
+    .swatch.once { background: #4b3b2b; border-color: #c99461; }
     .request { flex-basis: 100%; padding: 12px; border: 1px solid #6c704f; border-radius: 12px; background: #192b22; }
     .request h3 { margin: 0 0 4px; font-size: 16px; }
     .request p { margin-bottom: 9px; font-size: 13px; }
@@ -104,14 +112,20 @@
       <p id="slot-status" role="status">Загружаем свободные окна…</p>
       <button id="refresh-slots" type="button">Обновить окна</button>
     </div>
+    <ul class="legend" id="slot-legend" aria-label="Виды свободных окон" hidden>
+      <li><span class="swatch weekly" aria-hidden="true"></span> Можно каждую неделю</li>
+      <li><span class="swatch once" aria-hidden="true"></span> Только разово</li>
+    </ul>
     <div class="days" id="slot-days" aria-busy="true"></div>
     <noscript><p>Для просмотра окон включите JavaScript или <a href="https://t.me/ohh_my_lily">напишите Лилии</a>.</p></noscript>
   </main>
   <template id="request-template">
     <section class="request" aria-label="Действия с выбранным временем">
       <h3></h3>
+      <p data-window-type hidden></p>
       <p>Откроется черновик в Telegram. Время подтвердит Лилия.</p>
       <div class="request-links">
+        <a class="action" data-purpose="weekly" hidden>Запросить постоянное время</a>
         <a class="action" data-purpose="move">Запросить перенос</a>
         <a class="action" data-purpose="extra">Запросить допзанятие</a>
         <a class="action primary" data-purpose="first">Первое занятие в Telegram</a>
@@ -132,14 +146,18 @@
       const status = document.getElementById('slot-status');
       const refresh = document.getElementById('refresh-slots');
       const template = document.getElementById('request-template');
+      const legend = document.getElementById('slot-legend');
       const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1);
       const messages = {
+        weekly: 'Здравствуйте! Можно заниматься каждую неделю в это время? Первое занятие: {slot}.',
         move: 'Здравствуйте! Можно перенести мой урок на {slot}? Текущий урок: ___ (укажите дату и время).',
         extra: 'Здравствуйте! Можно записаться на дополнительное занятие на {slot}?',
         first: 'Здравствуйте! Хочу записаться на первое занятие. Подойдёт ли {slot}?'
       };
       let selected;
       let windows = [];
+      let weekly;
+      const windowType = start => weekly ? (weekly.has(start) ? 'Можно каждую неделю' : 'Только разово') : '';
 
       function clearSelection() {
         if (!selected) return;
@@ -158,6 +176,10 @@
         const label = date.format(start) + ', ' + time.format(start);
         panel.id = 'selected-window';
         panel.querySelector('h3').textContent = capitalize(label);
+        const type = panel.querySelector('[data-window-type]');
+        type.textContent = windowType(start);
+        type.hidden = !type.textContent;
+        panel.querySelector('[data-purpose=weekly]').hidden = !weekly?.has(start);
         for (const link of panel.querySelectorAll('[data-purpose]')) {
           const message = messages[link.dataset.purpose].replace('{slot}', label + ' по Самаре');
           link.href = telegram + '?text=' + encodeURIComponent(message);
@@ -201,13 +223,15 @@
           }
           const slot = document.createElement('button');
           slot.type = 'button';
-          slot.className = 'time';
+          slot.className = 'time' + (weekly ? weekly.has(start) ? ' weekly' : ' once' : '');
           slot.textContent = time.format(start);
-          slot.setAttribute('aria-label', day + ', ' + slot.textContent + ' по Самаре');
+          const type = windowType(start);
+          slot.setAttribute('aria-label', day + ', ' + slot.textContent + ' по Самаре' + (type ? '. ' + type : ''));
           slot.setAttribute('aria-expanded', 'false');
           slot.onclick = () => selectWindow(slot, start);
           groups.get(day).append(slot);
         }
+        legend.hidden = !groups.size || !weekly;
         status.textContent = groups.size ? 'Нажмите на время, чтобы выбрать действие.' :
           'На ближайшие 14 дней свободных окон пока нет. Можно написать Лилии.';
       }
@@ -216,6 +240,7 @@
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 15000);
         refresh.disabled = true;
+        legend.hidden = true;
         days.setAttribute('aria-busy', 'true');
         clearSelection();
         days.replaceChildren();
@@ -227,6 +252,7 @@
           if (!data.ok || !Array.isArray(data.windows)) throw new Error('schedule unavailable');
           windows = [...new Set(data.windows.filter(value => Number.isSafeInteger(value) && value > Date.now()))]
             .sort((a, b) => a - b);
+          weekly = Array.isArray(data.weekly) ? new Set(data.weekly) : undefined;
           render();
         } catch {
           windows = [];

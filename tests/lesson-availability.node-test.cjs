@@ -238,3 +238,21 @@ test('a one-off opening publishes one hour outside work, follows occupancy and c
   assert.equal(ctx.lrSetBlock_(sheet,{block:[saturday,720,780,'Недоступно для записи']},now).ok,true);
   assert.equal(ctx.lrSetOpening_(sheet,{start:next,open:true},now).error,'lesson_unavailable');
 });
+
+test('public windows distinguish stable weekly times from one-off openings and later conflicts', () => {
+  const now = samara(friday, '08:00');
+  const weekly = samara(friday, '11:00');
+  const blockedNextWeek = samara(friday, '12:00');
+  const oneOff = samara(friday, '10:00');
+  const extraDate = samara(saturday, '11:00');
+  const {ctx, sheet} = load([], {}, {
+    week:workweek,
+    blocks:[['2026-11-20',720,780]],
+    extra:[[saturday,660,720]],
+    openings:[oneOff]
+  });
+  const result = ctx.lrPublicWindows_(sheet, now);
+  for (const time of [weekly,blockedNextWeek,oneOff,extraDate]) assert.ok(result.windows.includes(time));
+  assert.ok(result.weekly.includes(weekly));
+  for (const time of [blockedNextWeek,oneOff,extraDate]) assert.ok(!result.weekly.includes(time));
+});
