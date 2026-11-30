@@ -16,7 +16,9 @@
   max-width: 28rem;
   margin-top: 6px;
 }
-</style><script src="/assets/new-year-decoration.js?v=20261127-jingle" defer></script>
+
+.quest-map{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none;margin:0 0 18px}.quest-map li{border:1px solid #dcc58a66;border-radius:20px;padding:4px 10px;font-size:.875rem}.quest-map [aria-current]{background:var(--gold);color:#16231a}.gift-scene{position:relative;overflow:hidden;isolation:isolate;display:grid;place-items:center;min-height:235px;border-radius:18px;background:radial-gradient(ellipse at 50% 100%,#50705c,#153227 66%);margin:15px 0}.parcel{position:relative;width:146px;height:100px;margin-top:38px;border-radius:0 0 14px 14px;background:linear-gradient(90deg,#a24427 42%,#e2b04a 42% 58%,#a24427 58%);box-shadow:0 12px 22px #081610}.parcel:before{content:"";position:absolute;inset:-15px -8px auto;height:27px;border-radius:7px;background:linear-gradient(90deg,#d8653c 43%,#f4c66b 43% 57%,#d8653c 57%)}.parcel:after{content:"";position:absolute;width:60px;height:24px;left:43px;top:-37px;border:7px double #eec775;border-radius:60% 60% 12px 12px;box-sizing:border-box}.drift{position:absolute;z-index:2;top:calc(50% - 58px);left:calc(50% - 84px);width:168px;height:62px;display:flex;align-items:end;touch-action:none;user-select:none;cursor:grab}.drift i{flex:1;height:48%;border-radius:48% 65% 35% 45%;background:#f7f1e3;animation:heap 2s ease-out both;transform-origin:bottom}.drift i:nth-child(2n){height:64%;animation-delay:.25s}.drift i.swept{visibility:hidden}.quest-flake{position:absolute;top:-1em;color:#fff4e2;pointer-events:none;animation:quest-snow var(--speed) linear infinite;animation-delay:var(--delay)}@keyframes quest-snow{to{transform:translate(12px,250px)}}@keyframes heap{from{transform:scaleY(.25)}to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){.quest-flake{display:none}.drift i{animation:none}}.workbench{display:grid;grid-template-columns:repeat(4,minmax(0,64px));gap:7px;margin:12px 0}.workbench button{padding:0;aspect-ratio:1;min-height:44px;font-size:1.4rem}.workbench .chocolate{background:linear-gradient(135deg,#855038,#4f2c24);border:2px outset #a66c4e}.workbench button[aria-pressed=true]{background:#b97044;outline:2px solid var(--gold);outline-offset:1px}.workbench .candy{aspect-ratio:auto;min-height:55px}
+.ribbon{display:block;width:clamp(58px,20vw,105px);height:12px;margin:.55em auto .15em;border-radius:4px;background:linear-gradient(to right,#e69560 var(--fraction),#182b22 var(--fraction));border:1px solid #d7ae71}</style><script src="/assets/new-year-decoration.js?v=20261127-jingle" defer></script>
 <main><header><img class="mascot" src="/img/brand/kapi-new-year.webp" alt="Капи Дзен в зимнем наряде" width="155" height="155"><small>lili.math · 5 класс</small><h1>Подарочная мастерская</h1><p>До Нового года осталось собрать сладкие наборы. Капи Дзен помогает Деду Морозу собирать сладкие наборы. Решай задачи на дроби, зарабатывай снежинки и меняй их на подарки для Капи, Енота Вайба и Выдры Модуль.</p><p class="gold" id="balance"></p><div data-new-year-music-slot></div></header><section id="game"><h2>Шоколадный цех</h2><p>Плитку разделили на 8 равных долек. Выделили 2. Какая часть плитки выделена?</p><div class="model" role="img" aria-label="Выделены 2 из 8 равных долек"><span class="square on"></span><span class="square on"></span><span class="square"></span><span class="square"></span><span class="square"></span><span class="square"></span><span class="square"></span><span class="square"></span></div><p><strong>Проверка примера.</strong> Выделено <span class="frac"><span>2</span><span>8</span></span> плитки. Внизу записали количество всех равных долек, вверху количество выделенных.</p><p>Для прохождения квеста скачайте HTML и откройте его в браузере либо откройте страницу игры после загрузки на сайт.</p></section></main>
 <script>
 const f=(a,b)=>'<span class="frac" aria-label="'+a+' из '+b+'"><span>'+a+'</span><span>'+b+'</span></span>';
@@ -53,6 +55,30 @@ try{const value=localStorage.getItem(key);if(value)state=JSON.parse(value)}catch
 const game=document.querySelector('#game'),balance=document.querySelector('#balance');
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{saved=false}}
 function action(id,fn){document.getElementById(id)?.addEventListener('click',fn)}
+const route=['Шоколадный цех','Упаковочная','Ленточная','Склад','Сани Деда Мороза'];
+const levels=['Начальный уровень','Средний уровень','Средний уровень','Повышенный уровень','Финальная проверка'];
+const stations=['Капи обнаружил плитки под снегом. Найди равные дольки для первого заказа.','Капи принёс новую обёртку. Проверь, как та же доля выглядит при другой разметке.','Енот Вайб подбирает ленты для коробок. Помоги сравнить отрезки.','Выдра Модуль делит сладости на равные группы. Собери нужную часть заказа.','Сани ждут отправления. Собери последний заказ самостоятельно.'];
+const gate=(chapter)=>'<ol class="quest-map" aria-label="Маршрут">'+route.map((name,i)=>'<li '+(i===chapter?'aria-current="step"':'')+'>'+(i<chapter?'✓ ':'')+name+'</li>').join('')+'</ol>';
+function showGift(chapter){
+ game.innerHTML=gate(chapter)+'<small>'+levels[chapter]+'</small><h2 tabindex="-1">'+route[chapter]+'</h2><p>'+stations[chapter]+'</p><div class="gift-scene" aria-hidden="true">'+Array.from({length:16},(_,i)=>'<span class="quest-flake" style="left:'+((i*23)%99)+'%;--speed:'+(4+i%4)+'s;--delay:-'+(i*.67)+'s">❄</span>').join('')+'<div class="parcel"></div><div class="drift">'+('<i></i>'.repeat(8))+'</div></div><p id="snow-note" role="status">Смахни снег с крышки пальцем или мышью.</p><button id="brush">Смахнуть снег</button> <button id="open-gift" class="primary" disabled>Открыть подарок</button>';
+ const drift=game.querySelector('.drift'), snow=[...drift.children], open=document.getElementById('open-gift');
+ function sweep(i){
+  snow[i]?.classList.add('swept');
+  if(snow.every(piece=>piece.classList.contains('swept'))){open.disabled=false;document.getElementById('snow-note').textContent='Крышка чистая. Открой подарок!';document.getElementById('brush').disabled=true}
+ }
+ function brushAt(event){
+  const rect=drift.getBoundingClientRect();
+  const part=Math.floor((event.clientX-rect.left)/rect.width*snow.length);
+  sweep(Math.max(0,Math.min(part,snow.length-1)));
+ }
+ let brushing=false;
+ drift.addEventListener('pointerdown',e=>{brushing=true;drift.setPointerCapture(e.pointerId);brushAt(e)});
+ drift.addEventListener('pointermove',e=>{if(brushing||e.pointerType==='mouse')brushAt(e)});
+ drift.addEventListener('lostpointercapture',()=>{brushing=false});
+ action('brush',()=>{snow.forEach((_,i)=>sweep(i));open.focus()});
+ action('open-gift',()=>{state.opened=chapter;save();render(true)});
+}
+const models={1:[8,3,'Отметь три дольки на плитке'],2:[6,4,'Отметь четыре дольки на плитке'],3:[8,4,'Собери половину плитки'],8:[4,3,'Выбери нужную долю из четырёх групп по 4 конфеты'],9:[6,2,'Выбери нужную долю из шести групп по 3 пряника'],10:[8,5,'Отметь пять долек на плитке'],11:[6,2,'Покажи одну треть плитки, теперь разделённой на шесть долек'],13:[5,3,'Собери три пятых набора из пяти групп по 4 конфеты']};
 function render(focus=false){
  balance.textContent='❄ Снежинки: '+state.coins;
  if(state.step===tasks.length){
@@ -67,16 +93,22 @@ function render(focus=false){
   action('restart',()=>{state=fresh();save();render(true)});
  }else{
   const {chapter,q}=tasks[state.step],test=chapter===lessons.length,lesson=lessons[chapter],done=state.feedback==='correct'||state.feedback==='recorded';
-  game.innerHTML='<small>Задание '+(state.step+1)+' из '+tasks.length+'</small><progress aria-label="Прогресс" max="'+tasks.length+'" value="'+state.step+'"></progress><h2 tabindex="-1">'+(test?'Последний заказ Деда Мороза':lesson[0])+'</h2>'+
+  if(state.opened!==chapter&&(state.step===0||tasks[state.step-1].chapter!==chapter)&&!done){showGift(chapter);if(focus)game.querySelector('h2').focus();return}
+  const model=models[state.step], picked=state.picked??[];
+  const ribbons={5:[[2,7],[5,7]],6:[[6,9],null,[4,9]],7:[[2,9],[2,5]]};
+  const labels=q[1].map((label,i)=>{const ribbon=ribbons[state.step]?.[i];return ribbon?label+'<span class="ribbon" aria-hidden="true" style="--fraction:'+(ribbon[0]/ribbon[1]*100)+'%"></span>':label});
+  const tray=model?'<p>'+model[2]+'.</p><div class="workbench" role="group" aria-label="Собери долю">'+Array.from({length:model[0]},(_,i)=>'<button id="piece'+i+'" class="'+([8,9,13].includes(state.step)?'candy':'chocolate')+'" aria-label="'+([8,9,13].includes(state.step)?'Группа ':'Долька ')+(i+1)+'" aria-pressed="'+picked.includes(i)+'" '+(done?'disabled':'')+'>'+([8,9,13].includes(state.step)?(state.step===9?'✦ 3':'✦ 4'):(picked.includes(i)?'✓':''))+'</button>').join('')+'</div><p>Выбрано: '+picked.length+' из '+model[0]+'.</p>':'';
+  game.innerHTML=gate(chapter)+'<small>Задание '+(state.step+1)+' из '+tasks.length+'</small><progress aria-label="Прогресс" max="'+tasks.length+'" value="'+state.step+'"></progress><h2 tabindex="-1">'+(test?'Последний заказ Деда Мороза':lesson[0])+'</h2>'+
   (test?'<p>Реши четыре задачи самостоятельно. Разбор появится после проверки.</p>':'<p>'+lesson[2]+'</p>')+
-  '<p><b>'+q[0]+'</b></p>'+(q[5]||'')+'<div class="row" role="group" aria-label="Выбор ответа">'+q[1].map((v,i)=>'<button id="option'+i+'" aria-pressed="'+(state.chosen===i)+'" '+(done?'disabled':'')+'>'+v+'</button>').join('')+'</div>'+
-  '<p class="feedback '+(state.feedback==='wrong'?'wrong':'')+'" aria-live="polite">'+({correct:'Верно! +1 снежинка. '+q[4],wrong:'Попробуй ещё раз.',recorded:'Ответ принят.'}[state.feedback]||'')+'</p>'+
+  '<p><b>'+q[0]+'</b></p>'+(model?'':q[5]||'')+tray+'<div class="row" role="group" aria-label="Выбор ответа">'+labels.map((v,i)=>'<button id="option'+i+'" aria-pressed="'+(state.chosen===i)+'" '+(done?'disabled':'')+'>'+v+'</button>').join('')+'</div>'+
+  '<p class="feedback '+(state.feedback==='wrong'?'wrong':'')+'" aria-live="polite">'+({correct:'Верно! +1 снежинка. '+q[4],wrong:'Сверь выбранные части и ответ. Попробуй ещё раз.',recorded:'Ответ принят.'}[state.feedback]||'')+'</p>'+
   (state.hint?'<p><strong>Подсказка.</strong> '+q[3]+'</p>':'')+
-  '<div class="row">'+(done?'<button class="primary" id="next">'+(state.step===tasks.length-1?'Посмотреть результат':'Далее')+'</button>':'<button class="primary" id="check" '+(state.chosen===null?'disabled':'')+'>Проверить</button>'+(!test&&!state.hint?'<button id="hint">Подсказка</button>':''))+'</div>';
+  '<div class="row">'+(done?'<button class="primary" id="next">'+(state.step===tasks.length-1?'Посмотреть результат':'Далее')+'</button>':'<button class="primary" id="check" '+(state.chosen===null||(model&&!picked.length)?'disabled':'')+'>Проверить</button>'+(!test&&!state.hint?'<button id="hint">Подсказка</button>':''))+'</div>';
+  if(model)for(let i=0;i<model[0];i++)action('piece'+i,()=>{state.picked=picked.includes(i)?picked.filter(p=>p!==i):[...picked,i];state.feedback='';save();render();document.getElementById('piece'+i).focus()});
   q[1].forEach((_,i)=>action('option'+i,()=>{state.chosen=i;state.feedback='';save();render();document.getElementById('option'+i).focus()}));
   action('hint',()=>{state.hint=true;save();render();document.getElementById('option0').focus()});
-  action('check',()=>{const right=state.chosen===q[2];if(test)state.results.push(right);if(right&&!test)state.coins++;state.feedback=test?'recorded':right?'correct':'wrong';save();render();document.getElementById(test||right?'next':'option'+state.chosen).focus()});
-  action('next',()=>{state.step++;state.chosen=null;state.feedback='';state.hint=false;save();render(true)});
+  action('check',()=>{const right=state.chosen===q[2]&&(!model||picked.length===model[1]);if(test)state.results.push(right);if(right&&!test)state.coins++;state.feedback=test?'recorded':right?'correct':'wrong';save();render();document.getElementById(test||right?'next':'option'+state.chosen).focus()});
+  action('next',()=>{state.step++;state.picked=[];state.chosen=null;state.feedback='';state.hint=false;save();render(true)});
  }
  if(!saved)game.insertAdjacentHTML('beforeend','<p><small>Прогресс доступен до закрытия страницы.</small></p>');
  if(focus)game.querySelector('h2').focus({preventScroll:true});
