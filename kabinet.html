@@ -574,6 +574,9 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;height:48px}
 .mats a:hover{border-color:rgba(221,122,58,.5);background:rgba(221,122,58,.06)}
 .mats a span{font-size:15px;font-weight:550;min-width:0}
 .mats a small{color:var(--muted);font-size:12.5px}
+.memorize-list a span{overflow-wrap:anywhere}
+.memorize-dialog .fld{min-width:0}
+.memorize-dialog select{width:100%}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--faint);font-size:12.5px;padding-top:6px}
 .wm{font-family:var(--display);font-weight:700;font-size:15px;color:var(--muted)}
 .wm i{font-style:normal;color:var(--apricot)}
@@ -1120,7 +1123,8 @@ function demoData(){
 }
 
 /* ---------- подсчёты ---------- */
-const LIB=()=>TEACH||!!(D&&(D.routeHistory?.length||Array.isArray(D.show)&&D.show.includes('library')));
+const memorizeItems=(student=D)=>student?.library||[];
+const LIB=()=>TEACH||!!(D&&(memorizeItems().length||D.routeHistory?.length||Array.isArray(D.show)&&D.show.includes('library')));
 const SHOW=k=>TEACH||!D||!Array.isArray(D.show)||D.show.includes(k);
 const isDone=h=>D.demo&&!wfEnabled()&&h.id in S.hw?S.hw[h.id]:!!h.done;
 function daysTo(iso){if(!iso)return null;const [y,m,d]=iso.split('-').map(Number);const a=new Date(y,m-1,d),n=new Date();n.setHours(0,0,0,0);return Math.round((a-n)/864e5)}
@@ -1322,6 +1326,92 @@ function stkCard(){const own=STK.filter(s=>S.stk.includes(s.id));const ghosts=Ma
  <div class="stks">${own.map(s=>stkHTML(s)).join('')}${'<span class="stk ghost">?</span>'.repeat(ghosts)}</div></div>`}
 function petCard(){return `<div class="card"><div class="sh"><h2>Твой талисман</h2><span class="sub">${tal().n} · ${tal().tag}</span></div>
  <div class="pets">${TALS.map(t=>`<button class="pbtn" data-pet="${t.id}" aria-pressed="${tal().id===t.id}">${petSVG(t.id,'idle')}<span>${t.short||t.n.split(' ')[0]}</span></button>`).join('')}</div></div>`}
+function memorizeURL(value){
+ const input=String(value||'').trim();
+ if(!input||input.length>2000||/[\u0000-\u0020\u007f\\]/.test(input))return '';
+ const fullLink=/^https?:\/\//i.test(input);
+ const sitePage=/^(?![a-z][a-z0-9+.-]*:|\/\/)[^?#]+\.(?:pdf|html)(?:[?#]|$)/i.test(input);
+ if(!fullLink&&!sitePage)return '';
+ try{
+  const url=new URL(input,BASE);
+  return ['https:','http:'].includes(url.protocol)&&!url.username&&!url.password?url.href:'';
+ }catch(_){return ''}
+}
+function memorizeCard(teacher){
+ const items=memorizeItems().map(m=>({name:m.name,url:memorizeURL(m.url)})).filter(x=>x.url);
+ if(!teacher&&!items.length)return '';
+ const list=items.map(({name,url})=>`<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${logoMark(26)}<span>${esc(name)}</span></a></li>`).join('');
+ return `<section class="card" aria-label="${teacher?'Библиотека ученика':'Учить наизусть'}"><div class="sh"><h2>${teacher?'Библиотека ученика':'Учить наизусть'}</h2>${teacher?'<button class="btn" type="button" id="memorize-add">Добавить материал</button>':''}</div>${teacher?'<h3>Учить наизусть</h3>':''}${list?`<ul class="mats memorize-list">${list}</ul>`:'<p class="note">Здесь будут материалы, которые нужно выучить наизусть.</p>'}</section>`;
+}
+function openMemorizeDialog(){
+ const dlg=document.createElement('dialog');
+ dlg.className='workflow-dialog memorize-dialog';
+ dlg.setAttribute('aria-labelledby','memorize-title');
+ dlg.innerHTML=`<form>
+  <h2 id="memorize-title">Добавить материал</h2><p class="note">${esc(fullName())} · Библиотека · Учить наизусть</p>
+  <label class="fld"><span>Поиск по каталогу</span><input name="search" type="search" placeholder="Например, квадратный корень" autocomplete="off"></label>
+  <label class="fld"><span>Материал с сайта</span><select name="catalog" disabled><option>Загружаю каталог…</option></select></label>
+  <label class="fld"><span>Ссылка на материал</span><input name="url" required maxlength="2000" placeholder="Выбери из каталога или вставь ссылку" autocomplete="off"></label>
+  <label class="fld"><span>Название в библиотеке</span><input name="title" required maxlength="180" autocomplete="off"></label>
+  <p class="ferr" role="alert"></p>
+  <div class="acts"><button class="btn ghost" type="button" data-close>Отмена</button><button class="btn" type="submit">Добавить</button></div>
+ </form>`;
+ const form=dlg.querySelector('form'),{search,catalog,url,title}=form.elements;
+ const submit=form.querySelector('[type=submit]'),close=form.querySelector('[data-close]'),error=dlg.querySelector('.ferr');
+ const norm=value=>value.toLowerCase().replace(/ё/g,'е');
+ let pages=[];
+ function showMatches(){
+  const words=norm(search.value.trim()).split(/\s+/).filter(Boolean);
+  const results=(words.length?pages.filter(([file,name])=>words.every(w=>norm(file+' '+name).includes(w))):pages.filter(([file,name])=>/naizust|наизусть/i.test(file+' '+name))).slice(0,30);
+  catalog.innerHTML=`<option value="">${results.length?'Выбери материал':'Материалы не найдены'}</option>`+results.map(([file,name])=>`<option value="${esc(file)}">${esc(name)}</option>`).join('');
+  catalog.disabled=!results.length;
+ }
+ loadPages().then(()=>{
+  if(!dlg.open)return;
+  pages=PAGES;showMatches();
+  if(!pages.length)catalog.options[0].textContent='Каталог недоступен. Можно вставить ссылку.';
+ });
+ search.oninput=showMatches;
+ catalog.onchange=()=>{
+  const picked=pages.find(([file])=>file===catalog.value);
+  if(picked){url.value=memorizeURL(picked[0]);title.value=picked[1].slice(0,180)}
+ };
+ url.oninput=()=>{catalog.value=''};
+ close.onclick=()=>dlg.close();
+ dlg.addEventListener('cancel',e=>{if(submit.disabled)e.preventDefault()});
+ dlg.addEventListener('close',()=>{dlg.remove();document.getElementById('memorize-add')?.focus()});
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  if(submit.disabled)return;
+  const link=memorizeURL(url.value),name=title.value.trim();
+  if(!link){error.textContent='Вставь ссылку на материал или выбери его из каталога.';return}
+  if(!name||name.startsWith('=')){error.textContent='Впиши название материала без знака «=» в начале.';return}
+  const has=student=>memorizeItems(student).some(m=>memorizeURL(m.url)===link);
+  const fields=[search,catalog,url,title,close,submit],disabled=fields.map(field=>field.disabled);
+  fields.forEach(field=>field.disabled=true);
+  error.textContent='';
+  try{
+   if(has(D)){error.textContent='Этот материал уже есть в библиотеке ученика.';return}
+   let saved;
+   try{saved=await adm('libraryAdd',{url:link,name})}
+   catch(err){
+    if(err.message!=='save_unknown')throw err;
+    const checked=await adm('get').catch(()=>null);
+    if(!checked?.d||!has(checked.d))throw err;
+    saved=checked;
+   }
+   apply(saved);dlg.close();toast('Материал добавлен в библиотеку');
+  }catch(err){
+   if(err.message==='bad_op'||err.message==='old'){
+    const update=document.createElement('a');
+    update.href='kabinet-code.html';update.target='_blank';update.rel='noopener';update.textContent='Обновить Apps Script';
+    error.replaceChildren('Для библиотеки нужна новая версия сервера. ',update);
+   }else error.textContent=errText(err);
+  }
+  finally{fields.forEach((field,index)=>field.disabled=field===catalog?catalog.options.length<=1:disabled[index])}
+ };
+ document.body.append(dlg);dlg.showModal();
+}
 function matCard(){const M=(D.mats&&D.mats.length)?D.mats:(D.matsAll?[]:MATS);return `<div class="card"><div class="sh"><h2>Разборы</h2><span class="sub">с сайта lili.math</span></div>
  <ul class="mats">${M.map(m=>`<li><a href="${href(m[0])}" target="_blank" rel="noopener">${logoMark(26)}<span>${esc(m[1])}</span><small>${esc(m[2])}</small></a></li>`).join('')}</ul></div>`}
 function workText(text){return String(text||'').split(/(?<=[.!?])\s+|\n+/).filter(part=>!/прогноз/i.test(part)).join(' ').trim()}
@@ -1582,7 +1672,7 @@ function openLessonRoute(){
 function kidWorkspace(bday){const prog=quizCabinetCard(D)+(SHOW('exams')?chartCard():'')+(SHOW('grades')?gradesCard():'');
  return welcomeKid()+mascotPeek()+bday+focusWork()+`<div class="lessonstrip">${lessonCard()}</div>`+cabNav()
   +cabPanel('homework',newHwCard()+(SHOW('notebook')?notebookCard():'')+telegramCard()+(SHOW('letter')?letterCard():'')+contactLine())
-  +(LIB()?cabPanel('materials',routeHistoryCard()+materialsFolders()+((D.mats&&D.mats.length)||!D.matsAll?matCard():'')):'')
+  +(LIB()?cabPanel('materials',memorizeCard(false)+routeHistoryCard()+materialsFolders()+((D.mats&&D.mats.length)||!D.matsAll?matCard():'')):'')
   +(prog?cabPanel('progress',prog):'')+(CAB_TABS().some(x=>x[0]==='mocks')?cabPanel('mocks',LiliOgeProgress.html(D.quizHistory||[],T_OGE)):'')+(SHOW('rewards')?cabPanel('rewards',stkCard()):'')}
 function bindHomeworkRows(){document.querySelectorAll('[data-hwrow] .hwm a').forEach(a=>a.dataset.hwopen=a.closest('[data-hwrow]').dataset.hwrow);document.querySelectorAll('#hw-results .chk').forEach(b=>b.onclick=()=>toggleHW(b.dataset.hw,b));bindWorkflowButtons()}
 function bindWorkspace(){const pl=document.getElementById('petlink');if(pl)pl.onclick=openPetPicker;const nl=document.getElementById('namelink');if(nl)nl.onclick=openNameDialog;bindNotebook();document.querySelectorAll('[data-cabtab]').forEach(b=>b.onclick=()=>switchCabTab(b.dataset.cabtab));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>switchCabTab(b.dataset.go));document.querySelectorAll('[data-hwfilter]').forEach(b=>b.onclick=()=>{S.hwFilter=b.dataset.hwfilter;save();document.querySelectorAll('[data-hwfilter]').forEach(x=>x.setAttribute('aria-pressed',x===b));paintHwList()});const search=document.getElementById('hw-search');if(search)search.oninput=()=>{S.hwQuery=search.value;save();paintHwList()};paintHwList();bindWorkflowButtons()}
@@ -1734,7 +1824,7 @@ function weekCard(L){
  paint(null);adm('routeEdits',{}).then(j=>paint(j&&j.mats||{})).catch(()=>{});
 }
 /* ===== Версия сервера, устаревший календарь, результаты старых страниц ===== */
-const REQ_SERVER='8.2';
+const REQ_SERVER='8.3';
 function srvVersion(){const el=document.getElementById('srv-ver');if(!el)return;
  adm('ping').then(j=>{const v=j&&j.ver;el.innerHTML=v===REQ_SERVER?'<span class="note">Сервер кабинета '+REQ_SERVER+': актуален.</span>':'<span style="color:var(--amber);font-size:14px">Сервер кабинета: '+(v?esc(v):'старый, без номера')+', на сайте нужен '+REQ_SERVER+'. Скопируй код со страницы kabinet-code.html и вставь в Apps Script.</span>'}).catch(()=>{})}
 /* ===== Чего не хватает впереди: ближайшие квадратики всех учеников без теории/работ, по главам ===== */
@@ -1944,7 +2034,7 @@ function tRender(keep){setTimeout(()=>journalSync(false),800);LiliTeaching.prese
  const kid=S.mode==='kid',bday=isBday()?bdayCard():'';
  app.innerHTML=tTop()+`<div class="cab enter"><section class="card"><div class="sh"><h1>${esc(fullName()||D.name)}</h1><span class="sub">${D.active?'':'В архиве'}</span></div>
  <div class="boardrow"><button class="btn ghost" id="lnkc" type="button">Скопировать ссылку ученика</button><button class="btn" type="button" id="assign-shortcut">Назначить задание</button>${routeActive()?'<button class="btn" id="lesson-route" type="button">Календарь и квадратики</button>':''}<button class="btn ghost" id="open-settings" type="button">Настройки</button></div></section>
- ${lessonCard(true)}${prepCard()}${lessonRequestCard(true)}${routeHistoryCard()}`+(kid
+ ${lessonCard(true)}${lessonRequestCard(true)}${memorizeCard(true)}${prepCard()}${routeHistoryCard()}`+(kid
   ? quizCabinetCard(D)+tHwCard()+journalCard()+tMatCard()+`<div class="two">${chartCard()}${probCard()}</div>`+tGradesCard()+tLettersCard()+bday
   : heroPar()+quizCabinetCard(D)+`<div class="two">${chartCard()}${workCard()}</div>`+tGradesCard()+tLettersCard())+adminCard()+foot()+`</div>`;
  Object.keys(dr).forEach(id=>{const i=document.getElementById(id);if(!i)return;if(i.type==='checkbox')i.checked=dr[id];else i.value=dr[id]});
@@ -2488,6 +2578,8 @@ function tBind(){
   }catch(err){decisions.forEach(b=>b.disabled=false);toast(errText(err))}
  });
  bindWorkflowButtons();
+ const memorizeAdd=document.getElementById('memorize-add');
+ if(memorizeAdd)memorizeAdd.onclick=openMemorizeDialog;
  bindTopic();
  bindBoard();
  tBindTelegram();
