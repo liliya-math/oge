@@ -50,8 +50,8 @@
 .week-grid th[scope=row] { text-align: right; vertical-align: top; padding: 8px 3px 0 0; font-size: 12px; color: var(--week-secondary); }
 .week-grid td { height: 69px; padding: 0; border: 0; vertical-align: top; text-align: start; border-radius: 13px; }
 .week-grid .week-cell-open { border: 1px dashed #5e775f; background: #273f35; }
-.week-cell-open button { display: block; width: 100%; min-height: 67px; padding: 6px 10px; text-align: left; border: 0; border-radius: inherit; background: transparent; color: #b7c8b3; font: inherit; font-size: 19px; cursor: pointer; }
-.week-cell-open button:hover { background: #395747; color: #fff; }
+.week-cell-open .week-plus { display: block; width: 100%; min-height: 67px; padding: 6px 10px; text-align: left; border: 0; border-radius: inherit; background: transparent; color: #b7c8b3; font: inherit; font-size: 19px; cursor: pointer; }
+.week-cell-open .week-plus:hover { background: #395747; color: #fff; }
 .week-grid .week-cell-off { border: 1px solid #3b5555; background: #1d3133; }
 .week-grid .week-cell-off > span { display: block; padding: 8px; font-size: 12px; color: #a6babd; }
 .week-lesson { border: 1px solid #506e94; border-radius: 13px; background: #1d385c; overflow: hidden; }
@@ -102,7 +102,7 @@
   .week-grid table { min-width: 0; }
   .week-grid [data-week-day]:not(.week-selected) { display: none; }
   .week-grid td { height: 60px; }
-  .week-cell-open button { min-height: 58px; }
+  .week-cell-open .week-plus { min-height: 58px; }
   .week-lesson .week-move-button { min-height: 44px; }
 }
 .week-legend .week-key-personal { background: #593e5d; border-color: #aa7fb0; }
@@ -129,5 +129,5 @@
 
 .week-legend .week-key-opening { background: #204e42; border-color: #83c7a6; }
 .week-personal.week-opening { background: #204e42; border-color: #83c7a6; color: #e2fbec; }
-.week-personal.week-opening span { color: #bce3d0; }
+.week-personal.week-opening span { color: #bce3d0; white-space: nowrap; }
 .week-personal.week-opening:hover { background: #2b6253; }
