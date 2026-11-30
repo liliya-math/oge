@@ -1,0 +1,70 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Подарочная мастерская · lili.math</title>
+<style>
+:root{color-scheme:dark;--gold:#f1c66b;--cream:#fff0d9;--green:#162b22;--orange:#f5a16c}*{box-sizing:border-box}body{margin:0;color:var(--cream);font:1.1rem/1.55 system-ui,sans-serif;background-color:#101e19;background-image:linear-gradient(#f8e4b013 1px,transparent 1px),linear-gradient(90deg,#f8e4b013 1px,transparent 1px);background-size:24px 24px}main{width:min(100% - 28px,760px);margin:36px auto}header,section{background:var(--green);border:1px solid #dcc58a66;border-radius:24px;padding:clamp(18px,4vw,34px);margin:16px 0}header{background:radial-gradient(ellipse at right,#365840,var(--green) 68%)}h1,h2{line-height:1.1;margin:8px 0 16px}h1{font-size:clamp(2rem,7vw,3.8rem)}h2{font-size:clamp(1.65rem,5vw,2.4rem)}small,.gold,strong{color:var(--gold)}p{margin:12px 0}button{font:inherit;font-weight:650;color:var(--cream);background:#283f32;border:1px solid #d3bb8177;border-radius:12px;padding:10px 16px;cursor:pointer;min-height:48px}button:hover,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button:disabled{opacity:.55;cursor:default}button[aria-pressed=true]{background:#405e48;border-color:var(--gold)}.primary{background:var(--gold);color:#17271b}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.frac{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.05;margin:0 .15em;font-weight:700}.frac span{padding:.12em .29em}.frac span:first-child{border-bottom:1px solid currentColor}.model{display:grid;grid-template-columns:repeat(4,minmax(0,52px));gap:5px;margin:16px 0}.square{aspect-ratio:1;border:2px solid #b18b6c;border-radius:7px;background:#4a2d22}.square.on{background:#b96a3c;border-color:#ffbc88}.feedback{min-height:2em;color:var(--gold)}.wrong{color:#ffc3a5}.tree{font-size:2.6rem;margin:.3em 0}progress{width:100%;accent-color:var(--gold)}
+.mascot{float:right;width:clamp(88px,23vw,155px);aspect-ratio:1;object-fit:cover;border-radius:18px;margin:0 0 12px 16px;border:1px solid #dcc58a99}header{display:flow-root}.gift-mascot{width:2.5rem;height:2.5rem;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:.45em}</style><script src="/assets/new-year-decoration.js?v=20261127-jingle" defer></script>
+<main><header><img class="mascot" src="/img/brand/kapi-new-year.webp" alt="Капи Дзен в зимнем наряде" width="155" height="155"><small>lili.math · 5 класс</small><h1>Подарочная мастерская</h1><p>До Нового года осталось собрать сладкие наборы. Капи Дзен помогает Деду Морозу собирать сладкие наборы. Решай задачи на дроби, зарабатывай снежинки и меняй их на подарки для Капи, Енота Вайба и Выдры Модуль.</p><p class="gold" id="balance"></p></header><section id="game"><h2>Шоколадный цех</h2><p>Плитку разделили на 8 равных долек. Выделили 2. Какая часть плитки выделена?</p><div class="model" role="img" aria-label="Выделены 2 из 8 равных долек"><span class="square on"></span><span class="square on"></span><span class="square"></span><span class="square"></span><span class="square"></span><span class="square"></span><span class="square"></span><span class="square"></span></div><p><strong>Проверка примера.</strong> Выделено <span class="frac"><span>2</span><span>8</span></span> плитки. Внизу записали количество всех равных долек, вверху количество выделенных.</p><p>Для прохождения квеста скачайте HTML и откройте его в браузере либо откройте страницу игры после загрузки на сайт.</p></section></main>
+<script>
+const f=(a,b)=>'<span class="frac" aria-label="'+a+' из '+b+'"><span>'+a+'</span><span>'+b+'</span></span>';
+const bar=(total,filled)=>'<div class="model" role="img" aria-label="Выделено '+filled+' из '+total+' равных частей">'+Array.from({length:total},(_,i)=>'<span class="square '+(i<filled?'on':'')+'"></span>').join('')+'</div>';
+const lessons=[
+ ['Шоколадный цех','Доли и запись дроби','<strong>Знаменатель</strong> показывает, на сколько равных частей разделили целое. <strong>Числитель</strong> показывает, сколько таких частей взяли. Из восьми долек взяли две. Это '+f(2,8)+'.'+bar(8,2),[
+ ['Какую часть плитки выделили?', [f(8,3),f(3,8),f(5,8)],1,'Посчитай все дольки, затем только светлые.','Всего 8 равных долек, выделены 3.',bar(8,3)],
+ ['Взяли четыре из шести равных долек. Как это записать?', [f(6,4),f(2,6),f(4,6)],2,'Число взятых долек запиши сверху.','Взяли 4 из 6 долек.']]],
+ ['Ленты для коробок','Сравнение дробей','При одинаковых знаменателях части одинакового размера. Больше дробь, у которой больше числитель. Например, '+f(3,8)+' &gt; '+f(1,8)+', потому что 3 дольки больше одной такой же.',[
+ ['Какой кусок ленты длиннее, если обе ленты были одинаковыми?', [f(2,7),f(5,7),'Куски равны'],1,'Знаменатели одинаковы. Сравни верхние числа.','Пять седьмых больше двух седьмых.'],
+ ['Какой кусок короче, если обе ленты были одинаковыми?', [f(6,9),'Куски равны',f(4,9)],2,'Выбери, где взяли меньше одинаковых частей.','Четыре девятых меньше шести девятых.']]],
+ ['Склад подарков','Дробь от числа','Чтобы найти '+f(2,3)+' от 12, сначала раздели 12 на 3 равные группы. В каждой по 4. Возьми 2 такие группы. Получится 8.',[
+ ['В коробке 16 конфет. Сколько конфет составляют '+f(3,4)+' коробки?', ['4','12','8'],1,'Раздели 16 на 4 и возьми 3 такие группы.','16 : 4 = 4, а 4 × 3 = 12.'],
+ ['Из 18 пряников '+f(2,6)+' пойдут в подарок. Сколько это пряников?', ['6','3','12'],0,'Найди одну шестую, затем возьми две шестых.','18 : 6 = 3, а 3 × 2 = 6.']]]
+];
+lessons[0][3].unshift(['Плитку разломили на четыре куска разного размера и взяли один. Что можно сказать?', [f(1,4)+' плитки','Нужно знать размер куска','Половина плитки'],1,'Сколько должны весить куски, чтобы каждый составлял четверть?','Четверти одного целого равны. Если куски разделили неровно, одного подсчёта недостаточно.']);
+lessons.splice(1,0,['Две упаковки','Равные дроби','<strong>Равные дроби</strong> – разные записи одной и той же доли. Если каждую из двух половинок разрезать ещё пополам, одна половина займёт две четверти. Размер взятого куска останется прежним. '+f(1,2)+' = '+f(2,4)+bar(2,1)+bar(4,2),[
+ ['Как записать половину шоколадки, разделённой на 8 равных долек?', [f(2,8),f(8,8),f(4,8)],2,'Раздели 8 долек на две равные группы.','В каждой половине по 4 дольки из 8.',bar(8,4)],
+ ['У Маши половина большой плитки, у Пети половина маленькой. У кого больше шоколада?', ['Поровну','У Маши','У Пети'],1,'Сравни целые плитки, от которых берут половины.','Доля одинаковая, а половина большей плитки весит больше.']
+]]);
+lessons[2][2]+=' При одинаковых числителях больше дробь с меньшим знаменателем. Например, '+f(1,3)+' &gt; '+f(1,6)+', потому что треть одной ленты длиннее её шестой части.';
+lessons[2][3].push(['Выбери больший кусок одинаковой ленты.',[f(2,9),f(2,5),'Куски равны'],1,'Пятые части крупнее девятых. В обоих случаях берут две части.','Две пятых больше двух девятых.']);
+const final=[
+ ['Выделили пять долек из восьми. Какую дробь получили?', [f(3,8),f(8,5),f(5,8)],2,'','Пять взятых долек из восьми.'],
+ ['Плитку разделили на три равные полоски. Взяли одну, затем каждую полоску мысленно разделили пополам. Как теперь записать взятую часть?', [f(2,6),f(1,6),f(3,6)],0,'','Взятая треть содержит две из шести равных частей.'],
+ ['Какая дробь больше?', [f(5,6),f(2,6),'Дроби равны'],0,'','При одинаковых знаменателях сравниваем числители.'],
+ ['Сколько конфет составляют '+f(3,5)+' от 20 конфет?', ['4','12','15'],1,'','20 : 5 = 4, а 4 × 3 = 12.']
+];
+const tasks=lessons.flatMap((lesson,chapter)=>lesson[3].map(q=>({chapter,q}))).concat(final.map(q=>({chapter:lessons.length,q})));
+const key='lilimath-podarochnaya-masterskaya-v2';
+const fresh=()=>({step:0,coins:0,chosen:null,feedback:'',hint:false,results:[],gifts:[]});
+let state=fresh(), saved=true;
+try{const value=localStorage.getItem(key);if(value)state=JSON.parse(value)}catch{saved=false}
+const game=document.querySelector('#game'),balance=document.querySelector('#balance');
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{saved=false}}
+function action(id,fn){document.getElementById(id)?.addEventListener('click',fn)}
+function render(focus=false){
+ balance.textContent='❄ Снежинки: '+state.coins;
+ if(state.step===tasks.length){
+  const gifts=[
+   ['Шарф для Капи', '/img/brand/kapi-new-year.webp'],
+   ['Фонарик для Енота Вайба', '/img/mascots/rac-hello.jpg'],
+   ['Коробка для Выдры Модуль', '/img/mascots/otr-hello.jpg']
+  ];
+  const count=state.results.filter(Boolean).length;
+  game.innerHTML='<h2 tabindex="-1">Мастерская готова к празднику!</h2><p><strong>Финальная проверка: '+count+' из '+final.length+'.</strong></p><ul>'+lessons.map((l,i)=>'<li>'+l[1]+' · '+(state.results[i]?'верно':'стоит повторить. '+final[i][4])+'</li>').join('')+'</ul><h3>Обмен снежинок</h3><p>Каждый подарок стоит 2 снежинки.</p><div class="row">'+gifts.map((g,i)=>'<button id="gift'+i+'" '+(state.coins<2||state.gifts.includes(i)?'disabled':'')+'><img class="gift-mascot" src="'+g[1]+'" alt="" width="40" height="40">'+g[0]+(state.gifts.includes(i)?' ✓':'')+'</button>').join('')+'</div><p role="status">'+(state.gifts.length?'Упаковано подарков: '+state.gifts.length+' из 3.':'')+'</p><button id="restart">Начать заново</button>';
+  gifts.forEach((_,i)=>action('gift'+i,()=>{state.coins-=2;state.gifts.push(i);save();render()}));
+  action('restart',()=>{state=fresh();save();render(true)});
+ }else{
+  const {chapter,q}=tasks[state.step],test=chapter===lessons.length,lesson=lessons[chapter],done=state.feedback==='correct'||state.feedback==='recorded';
+  game.innerHTML='<small>Задание '+(state.step+1)+' из '+tasks.length+'</small><progress aria-label="Прогресс" max="'+tasks.length+'" value="'+state.step+'"></progress><h2 tabindex="-1">'+(test?'Последний заказ Деда Мороза':lesson[0])+'</h2>'+
+  (test?'<p>Реши четыре задачи самостоятельно. Разбор появится после проверки.</p>':'<p>'+lesson[2]+'</p>')+
+  '<p><b>'+q[0]+'</b></p>'+(q[5]||'')+'<div class="row" role="group" aria-label="Выбор ответа">'+q[1].map((v,i)=>'<button id="option'+i+'" aria-pressed="'+(state.chosen===i)+'" '+(done?'disabled':'')+'>'+v+'</button>').join('')+'</div>'+
+  '<p class="feedback '+(state.feedback==='wrong'?'wrong':'')+'" aria-live="polite">'+({correct:'Верно! +1 снежинка. '+q[4],wrong:'Попробуй ещё раз.',recorded:'Ответ принят.'}[state.feedback]||'')+'</p>'+
+  (state.hint?'<p><strong>Подсказка.</strong> '+q[3]+'</p>':'')+
+  '<div class="row">'+(done?'<button class="primary" id="next">'+(state.step===tasks.length-1?'Посмотреть результат':'Далее')+'</button>':'<button class="primary" id="check" '+(state.chosen===null?'disabled':'')+'>Проверить</button>'+(!test&&!state.hint?'<button id="hint">Подсказка</button>':''))+'</div>';
+  q[1].forEach((_,i)=>action('option'+i,()=>{state.chosen=i;state.feedback='';save();render();document.getElementById('option'+i).focus()}));
+  action('hint',()=>{state.hint=true;save();render();document.getElementById('option0').focus()});
+  action('check',()=>{const right=state.chosen===q[2];if(test)state.results.push(right);if(right&&!test)state.coins++;state.feedback=test?'recorded':right?'correct':'wrong';save();render();document.getElementById(test||right?'next':'option'+state.chosen).focus()});
+  action('next',()=>{state.step++;state.chosen=null;state.feedback='';state.hint=false;save();render(true)});
+ }
+ if(!saved)game.insertAdjacentHTML('beforeend','<p><small>Прогресс доступен до закрытия страницы.</small></p>');
+ if(focus)game.querySelector('h2').focus({preventScroll:true});
+}
+render();
+</script></html>
