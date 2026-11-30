@@ -801,7 +801,7 @@ a.gc{text-decoration:none}
 <script src="assets/lili-personal-board.js?v=20261031-personal"></script>
 <script src="assets/lili-board-window.js?v=20261031-stage3"></script>
 <script src="assets/lili-teaching.js?v=20261130-calendar-extra"></script>
-<script src="assets/lili-week.js?v=4"></script>
+<script src="assets/lili-week.js?v=5"></script>
 <script src="assets/lili-lesson-flow.js?v=20261031-stage3"></script>
 <script>
 (() => {
@@ -1207,6 +1207,7 @@ function lessonSchedule(teach,t){
  return `<details class="formbox"><summary>Расписание</summary>
  <p class="note">${teach?'Регулярно, по Самаре':'Регулярно'} · ${esc(weekLine(tz))}</p>
  ${(D.lessonStates||[]).filter(item=>item.status==='cancelled'&&item.start+3600000>Date.now()).sort((a,b)=>a.start-b.start).map(item=>`<p class="note">${esc(fmtWhen(new Date(item.start),tz))} · отменено</p>`).join('')}
+ <p><a href="svobodnye-okna.html">Свободные окна</a></p>
  <ul>${times.slice(0,8).map(ms=>`<li>${fmtWhen(new Date(ms),tz)}${(D.lessonMoves||[]).some(m=>m.to===ms&&m.extra)?' · дополнительное занятие':(D.lessonMoves||[]).some(m=>m.to===ms)?' · перенос':''}</li>`).join('')}</ul></details>
  ${teach&&D.active&&D.lessonReminders!==undefined&&+t>Date.now()?'<button class="btn ghost tsm" type="button" id="lesson-move">Перенести урок</button>':''}
  ${!teach&&!D.demo&&D.lessonRequest!==undefined?`<button class="btn ghost tsm" type="button" id="pupil-lesson-move">Запросить перенос</button>${lessonRequestCard(false)}`:''}`;

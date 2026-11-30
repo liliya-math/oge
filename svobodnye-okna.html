@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#16231a">
+  <meta name="description" content="Свободные часы Лилии для занятий по математике онлайн. Расписание по Самаре.">
+  <title>Свободные окна · lili.math</title>
+  <link rel="canonical" href="https://lilimath.ru/svobodnye-okna.html">
+  <link rel="stylesheet" href="/assets/inter.css">
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; color: #eee0c8; background: #16231a; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 75% 0, #263d36, transparent 56%); }
+    main { width: min(940px, calc(100% - 32px)); margin: 0 auto; padding: 26px 0 124px; }
+    a { color: inherit; text-underline-offset: 4px; }
+    h1 { margin: 32px 0 8px; font-size: clamp(32px, 7vw, 58px); letter-spacing: -.045em; line-height: 1.06; }
+    p { line-height: 1.5; }
+    .intro, #slot-status { color: #d3c4a9; }
+    .page-top, .actions, .times, .purpose { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+    .page-top { justify-content: space-between; }
+    .brand { font-weight: 750; text-decoration: none; }
+    fieldset { margin: 22px 0 10px; padding: 0; border: 0; }
+    legend { margin-bottom: 8px; font-weight: 650; }
+    .purpose label { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 6px 12px; border: 1px solid #6c7f6d; border-radius: 12px; cursor: pointer; }
+    .purpose label:has(input:checked) { background: #364d3f; border-color: #e2b04a; }
+    input { accent-color: #e2b04a; }
+    .actions { justify-content: space-between; margin-block: 12px; }
+    button, .time { font: inherit; color: inherit; background: #294239; border: 1px solid #628474; border-radius: 10px; min-height: 44px; padding: 8px 12px; cursor: pointer; }
+    button:hover, .time:hover { background: #3b594d; }
+    button:disabled { opacity: .6; cursor: default; }
+    .time { display: inline-grid; place-items: center; text-decoration: none; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .time:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid #e2b04a; outline-offset: 3px; }
+    .days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+    .day { min-width: 0; padding: 14px; border-radius: 15px; border: 1px solid #476454; background: #1b302a; }
+    .day h2 { margin: 0 0 10px; font-size: 17px; }
+    .times { gap: 6px; }
+  </style>
+</head>
+<body>
+  <main data-new-year-panel>
+    <nav class="page-top" aria-label="Навигация по сайту">
+      <a class="brand" href="/">lili.math</a>
+      <a href="https://t.me/ohh_my_lily">Написать Лилии</a>
+    </nav>
+    <h1>Свободные окна</h1>
+    <p class="intro">Ближайшие 14 дней · время по Самаре (UTC+4). Нажмите на время, чтобы открыть черновик сообщения в Telegram. Запись подтверждает Лилия.</p>
+    <fieldset>
+      <legend>Для чего нужно время?</legend>
+      <div class="purpose">
+        <label><input type="radio" name="purpose" value="new" checked> Первое занятие</label>
+        <label><input type="radio" name="purpose" value="current"> Я уже занимаюсь</label>
+      </div>
+    </fieldset>
+    <div class="actions">
+      <p id="slot-status" role="status">Загружаем свободные окна…</p>
+      <button id="refresh-slots" type="button">Обновить окна</button>
+    </div>
+    <div class="days" id="slot-days" aria-busy="true"></div>
+    <noscript><p>Для просмотра окон включите JavaScript или <a href="https://t.me/ohh_my_lily">напишите Лилии</a>.</p></noscript>
+  </main>
+  <script>
+    (() => {
+      const endpoint = 'https://script.google.com/macros/s/AKfycbwg68-wqapNubGW4BuTEB_ri38yu41uV8hoQPOhluE84y4ZSRfZ9-sFl--uwv7T7AA_xA/exec?schedule=public';
+      const telegram = 'https://t.me/ohh_my_lily';
+      const timeZone = 'Europe/Samara';
+      const date = new Intl.DateTimeFormat('ru-RU', {timeZone, weekday: 'long', month: 'long', day: 'numeric'});
+      const time = new Intl.DateTimeFormat('ru-RU', {timeZone, hour: '2-digit', minute: '2-digit'});
+      const days = document.getElementById('slot-days');
+      const status = document.getElementById('slot-status');
+      const refresh = document.getElementById('refresh-slots');
+      let windows = [];
+
+      function render() {
+        days.replaceChildren();
+        const current = document.querySelector('[name=purpose]:checked').value === 'current';
+        const groups = new Map();
+        for (const start of windows) {
+          if (start <= Date.now()) continue;
+          const day = date.format(start);
+          if (!groups.has(day)) {
+            const card = document.createElement('section');
+            card.className = 'day';
+            const heading = document.createElement('h2');
+            heading.textContent = day.charAt(0).toUpperCase() + day.slice(1);
+            const times = document.createElement('div');
+            times.className = 'times';
+            card.append(heading, times);
+            days.append(card);
+            groups.set(day, times);
+          }
+          const slot = document.createElement('a');
+          slot.className = 'time';
+          slot.textContent = time.format(start);
+          slot.setAttribute('aria-label', day + ', ' + slot.textContent + ' по Самаре');
+          const message = (current ? 'Здравствуйте! Я уже занимаюсь у вас. Можно ли согласовать занятие на ' :
+            'Здравствуйте! Хочу записаться на первое занятие. Подойдёт ли ') +
+            day + ', ' + slot.textContent + ' (по Самаре)?';
+          slot.href = telegram + '?text=' + encodeURIComponent(message);
+          groups.get(day).append(slot);
+        }
+        status.textContent = groups.size ? 'Выберите удобное время.' :
+          'На ближайшие 14 дней свободных окон пока нет. Можно написать Лилии.';
+      }
+
+      async function load() {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        refresh.disabled = true;
+        days.setAttribute('aria-busy', 'true');
+        days.replaceChildren();
+        status.textContent = 'Загружаем свободные окна…';
+        try {
+          const result = await fetch(endpoint, {cache: 'no-store', signal: controller.signal});
+          if (!result.ok) throw new Error('schedule unavailable');
+          const data = await result.json();
+          if (!data.ok || !Array.isArray(data.windows)) throw new Error('schedule unavailable');
+          windows = [...new Set(data.windows.filter(value => Number.isSafeInteger(value) && value > Date.now()))]
+            .sort((a, b) => a - b);
+          render();
+        } catch {
+          windows = [];
+          status.textContent = 'Не удалось загрузить свободные окна. Обновите список или напишите Лилии.';
+        } finally {
+          clearTimeout(timeout);
+          refresh.disabled = false;
+          days.setAttribute('aria-busy', 'false');
+        }
+      }
+
+      document.querySelectorAll('[name=purpose]').forEach(input => {
+        input.onchange = () => { if (!refresh.disabled && windows.length) render(); };
+      });
+      refresh.onclick = load;
+      load();
+    })();
+  </script>
+  <script src="/assets/new-year-decoration.js" defer></script>
+</body>
+</html>

@@ -148,6 +148,7 @@
         <button type="button" data-week-nav="0">Сегодня</button>
         <button type="button" class="week-next" data-week-nav="1" aria-label="Следующая неделя">›</button>
         <button type="button" data-week-hours>Рабочие часы</button>
+        <a href="svobodnye-okna.html" target="_blank" rel="noopener">Свободные окна</a>
       </div>
     </header>
     <ul class="week-legend" aria-label="Обозначения">
