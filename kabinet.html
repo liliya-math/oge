@@ -801,7 +801,7 @@ a.gc{text-decoration:none}
 <script src="assets/lili-personal-board.js?v=20261031-personal"></script>
 <script src="assets/lili-board-window.js?v=20261031-stage3"></script>
 <script src="assets/lili-teaching.js?v=20261130-calendar-extra"></script>
-<script src="assets/lili-week.js?v=5"></script>
+<script src="assets/lili-week.js?v=6"></script>
 <script src="assets/lili-lesson-flow.js?v=20261031-stage3"></script>
 <script>
 (() => {
@@ -1856,38 +1856,67 @@ async function openWeekHours(){
   openAvailabilityDialog(result.availability);
  }catch(err){toast(errText(err))}
 }
-function openWeekAdd(time,canAdd,canExtra){
-
+function openWeekAdd(time,canAdd){
  const when=fmtWhen(new Date(time),'Europe/Samara');
- const active=(LIST||[]).filter(s=>s.active);
- const label=s=>[s.name,s.fname].filter(Boolean).join(' ');
- const hasLessons=active.length&&canExtra;
  const dlg=settingsDialog('Действия с клеткой',`<p>${esc(when)} · Самара</p>
   <div class="boardrow">
+   <button class="btn" type="button" data-week-open-extra>Дополнительное занятие</button>
+   ${canAdd?'<button class="btn ghost" type="button" data-week-open-regular>Регулярное занятие</button>':''}
    <button class="btn ghost" type="button" data-week-close-slot>Недоступно для записи</button>
    <button class="btn ghost" type="button" data-week-open-block>Занять личным делом</button>
-  </div>
-  ${hasLessons?`<label class="fld"><span>Ученик</span><select name="student" required><option value="">Выбери ученика</option>${active.map(s=>`<option value="${esc(s.code)}">${esc(label(s))}</option>`).join('')}</select></label>
-  <label class="fld"><span>Вид занятия</span><select name="kind"><option value="extra">Дополнительное, один раз</option>${canAdd?'<option value="weekly">Регулярное, каждую неделю</option>':''}</select></label>
-  <p class="note" data-week-extra-note hidden>Для дополнительных занятий нужно обновить скрипт таблицы до 8.5. ${weekServerUpdate}</p>`:''}`);
+  </div>`);
+ dlg.querySelector('[type=submit]').hidden=true;
+ dlg.querySelector('[data-week-open-extra]').onclick=()=>{dlg.close();openWeekLesson(time,true)};
+ const regular=dlg.querySelector('[data-week-open-regular]');
+ if(regular)regular.onclick=()=>{dlg.close();openWeekLesson(time,false)};
  dlg.querySelector('[data-week-open-block]').onclick=()=>{dlg.close();openWeekBlock(time)};
  dlg.querySelector('[data-week-close-slot]').onclick=()=>{dlg.close();openWeekBlock(time,null,true)};
- const save=dlg.querySelector('[type=submit]');
- save.hidden=!hasLessons;
- if(!hasLessons)return;
- const kind=dlg.querySelector('[name=kind]');
- const updateSave=()=>{
-  const needsUpdate=kind.value==='extra'&&teacherWeekCalendarVersion<2;
-  save.disabled=needsUpdate;
-  dlg.querySelector('[data-week-extra-note]').hidden=!needsUpdate;
- };
- kind.onchange=updateSave;
- if(teacherWeekCalendarVersion<2&&canAdd)kind.value='weekly';
- updateSave();
+}
+function openWeekLesson(time,extra){
+ const active=(LIST||[]).filter(s=>s.active);
+ const label=s=>[s.name,s.fname].filter(Boolean).join(' ');
+ if(!active.length){toast('Сначала добавь ученика в кабинет.');return}
+ const when=fmtWhen(new Date(time),'Europe/Samara');
+ const dlg=settingsDialog(extra?'Дополнительное занятие':'Регулярное занятие',`
+  <label class="fld"><span>Ученик</span><select name="student" required><option value="">Выбери ученика</option>${active.map(s=>`<option value="${esc(s.code)}">${esc(label(s))}</option>`).join('')}</select></label>
+  ${extra?`<p class="note">Занятие на одну дату, 60 минут.</p>
+   <label class="fld"><span>Дата и время по Самаре</span><select name="when" required disabled></select></label>
+   <p class="note" data-week-extra-note role="status">Загружаю свободные окна…</p>
+   <span data-week-update hidden>${weekServerUpdate}</span>
+   <button class="btn ghost tsm" type="button" data-week-change-hours hidden>Открыть рабочие часы</button>`:
+   `<p class="note">${esc(when)} по Самаре. Занятие будет повторяться каждую неделю.</p>`}`);
+ const form=dlg.querySelector('form');
+ if(extra){
+  const picker=form.elements.when, save=form.querySelector('[type=submit]');
+  const note=dlg.querySelector('[data-week-extra-note]');
+  const update=dlg.querySelector('[data-week-update]'), hours=dlg.querySelector('[data-week-change-hours]');
+  save.disabled=true;
+  const syncSave=()=>{save.disabled=picker.disabled||!picker.value||!form.elements.student.value};
+  picker.onchange=form.elements.student.onchange=syncSave;
+  hours.onclick=()=>{dlg.close();openWeekHours()};
+  Promise.all([adm('lessonDefaultsGet'),adm('lessonWindows',{t:active[0].code,expected:0})]).then(([defaults,result])=>{
+   if(!dlg.open)return;
+   teacherWeekCalendarVersion=defaults.lessonCalendar||0;
+   if(teacherWeekCalendarVersion<2){
+    note.textContent='Кабинет пока не видит версию Apps Script 8.5. Проверь развёртывание.';
+    update.hidden=false;return;
+   }
+   if(result.lessonAvailability!==5)throw new Error('bad_op');
+   const windows=(result.windows||[]).filter(start=>start>Date.now());
+   picker.add(new Option('Выбери свободное время',''));
+   for(const start of windows)picker.add(new Option(fmtWhen(new Date(start),'Europe/Samara'),String(start)));
+   if(windows.includes(time))picker.value=String(time);
+   picker.disabled=!windows.length;
+   hours.hidden=windows.includes(time);
+   note.textContent=!windows.length?'Свободных окон пока нет.':windows.includes(time)?'':
+    'Выбранная клетка недоступна. Выбери другое время или открой рабочие часы.';
+   syncSave();
+  }).catch(err=>{if(dlg.open)note.textContent=errText(err)});
+ }
  bindSettingsSave(dlg,async form=>{
   const code=form.elements.student.value;
-  if(form.elements.kind.value==='extra'){
-   const {d}=await adm('lessonExtra',{t:code,start:time});
+  if(extra){
+   const {d}=await adm('lessonExtra',{t:code,start:Number(form.elements.when.value)});
    updateWeekStudent(d);
    toast('Дополнительное занятие добавлено');
    return;

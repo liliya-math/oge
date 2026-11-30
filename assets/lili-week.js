@@ -184,7 +184,7 @@
             </button>`).join('');
           } else if (time > now && !occupied.some(event => event.status !== 'cancelled')) {
             if (canExtra) style = 'week-cell-open';
-            content += `<button type="button" class="week-plus" data-week-add="${time}" data-week-can-add="${canAdd}" data-week-can-extra="${canExtra}" aria-label="${canExtra ? 'Добавить занятие или личное дело' : 'Занять время'}: ${headerFormat.format(day)}, ${clock(time)}">+</button>`;
+            content += `<button type="button" class="week-plus" data-week-add="${time}" data-week-can-add="${canAdd}" aria-label="Действия с клеткой: ${headerFormat.format(day)}, ${clock(time)}">+</button>`;
           }
           return `<td class="${style}${i === state.day ? ' week-selected' : ''}" data-week-day="${i}">${content}</td>`;
         }).join('')}</tr>`).join('')}</tbody>
@@ -207,7 +207,7 @@
       render(box, {students, parse, zoneLabel, state, availability, add, move, status, block, workHours});
       box.querySelector(`[data-week-pick="${state.day}"]`).focus({preventScroll: true});
     });
-    box.querySelectorAll('[data-week-add]').forEach(button => button.onclick = () => add(Number(button.dataset.weekAdd), button.dataset.weekCanAdd === 'true', button.dataset.weekCanExtra === 'true'));
+    box.querySelectorAll('[data-week-add]').forEach(button => button.onclick = () => add(Number(button.dataset.weekAdd), button.dataset.weekCanAdd === 'true'));
     box.querySelectorAll('[data-week-move]').forEach(button => button.onclick = () => move(list[Number(button.dataset.weekMove)]));
     box.querySelectorAll('[data-week-status]').forEach(button => button.onclick = () => status(list[Number(button.dataset.weekStatus)]));
     box.querySelectorAll('[data-week-block]').forEach(button => button.onclick = () => block(blocks[Number(button.dataset.weekBlock)]));
