@@ -37,7 +37,7 @@
 .week-legend .week-key-closed { background: #223336; border-color: #607575; }
 .week-grid { overflow-x: auto; margin-inline: -4px; }
 .week-grid table { width: 100%; min-width: 910px; table-layout: fixed; border-collapse: separate; border-spacing: 6px; }
-.week-grid .week-clock { width: 54px; }
+.week-grid .week-clock { width: 76px; }
 .week-grid th { border: 0; font-weight: 600; }
 .week-grid th[scope=col] {
   border-radius: 13px;
@@ -81,6 +81,19 @@
 .week-move-button:hover { background: #101b28a1; }
 .week-continuation { padding: 7px 8px; color: var(--week-secondary); font-size: 12px; overflow-wrap: anywhere; }
 .teacher-week :focus-visible { outline: 2px solid #efcb76; outline-offset: -2px; }
+.week-grid .week-totals th, .week-grid .week-totals td {
+  height: auto;
+  padding: 8px 4px;
+  border: 1px solid #547168;
+  border-radius: 12px;
+  background: #2a433e;
+  color: var(--week-text);
+  text-align: center;
+  vertical-align: middle;
+  font-weight: 700;
+}
+.week-grid .week-totals th span { font-size: 11px; }
+.week-grid .week-totals td { font-size: 16px; }
 .week-day-tabs { display: none; }
 @media (max-width: 700px) {
   .week-day-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-block: 10px 4px; }

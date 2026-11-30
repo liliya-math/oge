@@ -101,6 +101,12 @@
     const start = weekStart(now) + state.week * 7 * DAY;
     const days = DAYS.map((_, i) => start + i * DAY);
     const list = events(students, parse, start - HOUR, start + 7 * DAY);
+    const completedByDay = Array(7).fill(0);
+    for (const event of list) {
+      if (event.status === 'done' && event.start >= start) {
+        completedByDay[dayIndex(event.start)]++;
+      }
+    }
     const firstHours = [8], lastHours = [19];
     const blocks = availability?.blocks || [];
     const key = day => localDate(day).toISOString().slice(0, 10);
@@ -178,6 +184,10 @@
           }
           return `<td class="${style}${i === state.day ? ' week-selected' : ''}" data-week-day="${i}">${content}</td>`;
         }).join('')}</tr>`).join('')}</tbody>
+        <tfoot class="week-totals"><tr>
+          <th scope="row">Итого<span>Проведено</span></th>
+          ${completedByDay.map((count, i) => `<td ${dayAttr(i)}>${count}</td>`).join('')}
+        </tr></tfoot>
       </table>
     </div>`;
     box.querySelector('.week-grid').scrollLeft = scroll;
