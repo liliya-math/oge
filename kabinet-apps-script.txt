@@ -452,7 +452,7 @@ function doPostRun_(e) {
     const code = String(body.t).trim();
     if (body.lessonRequest) {
       const result = lrRequest_(SpreadsheetApp.getActive(), code, st, body.lessonRequest, Date.now());
-      if (result.ok) lessonNotice = {code, row: st.row, request: result.request};
+      if (result.ok && result.request.kind === 'extra') lessonNotice = {code, row: st.row, time: result.request.to};
       return json_(result);
     }
     if (body.quiz) return json_(body.quiz.start ? quizStart_(code, body.quiz) : quizSubmit_(code, body.quiz));
@@ -2118,23 +2118,15 @@ function lrRequest_(ss, code, st, body, now) {
   lrSave_(code, cfg);
   return {ok: true, request: lrPublicRequest_(cfg.request)};
 }
-function lrNotifyTeacher_({code, row, request}) {
+function lrNotifyTeacher_({code, row, time}) {
   try {
     const name = [row[1], row[14]].map(value => String(value || '').trim()).filter(Boolean).join(' ');
-    const labels = {
-      once: 'Запрос на перенос урока',
-      weekly: 'Запрос на перенос еженедельного занятия',
-      extra: 'Запрос на дополнительное занятие'
-    };
-    const tz = 'Europe/Samara';
-    const when = time => lrWhen_(time, tz) + ' по Самаре';
-    const lines = [labels[request.kind], name || 'Ученик'];
-    if (request.kind !== 'extra') lines.push('Текущее время: ' + when(request.expected));
-    lines.push('Запрашивает: ' + when(request.to));
-    const result = telegramNotifyTeacher_(lines.join('\n'), code);
-    if (!result.ok && result.error !== 'telegram_teacher_not_connected') console.warn('Lesson request Telegram: ' + result.error);
+    const text = ['Запрос на дополнительное занятие', name || 'Ученик',
+      'Запрашивает: ' + lrWhen_(time, 'Europe/Samara') + ' по Самаре'].join('\n');
+    const result = telegramNotifyTeacher_(text, code);
+    if (!result.ok && result.error !== 'telegram_teacher_not_connected') console.warn('Extra lesson Telegram: ' + result.error);
   } catch (e) {
-    console.warn('Lesson request Telegram: notification failed');
+    console.warn('Extra lesson Telegram: notification failed');
   }
 }
 function lrDecideRequest_(ss, code, st, body, now) {

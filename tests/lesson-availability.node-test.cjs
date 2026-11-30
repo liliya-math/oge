@@ -302,7 +302,7 @@ test('extra lesson approval rechecks availability while the request is pending',
   assert.equal(rows[0][4],'пт 10:00');
 });
 
-test('only saved lesson requests notify the connected teacher, and delivery failure keeps the request', () => {
+test('only saved extra lesson requests use the new Telegram notice, and delivery failure keeps the request', () => {
   const start = samara(friday, '11:00');
   const {ctx, sheet, rows} = load(
     [{code:'pupil',days:'пт 10:00',active:true}], {}, {week:workweek,blocks:[]}
@@ -336,4 +336,10 @@ test('only saved lesson requests notify the connected teacher, and delivery fail
   assert.match(notices[0].text,/Запрос на дополнительное занятие\nУченик Тестовый/);
   assert.match(notices[0].text,/11:00 по Самаре/);
   assert.equal(ctx.lrConfig_('pupil').request.status,'pending');
+  assert.equal(ctx.lrDecideRequest_(sheet,'pupil',{row:rows[0],time:''},{id:'request-id',approve:false},samara(friday,'08:00')).ok,true);
+  const original = start-hour;
+  assert.equal(ctx.doPostRun_({postData:{contents:JSON.stringify({
+    t:'pupil',lessonRequest:{kind:'once',from:original,expected:original,to:start}
+  })}}).ok,true);
+  assert.equal(notices.length,1);
 });
