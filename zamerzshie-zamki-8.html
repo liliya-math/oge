@@ -1,0 +1,127 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Замёрзшие замки · lili.math</title>
+<style>
+:root{color-scheme:dark;--gold:#f1c66b;--cream:#fff0d9;--green:#162b22;--orange:#f5a16c}*{box-sizing:border-box}body{margin:0;color:var(--cream);font:1.1rem/1.55 system-ui,sans-serif;background-color:#101e19;background-image:linear-gradient(#f8e4b013 1px,transparent 1px),linear-gradient(90deg,#f8e4b013 1px,transparent 1px);background-size:24px 24px}main{width:min(100% - 28px,760px);margin:36px auto}header,section{background:var(--green);border:1px solid #dcc58a66;border-radius:24px;padding:clamp(18px,4vw,34px);margin:16px 0}header{background:radial-gradient(ellipse at right,#365840,var(--green) 68%)}h1,h2{line-height:1.1;margin:8px 0 16px}h1{font-size:clamp(2rem,7vw,3.8rem)}h2{font-size:clamp(1.65rem,5vw,2.4rem)}small,.gold,strong{color:var(--gold)}p{margin:12px 0}button{font:inherit;font-weight:650;color:var(--cream);background:#283f32;border:1px solid #d3bb8177;border-radius:12px;padding:10px 16px;cursor:pointer;min-height:48px}button:hover,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button:disabled{opacity:.55;cursor:default}button[aria-pressed=true]{background:#405e48;border-color:var(--gold)}.primary{background:var(--gold);color:#17271b}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.frac{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.05;margin:0 .15em;font-weight:700}.frac span{padding:.12em .29em}.frac span:first-child{border-bottom:1px solid currentColor}.model{display:grid;grid-template-columns:repeat(4,minmax(0,52px));gap:5px;margin:16px 0}.square{aspect-ratio:1;border:2px solid #b18b6c;border-radius:7px;background:#4a2d22}.square.on{background:#b96a3c;border-color:#ffbc88}.feedback{min-height:2em;color:var(--gold)}.wrong{color:#ffc3a5}.tree{font-size:2.6rem;margin:.3em 0}progress{width:100%;accent-color:var(--gold)}
+.mascot{float:right;width:clamp(88px,23vw,155px);aspect-ratio:1;object-fit:cover;border-radius:18px;margin:0 0 12px 16px;border:1px solid #dcc58a99}header{display:flow-root}.gift-mascot{width:2.5rem;height:2.5rem;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:.45em}
+[data-new-year-music-slot] .new-year-music-controls {
+  position: static;
+  max-width: 100%;
+  margin-top: 12px;
+}
+[data-new-year-music-slot] .new-year-music-credit {
+  min-width: 0;
+}
+[data-new-year-music-slot] .new-year-music-credit p {
+  position: static;
+  width: auto;
+  max-width: 28rem;
+  margin-top: 6px;
+}
+
+.quest-map{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none;margin:0 0 18px}.quest-map li{border:1px solid #dcc58a66;border-radius:20px;padding:4px 10px;font-size:.875rem}.quest-map [aria-current]{background:var(--gold);color:#16231a}.gift-scene{position:relative;overflow:hidden;isolation:isolate;display:grid;place-items:center;min-height:235px;border-radius:18px;background:radial-gradient(ellipse at 50% 100%,#50705c,#153227 66%);margin:15px 0}.parcel{position:relative;width:146px;height:100px;margin-top:38px;border-radius:0 0 14px 14px;background:linear-gradient(90deg,#a24427 42%,#e2b04a 42% 58%,#a24427 58%);box-shadow:0 12px 22px #081610}.parcel:before{content:"";position:absolute;inset:-15px -8px auto;height:27px;border-radius:7px;background:linear-gradient(90deg,#d8653c 43%,#f4c66b 43% 57%,#d8653c 57%)}.parcel:after{content:"";position:absolute;width:60px;height:24px;left:43px;top:-37px;border:7px double #eec775;border-radius:60% 60% 12px 12px;box-sizing:border-box}.drift{position:absolute;z-index:2;top:calc(50% - 58px);left:calc(50% - 84px);width:168px;height:62px;display:flex;align-items:end;touch-action:none;user-select:none;cursor:grab}.drift i{flex:1;height:48%;border-radius:48% 65% 35% 45%;background:#f7f1e3;animation:heap 2s ease-out both;transform-origin:bottom}.drift i:nth-child(2n){height:64%;animation-delay:.25s}.drift i.swept{visibility:hidden}.quest-flake{position:absolute;top:-1em;color:#fff4e2;pointer-events:none;animation:quest-snow var(--speed) linear infinite;animation-delay:var(--delay)}@keyframes quest-snow{to{transform:translate(12px,250px)}}@keyframes heap{from{transform:scaleY(.25)}to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){.quest-flake{display:none}.drift i{animation:none}}.workbench{display:grid;grid-template-columns:repeat(4,minmax(0,64px));gap:7px;margin:12px 0}.workbench button{padding:0;aspect-ratio:1;min-height:44px;font-size:1.4rem}.workbench .chocolate{background:linear-gradient(135deg,#855038,#4f2c24);border:2px outset #a66c4e}.workbench button[aria-pressed=true]{background:#b97044;outline:2px solid var(--gold);outline-offset:1px}.workbench .candy{aspect-ratio:auto;min-height:55px}
+.ribbon{display:block;width:clamp(58px,20vw,105px);height:12px;margin:.55em auto .15em;border-radius:4px;background:linear-gradient(to right,#e69560 var(--fraction),#182b22 var(--fraction));border:1px solid #d7ae71}#math-answer{font:inherit;color:var(--cream);background:#101e19;border:1px solid var(--gold);border-radius:10px;padding:10px 12px;width:min(100%,16rem);min-height:48px;margin-top:6px}.parcel{width:116px;height:90px;border-radius:18px;background:radial-gradient(circle at 50% 48%,#27392f 0 8px,transparent 9px),linear-gradient(145deg,#e1ae62,#965431);border:3px solid #f2c778}.parcel:before{inset:auto;left:27px;top:-44px;width:56px;height:51px;border:9px solid #d3dadd;border-bottom:0;border-radius:34px 34px 0 0;background:none;box-sizing:border-box}.parcel:after{display:none}</style><script src="/assets/new-year-decoration.js?v=20261127-jingle" defer></script>
+<main><header><img class="mascot" src="/img/brand/kapi-new-year.webp" alt="Капи Дзен в зимнем наряде" width="155" height="155"><small>lili.math · 8 класс</small><h1>Замёрзшие замки</h1><p>Ночью мороз сковал двери мастерской. За последней дверью осталась карта, без которой сани не найдут дорогу. Капи Дзен заметил на замках уравнения. Смахни иней, прочитай подсказку и подбери ключи.</p><p class="gold" id="balance"></p><div data-new-year-music-slot></div></header><section id="game"><h2>Вход в мастерскую</h2><p>Открой страницу в браузере, чтобы начать квест.</p></section></main>
+<script>
+const f=(a,b)=>'<span class="frac" aria-label="'+a+' из '+b+'"><span>'+a+'</span><span>'+b+'</span></span>';
+const bar=(total,filled)=>'<div class="model" role="img" aria-label="Выделено '+filled+' из '+total+' равных частей">'+Array.from({length:total},(_,i)=>'<span class="square '+(i<filled?'on':'')+'"></span>').join('')+'</div>';
+const topicData=[["Вход в мастерскую","Знаменатель и ОДЗ","Знаменатель дроби не может равняться нулю. ОДЗ уравнения составляют значения, при которых определены обе части. У {{1/x−2}} = {{3/x+1}} исключаем 2 и −1. Переменная в знаменателе делает уравнение дробно-рациональным.","Какое значение запрещено в {{2/x+4}} = 1?","−4","Какие значения запрещены в {{1/x−3}} = {{2/x+5}}?","−5; 3","Назови нули всех исходных знаменателей.","Найди запрещённые значения в {{1/x+7}} = {{2/x−4}}.","−7; 4","x + 7 = 0 или x − 4 = 0."],["Ключ подо льдом","Дробь равна нулю","Дробь равна нулю, если её числитель равен нулю, а знаменатель отличен от нуля. У {{x−4/x+2}} = 0 кандидат 4 допустим. У {{x−4/x−4}} = 0 кандидат 4 запрещён.","Реши {{x+5/x−2}} = 0.","−5","Реши {{x−6/x−6}} = 0.","нет","Сначала приравняй числитель к нулю, затем проверь знаменатель.","Реши {{x+4/x+4}} = 0.","нет","Кандидат −4 запрещён, корней нет."],["Печь","Знаменатели и разложение на множители","Разность квадратов x² − 9 = (x − 3)(x + 3). Для знаменателей x − 3 и x² − 9 можно взять общий знаменатель x² − 9. При этом исключаются 3 и −3.","Какие значения запрещены в {{2/x²−16}} = 1?","−4; 4","Чему равен дополнительный множитель для знаменателя x − 5, если общий знаменатель (x − 5)(x + 5)?","x+5","Раздели общий знаменатель на исходный.","Назови нули знаменателя x² − 25.","−5; 5","x² − 25 = (x − 5)(x + 5)."],["Медные ворота","Умножение обеих частей, линейные уравнения","На ОДЗ можно умножить каждый член уравнения на общий знаменатель. Например, {{2/x}} + 1 = {{8/x}} при x ≠ 0 даёт 2 + x = 8. Тогда x = 6 подходит. Целый член 1 тоже умножается на x.","Реши {{3/x}} + 1 = {{10/x}}.","7","Реши {{2/x−1}} = {{3/x+1}}.","5","При x ≠ ±1 получаем 2(x + 1) = 3(x − 1).","Реши {{8/x+2}} = 2.","2","ОДЗ x ≠ −2. Получаем 8 = 2(x + 2), откуда x = 2."],["Ледяная башня","Квадратное уравнение и отбор корней","После умножения на общий знаменатель может получиться квадратное уравнение. У {{x²−9/x−3}} = 0 кандидаты −3 и 3. Значение 3 запрещено, ответ −3.","Реши {{x²−25/x−5}} = 0.","−5","Реши {{x/x−1}} = {{4/x(x−1)}}.","−2; 2","Запрети 0 и 1. После умножения на x(x − 1) получишь x² = 4.","Реши {{x/x+1}} = {{9/x(x+1)}}.","−3; 3","При x ≠ 0 и x ≠ −1 получаем x² = 9. Оба корня подходят."],["Зеркальная дверь","Сокращение, тождество и противоречие","Сокращение сохраняет ограничения исходного уравнения. При x ≠ 2 дробь {{x−2/x−2}} равна 1. Если справа 1, подходят все x, кроме 2. Если справа 2, решений нет.","Реши {{x+3/x+3}} = 1. Введи «все кроме −3».","все кроме −3","Реши {{x−7/x−7}} = 2.","нет","Сокращай только при ненулевом знаменателе. Сравни правую и левую части.","Реши {{x−8/x−8}} = 1. Запиши «все кроме ...».","все кроме 8","После сокращения получаем 1 = 1. Подходят все числа исходной ОДЗ."],["Сани у перевала","Текстовая задача, ОДЗ и смысл ответа","Двое саней проехали по 12 км. Скорость первых x км/ч, вторых x + 2 км/ч, x > 0. Разница времени 1 ч: {{12/x}} − {{12/x+2}} = 1. Получаем x² + 2x − 24 = 0, кандидаты 4 и −6. По смыслу подходит 4.","В том же примере введи скорость вторых саней.","6","Маршрут 24 км. После увеличения скорости на 2 км/ч время уменьшилось на 2 ч. Найди исходную скорость.","4","Составь 24/x − 24/(x + 2) = 2 при x > 0. После умножения получишь x² + 2x − 24 = 0.","На 18 км увеличение скорости на 3 км/ч сэкономило 1 час. Найди исходную скорость.","6","18/x − 18/(x + 3) = 1, x > 0. Получаем x² + 3x − 54 = 0. Из 6 и −9 подходит 6."]];
+const mathText=text=>text.replace(/\{\{([^/]+)\/([^}]+)\}\}/g,(_,a,b)=>f(a,b));
+const typed=(prompt,expected,clue,review)=>[mathText(prompt),[],0,mathText(clue),mathText(review),null,expected];
+const lessons=topicData.map(([place,skill,explain,p1,a1,p2,a2,hint])=>[place,skill,mathText(explain),[
+ typed(p1,a1,explain,'Ответ: '+a1+'. '+explain),
+ typed(p2,a2,hint,'Ответ: '+a2+'. '+hint)
+]]);
+lessons[4][3].push(typed('Перед решением {{x+1/x−2}} = {{0/x²−4}} запиши оба запрещённых значения.', '−2; 2', 'Разложи x² − 4 на множители.', 'ОДЗ: x ≠ −2 и x ≠ 2.'));
+lessons[4][3].push(typed('Реши {{x+1/x−2}} = {{0/x²−4}}. Запиши допустимые корни.', '−1', 'ОДЗ: x ≠ −2 и x ≠ 2. После умножения получишь (x + 1)(x + 2) = 0.', 'Из кандидатов −1 и −2 подходит только −1.'));
+const final=topicData.flatMap((row,i)=>{
+ const items=[typed(row[8],row[9],'',row[10])];
+ const mixed=[
+ ['Реши {{4/x−1}} + {{2/x+1}} = {{12/x²−1}}. Запиши корни.','5/3','При x ≠ ±1 получаем 4(x + 1) + 2(x − 1) = 12. Значит, 6x + 2 = 12 и x = {{5/3}}.'],
+ ['Реши {{x/x}} = {{2/x−1}}.','3','ОДЗ: x ≠ 0, x ≠ 1. Получаем 1 = {{2/x−1}}, откуда x = 3.'],
+ ['Реши {{x²−1/x−1}} = 2.','нет','При x ≠ 1 дробь равна x + 1. Единственный кандидат 1 запрещён.']
+ ];
+ if(i>=4&&i<=6)items.push(typed(mixed[i-4][0],mixed[i-4][1],'',mixed[i-4][2]));
+ return items;
+});
+const assessedSkills=topicData.flatMap((row,i)=>i>=4?[row[1],row[1]]: [row[1]]);
+
+const tasks=lessons.flatMap((lesson,chapter)=>lesson[3].map(q=>({chapter,q}))).concat(final.map(q=>({chapter:lessons.length,q})));
+const key='lilimath-zamerzshie-zamki-8-v1';
+const fresh=()=>({step:0,coins:0,chosen:null,feedback:'',hint:false,results:[],gifts:[]});
+let state=fresh(), saved=true;
+try{const value=localStorage.getItem(key);if(value)state=JSON.parse(value)}catch{saved=false}
+const game=document.querySelector('#game'),balance=document.querySelector('#balance');
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{saved=false}}
+function action(id,fn){document.getElementById(id)?.addEventListener('click',fn)}
+const route=[...lessons.map(l=>l[0]),'Последний замок'];
+const levels=['Начальный уровень','Средний уровень','Средний уровень','Повышенный уровень','Финальная проверка'];
+const stations=['Капи заметил первую табличку под инеем.','За дверью лежит ключ.','Енот Вайб нашёл инструкцию к печи.','Выдра Модуль ждёт у ворот.','Последний замок открывается без подсказок.'];
+const gate=(chapter)=>'<ol class="quest-map" aria-label="Маршрут">'+route.map((name,i)=>({name,i})).filter(({i})=>i===0||i===route.length-1||Math.abs(i-chapter)<=1).map(({name,i})=>'<li '+(i===chapter?'aria-current="step"':'')+'>'+(i<chapter?'✓ ':'')+name+'</li>').join('')+'</ol>';
+function showGift(chapter){
+ game.innerHTML=gate(chapter)+'<small>'+(levels[chapter]&&chapter<4?levels[chapter]:chapter===lessons.length?'Финальная проверка':'Следующий заказ')+'</small><h2 tabindex="-1">'+route[chapter]+'</h2><p>'+(chapter===lessons.length?stations[4]:stations[chapter]&&chapter<4?stations[chapter]:'Под инеем видна обледеневшая табличка.')+'</p><div class="gift-scene" aria-hidden="true">'+Array.from({length:16},(_,i)=>'<span class="quest-flake" style="left:'+((i*23)%99)+'%;--speed:'+(4+i%4)+'s;--delay:-'+(i*.67)+'s">❄</span>').join('')+'<div class="parcel"></div><div class="drift">'+('<i></i>'.repeat(8))+'</div></div><p id="snow-note" role="status">Смахни иней с замка пальцем или мышью.</p><button id="brush">Смахнуть снег</button> <button id="open-gift" class="primary" disabled>Осмотреть замок</button>';
+ const drift=game.querySelector('.drift'), snow=[...drift.children], open=document.getElementById('open-gift');
+ function sweep(i){
+  snow[i]?.classList.add('swept');
+  if(snow.every(piece=>piece.classList.contains('swept'))){open.disabled=false;document.getElementById('snow-note').textContent='Табличка видна. Осмотри замок!';document.getElementById('brush').disabled=true}
+ }
+ function brushAt(event){
+  const rect=drift.getBoundingClientRect();
+  const part=Math.floor((event.clientX-rect.left)/rect.width*snow.length);
+  sweep(Math.max(0,Math.min(part,snow.length-1)));
+ }
+ let brushing=false;
+ drift.addEventListener('pointerdown',e=>{brushing=true;drift.setPointerCapture(e.pointerId);brushAt(e)});
+ drift.addEventListener('pointermove',e=>{if(brushing||e.pointerType==='mouse')brushAt(e)});
+ drift.addEventListener('lostpointercapture',()=>{brushing=false});
+ action('brush',()=>{snow.forEach((_,i)=>sweep(i));open.focus()});
+ action('open-gift',()=>{state.opened=chapter;save();render(true)});
+}
+const models={};
+function render(focus=false){
+ balance.textContent='❄ Снежинки: '+state.coins;
+ if(state.step===tasks.length){
+  const gifts=[
+   ['Шарф для Капи', '/img/brand/kapi-new-year.webp'],
+   ['Фонарик для Енота Вайба', '/img/mascots/rac-hello.jpg'],
+   ['Коробка для Выдры Модуль', '/img/mascots/otr-hello.jpg']
+  ];
+  const count=state.results.filter(Boolean).length;
+  game.innerHTML='<h2 tabindex="-1">Карта маршрута найдена!</h2><p><strong>Финальная проверка: '+count+' из '+final.length+'.</strong></p><p>'+(count===final.length?'Все навыки подтверждены в итоговом задании.':'Вернись к темам, отмеченным в списке, и попробуй пройти проверку снова.')+'</p><ul>'+assessedSkills.map((skill,i)=>'<li>'+skill+' · '+(state.results[i]?'верно':'стоит повторить. '+final[i][4]+'<details><summary>Разобранный пример</summary><p>'+lessons.find(l=>l[1]===skill)[2]+'</p></details>')+'</li>').join('')+'</ul><h3>Обмен снежинок</h3><p>Каждый подарок стоит 2 снежинки.</p><div class="row">'+gifts.map((g,i)=>'<button id="gift'+i+'" '+(state.coins<2||state.gifts.includes(i)?'disabled':'')+'><img class="gift-mascot" src="'+g[1]+'" alt="" width="40" height="40">'+g[0]+(state.gifts.includes(i)?' ✓':'')+'</button>').join('')+'</div><p role="status">'+(state.gifts.length?'Упаковано подарков: '+state.gifts.length+' из 3.':'')+'</p><button id="restart">Начать заново</button>';
+  gifts.forEach((_,i)=>action('gift'+i,()=>{state.coins-=2;state.gifts.push(i);save();render()}));
+  action('restart',()=>{state=fresh();save();render(true)});
+ }else{
+  const {chapter,q}=tasks[state.step],test=chapter===lessons.length,lesson=lessons[chapter],done=state.feedback==='correct'||state.feedback==='recorded';
+  if(state.opened!==chapter&&(state.step===0||tasks[state.step-1].chapter!==chapter)&&!done){showGift(chapter);if(focus)game.querySelector('h2').focus();return}
+  const model=models[state.step], picked=state.picked??[], typed=q[6]!==undefined;
+  const ribbons={};
+  const labels=q[1].map((label,i)=>{const ribbon=ribbons[state.step]?.[i];return ribbon?label+'<span class="ribbon" aria-hidden="true" style="--fraction:'+(ribbon[0]/ribbon[1]*100)+'%"></span>':label});
+  const tray=model?'<p>'+model[2]+'.</p><div class="workbench" role="group" aria-label="Собери долю">'+Array.from({length:model[0]},(_,i)=>'<button id="piece'+i+'" class="'+([8,9,43].includes(state.step)?'candy':'chocolate')+'" aria-label="'+([8,9,43].includes(state.step)?'Группа ':'Долька ')+(i+1)+'" aria-pressed="'+picked.includes(i)+'" '+(done?'disabled':'')+'>'+([8,9,43].includes(state.step)?(state.step===9?'✦ 3':'✦ 4'):(picked.includes(i)?'✓':''))+'</button>').join('')+'</div><p>Выбрано: '+picked.length+' из '+model[0]+'.</p>':'';
+  game.innerHTML=gate(chapter)+'<small>Задание '+(state.step+1)+' из '+tasks.length+'</small><progress aria-label="Прогресс" max="'+tasks.length+'" value="'+state.step+'"></progress><h2 tabindex="-1">'+(test?'Последний заказ Деда Мороза':lesson[0])+'</h2>'+
+  (test?'<p>Реши задачи самостоятельно. Корни и запрещённые значения вводи через точку с запятой. Если корней нет, напиши «нет». Разбор появится после проверки.</p>':'<p>'+lesson[2]+'</p>')+
+  '<p><b>'+q[0]+'</b></p>'+(model?'':q[5]||'')+tray+(typed?'<label for="math-answer">Твой ответ</label><p><small>Несколько чисел вводи через точку с запятой, дробь через /, отсутствие корней обозначь словом «нет».</small></p><div><input id="math-answer" autocomplete="off" '+(done?'disabled':'')+'></div>':'<div class="row" role="group" aria-label="Выбор ответа">'+labels.map((v,i)=>'<button id="option'+i+'" aria-pressed="'+(state.chosen===i)+'" '+(done?'disabled':'')+'>'+v+'</button>').join('')+'</div>')+
+  '<p class="feedback '+(state.feedback==='wrong'?'wrong':'')+'" aria-live="polite">'+({correct:'Верно! +1 снежинка. '+q[4],wrong:'Сверь знаменатели и проверь кандидатов. Попробуй ещё раз.',recorded:'Ответ принят.'}[state.feedback]||'')+'</p>'+
+  (state.hint?'<p><strong>Подсказка.</strong> '+q[3]+'</p>':'')+
+  '<div class="row">'+(done?'<button class="primary" id="next">'+(state.step===tasks.length-1?'Посмотреть результат':'Далее')+'</button>':'<button class="primary" id="check" '+(typed?!String(state.chosen??'').trim()?'disabled':'':state.chosen===null||(model&&!picked.length)?'disabled':'')+'>Проверить</button>'+(!test&&!state.hint?'<button id="hint">Подсказка</button>':''))+'</div>';
+  if(model)for(let i=0;i<model[0];i++)action('piece'+i,()=>{state.picked=picked.includes(i)?picked.filter(p=>p!==i):[...picked,i];state.feedback='';save();render();document.getElementById('piece'+i).focus()});
+  if(typed){
+   const input=document.getElementById('math-answer');
+   input.value=state.chosen??'';
+   input.addEventListener('input',()=>{state.chosen=input.value;save();document.getElementById('check').disabled=!input.value.trim()});
+   input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!done&&input.value.trim())document.getElementById('check').click()});
+  }
+  q[1].forEach((_,i)=>action('option'+i,()=>{state.chosen=i;state.feedback='';save();render();document.getElementById('option'+i).focus()}));
+  action('hint',()=>{state.hint=true;save();render();document.getElementById('option0').focus()});
+  action('check',()=>{const normalize=value=>String(value??'').trim().toLowerCase().replaceAll('−','-').replace(/\s+/g,'').replace(/^(корнейнет|решенийнет|неткорней)$/,'нет').split(';').filter(Boolean).map(part=>{
+    const rational=part.match(/^([+-]?\d+)\/(\d+)$/);
+    const decimal=part.replace(',','.');
+    if(rational&&Number(rational[2])!==0)return String(Number(rational[1])/Number(rational[2]));
+    return /^[+-]?\d+(?:\.\d+)?$/.test(decimal)?String(Number(decimal)):part;
+   }).sort().join(';');
+   const right=typed?normalize(state.chosen)===normalize(q[6]):state.chosen===q[2];
+   if(test)state.results.push(right);if(right&&!test)state.coins++;state.feedback=test?'recorded':right?'correct':'wrong';save();render();document.getElementById(test||right?'next':typed?'math-answer':'option'+state.chosen).focus()});
+  action('next',()=>{state.step++;state.picked=[];state.chosen=null;state.feedback='';state.hint=false;save();render(true)});
+ }
+ if(!saved)game.insertAdjacentHTML('beforeend','<p><small>Прогресс доступен до закрытия страницы.</small></p>');
+ if(focus)game.querySelector('h2').focus({preventScroll:true});
+}
+render();
+</script></html>
