@@ -123,7 +123,7 @@
     <section class="request" aria-label="Действия с выбранным временем">
       <h3></h3>
       <p data-window-type hidden></p>
-      <p>Откроется черновик в Telegram. Время подтвердит Лилия.</p>
+      <p>Перенос и допзанятие запрашиваются через кабинет. Время подтвердит Лилия.</p>
       <div class="request-links">
         <a class="action" data-purpose="weekly" hidden>Запросить постоянное время</a>
         <a class="action" data-purpose="move">Запросить перенос</a>
@@ -150,8 +150,6 @@
       const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1);
       const messages = {
         weekly: 'Здравствуйте! Можно заниматься каждую неделю в это время? Первое занятие: {slot}.',
-        move: 'Здравствуйте! Можно перенести мой урок на {slot}? Текущий урок: ___ (укажите дату и время).',
-        extra: 'Здравствуйте! Можно записаться на дополнительное занятие на {slot}?',
         first: 'Здравствуйте! Хочу записаться на первое занятие. Подойдёт ли {slot}?'
       };
       let selected;
@@ -181,8 +179,14 @@
         type.hidden = !type.textContent;
         panel.querySelector('[data-purpose=weekly]').hidden = !weekly?.has(start);
         for (const link of panel.querySelectorAll('[data-purpose]')) {
-          const message = messages[link.dataset.purpose].replace('{slot}', label + ' по Самаре');
-          link.href = telegram + '?text=' + encodeURIComponent(message);
+          const purpose = link.dataset.purpose;
+          if (purpose === 'move' || purpose === 'extra') {
+            const query = new URLSearchParams({lessonRequest: purpose === 'move' ? 'once' : 'extra', slot: start});
+            link.href = 'kabinet.html?' + query;
+          } else {
+            const message = messages[purpose].replace('{slot}', label + ' по Самаре');
+            link.href = telegram + '?text=' + encodeURIComponent(message);
+          }
         }
         // Insert beside the selected button in the tab order.
         button.after(panel);

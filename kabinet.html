@@ -1009,6 +1009,11 @@ const GOSTU=RAW==='teacher-students';
 const TEACH=!!TM;
 const CODE=TEACH?(TM[1]||''):RAW.replace(/[^a-z0-9]/gi,'');
 const LIVE=!TEACH&&!!CODE&&CODE!=='demo';
+const lessonRequestRoute=new URLSearchParams(location.search);
+const lessonRequestKind=lessonRequestRoute.get('lessonRequest');
+const lessonRequestLink=['once','extra'].includes(lessonRequestKind);
+const lessonRequestSlot=Number(lessonRequestRoute.get('slot'));
+const pupilSessionKey='lili-cabinet-this-tab';
 const KEY='cab-v1-'+(TEACH?'teacher':LIVE?CODE:'demo');
 
 let S={sound:true,tal:'capy',streak:0,hw:{},stk:LIVE?[]:[3,7,14],mode:'kid',sel:0,allDone:'',picked:false};
@@ -1202,15 +1207,22 @@ function lessonTimes(now=Date.now()){
  return [...new Set(regular.filter(t=>!skipped.has(t)).concat(moved))].filter(t=>t+3600000>now).sort((a,b)=>a-b);
 }
 function nextLesson(){const t=lessonTimes()[0];return t?new Date(t):null}
+function pupilLessonActions(hasLesson){
+ if(!LIVE||D.lessonRequest===undefined)return '';
+ return `<div class="boardrow">
+  <a class="btn ghost tsm" href="svobodnye-okna.html">Свободные окна</a>
+  ${hasLesson?'<button class="btn ghost tsm" type="button" id="pupil-lesson-move">Запросить перенос</button>':''}
+  ${D.lessonExtraRequests?'<button class="btn ghost tsm" type="button" id="pupil-lesson-extra">Запросить допзанятие</button>':''}
+ </div>${lessonRequestCard(false)}`;
+}
 function lessonSchedule(teach,t){
  const times=lessonTimes(), tz=teach?'Europe/Samara':stuTz();
  return `<details class="formbox"><summary>Расписание</summary>
  <p class="note">${teach?'Регулярно, по Самаре':'Регулярно'} · ${esc(weekLine(tz))}</p>
  ${(D.lessonStates||[]).filter(item=>item.status==='cancelled'&&item.start+3600000>Date.now()).sort((a,b)=>a.start-b.start).map(item=>`<p class="note">${esc(fmtWhen(new Date(item.start),tz))} · отменено</p>`).join('')}
- <p><a href="svobodnye-okna.html">Свободные окна</a></p>
  <ul>${times.slice(0,8).map(ms=>`<li>${fmtWhen(new Date(ms),tz)}${(D.lessonMoves||[]).some(m=>m.to===ms&&m.extra)?' · дополнительное занятие':(D.lessonMoves||[]).some(m=>m.to===ms)?' · перенос':''}</li>`).join('')}</ul></details>
  ${teach&&D.active&&D.lessonReminders!==undefined&&+t>Date.now()?'<button class="btn ghost tsm" type="button" id="lesson-move">Перенести урок</button>':''}
- ${!teach&&!D.demo&&D.lessonRequest!==undefined?`<button class="btn ghost tsm" type="button" id="pupil-lesson-move">Запросить перенос</button>${lessonRequestCard(false)}`:''}`;
+ ${teach?'':pupilLessonActions(true)}`;
 }
 function fmtWhen(t,tz){const o=validTz(tz)?{timeZone:tz}:{};const day=t.toLocaleDateString('ru-RU',Object.assign({weekday:'long',day:'numeric',month:'long'},o));const hm=t.toLocaleTimeString('ru-RU',Object.assign({hour:'2-digit',minute:'2-digit'},o));return day.charAt(0).toUpperCase()+day.slice(1)+', '+hm}
 function weekLine(tz){/* расписание недели в поясе tz */
@@ -1245,7 +1257,7 @@ function boardOpenButtons(teacher){const u=boardContextURL(teacher?myBoardURL():
  if(!u)return teacher?'<button class="btn ghost" type="button" id="bd-setup">Настроить доску</button>':'';
  return `<div class="boardrow"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${'Открыть доску'}</a>${LiliBoardLinks.parse(u)?`<a class="btn ghost" href="${esc(LiliBoardLinks.videoURL(u))}" target="_blank" rel="noopener noreferrer">Доска + видео</a>`:''}</div>`}
 
-function lessonCard(teach){const t=nextLesson();if(!t)return `<div class="card"><span class="eyebrow">Следующее занятие</span><div class="when">Расписание уточняется</div>${routeActive()?'':topicHTML(D.topic)}${boardOpenButtons(teach)}</div>`;
+function lessonCard(teach){const t=nextLesson();if(!t)return `<div class="card"><span class="eyebrow">Следующее занятие</span><div class="when">Расписание уточняется</div>${routeActive()?'':topicHTML(D.topic)}${boardOpenButtons(teach)}${teach?'':pupilLessonActions(false)}</div>`;
  const c=countdown(t),P=SCH(),tz=stuTz(),dev=devTz(),diff=!teach&&P.tz&&dev&&tzOff(dev,t)!==tzOff(P.tz,t);
  const wkS=teach&&P.tz&&tzOff(P.tz,t)!==SAMARA_OFF;
  return `<div class="card">
@@ -1489,7 +1501,8 @@ function screen(title,text,btn){app.innerHTML=topbar()+`<div class="cab enter"><
  const s=document.getElementById('snd');if(s)s.onclick=()=>{S.sound=!S.sound;save();s.innerHTML=S.sound?I.snd:I.mute};
  const r=document.getElementById('retry');if(r)r.onclick=()=>{screen('Открываю кабинет…','Секунду, забираю данные у преподавателя.','load');load()}}
 function bind(){
- const request=document.getElementById('pupil-lesson-move');if(request)request.onclick=openPupilLessonRequest;
+ const request=document.getElementById('pupil-lesson-move');if(request)request.onclick=()=>openPupilLessonRequest();
+ const extra=document.getElementById('pupil-lesson-extra');if(extra)extra.onclick=()=>openPupilLessonRequest({extra:true});
  bindTelegram();
  document.getElementById('snd').onclick=e=>{S.sound=!S.sound;save();e.currentTarget.innerHTML=S.sound?I.snd:I.mute;sfx.tap()};
  document.getElementById('mKid').onclick=()=>{if(S.mode!=='kid'){S.mode='kid';save();sfx.tap();render();scrollTo({top:0})}};
@@ -1700,6 +1713,7 @@ function load(){
   if(j.error){D=null;try{localStorage.removeItem(CKEY)}catch(e){}
    screen(j.error==='inactive'?'Кабинет на паузе':'Ссылка не найдена',j.error==='inactive'?'Напиши преподавателю, если хочешь продолжить занятия.':'Проверь, что ссылка скопирована целиком, или попроси у преподавателя новую.');return}
   if(j.pet&&TALS.some(t=>t.id===j.pet)){if(S.tal!==j.pet||!S.picked){S.tal=j.pet;S.picked=true;save()}}else if(S.picked&&TALS.some(t=>t.id===S.tal)){fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,pet:S.tal})}).catch(()=>{})}
+  try{sessionStorage.setItem(pupilSessionKey,CODE)}catch(_){}
   const first=!D,same=!first&&JSON.stringify(j)===JSON.stringify(D);D=j;syncedAt=Date.now();cacheSave();
   if(same){const sync=document.getElementById('sync');if(sync)sync.textContent='Обновлено '+new Date(syncedAt).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});return;}
   if(first||!document.querySelector('.cab .tile'))render();else{const y=scrollY;render();scrollTo({top:y})}
@@ -1712,10 +1726,43 @@ function start(){
   if(D){const y=scrollY;TEACH?tRender():render();scrollTo({top:y})}
  });
  if(TEACH){tRoute();return}
+ if(lessonRequestLink&&!LIVE){openPupilRequestEntry();return}
  if(!LIVE&&!CODE){screen('Нужна личная ссылка','Открой кабинет по ссылке, которую прислала Лилия. Если ссылки нет или она не открывается, напиши ей в Telegram: <a href="https://t.me/ohh_my_lily" target="_blank" rel="noopener" style="color:var(--apricot)">@ohh_my_lily</a>.<br><br><a href="#demo" style="color:var(--muted)">Посмотреть пример кабинета</a>');return}
  if(!LIVE){D=demoData();HWdemoInit();render();return}
  const c=cacheLoad();if(c){D=c.d;syncedAt=c.at;render()}else screen('Открываю кабинет…','Секунду, забираю данные у преподавателя.','load');
- load();
+ load().then(()=>{
+  if(!lessonRequestLink||!D)return;
+  const url=new URL(location.href);
+  url.searchParams.delete('lessonRequest');url.searchParams.delete('slot');
+  history.replaceState(null,'',url);
+  if(D.lessonRequest===undefined||(lessonRequestKind==='extra'&&!D.lessonExtraRequests)){
+   toast('Запросы на это занятие пока недоступны.');return;
+  }
+  openPupilLessonRequest({extra:lessonRequestKind==='extra',preferred:lessonRequestSlot});
+ });
+}
+function openPupilRequestEntry(){
+ const route=new URL(location.href);
+ let previous='';
+ try{previous=sessionStorage.getItem(pupilSessionKey)||''}catch(_){}
+ const valid=code=>/^[a-z0-9]+$/i.test(code)&&!/^(demo|lilia)$/i.test(code);
+ const go=code=>{route.hash=code;location.replace(route.href)};
+ const saved=previous&&valid(previous)&&!CODE;
+ if(saved){go(previous);return}
+ screen('Открой личный кабинет',`Чтобы отправить запрос, вставь личную ссылку, которую прислала Лилия.</p>
+  <form class="formbox" id="pupil-request-entry">
+   <label class="fld"><span>Ссылка на кабинет</span><input name="link" type="url" required placeholder="https://lilimath.ru/kabinet.html#…"></label>
+   <p role="alert" class="ferr"></p><button class="btn" type="submit">Продолжить</button>
+  </form><p class="klead"><a href="svobodnye-okna.html">Вернуться к свободным окнам</a>`);
+ const form=document.getElementById('pupil-request-entry');
+ form.onsubmit=event=>{
+  event.preventDefault();
+  try{
+   const url=new URL(form.elements.link.value.trim()), code=url.hash.slice(1);
+   if(url.origin!==location.origin||url.pathname!==location.pathname||!valid(code))throw new Error();
+   go(code);
+  }catch(_){form.querySelector('[role=alert]').textContent='Вставь полную ссылку на кабинет ученика.'}
+ };
 }
 function HWdemoInit(){D.hw.forEach(h=>{if(h.done&&!(h.id in S.hw))S.hw[h.id]=true})}
 addEventListener('hashchange',()=>location.reload());
@@ -2061,7 +2108,7 @@ function weekCard(L){
  paint(null);adm('routeEdits',{}).then(j=>paint(j&&j.mats||{})).catch(()=>{});
 }
 /* ===== Версия сервера, устаревший календарь, результаты старых страниц ===== */
-const REQ_SERVER='8.7';
+const REQ_SERVER='8.8';
 function srvVersion(){const el=document.getElementById('srv-ver');if(!el)return;
  adm('ping').then(j=>{const v=j&&j.ver;el.innerHTML=v===REQ_SERVER?'<span class="note">Сервер кабинета '+REQ_SERVER+': актуален.</span>':'<span style="color:var(--amber);font-size:14px">Сервер кабинета: '+(v?esc(v):'старый, без номера')+', на сайте нужен '+REQ_SERVER+'. Скопируй код со страницы kabinet-code.html и вставь в Apps Script.</span>'}).catch(()=>{})}
 /* ===== Чего не хватает впереди: ближайшие квадратики всех учеников без теории/работ, по главам ===== */
@@ -2126,7 +2173,7 @@ function tListRender(){const L=LIST||[];const act=L.filter(s=>s.active);
  <div id="week-card"></div>
  <div id="cal-stale"></div>
  <div id="diag-card"></div>
- ${L.some(s=>s.lessonRequestPending)?`<section class="card"><h2>Запросы на перенос</h2><div class="stus">${L.filter(s=>s.lessonRequestPending).map(s=>`<a class="stu" href="#lilia-${esc(s.code)}">${esc([s.name,s.fname].filter(Boolean).join(' '))}</a>`).join('')}</div></section>`:''}
+ ${L.some(s=>s.lessonRequestPending)?`<section class="card"><h2>Запросы на занятия</h2><div class="stus">${L.filter(s=>s.lessonRequestPending).map(s=>`<a class="stu" href="#lilia-${esc(s.code)}">${esc([s.name,s.fname].filter(Boolean).join(' '))}</a>`).join('')}</div></section>`:''}
  <div id="tfeed"></div>
  <h2 id="teacher-students">Ученики</h2>
  ${L.length?`<div class="stus">${[...act,...L.filter(s=>!s.active)].map(s=>{const PG=PROGS[s.prog]||PROGS.oge9;return `<a class="stu ${s.active?'':'off'}" href="#lilia-${esc(s.code)}">
@@ -2412,52 +2459,58 @@ function lessonRequestCard(teach){
  const status={pending:'Ждёт решения',approved:'Подтверждён',rejected:'Отклонён'}[r.status];
  const tz=teach?'Europe/Samara':stuTz();
  const when=r.kind==='weekly'?weeklyRequestTime(r.to,tz):fmtWhen(new Date(r.to),tz);
- const from=r.kind==='weekly'?weeklyRequestTime(r.from,tz):fmtWhen(new Date(r.expected),tz);
- return `<section class="${teach?'card':'formbox'}"><div class="sh"><h3>Запрос на перенос</h3><span class="sub">${status}</span></div>
- <p class="note">${r.kind==='weekly'?'Каждую неделю':'Разово'} · ${esc(from)} → ${esc(when)}${teach?' по Самаре':''}</p>
+ const extra=r.kind==='extra';
+ const from=extra?'':r.kind==='weekly'?weeklyRequestTime(r.from,tz):fmtWhen(new Date(r.expected),tz);
+ return `<section class="${teach?'card':'formbox'}"><div class="sh"><h3>${extra?'Запрос на допзанятие':'Запрос на перенос'}</h3><span class="sub">${status}</span></div>
+ <p class="note">${extra?esc(when):`${r.kind==='weekly'?'Каждую неделю':'Разово'} · ${esc(from)} → ${esc(when)}`}${teach?' по Самаре':''}</p>
  ${teach?'<div class="boardrow"><button class="btn" type="button" data-lesson-decision="approve">Подтвердить</button><button class="btn ghost" type="button" data-lesson-decision="reject">Отклонить</button></div>':''}</section>`;
 }
 function weeklyRequestTime(time,tz){
  return new Intl.DateTimeFormat('ru-RU',{timeZone:tz,weekday:'long',hour:'2-digit',minute:'2-digit'}).format(time);
 }
-function openPupilLessonRequest(){
- const dlg=settingsDialog('Запросить перенос',`<p class="note">Выбери свободное время. Расписание изменится после подтверждения преподавателем.</p>
- <label class="fld"><span>Как перенести</span><select name="kind"><option value="once">Один урок</option><option value="weekly">Каждую неделю</option></select></label>
+function openPupilLessonRequest({extra=false,preferred=0}={}){
+ const dlg=settingsDialog(extra?'Запросить допзанятие':'Запросить перенос',`<p class="note">Занятие появится в расписании после подтверждения преподавателем.</p>
+ ${extra?'':`<label class="fld"><span>Как перенести</span><select name="kind"><option value="once">Один урок</option><option value="weekly">Каждую неделю</option></select></label>`}
  <p class="note" data-request-status role="status"></p>
  <label class="fld"><span>Свободное время по твоему часовому поясу</span><select name="when" required disabled></select></label>`);
  const form=dlg.querySelector('form'), save=form.querySelector('[type=submit]'), select=form.elements.when;
- const kind=form.elements.kind,status=dlg.querySelector('[data-request-status]');
+ const kind=form.elements.kind, status=dlg.querySelector('[data-request-status]');
+ const requestKind=()=>extra?'extra':kind.value;
  save.textContent='Отправить запрос';
  let current=null, sequence=0;
  const load=async()=>{
-  const seq=++sequence, weekly=kind.value==='weekly', tz=stuTz();
+  const seq=++sequence, weekly=requestKind()==='weekly', tz=stuTz();
   current=null;save.disabled=select.disabled=true;select.replaceChildren();
   status.textContent='Проверяю свободное время…';
   try{
-   const j=await tableRequest(API+'?schedule=options&t='+encodeURIComponent(CODE)+'&kind='+kind.value,{cache:'no-store'},true);
-   if(seq!==sequence)return;
-   if(j.error||!Array.isArray(j.options))throw new Error('net');
+   const j=await tableRequest(API+'?schedule=options&t='+encodeURIComponent(CODE)+'&kind='+requestKind(),{cache:'no-store'},true);
+   if(seq!==sequence||!dlg.open)return;
+   if(j.error||!Array.isArray(j.options)||(extra&&(j.from!==null||j.expected!==null)))throw new Error('net');
    D.lessonRequest=j.request;current=j;
    const pending=j.request?.status==='pending';
-   status.textContent=pending?'Запрос уже отправлен. Дождись решения преподавателя.':j.options.length?
-    'Переносим: '+(weekly?weeklyRequestTime(j.from,tz)+' · проверены ближайшие пять недель':fmtWhen(new Date(j.expected),tz)):
-    'Подходящих окон пока нет. Можно написать преподавателю.';
+   const message=pending?'Запрос уже отправлен. Дождись решения преподавателя.':!j.options.length?
+    'Подходящих окон пока нет. Можно написать преподавателю.':extra?'':
+    'Переносим: '+(weekly?weeklyRequestTime(j.from,tz)+' · проверены ближайшие пять недель':fmtWhen(new Date(j.expected),tz));
+   const missing=preferred&&!weekly&&j.options.length&&!j.options.includes(preferred)&&!pending;
+   status.textContent=[message,missing?'Выбранное окно больше недоступно. Выбери другое время.':''].filter(Boolean).join(' ');
    select.append(new Option('Выбери время',''));
    j.options.forEach(t=>select.append(new Option(weekly?weeklyRequestTime(t,tz):fmtWhen(new Date(t),tz),t)));
+   if(!weekly&&j.options.includes(preferred))select.value=String(preferred);
    save.disabled=select.disabled=pending||!j.options.length;
-  }catch(e){if(seq===sequence)status.textContent='Не удалось загрузить окна. Закрой окно и попробуй ещё раз.'}
+  }catch(e){if(seq===sequence&&dlg.open)status.textContent='Не удалось загрузить окна. Закрой окно и попробуй ещё раз.'}
  };
- kind.onchange=load;
+ if(kind)kind.onchange=load;
  bindSettingsSave(dlg,async()=>{
-  if(!current)throw new Error('net');
-  kind.disabled=true;
+  if(!current||!current.options.includes(Number(select.value)))throw new Error('lesson_request_stale');
+  if(kind)kind.disabled=true;
+  select.disabled=true;
   try{
    const j=await tableRequest(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({
-    t:CODE,lessonRequest:{kind:kind.value,from:current.from,expected:current.expected,to:Number(select.value)}
+    t:CODE,lessonRequest:{kind:requestKind(),from:current.from,expected:current.expected,to:Number(select.value)}
    })});
    if(j.error)throw new Error(j.error);
    D.lessonRequest=j.request;render();toast('Запрос отправлен');
-  }finally{kind.disabled=false}
+  }finally{if(kind)kind.disabled=false;select.disabled=false}
  });
  load();
 }
@@ -2833,7 +2886,7 @@ function tBind(){
   try{
    const approve=button.dataset.lessonDecision==='approve';
    const j=await adm('lessonRequestDecision',{id:D.lessonRequest.id,approve});
-   tCacheSet('cab-t-list',null);apply(j);toast(j.d.lessonRequest?.status==='approved'?'Перенос подтверждён':'Запрос отклонён');
+   tCacheSet('cab-t-list',null);apply(j);toast(j.d.lessonRequest?.status==='approved'?(j.d.lessonRequest.kind==='extra'?'Допзанятие подтверждено':'Перенос подтверждён'):'Запрос отклонён');
   }catch(err){decisions.forEach(b=>b.disabled=false);toast(errText(err))}
  });
  bindWorkflowButtons();

@@ -256,3 +256,48 @@ test('public windows distinguish stable weekly times from one-off openings and l
   assert.ok(result.weekly.includes(weekly));
   for (const time of [blockedNextWeek,oneOff,extraDate]) assert.ok(!result.weekly.includes(time));
 });
+
+test('pupil can request an extra lesson independently of their next lesson and approval creates a one-off', () => {
+  const now = samara(friday, '08:00');
+  const start = samara(friday, '11:00');
+  const {ctx, sheet, rows} = load(
+    [{code:'pupil',days:'',active:true}], {}, {week:workweek,blocks:[]}
+  );
+  const student = {row:rows[0],time:''};
+  const options = ctx.lrPupilOptions_(sheet,'pupil',student,'extra',now);
+  assert.equal(options.from,null);
+  assert.equal(options.expected,null);
+  assert.ok(options.options.includes(start));
+  const result = ctx.lrRequest_(sheet,'pupil',student,{kind:'extra',from:null,expected:null,to:start},now);
+  assert.equal(result.request.status,'pending');
+  assert.equal(result.request.kind,'extra');
+  assert.equal(ctx.lrConfig_('pupil').moves.length,0);
+  assert.equal(ctx.lrRequest_(sheet,'pupil',student,{kind:'extra',from:null,expected:null,to:start},now).error,'lesson_request_pending');
+  assert.equal(ctx.lrDecideRequest_(sheet,'pupil',student,{id:result.request.id,approve:true},now).ok,true);
+  assert.equal(ctx.lrDecideRequest_(sheet,'pupil',student,{id:result.request.id,approve:true},now).ok,true);
+  const cfg = ctx.lrConfig_('pupil');
+  assert.equal(cfg.request.status,'approved');
+  assert.equal(cfg.moves.length,1);
+  assert.equal(cfg.moves[0].to,start);
+  assert.equal(cfg.moves[0].extra,true);
+  assert.equal(rows[0][4],'');
+  assert.ok(ctx.lrBusy_(sheet,now,start+hour).includes(start));
+});
+
+test('extra lesson approval rechecks availability while the request is pending', () => {
+  const now = samara(friday, '08:00');
+  const start = samara(friday, '11:00');
+  const {ctx, sheet, rows} = load(
+    [{code:'pupil',days:'пт 10:00',active:true}], {}, {week:workweek,blocks:[]}
+  );
+  const student = {row:rows[0],time:''};
+  const result = ctx.lrRequest_(sheet,'pupil',student,{kind:'extra',from:null,expected:null,to:start},now);
+  assert.ok(result.ok);
+  assert.ok(ctx.lrSetBlock_(sheet,{block:[friday,660,720]},now).ok);
+  assert.equal(ctx.lrDecideRequest_(sheet,'pupil',student,{id:result.request.id,approve:true},now).error,'lesson_request_stale');
+  assert.equal(ctx.lrConfig_('pupil').moves.length,0);
+  assert.equal(ctx.lrConfig_('pupil').request.status,'pending');
+  assert.ok(ctx.lrDecideRequest_(sheet,'pupil',student,{id:result.request.id,approve:false},now).ok);
+  assert.equal(ctx.lrConfig_('pupil').request.status,'rejected');
+  assert.equal(rows[0][4],'пт 10:00');
+});
