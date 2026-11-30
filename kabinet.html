@@ -4,6 +4,7 @@
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preload" href="/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/inter.css">
 <link rel="stylesheet" href="assets/lili-teaching.css?v=20261031-stage3">
+<link rel="stylesheet" href="assets/lili-week.css">
 <style>
 /* Layout: one centered column; sticky progress bar; glass task card over a slow warm ambient glow */
 :root{
@@ -800,6 +801,7 @@ a.gc{text-decoration:none}
 <script src="assets/lili-personal-board.js?v=20261031-personal"></script>
 <script src="assets/lili-board-window.js?v=20261031-stage3"></script>
 <script src="assets/lili-teaching.js?v=20261125-tile-homework"></script>
+<script src="assets/lili-week.js"></script>
 <script src="assets/lili-lesson-flow.js?v=20261031-stage3"></script>
 <script>
 (() => {
@@ -1808,8 +1810,64 @@ function tList(){
   tCacheSet('cab-t-list',j.students);
   if(same)return;
   const typing=shown&&document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-  LIST=j.students;if(!typing)tListRender()
+  LIST=j.students;if(!typing && !document.querySelector('.workflow-dialog[open]')){
+   if(shown && document.getElementById('teacher-week')?.contains(document.activeElement)) renderTeacherWeek();
+   else tListRender();
+  }
  }).catch(err=>{if(String(err.message)!=='bad_password'&&!shown)tFail(err,tList)});
+}
+const teacherWeekState={week:0,day:LiliWeek.dayIndex(Date.now())};
+let teacherWeekAvailability;
+function renderTeacherWeek(){
+ const box=document.getElementById('teacher-week');
+ if(!box)return;
+ LiliWeek.render(box,{students:LIST||[],parse:parseSched,zoneLabel:tzLabel,state:teacherWeekState,
+  availability:teacherWeekAvailability,add:openWeekAdd,move:openWeekMove});
+}
+function updateWeekStudent(student){
+ tCacheSet('cab-t-get:'+student.code,student);
+ LIST=(LIST||[]).map(s=>s.code===student.code?{...s,days:student.days,time:student.time,lessonMoves:student.lessonMoves||[]}:s);
+ tCacheSet('cab-t-list',LIST);
+ renderTeacherWeek();
+ const today=document.getElementById('teaching-today');
+ if(today){
+  today.outerHTML=LiliTeaching.todayHTML(LIST,parseSched);
+  bindTeacherToday(LIST);
+ }
+}
+function bindTeacherToday(students){
+ LiliTeaching.bindToday(document,students,{getStudent:code=>adm('get',{t:code}).then(j=>j.d),parse:parseSched,notify:toast,reviewQueue:()=>LiliLessonFlow.bindQueue(document,students,{getStudent:code=>adm('get',{t:code}).then(j=>j.d),saveReview:(code,payload)=>adm('hwReview',{t:code,...payload}).then(j=>j.d)})});
+}
+function openWeekAdd(time){
+ const when=fmtWhen(new Date(time),'Europe/Samara');
+ const active=(LIST||[]).filter(s=>s.active);
+ const label=s=>[s.name,s.fname].filter(Boolean).join(' ');
+ if(!active.length){document.getElementById('nsf').scrollIntoView({block:'center'});document.getElementById('ns-n').focus({preventScroll:true});return}
+ const dlg=settingsDialog('Добавить занятие',`<p>${esc(when)} · Самара</p>
+  <label class="fld"><span>Ученик</span><select name="student" required><option value="">Выбери ученика</option>${active.map(s=>`<option value="${esc(s.code)}">${esc(label(s))}</option>`).join('')}</select></label>
+  <p class="note">Занятие длится 60 минут и повторяется каждую неделю.</p>`);
+ bindSettingsSave(dlg,async form=>{
+  const code=form.elements.student.value;
+  const {students}=await adm('list');
+  const current=students.find(s=>s.code===code&&s.active);
+  if(!current)throw new Error('not_found');
+  if(time<=Date.now()||!LiliWeek.openAt(time,teacherWeekAvailability))throw new Error('lesson_unavailable');
+  const regular=LiliWeek.regularConflict(students,parseSched,time);
+  const moved=LiliWeek.events(students,parseSched,time,time+3600000).find(item=>LiliWeek.overlaps(item.start,time));
+  if(regular||moved)throw new Error('Это время пересекается с занятием: '+label(regular||moved.student)+'.');
+  const parsed=parseSched(current.days,current.time);
+  const local=new Date(time+SAMARA_OFF*60000);
+  const slot={wd:local.getUTCDay(),h:local.getUTCHours(),m:local.getUTCMinutes()};
+  const days=serSched([...parsed.slots,slot],parsed.tz,parsed.city);
+  const {d}=await adm('student',{t:code,fields:{days}});
+  LIST=students;
+  updateWeekStudent(d);
+  toast('Занятие добавлено в расписание');
+ });
+}
+function openWeekMove({student,from,start}){
+ if(!student.active||start<=Date.now())return;
+ openLessonMove({code:student.code,from,expected:start,onSaved:result=>updateWeekStudent(result.d)});
 }
 /* ===== Сводка недели: квадратики ближайших 14 дней по всем ученикам, с пометкой чего не хватает ===== */
 function weekCard(L){
@@ -1878,7 +1936,8 @@ function diagCard(){
  }).catch(err=>{if(String(err&&err.message)!=='unknown_op'&&box)box.innerHTML=''});
 }
 function tListRender(){const L=LIST||[];const act=L.filter(s=>s.active);
- app.innerHTML=tTop()+`<div class="cab enter">
+ app.innerHTML=tTop()+`<div class="cab enter teacher-week-page">
+ <section class="teacher-week" id="teacher-week" aria-labelledby="teacher-week-title"></section>
  <section style="display:grid;gap:8px;padding-block:6px 4px"><span class="eyebrow">Режим учителя</span>
  <h1 class="big1">Рабочий день · <em>${act.length}</em></h1>
  <p class="klead" style="margin:0">Нажми на ученика, чтобы открыть и редактировать его кабинет.</p><p id="srv-ver" style="margin:0"></p><p><a class="btn" href="quiz-builder.html">Конструктор тестов</a></p></section>
@@ -1904,9 +1963,16 @@ function tListRender(){const L=LIST||[];const act=L.filter(s=>s.active);
   <label class="fld"><span>Программа — зависит от класса</span><select id="ns-p">${progOptions(5,'school5')}</select></label></div>
   <div class="ferr" id="ns-e"></div><button class="btn" id="ns-b">Добавить и открыть</button></form>
  ${foot()}</div>`;
- bindTopT();tFeed(L);weekCard(L);gapCard(L);calStaleCard(L);diagCard();srvVersion();if(GOSTU)setTimeout(()=>{const e=document.getElementById('teacher-students');if(e)e.scrollIntoView({block:'start'})},60);
+ bindTopT();renderTeacherWeek();
+ const week=document.getElementById('teacher-week');
+ adm('lessonDefaultsGet',{}, {background:true}).then(j=>{
+  if(!week.isConnected||!j.availability?.week)return;
+  teacherWeekAvailability=j.availability;
+  renderTeacherWeek();
+ }).catch(()=>{});
+ tFeed(L);weekCard(L);gapCard(L);calStaleCard(L);diagCard();srvVersion();if(GOSTU)setTimeout(()=>{const e=document.getElementById('teacher-students');if(e)e.scrollIntoView({block:'start'})},60);
  LiliPersonalBoard.chooser(document,L,LiliBoardLinks,LiliTeaching.boardURL,toast);
- LiliTeaching.bindToday(document, L, {getStudent:code=>adm('get',{t:code}).then(j=>j.d),parse:parseSched,notify:toast,reviewQueue:()=>LiliLessonFlow.bindQueue(document,L,{getStudent:code=>adm('get',{t:code}).then(j=>j.d),saveReview:(code,payload)=>adm('hwReview',{t:code,...payload}).then(j=>j.d)})});
+ bindTeacherToday(L);
  document.querySelectorAll('.bbrd').forEach(el=>el.onclick=e=>{e.preventDefault();e.stopPropagation();const code=el.dataset.b||'',u=LiliBoardLinks.savedTeacherURL(localStorage,code);if(u)openBoardTab(LiliTeaching.boardURL(u,{code,name:(L.find(x=>x.code===code)||{}).name,teacher:true}));else{location.hash='lilia-'+code;toast('Открой настройки ученика и добавь свою ссылку учителя.')}});
  document.getElementById('nsf').onsubmit=e=>{e.preventDefault();const b=document.getElementById('ns-b');b.disabled=true;
   adm('addStudent',{name:document.getElementById('ns-n').value,dat:document.getElementById('ns-d').value,prog:document.getElementById('ns-p').value,cls:+document.getElementById('ns-c').value})
@@ -2215,9 +2281,11 @@ function openPupilLessonRequest(){
  });
  load();
 }
-function openLessonMove(){
- const expected=+nextLesson(),existing=(D.lessonMoves||[]).find(m=>m.to===expected),from=existing?existing.from:expected;
- const dlg=settingsDialog('Перенести ближайший урок',`<p class="note">Сейчас · ${fmtWhen(new Date(expected),'Europe/Samara')} по Самаре</p>
+function openLessonMove(options){
+ const expected=options?.expected??+nextLesson();
+ const existing=options ? options.from!==expected : (D.lessonMoves||[]).find(m=>m.to===expected);
+ const from=options?.from??(existing?existing.from:expected), target=options?{t:options.code}:{};
+ const dlg=settingsDialog(options?'Перенести занятие':'Перенести ближайший урок',`<p class="note">Сейчас · ${fmtWhen(new Date(expected),'Europe/Samara')} по Самаре</p>
  <p class="note">Свободные окна на 35 дней. Уроки начинаются в ровный час. После трёх уроков подряд нужен перерыв от часа. Не больше семи часов занятий в день.</p>
  <label class="fld"><span>Новая дата и время по Самаре</span><select name="when" required disabled></select></label>
  <p class="note" data-windows-status role="status"></p>
@@ -2233,7 +2301,7 @@ function openLessonMove(){
   hours.hidden=true;
   status.textContent='Проверяю расписание…';
   try{
-   const result=await adm('lessonWindows',{from,expected});
+   const result=await adm('lessonWindows',{...target,from,expected});
    if(result.lessonAvailability!==5)throw new Error('bad_op');
    const groups=new Map(), placeholder=new Option('Выбери свободное окно','');
    select.replaceChildren(placeholder);
@@ -2254,7 +2322,13 @@ function openLessonMove(){
    status.textContent=err.message==='bad_op'?'Обнови скрипт таблицы, чтобы применить новые правила переноса.':errText(err);
   }finally{refresh.disabled=false}
  };
- const move=async to=>{const j=await adm('lessonMove',{from,to:to===from?null:to,expected});tCacheSet('cab-t-list',null);apply(j);toast(to===null||to===from?'Урок возвращён в расписание':'Урок перенесён')};
+ const move=async to=>{
+  const restore=to===null||to===from;
+  const j=await adm('lessonMove',{...target,from,to:restore?null:to,expected});
+  if(options)options.onSaved(j);
+  else{tCacheSet('cab-t-list',null);apply(j)}
+  toast(restore?'Урок возвращён в расписание':'Урок перенесён');
+ };
  bindSettingsSave(dlg,form=>move(Number(form.elements.when.value)));
  hours.onclick=async()=>{try{const j=await adm('lessonDefaultsGet');dlg.close();openAvailabilityDialog(j.availability)}catch(err){status.textContent=errText(err)}};
  if(undo)undo.onclick=async()=>{undo.disabled=true;try{await move(null);dlg.close()}catch(err){dlg.querySelector('[role=alert]').textContent=errText(err);undo.disabled=false}};
@@ -2594,7 +2668,7 @@ function tBind(){
   form.scrollIntoView({block:'start'});
   form.focus({preventScroll:true});
  };
- const move=document.getElementById('lesson-move');if(move)move.onclick=openLessonMove;
+ const move=document.getElementById('lesson-move');if(move)move.onclick=()=>openLessonMove();
  const reminders=document.getElementById('lesson-reminders');if(reminders)reminders.onclick=()=>openReminderDialog(false,D.lessonReminders);
  document.getElementById('archive-cabinet').onclick=async e=>{
   const b=e.currentTarget, active=!D.active;
