@@ -114,7 +114,7 @@ const C = {bg: '#14211e', bg2: '#1b2b28', fg: '#f3ece2', muted: '#a9b6ad', cobal
 const STUDENT_COLS = {name: 2, dat: 3, goal: 4, days: 5, time: 6, topic: 7, board: 8, work: 9, lessonsPlan: 10, lessonsDone: 11, active: 12, prog: 14,
                       fname: 15, bdate: 16, parent: 17, phone: 18, cls: 19, show: 20, pet: 21, nick: 22, routes: 23, note: 24, noteTill: 25, memo: 26, parts: 27};
 const STUDENT_NCOL = 27;
-const SERVER_VERSION = '8.8'; /* поднимать вместе с REQ_SERVER в kabinet.html, когда меняется серверная часть */
+const SERVER_VERSION = '8.9'; /* поднимать вместе с REQ_SERVER в kabinet.html, когда меняется серверная часть */
 const ROUTE_PROGS = ['5', '6', '7A', '7G', '8A', '8G', '9A', '9G', 'OGE', 'ERR'];
 function routesOf_(r) { return String(r[22] || '').split(',').map(x => x.trim()).filter(x => ROUTE_PROGS.indexOf(x) >= 0); }
 const SHOW_KEYS = ['work', 'grades', 'exams', 'notebook', 'rewards', 'letter', 'library'];
@@ -413,7 +413,7 @@ function doGet(e) {
   if (p.schedule === 'public') {
     return json_(cachedRead_('pubsched:weekly', () => lrPublicWindows_(SpreadsheetApp.getActive(), Date.now())));
   }
-  if (p.schedule === 'capabilities') return json_({ok: true, lessonAvailability: 5, lessonOpenings: 1, weeklyWindows: 1, lessonExtraRequests: 1});
+  if (p.schedule === 'capabilities') return json_({ok: true, lessonAvailability: 5, lessonOpenings: 1, weeklyWindows: 1, lessonExtraRequests: 1, lessonRequestNotices: 1});
   if (p.schedule === 'options') {
     const st = code && findStudentRow_(code);
     if (!st || st.row[11] === false) return json_({error: 'not_found'});
@@ -444,6 +444,7 @@ function doPostRun_(e) {
   }
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
+  let lessonNotice;
   try {
     if (body.dz && String(body.t).trim() === 'demo') return json_(dzSubmit_('demo', body.dz));
     const st = findStudentRow_(body.t);
@@ -451,6 +452,7 @@ function doPostRun_(e) {
     const code = String(body.t).trim();
     if (body.lessonRequest) {
       const result = lrRequest_(SpreadsheetApp.getActive(), code, st, body.lessonRequest, Date.now());
+      if (result.ok) lessonNotice = {code, row: st.row, request: result.request};
       return json_(result);
     }
     if (body.quiz) return json_(body.quiz.start ? quizStart_(code, body.quiz) : quizSubmit_(code, body.quiz));
@@ -467,7 +469,10 @@ function doPostRun_(e) {
     if (body.nick !== undefined) return json_(saveNick_(code, st, body.nick));
     if (body.letter !== undefined) return json_(saveLetter_(code, body.letter));
     return json_(setHwDone_(code, body.id, body.text, body.done));
-  } finally { lock.releaseLock(); }
+  } finally {
+    lock.releaseLock();
+    if (lessonNotice) lrNotifyTeacher_(lessonNotice);
+  }
 }
 
 // Имя, по которому ученик просит к нему обращаться. Настоящие имя и фамилию видит только учитель.
@@ -2112,6 +2117,25 @@ function lrRequest_(ss, code, st, body, now) {
   cfg.request = {id: Utilities.getUuid(), status: 'pending', kind, from, expected, to: body.to};
   lrSave_(code, cfg);
   return {ok: true, request: lrPublicRequest_(cfg.request)};
+}
+function lrNotifyTeacher_({code, row, request}) {
+  try {
+    const name = [row[1], row[14]].map(value => String(value || '').trim()).filter(Boolean).join(' ');
+    const labels = {
+      once: 'Запрос на перенос урока',
+      weekly: 'Запрос на перенос еженедельного занятия',
+      extra: 'Запрос на дополнительное занятие'
+    };
+    const tz = 'Europe/Samara';
+    const when = time => lrWhen_(time, tz) + ' по Самаре';
+    const lines = [labels[request.kind], name || 'Ученик'];
+    if (request.kind !== 'extra') lines.push('Текущее время: ' + when(request.expected));
+    lines.push('Запрашивает: ' + when(request.to));
+    const result = telegramNotifyTeacher_(lines.join('\n'), code);
+    if (!result.ok && result.error !== 'telegram_teacher_not_connected') console.warn('Lesson request Telegram: ' + result.error);
+  } catch (e) {
+    console.warn('Lesson request Telegram: notification failed');
+  }
 }
 function lrDecideRequest_(ss, code, st, body, now) {
   const cfg = lrConfig_(code), request = cfg.request;

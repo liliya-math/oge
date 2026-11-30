@@ -301,3 +301,39 @@ test('extra lesson approval rechecks availability while the request is pending',
   assert.equal(ctx.lrConfig_('pupil').request.status,'rejected');
   assert.equal(rows[0][4],'пт 10:00');
 });
+
+test('only saved lesson requests notify the connected teacher, and delivery failure keeps the request', () => {
+  const start = samara(friday, '11:00');
+  const {ctx, sheet, rows} = load(
+    [{code:'pupil',days:'пт 10:00',active:true}], {}, {week:workweek,blocks:[]}
+  );
+  rows[0][1] = 'Ученик';
+  rows[0][14] = 'Тестовый';
+  ctx.findStudentRow_ = () => ({row:rows[0],time:''});
+  ctx.SpreadsheetApp = {getActive:()=>sheet};
+  ctx.Utilities.formatDate = (_, zone, part) => {
+    assert.equal(zone,'Europe/Samara');
+    return {u:'5',d:'6',M:'11','HH:mm':'11:00'}[part];
+  };
+  ctx.json_ = value => value;
+  let locked = false;
+  ctx.LockService = {getScriptLock:()=>({waitLock:()=>{locked=true;},releaseLock:()=>{locked=false;}})};
+  const notices = [];
+  ctx.telegramNotifyTeacher_ = (text, code) => {
+    assert.equal(locked,false);
+    notices.push({text,code});
+    throw new Error('test delivery failure');
+  };
+  const submit = to => ctx.doPostRun_({postData:{contents:JSON.stringify({
+    t:'pupil',lessonRequest:{kind:'extra',from:null,expected:null,to}
+  })}});
+  assert.equal(submit(start-hour).error,'lesson_request_stale');
+  assert.equal(notices.length,0);
+  assert.equal(submit(start).ok,true);
+  assert.equal(submit(start).error,'lesson_request_pending');
+  assert.equal(notices.length,1);
+  assert.equal(notices[0].code,'pupil');
+  assert.match(notices[0].text,/Запрос на дополнительное занятие\nУченик Тестовый/);
+  assert.match(notices[0].text,/11:00 по Самаре/);
+  assert.equal(ctx.lrConfig_('pupil').request.status,'pending');
+});
