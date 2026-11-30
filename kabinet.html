@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preload" href="/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/inter.css">
 <link rel="stylesheet" href="assets/lili-teaching.css?v=20261031-stage3">
-<link rel="stylesheet" href="assets/lili-week.css?v=4">
+<link rel="stylesheet" href="assets/lili-week.css?v=5">
 <style>
 /* Layout: one centered column; sticky progress bar; glass task card over a slow warm ambient glow */
 :root{
@@ -801,7 +801,7 @@ a.gc{text-decoration:none}
 <script src="assets/lili-personal-board.js?v=20261031-personal"></script>
 <script src="assets/lili-board-window.js?v=20261031-stage3"></script>
 <script src="assets/lili-teaching.js?v=20261130-calendar-extra"></script>
-<script src="assets/lili-week.js?v=6"></script>
+<script src="assets/lili-week.js?v=7"></script>
 <script src="assets/lili-lesson-flow.js?v=20261031-stage3"></script>
 <script>
 (() => {
@@ -1725,7 +1725,7 @@ setInterval(()=>{const e=document.getElementById('cd');if(!e||!D)return;const t=
 /* ===== Режим учителя: kabinet.html#lilia ===== */
 let PASS='';try{PASS=localStorage.getItem('cab-admin')||''}catch(e){}
 let busy=0,busyWrites=0,LIST=null;
-const ERR={lesson_extra_limit:'У ученика уже 25 запланированных дополнительных занятий и переносов.',lesson_request_pending:'Один запрос уже ждёт решения преподавателя.',lesson_request_stale:'Это окно или исходный урок изменились. Проверь расписание и выбери другое время.',lesson_day_limit:'С этим переносом в выбранный день будет больше семи часов занятий. Выбери другую дату.',lesson_break:'После трёх уроков подряд нужен перерыв не меньше часа. Выбери другое окно.',lesson_conflict:'Это окно уже занято. Обнови список и выбери другое время.',lesson_unavailable:'Это время вне рабочих часов или закрыто. Обнови список и выбери другое окно.',board_library_corrupt:'Не удалось прочитать библиотеку аккаунта. Локальные материалы сохранены.',board_library_too_large:'Библиотека превышает 40 МБ или 100 материалов. Выгрузи резервную копию.',board_library_bad_template:'Сервер отклонил повреждённый шаблон.',board_library_bad_link:'Не удалось проверить ссылку личной доски.',board_library_bad_request:'Запрос синхронизации некорректен. Открой синхронизацию ещё раз.',locked:'Слишком много неверных паролей. Подожди 15 минут.',too_many:'Слишком много сообщений за час. Попробуй позже.',telegram_not_configured:'Сначала подключи Telegram-бота через меню Google-таблицы.',telegram_not_connected:'Ученик ещё не подключил Telegram-бота.',telegram_paused:'Уведомления на паузе.',telegram_blocked:'Ученик отключил бота. Нужно подключить его заново.',telegram_api_error:'Telegram временно недоступен. Попробуй уведомить позже.',telegram_network_error:'Не удалось связаться с Telegram. Попробуй уведомить позже.',no_password:'Сначала задай пароль в таблице: меню «Кабинет → Пароль для режима учителя».',
+const ERR={lesson_opening_limit:'Уже открыто 100 разовых окон.',lesson_extra_limit:'У ученика уже 25 запланированных дополнительных занятий и переносов.',lesson_request_pending:'Один запрос уже ждёт решения преподавателя.',lesson_request_stale:'Это окно или исходный урок изменились. Проверь расписание и выбери другое время.',lesson_day_limit:'С этим переносом в выбранный день будет больше семи часов занятий. Выбери другую дату.',lesson_break:'После трёх уроков подряд нужен перерыв не меньше часа. Выбери другое окно.',lesson_conflict:'Это окно уже занято. Обнови список и выбери другое время.',lesson_unavailable:'Это время вне рабочих часов или закрыто. Обнови список и выбери другое окно.',board_library_corrupt:'Не удалось прочитать библиотеку аккаунта. Локальные материалы сохранены.',board_library_too_large:'Библиотека превышает 40 МБ или 100 материалов. Выгрузи резервную копию.',board_library_bad_template:'Сервер отклонил повреждённый шаблон.',board_library_bad_link:'Не удалось проверить ссылку личной доски.',board_library_bad_request:'Запрос синхронизации некорректен. Открой синхронизацию ещё раз.',locked:'Слишком много неверных паролей. Подожди 15 минут.',too_many:'Слишком много сообщений за час. Попробуй позже.',telegram_not_configured:'Сначала подключи Telegram-бота через меню Google-таблицы.',telegram_not_connected:'Ученик ещё не подключил Telegram-бота.',telegram_paused:'Уведомления на паузе.',telegram_blocked:'Ученик отключил бота. Нужно подключить его заново.',telegram_api_error:'Telegram временно недоступен. Попробуй уведомить позже.',telegram_network_error:'Не удалось связаться с Telegram. Попробуй уведомить позже.',no_password:'Сначала задай пароль в таблице: меню «Кабинет → Пароль для режима учителя».',
  old:'В таблице старая версия скрипта. Вставь новый код и сделай новую версию развёртывания.',
  not_found:'Такого ученика нет в таблице.',changed:'В таблице что-то поменялось. Данные обновлены, попробуй ещё раз.',
  bad_value:'Проверь, что всё заполнено правильно.',no_name:'Впиши имя ученика.',net:'Таблица пока не ответила. Попробуй ещё раз через несколько секунд.',save_unknown:'Не удалось подтвердить сохранение. Сначала обнови данные кабинета и проверь результат, прежде чем повторять действие.',
@@ -1856,19 +1856,44 @@ async function openWeekHours(){
   openAvailabilityDialog(result.availability);
  }catch(err){toast(errText(err))}
 }
-function openWeekAdd(time,canAdd){
+function openWeekAdd(time,canAdd,opened){
  const when=fmtWhen(new Date(time),'Europe/Samara');
  const dlg=settingsDialog('Действия с клеткой',`<p>${esc(when)} · Самара</p>
   <div class="boardrow">
-   <button class="btn" type="button" data-week-open-extra>Дополнительное занятие</button>
+   <button class="btn" type="button" data-week-open-slot>${opened?'Убрать разовое окно':'Открыть разовое окно'}</button>
+   <button class="btn ghost" type="button" data-week-assign-once>Назначить разовый урок</button>
    ${canAdd?'<button class="btn ghost" type="button" data-week-open-regular>Регулярное занятие</button>':''}
    <button class="btn ghost" type="button" data-week-close-slot>Недоступно для записи</button>
    <button class="btn ghost" type="button" data-week-open-block>Занять личным делом</button>
-  </div>`);
+  </div>
+  <p class="note">Разовое окно длится 60 минут. Ученики видят свободные часы на <a href="svobodnye-okna.html" target="_blank" rel="noopener">странице записи</a>.</p>
+  <p class="note" data-week-opening-update hidden>Для разовых окон нужна версия Apps Script 8.6. ${weekServerUpdate}</p>`);
  dlg.querySelector('[type=submit]').hidden=true;
- dlg.querySelector('[data-week-open-extra]').onclick=()=>{dlg.close();openWeekLesson(time,true)};
+ const opening=dlg.querySelector('[data-week-open-slot]');
+ opening.onclick=async()=>{
+  opening.disabled=true;
+  const error=dlg.querySelector('[role=alert]');
+  error.textContent='';
+  try{
+   if(teacherWeekCalendarVersion<3){
+    const defaults=await adm('lessonDefaultsGet');
+    teacherWeekCalendarVersion=defaults.lessonCalendar||0;
+    if(teacherWeekCalendarVersion<3){
+     dlg.querySelector('[data-week-opening-update]').hidden=false;
+     return;
+    }
+   }
+   const result=await adm('lessonOpening',{start:time,open:!opened});
+   teacherWeekAvailability=result.availability;
+   dlg.close();
+   renderTeacherWeek();
+   toast(opened?'Разовое окно убрано':'Разовое окно открыто');
+  }catch(err){error.textContent=errText(err)}
+  finally{opening.disabled=false}
+ };
  const regular=dlg.querySelector('[data-week-open-regular]');
  if(regular)regular.onclick=()=>{dlg.close();openWeekLesson(time,false)};
+ dlg.querySelector('[data-week-assign-once]').onclick=()=>{dlg.close();openWeekLesson(time,true)};
  dlg.querySelector('[data-week-open-block]').onclick=()=>{dlg.close();openWeekBlock(time)};
  dlg.querySelector('[data-week-close-slot]').onclick=()=>{dlg.close();openWeekBlock(time,null,true)};
 }
@@ -1877,7 +1902,7 @@ function openWeekLesson(time,extra){
  const label=s=>[s.name,s.fname].filter(Boolean).join(' ');
  if(!active.length){toast('Сначала добавь ученика в кабинет.');return}
  const when=fmtWhen(new Date(time),'Europe/Samara');
- const dlg=settingsDialog(extra?'Дополнительное занятие':'Регулярное занятие',`
+ const dlg=settingsDialog(extra?'Назначить разовый урок':'Регулярное занятие',`
   <label class="fld"><span>Ученик</span><select name="student" required><option value="">Выбери ученика</option>${active.map(s=>`<option value="${esc(s.code)}">${esc(label(s))}</option>`).join('')}</select></label>
   ${extra?`<p class="note">Занятие на одну дату, 60 минут.</p>
    <label class="fld"><span>Дата и время по Самаре</span><select name="when" required disabled></select></label>
@@ -2036,7 +2061,7 @@ function weekCard(L){
  paint(null);adm('routeEdits',{}).then(j=>paint(j&&j.mats||{})).catch(()=>{});
 }
 /* ===== Версия сервера, устаревший календарь, результаты старых страниц ===== */
-const REQ_SERVER='8.5';
+const REQ_SERVER='8.6';
 function srvVersion(){const el=document.getElementById('srv-ver');if(!el)return;
  adm('ping').then(j=>{const v=j&&j.ver;el.innerHTML=v===REQ_SERVER?'<span class="note">Сервер кабинета '+REQ_SERVER+': актуален.</span>':'<span style="color:var(--amber);font-size:14px">Сервер кабинета: '+(v?esc(v):'старый, без номера')+', на сайте нужен '+REQ_SERVER+'. Скопируй код со страницы kabinet-code.html и вставь в Apps Script.</span>'}).catch(()=>{})}
 /* ===== Чего не хватает впереди: ближайшие квадратики всех учеников без теории/работ, по главам ===== */
@@ -2563,7 +2588,7 @@ function openAvailabilityDialog(availability){
   if(blocks.length>100)throw new Error('Можно сохранить до 100 исключений.');
   if(form.elements['extra-days'].value.trim())addExtra();
   if(extra.size>100)throw new Error('Можно сохранить до 100 дат с дополнительными часами.');
-  const updated={week,blocks,extra:[...extra.values()]};
+  const updated={...availability,week,blocks,extra:[...extra.values()]};
   await adm('lessonAvailabilitySet',{availability:updated,expected:availability});
   teacherWeekAvailability=updated;
   renderTeacherWeek();

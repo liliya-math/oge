@@ -217,3 +217,24 @@ test('additional lesson appears only on its date and respects closures and occup
   assert.equal(ctx.lrSetStatus_(sheet,'pupil',student,{from:start,start,status:'done',expected:''},start+hour).ok,true);
   assert.equal(ctx.lrConfig_('pupil').states[0].extra,true);
 });
+
+test('a one-off opening publishes one hour outside work, follows occupancy and can be removed', () => {
+  const now = samara(friday, '08:00');
+  const start = samara(saturday, '11:00');
+  const end = samara('2026-11-09','00:00');
+  const {ctx, sheet, rows} = load([{code:'pupil',days:'',active:true}],{}, {week:Array(7).fill(null),blocks:[]});
+  const student = {row:rows[0],time:''};
+  const open = ctx.lrSetOpening_(sheet,{start,open:true},now);
+  assert.equal(open.ok,true);
+  assert.equal(rows[0][4],'');
+  assert.deepEqual(Array.from(ctx.lrWindows_(ctx.lrAvailability_(),[],now,end,0)),[start]);
+  assert.equal(ctx.lrFits_(start-hour,ctx.lrAvailability_()),false);
+  assert.equal(ctx.lrFits_(start+hour,ctx.lrAvailability_()),false);
+  assert.equal(ctx.lrAddExtra_(sheet,'pupil',student,start,now).ok,true);
+  assert.equal(ctx.lrWindows_(ctx.lrAvailability_(),ctx.lrBusy_(sheet,now,end),now,end,0).length,0);
+  assert.equal(ctx.lrSetOpening_(sheet,{start,open:false},now).ok,true);
+  assert.equal(ctx.lrAvailability_().openings.length,0);
+  const next = start+hour;
+  assert.equal(ctx.lrSetBlock_(sheet,{block:[saturday,720,780,'Недоступно для записи']},now).ok,true);
+  assert.equal(ctx.lrSetOpening_(sheet,{start:next,open:true},now).error,'lesson_unavailable');
+});

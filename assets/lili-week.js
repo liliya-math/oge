@@ -110,6 +110,7 @@
     }
     const firstHours = [8], lastHours = [19];
     const blocks = availability?.blocks || [];
+    const openings = new Set(availability?.openings || []);
     const key = day => localDate(day).toISOString().slice(0, 10);
     for (const day of days) {
       const work = availability && hoursFor(day, availability);
@@ -134,6 +135,12 @@
         lastHours.push(last);
       }
     }
+    for (const time of openings) {
+      if (time < start || time >= start + 7 * DAY) continue;
+      const hour = localDate(time).getUTCHours();
+      firstHours.push(hour);
+      lastHours.push(hour);
+    }
     const first = Math.min(...firstHours);
     const hours = Array.from({length: Math.max(...lastHours) - first + 1}, (_, i) => first + i);
     const dayAttr = i => `data-week-day="${i}"${i === state.day ? ' class="week-selected"' : ''}`;
@@ -154,7 +161,7 @@
     <ul class="week-legend" aria-label="Обозначения">
       <li><i></i> Свободно</li><li><i class="week-key-regular"></i> Постоянный ученик</li>
       <li><i class="week-key-moved"></i> Перенесено</li><li><i class="week-key-personal"></i> Личное дело</li>
-      <li><i class="week-key-extra"></i> Дополнительное занятие</li><li><i class="week-key-closed"></i> Недоступно для записи</li>
+      <li><i class="week-key-extra"></i> Дополнительное занятие</li><li><i class="week-key-opening"></i> Разовое окно</li><li><i class="week-key-closed"></i> Недоступно для записи</li>
     </ul>
     <div class="week-day-tabs" aria-label="Дни недели">${days.map((day, i) => `<button type="button" data-week-pick="${i}" aria-label="${headerFormat.format(day)}" aria-pressed="${i === state.day}">${DAYS[i]}<br>${localDate(day).getUTCDate()}</button>`).join('')}</div>
     <div class="week-grid" tabindex="0" role="region" aria-label="Сетка занятий">
@@ -173,7 +180,7 @@
           let style = 'week-cell-off';
           const withinWork = openAt(time, availability);
           const canAdd = time < now + 7 * DAY && withinWork;
-          const canExtra = time < dayStart(now) + 35 * DAY && withinWork;
+          const opened = openings.has(time);
           if (continuing.length || starting.length) {
             content = continuing.map(event => `<div class="week-continuation">${esc(name(event.student))} · до ${clock(event.start + HOUR)}</div>`).join('') +
               starting.map(event => lessonHTML(event, now, zoneLabel, list.indexOf(event), list)).join('');
@@ -183,8 +190,8 @@
               <strong>${esc(row[3] || CLOSED)}</strong><span>${formatMinute(row[1])}–${formatMinute(row[2])}</span>
             </button>`).join('');
           } else if (time > now && !occupied.some(event => event.status !== 'cancelled')) {
-            if (canExtra) style = 'week-cell-open';
-            content += `<button type="button" class="week-plus" data-week-add="${time}" data-week-can-add="${canAdd}" aria-label="Действия с клеткой: ${headerFormat.format(day)}, ${clock(time)}">+</button>`;
+            if (withinWork || opened) style = 'week-cell-open';
+            content += `<button type="button" class="${opened ? 'week-personal week-opening' : 'week-plus'}" data-week-add="${time}" data-week-can-add="${canAdd}" data-week-opening="${opened}" aria-label="${opened ? 'Разовое окно' : 'Действия с клеткой'}: ${headerFormat.format(day)}, ${clock(time)}">${opened ? `<strong>Разовое окно</strong><span>${range(time)}</span>` : '+'}</button>`;
           }
           return `<td class="${style}${i === state.day ? ' week-selected' : ''}" data-week-day="${i}">${content}</td>`;
         }).join('')}</tr>`).join('')}</tbody>
@@ -207,7 +214,7 @@
       render(box, {students, parse, zoneLabel, state, availability, add, move, status, block, workHours});
       box.querySelector(`[data-week-pick="${state.day}"]`).focus({preventScroll: true});
     });
-    box.querySelectorAll('[data-week-add]').forEach(button => button.onclick = () => add(Number(button.dataset.weekAdd), button.dataset.weekCanAdd === 'true'));
+    box.querySelectorAll('[data-week-add]').forEach(button => button.onclick = () => add(Number(button.dataset.weekAdd), button.dataset.weekCanAdd === 'true', button.dataset.weekOpening === 'true'));
     box.querySelectorAll('[data-week-move]').forEach(button => button.onclick = () => move(list[Number(button.dataset.weekMove)]));
     box.querySelectorAll('[data-week-status]').forEach(button => button.onclick = () => status(list[Number(button.dataset.weekStatus)]));
     box.querySelectorAll('[data-week-block]').forEach(button => button.onclick = () => block(blocks[Number(button.dataset.weekBlock)]));

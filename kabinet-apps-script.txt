@@ -114,7 +114,7 @@ const C = {bg: '#14211e', bg2: '#1b2b28', fg: '#f3ece2', muted: '#a9b6ad', cobal
 const STUDENT_COLS = {name: 2, dat: 3, goal: 4, days: 5, time: 6, topic: 7, board: 8, work: 9, lessonsPlan: 10, lessonsDone: 11, active: 12, prog: 14,
                       fname: 15, bdate: 16, parent: 17, phone: 18, cls: 19, show: 20, pet: 21, nick: 22, routes: 23, note: 24, noteTill: 25, memo: 26, parts: 27};
 const STUDENT_NCOL = 27;
-const SERVER_VERSION = '8.5'; /* поднимать вместе с REQ_SERVER в kabinet.html, когда меняется серверная часть */
+const SERVER_VERSION = '8.6'; /* поднимать вместе с REQ_SERVER в kabinet.html, когда меняется серверная часть */
 const ROUTE_PROGS = ['5', '6', '7A', '7G', '8A', '8G', '9A', '9G', 'OGE', 'ERR'];
 function routesOf_(r) { return String(r[22] || '').split(',').map(x => x.trim()).filter(x => ROUTE_PROGS.indexOf(x) >= 0); }
 const SHOW_KEYS = ['work', 'grades', 'exams', 'notebook', 'rewards', 'letter', 'library'];
@@ -417,7 +417,7 @@ function doGet(e) {
       return {ok: true, windows: lrWindows_(lrAvailability_(), busy, now, end, 0)};
     }));
   }
-  if (p.schedule === 'capabilities') return json_({ok: true, lessonAvailability: 5});
+  if (p.schedule === 'capabilities') return json_({ok: true, lessonAvailability: 5, lessonOpenings: 1});
   if (p.schedule === 'options') {
     const st = code && findStudentRow_(code);
     if (!st || st.row[11] === false) return json_({error: 'not_found'});
@@ -610,11 +610,11 @@ function adminRun_(b) {
       case 'quizSave': return quizSave_(b);
       case 'quizAssign': { need(); return quizAssign_(code,b); }
       case 'hwReview': { need(); const result = workflowHw_(code, b, true); return result.ok ? fresh() : result; }
-      case 'lessonDefaultsGet': return {ok: true, minutes: lrDefaults_(), availability: lrAvailability_(), lessonCalendar: 2};
+      case 'lessonDefaultsGet': return {ok: true, minutes: lrDefaults_(), availability: lrAvailability_(), lessonCalendar: 3};
       case 'lessonAvailabilitySet': {
         const current = lrAvailability_();
         if (b.expected && JSON.stringify(lrValidateAvailability_(b.expected)) !== JSON.stringify(lrValidateAvailability_(current))) return {error: 'changed'};
-        const availability = lrValidateAvailability_({extra: current.extra, ...b.availability});
+        const availability = lrValidateAvailability_({...b.availability, extra: b.availability.extra ?? current.extra, openings: current.openings});
         props.setProperty('LESSON_AVAILABILITY', JSON.stringify(availability));
         return {ok: true};
       }
@@ -622,6 +622,7 @@ function adminRun_(b) {
         const result = lrSetStatus_(ss, code, need(), b, Date.now());
         return result.error ? result : fresh();
       }
+      case 'lessonOpening': return lrSetOpening_(ss, b, Date.now());
       case 'lessonExtra': {
         const result = lrAddExtra_(ss, code, need(), b.start, Date.now());
         return result.error ? result : fresh();
@@ -632,7 +633,7 @@ function adminRun_(b) {
         const availability = lrAvailability_();
         const now = Date.now(), day = lrSamaraDay_(now), end = day + LR_TRANSFER_DAYS * 86400000;
         const busy = lrBusy_(ss, day - LR_BREAK_LOOKAROUND_MS, end + LR_BREAK_LOOKAROUND_MS, code, b.from);
-        return {ok: true, lessonAvailability: 5, configured: availability.week.some(Boolean) || !!availability.extra?.length,
+        return {ok: true, lessonAvailability: 5, configured: availability.week.some(Boolean) || !!availability.extra?.length || !!availability.openings?.length,
           windows: lrWindows_(availability, busy, now, end, b.expected)};
       }
       case 'lessonDefaultsSet': {
@@ -1917,7 +1918,32 @@ function lrValidateAvailability_(value) {
   if (!Array.isArray(extra) || extra.length > 100) throw new Error('bad_value');
   const byDate = new Map();
   for (const row of extra.map(interval)) byDate.set(row[0], row);
-  return {week: value.week.map(row => row && row.slice(0, 2)), blocks, extra: Array.from(byDate.values())};
+  const openings = value.openings || [];
+  if (!Array.isArray(openings) || openings.length > 100 ||
+      openings.some(time => !Number.isSafeInteger(time) || time % LR_LESSON_MS)) throw new Error('bad_value');
+  return {week: value.week.map(row => row && row.slice(0, 2)), blocks,
+    extra: Array.from(byDate.values()), openings: [...new Set(openings)].sort((a,b) => a-b)};
+}
+function lrSetOpening_(ss, body, now) {
+  const {start, open} = body;
+  if (!Number.isSafeInteger(start) || start % LR_LESSON_MS || typeof open !== 'boolean' || start <= now ||
+      start >= lrSamaraDay_(now) + LR_TRANSFER_DAYS * 86400000) return {error: 'bad_value'};
+  const availability = lrAvailability_();
+  const openings = new Set((availability.openings || []).filter(time => time > now));
+  if (open) {
+    if (lrBlocked_(start, availability)) return {error: 'lesson_unavailable'};
+    const day = lrSamaraDay_(start);
+    const busy = lrBusy_(ss, day - LR_BREAK_LOOKAROUND_MS, day + 86400000 + LR_BREAK_LOOKAROUND_MS);
+    const conflict = lrMoveError_(start, busy);
+    if (conflict) return {error: conflict};
+    openings.add(start);
+    if (openings.size > 100) return {error: 'lesson_opening_limit'};
+  } else {
+    openings.delete(start);
+  }
+  const updated = lrValidateAvailability_({...availability, openings: [...openings]});
+  PropertiesService.getScriptProperties().setProperty('LESSON_AVAILABILITY', JSON.stringify(updated));
+  return {ok: true, availability: updated};
 }
 function lrSetBlock_(ss, body, now) {
   const availability = lrAvailability_();
@@ -1947,13 +1973,19 @@ function lrWorkHours_(local, availability) {
   if (!extra) return regular;
   return regular ? [regular[0], Math.max(regular[1], extra[2])] : [extra[1], extra[2]];
 }
+function lrBlocked_(time, availability) {
+  const day = lrSamaraDay_(time);
+  const date = new Date(day + LR_SAMARA_OFF * 60000).toISOString().slice(0, 10);
+  const start = (time - day) / 60000;
+  return availability.blocks.some(row => row[0] === date && row[1] < start + 60 && row[2] > start);
+}
 function lrFits_(time, availability) {
+  if (lrBlocked_(time, availability)) return false;
+  if (availability.openings?.includes(time)) return true;
   const day = lrSamaraDay_(time), local = new Date(day + LR_SAMARA_OFF * 60000);
-  const work = lrWorkHours_(local, availability), date = local.toISOString().slice(0, 10);
-  if (!work) return false;
-  const start = (time - day) / 60000, end = start + LR_LESSON_MS / 60000;
-  return start >= work[0] && end <= work[1] &&
-    !availability.blocks.some(row => row[0] === date && row[1] < end && row[2] > start);
+  const work = lrWorkHours_(local, availability);
+  const start = (time - day) / 60000;
+  return !!work && start >= work[0] && start + LR_LESSON_MS / 60000 <= work[1];
 }
 function lrBusy_(ss, after, before, skipCode, skipFrom, weekly = false) {
   const sh = ss.getSheetByName('Ученики');
@@ -2002,16 +2034,17 @@ function lrMoveError_(time, busy) {
   return '';
 }
 function lrWindows_(availability, busy, now, end, expected) {
-  const windows = [];
-  for (let day = lrSamaraDay_(now); day < end; day += 86400000) {
+  const firstDay = lrSamaraDay_(now);
+  const candidates = new Set((availability.openings || []).filter(t => t >= firstDay && t < end));
+  for (let day = firstDay; day < end; day += 86400000) {
     const work = lrWorkHours_(new Date(day + LR_SAMARA_OFF * 60000), availability);
     if (!work) continue;
     for (let t = day + Math.ceil(work[0] / 60) * LR_LESSON_MS; t + LR_LESSON_MS <= day + work[1] * 60000; t += LR_LESSON_MS) {
-      if (t > now && t !== expected && lrFits_(t, availability) &&
-          !lrMoveError_(t, busy)) windows.push(t);
+      candidates.add(t);
     }
   }
-  return windows;
+  return [...candidates].filter(t => t > now && t !== expected && lrFits_(t, availability) && !lrMoveError_(t, busy))
+    .sort((a,b) => a-b);
 }
 function lrPublicRequest_(request) {
   if (!request) return null;
@@ -2038,7 +2071,7 @@ function lrRequestWindows_(ss, code, st, cfg, kind, from, expected, now, end) {
   const busy = lrBusy_(ss, day - LR_BREAK_LOOKAROUND_MS, end + LR_BREAK_LOOKAROUND_MS, code, from, weekly);
   const availability = lrAvailability_();
   if (!weekly) return lrWindows_(availability, busy, now, end, expected);
-  const base = {...availability, extra: []};
+  const base = {...availability, extra: [], openings: []};
   const firstWeek = lrWindows_(base, busy, now, day + week, expected);
   return firstWeek.filter(start => {
     if ((start - from) % week === 0) return false;
