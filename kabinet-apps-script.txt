@@ -114,7 +114,7 @@ const C = {bg: '#14211e', bg2: '#1b2b28', fg: '#f3ece2', muted: '#a9b6ad', cobal
 const STUDENT_COLS = {name: 2, dat: 3, goal: 4, days: 5, time: 6, topic: 7, board: 8, work: 9, lessonsPlan: 10, lessonsDone: 11, active: 12, prog: 14,
                       fname: 15, bdate: 16, parent: 17, phone: 18, cls: 19, show: 20, pet: 21, nick: 22, routes: 23, note: 24, noteTill: 25, memo: 26, parts: 27};
 const STUDENT_NCOL = 27;
-const SERVER_VERSION = '8.3'; /* поднимать вместе с REQ_SERVER в kabinet.html, когда меняется серверная часть */
+const SERVER_VERSION = '8.4'; /* поднимать вместе с REQ_SERVER в kabinet.html, когда меняется серверная часть */
 const ROUTE_PROGS = ['5', '6', '7A', '7G', '8A', '8G', '9A', '9G', 'OGE', 'ERR'];
 function routesOf_(r) { return String(r[22] || '').split(',').map(x => x.trim()).filter(x => ROUTE_PROGS.indexOf(x) >= 0); }
 const SHOW_KEYS = ['work', 'grades', 'exams', 'notebook', 'rewards', 'letter', 'library'];
@@ -610,12 +610,19 @@ function adminRun_(b) {
       case 'quizSave': return quizSave_(b);
       case 'quizAssign': { need(); return quizAssign_(code,b); }
       case 'hwReview': { need(); const result = workflowHw_(code, b, true); return result.ok ? fresh() : result; }
-      case 'lessonDefaultsGet': return {ok: true, minutes: lrDefaults_(), availability: lrAvailability_()};
+      case 'lessonDefaultsGet': return {ok: true, minutes: lrDefaults_(), availability: lrAvailability_(), lessonCalendar: 1};
       case 'lessonAvailabilitySet': {
-        const availability = lrValidateAvailability_({extra: lrAvailability_().extra, ...b.availability});
+        const current = lrAvailability_();
+        if (b.expected && JSON.stringify(lrValidateAvailability_(b.expected)) !== JSON.stringify(lrValidateAvailability_(current))) return {error: 'changed'};
+        const availability = lrValidateAvailability_({extra: current.extra, ...b.availability});
         props.setProperty('LESSON_AVAILABILITY', JSON.stringify(availability));
         return {ok: true};
       }
+      case 'lessonStatus': {
+        const result = lrSetStatus_(ss, code, need(), b, Date.now());
+        return result.error ? result : fresh();
+      }
+      case 'lessonBlock': return lrSetBlock_(ss, b, Date.now());
       case 'lessonWindows': {
         if (need().row[11] === false) return {error: 'inactive'};
         const availability = lrAvailability_();
@@ -645,6 +652,7 @@ function adminRun_(b) {
         if (st.row[11] === false) return {error: 'inactive'};
         const from = b.from, to = b.to;
         const previous = cfg.moves.find(m => m.from === from);
+        if (lrStatus_(cfg, from, b.expected)) return {error: 'changed'};
         if (!Number.isSafeInteger(from) || (previous ? previous.to <= now : from <= now) || (to === null && from <= now) || (to !== null &&
           (!Number.isSafeInteger(to) || to <= now || (to - lrSamaraDay_(to)) % LR_LESSON_MS || to >= lrSamaraDay_(now) + LR_TRANSFER_DAYS * 86400000))) return {error: 'bad_value'};
         const slots = lrParse_(st.row[4], st.time, 'Europe/Samara').slots;
@@ -910,11 +918,11 @@ function listStudents_() {
   });
   return rows.map((r, i) => ({r: r, time: String(times[i][0]).trim()})).filter(x => String(x.r[0]).trim()).map(x => {
     const r = x.r, c = String(r[0]).trim();
-    const pr = progOf_(r);
+    const pr = progOf_(r), lesson = lrConfig_(c);
     return {code: c, name: String(r[1]), fname: String(r[14] || ''), nick: String(r[21] || '').trim(), goal: Number(r[3]) || Math.round(goalMax_(pr) * 0.8),
             days: String(r[4] || ''), time: x.time, active: r[11] !== false, prog: pr, hwLeft: left[c] || 0,
             routes: routesOf_(r), routeDone: routeDone[c] || [], cal: calMap[c] || [], memo: String(r[25] || ''), parts: partsOf_(r[26]), lastNote: notes[c] || null,
-    lessonMoves: lrConfig_(c).moves, lessonRequestPending: lrConfig_(c).request?.status === 'pending', letters: letters[c] || 0, cls: Number(r[18]) || clsOfProg_(pr)};
+    lessonMoves: lesson.moves, lessonStates: lesson.states || [], lessonRequestPending: lesson.request?.status === 'pending', letters: letters[c] || 0, cls: Number(r[18]) || clsOfProg_(pr)};
   });
 }
 
@@ -966,6 +974,7 @@ function studentData_(code, admin) {
   rj.forEach(x => { const dd = day_(x.v[2]); if (dd && String(dd).slice(0, 7) === monthKey) doneDays[dd] = 1; });
   const autoDone = Object.keys(doneDays).length;
   const noteTillS = day_(r[24]), todayS = Utilities.formatDate(new Date(), 'Europe/Samara', 'yyyy-MM-dd'), noteRaw = String(r[23] || '').trim(), noteLive = !!noteRaw && (!noteTillS || noteTillS >= todayS);
+  const lesson = lrConfig_(code);
   const out = {
     noteEdit: true, note: admin ? noteRaw : (noteLive ? noteRaw : ''), noteTill: admin ? noteTillS : '',
     prep: 1, lastNote: admin ? (lastNotes_()[code] || null) : null, memo: String(r[25] || '').split('\n').map(x => x.trim()).filter(Boolean),
@@ -973,7 +982,7 @@ function studentData_(code, admin) {
     lessonRoute: 1, routeHistory: rj.slice().reverse().map(x => ({date: day_(x.v[2]), title: String(x.v[3]), theory: String(x.v[4] || '')})),
     routes: admin ? routesOf_(r) : [], routeDone: admin ? rj.map(x => String(x.v[1]).split('|')[1]) : [],
     quiz: 1, ogeMocks: 2, quizHistory: quizHistory_(code, admin), workflow: 1, nickEdit: true, name: admin ? String(r[1]) : (nick || String(r[1])), nick: nick, dat: admin ? String(r[2] || r[1]) : (nick || String(r[1])), goal: Number(r[3]) || Math.round(goalMax_(prog) * 0.8),
-    lessonMoves: lrConfig_(code).moves, lessonRequest: lrPublicRequest_(lrConfig_(code).request), days: String(r[4] || ''), time: st.time, topic: String(r[6] || ''), board: String(r[7] || ''),
+    lessonMoves: lesson.moves, lessonStates: admin ? lesson.states || [] : (lesson.states || []).filter(x => x.status === 'cancelled'), lessonRequest: lrPublicRequest_(lesson.request), days: String(r[4] || ''), time: st.time, topic: String(r[6] || ''), board: String(r[7] || ''),
     work: String(r[8] || '').split(';').map(s => s.trim()).filter(Boolean),
     lessonsPlan: Number(r[9]) || 0, lessonsDone: Math.max(autoDone, Number(r[10]) || 0), lessonsDoneAuto: autoDone,
     hw: hw,
@@ -987,7 +996,7 @@ function studentData_(code, admin) {
     cls: Number(r[18]) || clsOfProg_(prog), grades: has('grades') ? grades : [], telegram: telegramState_(code)
   };
   if (admin) {
-    out.lessonReminders = lrConfig_(code).minutes;
+    out.lessonReminders = lesson.minutes;
     out.active = r[11] !== false; out.code = code;
     const tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
     out.letters = rows('Письма').map(x => ({
@@ -1894,12 +1903,36 @@ function lrValidateAvailability_(value) {
     if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== row[0]) throw new Error('bad_value');
     return row.slice(0, 3);
   };
-  const blocks = value.blocks.map(interval);
+  const blocks = value.blocks.map(row => {
+    const block = interval(row), title = String(row[3] || '').trim().slice(0, 100);
+    return title ? [...block, title] : block;
+  });
   const extra = value.extra || [];
   if (!Array.isArray(extra) || extra.length > 100) throw new Error('bad_value');
   const byDate = new Map();
   for (const row of extra.map(interval)) byDate.set(row[0], row);
   return {week: value.week.map(row => row && row.slice(0, 2)), blocks, extra: Array.from(byDate.values())};
+}
+function lrSetBlock_(ss, body, now) {
+  const availability = lrAvailability_();
+  const original = body.original, block = body.block;
+  const same = (left, right) => left[0] === right[0] && left[1] === right[1] &&
+    left[2] === right[2] && (left[3] || '') === (right[3] || '');
+  if (original && (!Array.isArray(original) || !availability.blocks.some(row => same(row, original)))) return {error: 'changed'};
+  const blocks = original ? availability.blocks.filter(row => !same(row, original)) : availability.blocks.slice();
+  if (block) {
+    const [checked] = lrValidateAvailability_({...availability, blocks: [block]}).blocks;
+    const [date, start, end] = checked;
+    const midnight = Date.parse(date + 'T00:00:00+04:00');
+    if (midnight + end * 60000 <= now) return {error: 'bad_value'};
+    if (blocks.some(row => row[0] === date && row[1] < end && row[2] > start)) return {error: 'lesson_unavailable'};
+    const from = midnight + start * 60000, to = midnight + end * 60000;
+    if (lrBusy_(ss, from - LR_LESSON_MS, to).some(time => time + LR_LESSON_MS > from)) return {error: 'lesson_conflict'};
+    blocks.push(checked);
+  }
+  const updated = lrValidateAvailability_({...availability, blocks});
+  PropertiesService.getScriptProperties().setProperty('LESSON_AVAILABILITY', JSON.stringify(updated));
+  return {ok: true, availability: updated};
 }
 function lrWorkHours_(local, availability) {
   const date = local.toISOString().slice(0, 10);
@@ -1927,11 +1960,11 @@ function lrBusy_(ss, after, before, skipCode, skipFrom, weekly = false) {
     const code = String(r[0] || '').trim();
     if (!code || r[11] === false) return;
     const slots = lrParse_(r[4], times[i][0], 'Europe/Samara').slots;
-    const moves = lrConfig_(code).moves;
+    const cfg = lrConfig_(code), moves = cfg.moves;
     const skipped = new Set(moves.map(m => m.from));
     const replaces = start => code === skipCode && (weekly ? (start - skipFrom) % (7 * 86400000) === 0 : start === skipFrom);
-    const regular = lrUpcoming_(slots, after, days).filter(t => !skipped.has(t) && !replaces(t));
-    const moved = moves.filter(m => !replaces(m.from)).map(m => m.to);
+    const regular = lrUpcoming_(slots, after, days).filter(t => !skipped.has(t) && !replaces(t) && lrStatus_(cfg, t, t) !== 'cancelled');
+    const moved = moves.filter(m => !replaces(m.from) && lrStatus_(cfg, m.from, m.to) !== 'cancelled').map(m => m.to);
     regular.concat(moved).forEach(t => { if (t > after && t < before) busy.push(t); });
   });
   return busy.sort((a, b) => a - b);
@@ -1980,7 +2013,7 @@ function lrPupilOptions_(ss, code, st, kind, now) {
   const cfg = lrConfig_(code), day = lrSamaraDay_(now), end = day + LR_TRANSFER_DAYS * 86400000;
   const parsed = lrParse_(st.row[4], st.time, 'Europe/Samara');
   const regular = lrUpcoming_(parsed.slots, now, 8);
-  const expected = Math.min(...lrApplyMoves_(regular, cfg.moves, now));
+  const expected = Math.min(...lrApplyMoves_(regular, cfg.moves, now, cfg.states));
   if (!Number.isFinite(expected)) return {options: [], request: lrPublicRequest_(cfg.request)};
   const from = cfg.moves.find(move => move.to === expected)?.from ?? expected;
   return {from, expected, options: lrRequestWindows_(ss, code, st, cfg, kind, from, expected, now, end), request: lrPublicRequest_(cfg.request)};
@@ -1990,7 +2023,7 @@ function lrRequestWindows_(ss, code, st, cfg, kind, from, expected, now, end) {
   const day = lrSamaraDay_(now);
   const slots = lrParse_(st.row[4], st.time, 'Europe/Samara').slots;
   const move = cfg.moves.find(item => item.from === from);
-  if (expected <= now || (move?.to ?? from) !== expected ||
+  if (expected <= now || lrStatus_(cfg, from, expected) || (move?.to ?? from) !== expected ||
       (!move && !lrUpcoming_(slots, now, 8).includes(from))) return [];
   if (weekly && cfg.moves.some(item => Math.max(item.from, item.to) > now && (item.from - from) % week === 0)) return [];
   const busy = lrBusy_(ss, day - LR_BREAK_LOOKAROUND_MS, end + LR_BREAK_LOOKAROUND_MS, code, from, weekly);
@@ -2071,12 +2104,50 @@ function lrSave_(code, config) {
   const cutoff = Date.now() - 3600000;
   config.moves = config.moves.filter(m => Math.max(m.from, m.to) > cutoff);
   const props = PropertiesService.getScriptProperties(), key = 'LESSON_' + code;
-  if (config.minutes === null && !config.moves.length && !config.request) props.deleteProperty(key);
+  if (config.minutes === null && !config.moves.length && !config.request && !config.states?.length) props.deleteProperty(key);
   else props.setProperty(key, JSON.stringify(config));
 }
-function lrApplyMoves_(regular, moves, now) {
+function lrStatus_(config, from, start) {
+  return (config.states || []).find(item => item.from === from && item.start === start)?.status || '';
+}
+function lrSetStatus_(ss, code, student, body, now) {
+  const {from, start, status, expected} = body;
+  if (student.row[11] === false) return {error: 'inactive'};
+  if (!Number.isSafeInteger(from) || !Number.isSafeInteger(start) ||
+      !['', 'done', 'cancelled'].includes(status) || (status === 'done' && start > now)) return {error: 'bad_value'};
+  const cfg = lrConfig_(code);
+  const old = lrStatus_(cfg, from, start);
+  if (old !== expected) return {error: 'changed'};
+  const moved = cfg.moves.find(item => item.from === from);
+  const local = new Date(from + LR_SAMARA_OFF * 60000);
+  const regular = lrParse_(student.row[4], student.time, 'Europe/Samara').slots.some(slot =>
+    slot.wd === local.getUTCDay() && slot.h === local.getUTCHours() && slot.m === local.getUTCMinutes());
+  if (!old && ((moved?.to ?? from) !== start || (!moved && !regular) ||
+      from % 60000 || start >= lrSamaraDay_(now) + LR_TRANSFER_DAYS * 86400000)) return {error: 'changed'};
+  if (!status && old === 'cancelled' && start > now) {
+    if (!lrFits_(start, lrAvailability_())) return {error: 'lesson_unavailable'};
+    const day = lrSamaraDay_(start);
+    const busy = lrBusy_(ss, day - LR_BREAK_LOOKAROUND_MS, day + 86400000 + LR_BREAK_LOOKAROUND_MS, code, from);
+    const conflict = lrMoveError_(start, busy);
+    if (conflict) return {error: conflict};
+  }
+  cfg.states = (cfg.states || []).filter(item => item.from !== from);
+  if (status) cfg.states.push({from, start, status});
+  // Store future cancellations first. Bound past marks to avoid the property size limit.
+  const current = cfg.states.filter(item => Math.max(item.from, item.start) >= now);
+  const history = cfg.states.filter(item => Math.max(item.from, item.start) < now).sort((a, b) => b.start - a.start);
+  if (current.length > 100) return {error: 'bad_value'};
+  cfg.states = current.concat(history.slice(0, 100 - current.length));
+  if (status === 'cancelled' && cfg.request?.status === 'pending' && cfg.request.from === from) cfg.request.status = 'rejected';
+  lrSave_(code, cfg);
+  return {ok: true};
+}
+function lrApplyMoves_(regular, moves, now, states = []) {
   const skipped = new Set(moves.map(m => m.from));
-  return Array.from(new Set(regular.filter(t => !skipped.has(t)).concat(moves.map(m => m.to).filter(t => t > now))));
+  const cfg = {states};
+  const fixed = regular.filter(t => !skipped.has(t) && lrStatus_(cfg, t, t) !== 'cancelled');
+  const moved = moves.filter(m => m.to > now && lrStatus_(cfg, m.from, m.to) !== 'cancelled').map(m => m.to);
+  return Array.from(new Set(fixed.concat(moved)));
 }
 const LR_WINDOW_MIN = 15;   // триггер каждые 10 минут, окно 15: хотя бы одно срабатывание гарантировано
 const LR_SAMARA_OFF = 4 * 60;
@@ -2143,7 +2214,7 @@ function sendLessonReminders() {
       if (!code || r[11] === false || !connected[code]) return;
       const P = lrParse_(r[4], r[5], ssTz);
       const cfg = lrConfig_(code), minutes = cfg.minutes === null ? defaults : cfg.minutes;
-      lrApplyMoves_(lrUpcoming_(P.slots, now), cfg.moves, now).forEach(t => {
+      lrApplyMoves_(lrUpcoming_(P.slots, now), cfg.moves, now, cfg.states).forEach(t => {
         const left = (t - now) / 60000;
         minutes.forEach(min => {
           if (!(left <= min && left > min - LR_WINDOW_MIN)) return;

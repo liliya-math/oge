@@ -157,3 +157,43 @@ test('weekly approval replaces only the requested slot and keeps the pupil timez
   assert.equal(rows[0][4],'[Москва] пт 12:00, сб 11:00 | Europe/Moscow');
   assert.equal(ctx.lrPublicRequest_(ctx.lrConfig_('pupil').request).appliedDays,undefined);
 });
+
+test('cancelling one occurrence takes it out of busy times and reminders and undo rechecks new blocks', () => {
+  const from = samara(friday, '10:00');
+  const moved = samara(friday, '12:00');
+  const now = samara(friday, '08:00');
+  const {ctx, sheet, rows} = load([{code:'pupil', days:'пт 10:00', active:true}],
+    {pupil:[{from,to:moved}]}, {week:workweek,blocks:[]});
+  const student = {row:rows[0],time:''};
+  const mark = {from,start:moved,status:'cancelled',expected:''};
+  assert.equal(ctx.lrSetStatus_(sheet,'pupil',student,mark,now).ok,true);
+  const cfg = ctx.lrConfig_('pupil');
+  assert.equal(ctx.lrApplyMoves_([from],cfg.moves,now,cfg.states).length,0);
+  assert.equal(ctx.lrBusy_(sheet,now,moved+hour).length,0);
+  assert.equal(ctx.lrSetStatus_(sheet,'pupil',student,mark,now).error,'changed');
+  assert.equal(ctx.lrSetBlock_(sheet,{block:[friday,720,780,'Маникюр']},now).ok,true);
+  assert.equal(ctx.lrSetStatus_(sheet,'pupil',student,{...mark,status:'',expected:'cancelled'},now).error,'lesson_unavailable');
+  assert.equal(ctx.lrSetBlock_(sheet,{original:[friday,720,780,'Маникюр'],block:null},now).ok,true);
+  assert.equal(ctx.lrSetStatus_(sheet,'pupil',student,{...mark,status:'',expected:'cancelled'},now).ok,true);
+  assert.deepEqual(Array.from(ctx.lrBusy_(sheet,now,moved+hour)),[moved]);
+});
+
+test('named blocks cover a range and cannot replace a live lesson', () => {
+  const now = samara(friday, '08:00');
+  const {ctx, sheet} = load([{code:'pupil',days:'пт 12:00',active:true}],{}, {week:workweek,blocks:[]});
+  assert.equal(ctx.lrSetBlock_(sheet,{block:[friday,660,780,'Маникюр']},now).error,'lesson_conflict');
+  const result = ctx.lrSetBlock_(sheet,{block:[friday,600,720,'  Маникюр  ']},now);
+  assert.equal(result.ok,true);
+  assert.equal(result.availability.blocks[0][3],'Маникюр');
+  assert.equal(ctx.lrFits_(samara(friday,'11:00'),result.availability),false);
+  assert.equal(ctx.lrFits_(samara(friday,'12:00'),result.availability),true);
+});
+
+test('marking a lesson as conducted requires its scheduled start and is available for past lessons', () => {
+  const {ctx, sheet, rows} = load([{code:'pupil',days:'пт 10:00',active:true}],{}, {week:workweek,blocks:[]});
+  const start = samara(friday,'10:00');
+  const student = {row:rows[0],time:''};
+  assert.equal(ctx.lrSetStatus_(sheet,'pupil',student,{from:start,start,status:'done',expected:''},start-hour).error,'bad_value');
+  assert.equal(ctx.lrSetStatus_(sheet,'pupil',student,{from:start,start,status:'done',expected:''},start+hour).ok,true);
+  assert.equal(ctx.lrConfig_('pupil').states[0].status,'done');
+});
