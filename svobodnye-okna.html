@@ -9,71 +9,170 @@
   <link rel="canonical" href="https://lilimath.ru/svobodnye-okna.html">
   <link rel="stylesheet" href="/assets/inter.css">
   <style>
-    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; color: #eee0c8; background: #16231a; }
+    :root {
+      color-scheme: dark;
+      font-family: Inter, system-ui, sans-serif;
+      color: #eee0c8;
+      background: #16231a;
+      --ink: #eee0c8;
+      --soft: #d3c4a9;
+      --gold: #e2b04a;
+      --line: #48604d;
+    }
     *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 75% 0, #263d36, transparent 56%); }
-    main { width: min(940px, calc(100% - 32px)); margin: 0 auto; padding: 26px 0 124px; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 85% 4%, #384d36, transparent 56%),
+        linear-gradient(90deg, #eee0c809 1px, transparent 1px),
+        linear-gradient(#eee0c809 1px, transparent 1px);
+      background-size: auto, 24px 24px, 24px 24px;
+    }
+    main { position: relative; z-index: 6; width: min(1056px, calc(100% - 32px)); margin: 0 auto; padding: 22px 0 124px; }
+    button, a { -webkit-tap-highlight-color: transparent; }
     a { color: inherit; text-underline-offset: 4px; }
-    h1 { margin: 32px 0 8px; font-size: clamp(32px, 7vw, 58px); letter-spacing: -.045em; line-height: 1.06; }
-    p { line-height: 1.5; }
-    .intro, #slot-status { color: #d3c4a9; }
-    .page-top, .actions, .times, .purpose { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-    .page-top { justify-content: space-between; }
-    .brand { font-weight: 750; text-decoration: none; }
-    fieldset { margin: 22px 0 10px; padding: 0; border: 0; }
-    legend { margin-bottom: 8px; font-weight: 650; }
-    .purpose label { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 6px 12px; border: 1px solid #6c7f6d; border-radius: 12px; cursor: pointer; }
-    .purpose label:has(input:checked) { background: #364d3f; border-color: #e2b04a; }
-    input { accent-color: #e2b04a; }
-    .actions { justify-content: space-between; margin-block: 12px; }
-    button, .time { font: inherit; color: inherit; background: #294239; border: 1px solid #628474; border-radius: 10px; min-height: 44px; padding: 8px 12px; cursor: pointer; }
-    button:hover, .time:hover { background: #3b594d; }
+    p { margin: 0; line-height: 1.55; }
+    .page-top, .hero, .toolbar, .day-head, .times, .request-links { display: flex; flex-wrap: wrap; align-items: center; }
+    .page-top { justify-content: space-between; gap: 8px 20px; margin-bottom: 20px; }
+    .brand { display: inline-flex; gap: 9px; align-items: center; min-height: 44px; font-size: 19px; font-weight: 750; text-decoration: none; }
+    .brand-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--gold); color: #16231a; font-size: 23px; }
+    .hero {
+      justify-content: space-between;
+      gap: 22px;
+      padding: clamp(20px, 4vw, 40px);
+      border: 1px solid #62765a;
+      border-radius: 24px;
+      background: linear-gradient(115deg, #243b2c, #1d3128);
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(33px, 6vw, 57px); letter-spacing: -.05em; line-height: 1.07; }
+    .hero p, .toolbar p, .request p { color: var(--soft); }
+    .hero .zone { margin-bottom: 8px; color: #f0c875; font-size: 14px; font-weight: 650; }
+    .hero-actions { display: grid; gap: 7px; }
+    .hero-actions p { font-size: 13px; }
+    .toolbar { justify-content: space-between; gap: 8px 16px; margin: 20px 0 14px; }
+    button, .action {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 13px;
+      border: 1px solid #667e67; border-radius: 10px; background: #2b4436; color: var(--ink);
+      font: inherit; font-size: 14px; font-weight: 650; text-decoration: none; cursor: pointer;
+    }
+    button:hover, .action:hover { background: #385749; }
     button:disabled { opacity: .6; cursor: default; }
-    .time { display: inline-grid; place-items: center; text-decoration: none; font-weight: 650; font-variant-numeric: tabular-nums; }
-    .time:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid #e2b04a; outline-offset: 3px; }
-    .days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
-    .day { min-width: 0; padding: 14px; border-radius: 15px; border: 1px solid #476454; background: #1b302a; }
-    .day h2 { margin: 0 0 10px; font-size: 17px; }
+    .action.primary { border-color: var(--gold); background: var(--gold); color: #17251c; }
+    .action.primary:hover { background: #f2c56b; }
+    :focus-visible { outline: 2px solid #f2c56b; outline-offset: 3px; }
+    .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 286px), 1fr)); align-items: start; gap: 12px; }
+    .day { min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 16px; background: #20342a; }
+    .day:has(.selected) { border-color: #9c8656; }
+    .day-head { gap: 10px; margin-bottom: 12px; }
+    .day-number { display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 10px; background: #354c3c; color: #f0cc86; font-size: 20px; font-weight: 720; font-variant-numeric: tabular-nums; }
+    .day h2 { margin: 0; font-size: 16px; font-weight: 700; }
+    .day-head p { color: var(--soft); font-size: 13px; }
     .times { gap: 6px; }
+    .time { font-variant-numeric: tabular-nums; }
+    .time.selected { border-color: var(--gold); background: #57482e; color: #ffdfa0; }
+    .request { flex-basis: 100%; padding: 12px; border: 1px solid #6c704f; border-radius: 12px; background: #192b22; }
+    .request h3 { margin: 0 0 4px; font-size: 16px; }
+    .request p { margin-bottom: 9px; font-size: 13px; }
+    .request-links { gap: 6px; }
+    .request-links a { flex: 1 1 100%; }
+    @media (max-width: 490px) {
+      main { padding-top: 12px; }
+      .page-top { margin-bottom: 10px; }
+      .hero-actions, .hero-actions .action { width: 100%; }
+      .toolbar { margin-top: 14px; }
+    }
   </style>
 </head>
 <body>
   <main data-new-year-panel>
     <nav class="page-top" aria-label="Навигация по сайту">
-      <a class="brand" href="/">lili.math</a>
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">+</span> lili.math</a>
       <a href="https://t.me/ohh_my_lily">Написать Лилии</a>
     </nav>
-    <h1>Свободные окна</h1>
-    <p class="intro">Ближайшие 14 дней · время по Самаре (UTC+4). Нажмите на время, чтобы открыть черновик сообщения в Telegram. Запись подтверждает Лилия.</p>
-    <fieldset>
-      <legend>Для чего нужно время?</legend>
-      <div class="purpose">
-        <label><input type="radio" name="purpose" value="new" checked> Первое занятие</label>
-        <label><input type="radio" name="purpose" value="current"> Я уже занимаюсь</label>
+    <header class="hero">
+      <div>
+        <p class="zone">Самара · UTC+4</p>
+        <h1>Свободные окна</h1>
+        <p>Выберите удобное время на ближайшие 14 дней.</p>
       </div>
-    </fieldset>
-    <div class="actions">
+      <div class="hero-actions">
+        <a class="action primary" href="https://t.me/ohh_my_lily?text=Здравствуйте!%20Хочу%20записаться%20на%20первое%20занятие.">Первое занятие в Telegram</a>
+      </div>
+    </header>
+    <div class="toolbar">
       <p id="slot-status" role="status">Загружаем свободные окна…</p>
       <button id="refresh-slots" type="button">Обновить окна</button>
     </div>
     <div class="days" id="slot-days" aria-busy="true"></div>
     <noscript><p>Для просмотра окон включите JavaScript или <a href="https://t.me/ohh_my_lily">напишите Лилии</a>.</p></noscript>
   </main>
+  <template id="request-template">
+    <section class="request" aria-label="Действия с выбранным временем">
+      <h3></h3>
+      <p>Откроется черновик в Telegram. Время подтвердит Лилия.</p>
+      <div class="request-links">
+        <a class="action" data-purpose="move">Запросить перенос</a>
+        <a class="action" data-purpose="extra">Запросить допзанятие</a>
+        <a class="action primary" data-purpose="first">Первое занятие в Telegram</a>
+      </div>
+    </section>
+  </template>
   <script>
     (() => {
       const endpoint = 'https://script.google.com/macros/s/AKfycbwg68-wqapNubGW4BuTEB_ri38yu41uV8hoQPOhluE84y4ZSRfZ9-sFl--uwv7T7AA_xA/exec?schedule=public';
       const telegram = 'https://t.me/ohh_my_lily';
       const timeZone = 'Europe/Samara';
       const date = new Intl.DateTimeFormat('ru-RU', {timeZone, weekday: 'long', month: 'long', day: 'numeric'});
+      const weekday = new Intl.DateTimeFormat('ru-RU', {timeZone, weekday: 'long'});
+      const month = new Intl.DateTimeFormat('ru-RU', {timeZone, month: 'long', day: 'numeric'});
+      const dayNumber = new Intl.DateTimeFormat('ru-RU', {timeZone, day: 'numeric'});
       const time = new Intl.DateTimeFormat('ru-RU', {timeZone, hour: '2-digit', minute: '2-digit'});
       const days = document.getElementById('slot-days');
       const status = document.getElementById('slot-status');
       const refresh = document.getElementById('refresh-slots');
+      const template = document.getElementById('request-template');
+      const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1);
+      const messages = {
+        move: 'Здравствуйте! Можно перенести мой урок на {slot}? Текущий урок: ___ (укажите дату и время).',
+        extra: 'Здравствуйте! Можно записаться на дополнительное занятие на {slot}?',
+        first: 'Здравствуйте! Хочу записаться на первое занятие. Подойдёт ли {slot}?'
+      };
+      let selected;
       let windows = [];
 
+      function clearSelection() {
+        if (!selected) return;
+        selected.button.classList.remove('selected');
+        selected.button.setAttribute('aria-expanded', 'false');
+        selected.button.removeAttribute('aria-controls');
+        selected.panel.remove();
+        selected = undefined;
+      }
+
+      function selectWindow(button, start) {
+        const same = selected?.button === button;
+        clearSelection();
+        if (same) return;
+        const panel = template.content.firstElementChild.cloneNode(true);
+        const label = date.format(start) + ', ' + time.format(start);
+        panel.id = 'selected-window';
+        panel.querySelector('h3').textContent = capitalize(label);
+        for (const link of panel.querySelectorAll('[data-purpose]')) {
+          const message = messages[link.dataset.purpose].replace('{slot}', label + ' по Самаре');
+          link.href = telegram + '?text=' + encodeURIComponent(message);
+        }
+        // Insert beside the selected button in the tab order.
+        button.after(panel);
+        button.classList.add('selected');
+        button.setAttribute('aria-expanded', 'true');
+        button.setAttribute('aria-controls', panel.id);
+        selected = {button, panel};
+      }
+
       function render() {
+        clearSelection();
         days.replaceChildren();
-        const current = document.querySelector('[name=purpose]:checked').value === 'current';
         const groups = new Map();
         for (const start of windows) {
           if (start <= Date.now()) continue;
@@ -81,25 +180,35 @@
           if (!groups.has(day)) {
             const card = document.createElement('section');
             card.className = 'day';
+            const head = document.createElement('header');
+            head.className = 'day-head';
+            const number = document.createElement('span');
+            number.className = 'day-number';
+            number.setAttribute('aria-hidden', 'true');
+            number.textContent = dayNumber.format(start);
+            const title = document.createElement('div');
             const heading = document.createElement('h2');
-            heading.textContent = day.charAt(0).toUpperCase() + day.slice(1);
+            heading.textContent = capitalize(weekday.format(start));
+            const calendarDate = document.createElement('p');
+            calendarDate.textContent = month.format(start);
+            title.append(heading, calendarDate);
+            head.append(number, title);
             const times = document.createElement('div');
             times.className = 'times';
-            card.append(heading, times);
+            card.append(head, times);
             days.append(card);
             groups.set(day, times);
           }
-          const slot = document.createElement('a');
+          const slot = document.createElement('button');
+          slot.type = 'button';
           slot.className = 'time';
           slot.textContent = time.format(start);
           slot.setAttribute('aria-label', day + ', ' + slot.textContent + ' по Самаре');
-          const message = (current ? 'Здравствуйте! Я уже занимаюсь у вас. Можно ли согласовать занятие на ' :
-            'Здравствуйте! Хочу записаться на первое занятие. Подойдёт ли ') +
-            day + ', ' + slot.textContent + ' (по Самаре)?';
-          slot.href = telegram + '?text=' + encodeURIComponent(message);
+          slot.setAttribute('aria-expanded', 'false');
+          slot.onclick = () => selectWindow(slot, start);
           groups.get(day).append(slot);
         }
-        status.textContent = groups.size ? 'Выберите удобное время.' :
+        status.textContent = groups.size ? 'Нажмите на время, чтобы выбрать действие.' :
           'На ближайшие 14 дней свободных окон пока нет. Можно написать Лилии.';
       }
 
@@ -108,6 +217,7 @@
         const timeout = setTimeout(() => controller.abort(), 15000);
         refresh.disabled = true;
         days.setAttribute('aria-busy', 'true');
+        clearSelection();
         days.replaceChildren();
         status.textContent = 'Загружаем свободные окна…';
         try {
@@ -128,9 +238,6 @@
         }
       }
 
-      document.querySelectorAll('[name=purpose]').forEach(input => {
-        input.onchange = () => { if (!refresh.disabled && windows.length) render(); };
-      });
       refresh.onclick = load;
       load();
     })();
