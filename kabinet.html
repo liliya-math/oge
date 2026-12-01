@@ -1187,7 +1187,8 @@ function sortSlots(a){return a.sort((x,y)=>DORDER.indexOf(x.wd)-DORDER.indexOf(y
 function parseSched(days,time){let raw=String(days||''),city='';const cm=/^\s*\[([^\]]{1,40})\]\s*/.exec(raw);if(cm){city=cm[1];raw=raw.slice(cm[0].length)}const k=raw.indexOf('|'),a=k<0?raw:raw.slice(0,k),tz=k<0?'':raw.slice(k+1).trim();const slots=[];
  const re=/(пн|вт|ср|чт|пт|сб|вс)\s*(\d{1,2})[:.](\d{2})/gi;let m;while((m=re.exec(a)))slots.push({wd:WD[m[1].toLowerCase()],h:+m[2],m:+m[3]});
  if(!slots.length){const ds=a.toLowerCase().match(/пн|вт|ср|чт|пт|сб|вс/g)||[];const tm=String(time||'').match(/(\d{1,2})[:.](\d{2})/);if(tm)ds.forEach(d=>slots.push({wd:WD[d],h:+tm[1],m:+tm[2]}))}
- return {slots:sortSlots(slots),tz:validTz(tz)?tz:'',city:validTz(tz)&&CITY_ZONE[city]===tz?city:''}}
+ const zone=validTz(tz)?tz:CITY_ZONE[city]||'';
+ return {slots:sortSlots(slots),tz:zone,city:zone&&CITY_ZONE[city]===zone?city:''}}
 function serSched(slots,tz,city){return (city&&CITY_ZONE[city]===tz?'['+city+'] ':'')+sortSlots(slots.slice()).map(x=>DN[x.wd]+' '+hhmm(x.h,x.m)).join(', ')+(tz?' | '+tz:'')}
 function slotNext(x,now){/* ближайшее начало занятия по Самаре, которое ещё не закончилось */
  const b=new Date(now+SAMARA_OFF*6e4);for(let i=-1;i<9;i++){const t=Date.UTC(b.getUTCFullYear(),b.getUTCMonth(),b.getUTCDate()+i,x.h,x.m)-SAMARA_OFF*6e4;
@@ -1199,7 +1200,7 @@ function stuTz(){const z=SCH().tz;return z||devTz()}
 let pupilSamaraTime=lessonRequestRoute.get('clock')==='samara';
 function pupilScheduleTz(){return pupilSamaraTime?'Europe/Samara':stuTz()}
 function pupilWindowsUrl(){
- const query=new URLSearchParams({tz:stuTz()||'Europe/Samara',clock:pupilSamaraTime?'samara':'local'});
+ const query=new URLSearchParams({tz:stuTz()||'Europe/Samara',clock:'local'});
  return 'svobodnye-okna.html?'+query;
 }
 function lessonTimes(now=Date.now()){
