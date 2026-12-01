@@ -100,7 +100,7 @@
     </nav>
     <header class="hero">
       <div>
-        <p class="zone">Самара · UTC+4</p>
+        <p class="zone" id="slot-zone" aria-live="polite">Самара · UTC+4</p>
         <h1>Свободные окна</h1>
         <p>Выберите удобное время на ближайшие 14 дней.</p>
       </div>
@@ -110,6 +110,7 @@
     </header>
     <div class="toolbar">
       <p id="slot-status" role="status">Загружаем свободные окна…</p>
+      <button id="slot-clock" type="button" aria-pressed="false" hidden>По Самаре</button>
       <button id="refresh-slots" type="button">Обновить окна</button>
     </div>
     <ul class="legend" id="slot-legend" aria-label="Виды свободных окон" hidden>
@@ -136,12 +137,35 @@
     (() => {
       const endpoint = 'https://script.google.com/macros/s/AKfycbwg68-wqapNubGW4BuTEB_ri38yu41uV8hoQPOhluE84y4ZSRfZ9-sFl--uwv7T7AA_xA/exec?schedule=public';
       const telegram = 'https://t.me/ohh_my_lily';
-      const timeZone = 'Europe/Samara';
-      const date = new Intl.DateTimeFormat('ru-RU', {timeZone, weekday: 'long', month: 'long', day: 'numeric'});
-      const weekday = new Intl.DateTimeFormat('ru-RU', {timeZone, weekday: 'long'});
-      const month = new Intl.DateTimeFormat('ru-RU', {timeZone, month: 'long', day: 'numeric'});
-      const dayNumber = new Intl.DateTimeFormat('ru-RU', {timeZone, day: 'numeric'});
-      const time = new Intl.DateTimeFormat('ru-RU', {timeZone, hour: '2-digit', minute: '2-digit'});
+      const samara = 'Europe/Samara';
+      const query = new URLSearchParams(location.search);
+      let localZone = query.get('tz') || samara;
+      try {
+        new Intl.DateTimeFormat('ru-RU', {timeZone: localZone});
+      } catch {
+        localZone = samara;
+      }
+      let samaraTime = localZone === samara || query.get('clock') === 'samara';
+      const clock = document.getElementById('slot-clock');
+      const zone = document.getElementById('slot-zone');
+      const formatters = timeZone => {
+        const format = options => new Intl.DateTimeFormat('ru-RU', {timeZone, ...options});
+        return {
+          date: format({weekday: 'long', month: 'long', day: 'numeric'}),
+          weekday: format({weekday: 'long'}),
+          month: format({month: 'long'}),
+          dayNumber: format({day: 'numeric'}),
+          time: format({hour: '2-digit', minute: '2-digit'})
+        };
+      };
+      const samaraFormat = formatters(samara);
+      let formats;
+      function updateClock() {
+        formats = samaraTime ? samaraFormat : formatters(localZone);
+        zone.textContent = samaraTime ? 'Самара · UTC+4' : 'Моё местное время';
+        clock.hidden = localZone === samara;
+        clock.setAttribute('aria-pressed', String(samaraTime));
+      }
       const days = document.getElementById('slot-days');
       const status = document.getElementById('slot-status');
       const refresh = document.getElementById('refresh-slots');
@@ -171,7 +195,7 @@
         clearSelection();
         if (same) return;
         const panel = template.content.firstElementChild.cloneNode(true);
-        const label = date.format(start) + ', ' + time.format(start);
+        const label = formats.date.format(start) + ', ' + formats.time.format(start);
         panel.id = 'selected-window';
         panel.querySelector('h3').textContent = capitalize(label);
         const type = panel.querySelector('[data-window-type]');
@@ -181,10 +205,11 @@
         for (const link of panel.querySelectorAll('[data-purpose]')) {
           const purpose = link.dataset.purpose;
           if (purpose === 'move' || purpose === 'extra') {
-            const query = new URLSearchParams({lessonRequest: purpose === 'move' ? 'once' : 'extra', slot: start});
+            const query = new URLSearchParams({lessonRequest: purpose === 'move' ? 'once' : 'extra', slot: start, clock: samaraTime ? 'samara' : 'local'});
             link.href = 'kabinet.html?' + query;
           } else {
-            const message = messages[purpose].replace('{slot}', label + ' по Самаре');
+            const samaraLabel = samaraFormat.date.format(start) + ', ' + samaraFormat.time.format(start);
+            const message = messages[purpose].replace('{slot}', samaraLabel + ' по Самаре');
             link.href = telegram + '?text=' + encodeURIComponent(message);
           }
         }
@@ -193,16 +218,17 @@
         button.classList.add('selected');
         button.setAttribute('aria-expanded', 'true');
         button.setAttribute('aria-controls', panel.id);
-        selected = {button, panel};
+        selected = {button, panel, start};
       }
 
       function render() {
+        const selectedStart = selected?.start;
         clearSelection();
         days.replaceChildren();
         const groups = new Map();
         for (const start of windows) {
           if (start <= Date.now()) continue;
-          const day = date.format(start);
+          const day = formats.date.format(start);
           if (!groups.has(day)) {
             const card = document.createElement('section');
             card.className = 'day';
@@ -211,12 +237,12 @@
             const number = document.createElement('span');
             number.className = 'day-number';
             number.setAttribute('aria-hidden', 'true');
-            number.textContent = dayNumber.format(start);
+            number.textContent = formats.dayNumber.format(start);
             const title = document.createElement('div');
             const heading = document.createElement('h2');
-            heading.textContent = capitalize(weekday.format(start));
+            heading.textContent = capitalize(formats.weekday.format(start));
             const calendarDate = document.createElement('p');
-            calendarDate.textContent = month.format(start);
+            calendarDate.textContent = formats.month.format(start);
             title.append(heading, calendarDate);
             head.append(number, title);
             const times = document.createElement('div');
@@ -228,12 +254,13 @@
           const slot = document.createElement('button');
           slot.type = 'button';
           slot.className = 'time' + (weekly ? weekly.has(start) ? ' weekly' : ' once' : '');
-          slot.textContent = time.format(start);
+          slot.textContent = formats.time.format(start);
           const type = windowType(start);
-          slot.setAttribute('aria-label', day + ', ' + slot.textContent + ' по Самаре' + (type ? '. ' + type : ''));
+          slot.setAttribute('aria-label', day + ', ' + slot.textContent + (samaraTime ? ' по Самаре' : ' по местному времени') + (type ? '. ' + type : ''));
           slot.setAttribute('aria-expanded', 'false');
           slot.onclick = () => selectWindow(slot, start);
           groups.get(day).append(slot);
+          if (start === selectedStart) selectWindow(slot, start);
         }
         legend.hidden = !groups.size || !weekly;
         status.textContent = groups.size ? 'Нажмите на время, чтобы выбрать действие.' :
@@ -268,6 +295,12 @@
         }
       }
 
+      updateClock();
+      clock.onclick = () => {
+        samaraTime = !samaraTime;
+        updateClock();
+        if (!refresh.disabled && windows.length) render();
+      };
       refresh.onclick = load;
       load();
     })();

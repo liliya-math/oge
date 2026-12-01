@@ -1196,6 +1196,12 @@ function shiftSlot(x,delta){/* сдвиг дня недели и времени 
  let v=(x.wd*1440+x.h*60+x.m+delta)%10080;if(v<0)v+=10080;return {wd:Math.floor(v/1440),h:Math.floor(v%1440/60),m:v%60}}
 function SCH(){return parseSched(D.days,D.time)}
 function stuTz(){const z=SCH().tz;return z||devTz()}
+let pupilSamaraTime=lessonRequestRoute.get('clock')==='samara';
+function pupilScheduleTz(){return pupilSamaraTime?'Europe/Samara':stuTz()}
+function pupilWindowsUrl(){
+ const query=new URLSearchParams({tz:stuTz()||'Europe/Samara',clock:pupilSamaraTime?'samara':'local'});
+ return 'svobodnye-okna.html?'+query;
+}
 function lessonTimes(now=Date.now()){
  const moves=D.lessonMoves||[], cancelled=(D.lessonStates||[]).filter(item=>item.status==='cancelled');
  const skipped=new Set([...moves.filter(m=>!m.extra).map(m=>m.from),...cancelled.filter(item=>!item.extra).map(item=>item.from)]);
@@ -1208,17 +1214,18 @@ function lessonTimes(now=Date.now()){
 }
 function nextLesson(){const t=lessonTimes()[0];return t?new Date(t):null}
 function pupilLessonActions(hasLesson){
- if(!LIVE||D.lessonRequest===undefined)return '';
+ if(!LIVE)return '';
  return `<div class="boardrow">
-  <a class="btn ghost tsm" href="svobodnye-okna.html">Свободные окна</a>
-  ${hasLesson?'<button class="btn ghost tsm" type="button" id="pupil-lesson-move">Запросить перенос</button>':''}
+  <a class="btn ghost tsm" href="${esc(pupilWindowsUrl())}">Свободные окна</a>
+  ${hasLesson&&D.lessonRequest!==undefined?'<button class="btn ghost tsm" type="button" id="pupil-lesson-move">Запросить перенос</button>':''}
   ${D.lessonExtraRequests?'<button class="btn ghost tsm" type="button" id="pupil-lesson-extra">Запросить допзанятие</button>':''}
- </div>${lessonRequestCard(false)}`;
+ </div>${D.lessonRequest===undefined?'':lessonRequestCard(false)}`;
 }
 function lessonSchedule(teach,t){
- const times=lessonTimes(), tz=teach?'Europe/Samara':stuTz();
- return `<details class="formbox"><summary>Расписание</summary>
- <p class="note">${teach?'Регулярно, по Самаре':'Регулярно'} · ${esc(weekLine(tz))}</p>
+ const times=lessonTimes(), tz=teach?'Europe/Samara':pupilScheduleTz();
+ return `<details class="formbox"${!teach?' id="pupil-schedule"':''}><summary>Расписание</summary>
+ ${!teach&&stuTz()&&stuTz()!=='Europe/Samara'?'<button class="btn ghost tsm" id="pupil-schedule-clock" type="button" aria-pressed="'+pupilSamaraTime+'">По Самаре</button>':''}
+ <p class="note">${teach||pupilSamaraTime?'Регулярно, по Самаре':'Регулярно, по твоему времени'} · ${esc(weekLine(tz))}</p>
  ${(D.lessonStates||[]).filter(item=>item.status==='cancelled'&&item.start+3600000>Date.now()).sort((a,b)=>a.start-b.start).map(item=>`<p class="note">${esc(fmtWhen(new Date(item.start),tz))} · отменено</p>`).join('')}
  <ul>${times.slice(0,8).map(ms=>`<li>${fmtWhen(new Date(ms),tz)}${(D.lessonMoves||[]).some(m=>m.to===ms&&m.extra)?' · дополнительное занятие':(D.lessonMoves||[]).some(m=>m.to===ms)?' · перенос':''}</li>`).join('')}</ul></details>
  ${teach&&D.active&&D.lessonReminders!==undefined&&+t>Date.now()?'<button class="btn ghost tsm" type="button" id="lesson-move">Перенести урок</button>':''}
@@ -1258,17 +1265,17 @@ function boardOpenButtons(teacher){const u=boardContextURL(teacher?myBoardURL():
  return `<div class="boardrow"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${'Открыть доску'}</a>${LiliBoardLinks.parse(u)?`<a class="btn ghost" href="${esc(LiliBoardLinks.videoURL(u))}" target="_blank" rel="noopener noreferrer">Доска + видео</a>`:''}</div>`}
 
 function lessonCard(teach){const t=nextLesson();if(!t)return `<div class="card"><span class="eyebrow">Следующее занятие</span><div class="when">Расписание уточняется</div>${routeActive()?'':topicHTML(D.topic)}${boardOpenButtons(teach)}${teach?'':pupilLessonActions(false)}</div>`;
- const c=countdown(t),P=SCH(),tz=stuTz(),dev=devTz(),diff=!teach&&P.tz&&dev&&tzOff(dev,t)!==tzOff(P.tz,t);
+ const c=countdown(t),P=SCH(),tz=pupilScheduleTz(),dev=devTz(),diff=!teach&&!pupilSamaraTime&&P.tz&&dev&&tzOff(dev,t)!==tzOff(P.tz,t);
  const wkS=teach&&P.tz&&tzOff(P.tz,t)!==SAMARA_OFF;
  return `<div class="card">
  <span class="eyebrow">Следующее занятие</span>
- <div class="when">${fmtWhen(t,teach?'Europe/Samara':tz)}${teach?' <small class="tzs">по Самаре</small>':''}</div>
+ <div class="when">${fmtWhen(t,teach?'Europe/Samara':tz)}${teach||pupilSamaraTime?' <small class="tzs">по Самаре</small>':''}</div>
  ${teach&&wkS?`<div class="tzalt">у ученика: ${fmtWhen(t,P.tz)} · ${esc(P.city||tzLabel(P.tz))}</div>`:''}
  <span class="cd ${c.live?'live':''}" id="cd"><i></i>${c.s}</span>
  ${!routeActive()&&D.topic?topicHTML(D.topic):'<div style="height:14px"></div>'}
  ${boardOpenButtons(teach)}
  ${lessonSchedule(teach,t)}
- <div class="tzn">${teach?'Ученик видит время в своём поясе.':`Время по твоему часовому поясу${tz?' ('+esc(P.tz?tzLabel(tz):tz)+')':''}.`}${diff?` Сейчас твоё устройство в другом поясе: там это ${t.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}.`:''}</div></div>`}
+ <div class="tzn">${teach?'В кабинете ученика можно выбрать часовой пояс.':pupilSamaraTime?'Время по Самаре.':`Время по твоему часовому поясу${tz?' ('+esc(P.tz?tzLabel(tz):tz)+')':''}.`}${diff?` Сейчас твоё устройство в другом поясе: там это ${t.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}.`:''}</div></div>`}
 const isSite=u=>!!u&&(!/^https?:/.test(u)||u.indexOf(BASE)===0);
 function boardTaskLink(h){
  const material=homeworkURL(h),boardSource=boardContextURL(TEACH?myBoardURL():pupilBoardURL(),TEACH);if(!material||!boardSource)return '';
@@ -1501,6 +1508,13 @@ function screen(title,text,btn){app.innerHTML=topbar()+`<div class="cab enter"><
  const s=document.getElementById('snd');if(s)s.onclick=()=>{S.sound=!S.sound;save();s.innerHTML=S.sound?I.snd:I.mute};
  const r=document.getElementById('retry');if(r)r.onclick=()=>{screen('Открываю кабинет…','Секунду, забираю данные у преподавателя.','load');load()}}
 function bind(){
+ const clock=document.getElementById('pupil-schedule-clock');
+ if(clock)clock.onclick=()=>{
+  pupilSamaraTime=!pupilSamaraTime;
+  render();
+  document.getElementById('pupil-schedule').open=true;
+  document.getElementById('pupil-schedule-clock').focus();
+ };
  const request=document.getElementById('pupil-lesson-move');if(request)request.onclick=()=>openPupilLessonRequest();
  const extra=document.getElementById('pupil-lesson-extra');if(extra)extra.onclick=()=>openPupilLessonRequest({extra:true});
  bindTelegram();
@@ -2457,7 +2471,7 @@ function lessonRequestCard(teach){
  const r=D.lessonRequest;
  if(!r||teach&&r.status!=='pending')return '';
  const status={pending:'Ждёт решения',approved:'Подтверждён',rejected:'Отклонён'}[r.status];
- const tz=teach?'Europe/Samara':stuTz();
+ const tz=teach?'Europe/Samara':pupilScheduleTz();
  const when=r.kind==='weekly'?weeklyRequestTime(r.to,tz):fmtWhen(new Date(r.to),tz);
  const extra=r.kind==='extra';
  const from=extra?'':r.kind==='weekly'?weeklyRequestTime(r.from,tz):fmtWhen(new Date(r.expected),tz);
@@ -2472,14 +2486,14 @@ function openPupilLessonRequest({extra=false,preferred=0}={}){
  const dlg=settingsDialog(extra?'Запросить допзанятие':'Запросить перенос',`<p class="note">Занятие появится в расписании после подтверждения преподавателем.</p>
  ${extra?'':`<label class="fld"><span>Как перенести</span><select name="kind"><option value="once">Один урок</option><option value="weekly">Каждую неделю</option></select></label>`}
  <p class="note" data-request-status role="status"></p>
- <label class="fld"><span>Свободное время по твоему часовому поясу</span><select name="when" required disabled></select></label>`);
+ <label class="fld"><span>${pupilSamaraTime?'Свободное время по Самаре':'Свободное время по твоему часовому поясу'}</span><select name="when" required disabled></select></label>`);
  const form=dlg.querySelector('form'), save=form.querySelector('[type=submit]'), select=form.elements.when;
  const kind=form.elements.kind, status=dlg.querySelector('[data-request-status]');
  const requestKind=()=>extra?'extra':kind.value;
  save.textContent='Отправить запрос';
  let current=null, sequence=0;
  const load=async()=>{
-  const seq=++sequence, weekly=requestKind()==='weekly', tz=stuTz();
+  const seq=++sequence, weekly=requestKind()==='weekly', tz=pupilScheduleTz();
   current=null;save.disabled=select.disabled=true;select.replaceChildren();
   status.textContent='Проверяю свободное время…';
   try{
