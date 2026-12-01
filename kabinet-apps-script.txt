@@ -458,6 +458,17 @@ function doPostRun_(e) {
     if (body.quiz) return json_(body.quiz.start ? quizStart_(code, body.quiz) : quizSubmit_(code, body.quiz));
     if (body.dz) return json_(dzSubmit_(code, body.dz));
     if (body.oge32) return json_(oge32Submit_(code, st, body.oge32));
+    if (typeof body.windowSubscription === 'boolean') {
+      if (body.windowSubscription) {
+        const telegram = telegramState_(code);
+        if (!telegram.connected || telegram.paused) return {error: 'telegram_not_connected'};
+        PropertiesService.getScriptProperties().setProperty('WINDOW_SUB_' + code, '1');
+      } else {
+        PropertiesService.getScriptProperties().deleteProperty('WINDOW_SUB_' + code);
+      }
+      bumpVer_();
+      return json_({ok: true});
+    }
     if (body.telegram === 'connect') return json_(telegramConnect_(code));
     if (body.workflow === true) return json_(workflowHw_(code, body, false));
     if (body.pet !== undefined) {
@@ -616,14 +627,18 @@ function adminRun_(b) {
         const current = lrAvailability_();
         if (b.expected && JSON.stringify(lrValidateAvailability_(b.expected)) !== JSON.stringify(lrValidateAvailability_(current))) return {error: 'changed'};
         const availability = lrValidateAvailability_({...b.availability, extra: b.availability.extra ?? current.extra, openings: current.openings});
-        props.setProperty('LESSON_AVAILABILITY', JSON.stringify(availability));
-        return {ok: true};
+        return lrWithWindowNotice_(ss, () => {
+          props.setProperty('LESSON_AVAILABILITY', JSON.stringify(availability));
+          return {ok: true};
+        });
       }
       case 'lessonStatus': {
         const result = lrSetStatus_(ss, code, need(), b, Date.now());
         return result.error ? result : fresh();
       }
-      case 'lessonOpening': return lrSetOpening_(ss, b, Date.now());
+      case 'lessonOpening':
+        return b.open ? lrWithWindowNotice_(ss, () => lrSetOpening_(ss, b, Date.now())) : lrSetOpening_(ss, b, Date.now());
+      case 'lessonWindowNotify': return lrSendWindowNotice_(ss, b.token);
       case 'lessonExtra': {
         const result = lrAddExtra_(ss, code, need(), b.start, Date.now());
         return result.error ? result : fresh();
@@ -1001,7 +1016,7 @@ function studentData_(code, admin) {
     // Фамилию (и настоящее имя, если ученик выбрал своё) отдаём только учителю.
     fname: admin ? String(r[14] || '') : '', bdate: admin ? day_(r[15]) : maskBdate_(day_(r[15])),
     parent: admin ? String(r[16] || '') : '', phone: admin ? String(r[17] || '') : '',
-    cls: Number(r[18]) || clsOfProg_(prog), grades: has('grades') ? grades : [], telegram: telegramState_(code)
+    cls: Number(r[18]) || clsOfProg_(prog), grades: has('grades') ? grades : [], telegram: telegramState_(code), windowSubscription: !!PropertiesService.getScriptProperties().getProperty('WINDOW_SUB_' + code)
   };
   if (admin) {
     out.lessonReminders = lesson.minutes;
@@ -1925,6 +1940,55 @@ function lrValidateAvailability_(value) {
   return {week: value.week.map(row => row && row.slice(0, 2)), blocks,
     extra: Array.from(byDate.values()), openings: [...new Set(openings)].sort((a,b) => a-b)};
 }
+function lrWindowSubscribers_() {
+  const props = PropertiesService.getScriptProperties();
+  return [...new Set(telegramRows_('Telegram').filter(({v}) =>
+    v[2] === true && v[3] !== true && props.getProperty('WINDOW_SUB_' + v[0]) &&
+    telegramStudent_(String(v[0]))
+  ).map(({v}) => String(v[0])))];
+}
+
+function lrWithWindowNotice_(ss, save) {
+  const now = Date.now();
+  const before = new Set(lrPublicWindows_(ss, now).windows);
+  const result = save();
+  if (!result.ok || !telegramAvailable_()) return result;
+  const windows = lrPublicWindows_(ss, now).windows.filter(time => !before.has(time));
+  if (!windows.length) return result;
+  const count = lrWindowSubscribers_().length;
+  if (!count) return result;
+  const token = Utilities.getUuid();
+  CacheService.getScriptCache().put('WINDOW_NOTICE_' + token, JSON.stringify(windows), 900);
+  return {...result, windowNotice: {token, count, windows}};
+}
+
+function lrSendWindowNotice_(ss, token) {
+  if (typeof token !== 'string' || !/^[0-9a-f-]{36}$/.test(token)) return {error: 'bad_value'};
+  const key = 'WINDOW_NOTICE_' + token;
+  const cache = CacheService.getScriptCache();
+  const pending = cache.get(key);
+  if (!pending) return {error: 'changed'};
+  cache.remove(key);
+  const candidates = new Set(JSON.parse(pending));
+  const windows = lrPublicWindows_(ss, Date.now()).windows.filter(time => candidates.has(time));
+  if (!windows.length) return {error: 'lesson_unavailable'};
+  const format = new Intl.DateTimeFormat('ru-RU', {
+    timeZone: 'Europe/Samara', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'
+  });
+  const dates = windows.slice(0, 10).map(time => format.format(time)).join('\n');
+  const more = windows.length > 10 ? '\nОстальные окна есть в кабинете.' : '';
+  const message = 'Появились свободные окна на занятия. Время по Самаре.\n\n' + dates + more +
+    '\n\nОткрой кабинет и выбери «Свободные окна».';
+  let sent = 0, failed = 0;
+  for (const code of lrWindowSubscribers_()) {
+    try {
+      if (telegramSend_(code, message).ok) sent++;
+      else failed++;
+    } catch (e) { failed++; }
+  }
+  return {ok: true, sent, failed};
+}
+
 function lrSetOpening_(ss, body, now) {
   const {start, open} = body;
   if (!Number.isSafeInteger(start) || start % LR_LESSON_MS || typeof open !== 'boolean' || start <= now ||
