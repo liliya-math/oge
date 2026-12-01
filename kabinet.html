@@ -1217,6 +1217,7 @@ function pupilLessonActions(hasLesson){
  if(!LIVE)return '';
  return `<div class="boardrow">
   <a class="btn ghost tsm" href="${esc(pupilWindowsUrl())}">Свободные окна</a>
+  ${typeof D.windowSubscribed==='boolean'?'<label><input id="pupil-window-subscription" type="checkbox" '+(D.windowSubscribed?'checked':'')+'> Подписка на новые окна</label>':''}
   ${hasLesson&&D.lessonRequest!==undefined?'<button class="btn ghost tsm" type="button" id="pupil-lesson-move">Запросить перенос</button>':''}
   ${D.lessonExtraRequests?'<button class="btn ghost tsm" type="button" id="pupil-lesson-extra">Запросить допзанятие</button>':''}
  </div>${D.lessonRequest===undefined?'':lessonRequestCard(false)}`;
@@ -1514,6 +1515,20 @@ function bind(){
   render();
   document.getElementById('pupil-schedule').open=true;
   document.getElementById('pupil-schedule-clock').focus();
+ };
+ const subscription=document.getElementById('pupil-window-subscription');
+ if(subscription)subscription.onchange=async()=>{
+  subscription.disabled=true;
+  const enabled=subscription.checked;
+  try{
+   const result=await tableRequest(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,windowSubscription:enabled})});
+   if(result.error||result.windowSubscribed!==enabled)throw new Error(result.error||'net');
+   D.windowSubscribed=enabled;
+   toast(enabled?'Подписка включена. Уведомления приходят в подключённый Telegram.':'Подписка отключена');
+  }catch(err){
+   subscription.checked=!enabled;
+   toast(errText(err));
+  }finally{subscription.disabled=false}
  };
  const request=document.getElementById('pupil-lesson-move');if(request)request.onclick=()=>openPupilLessonRequest();
  const extra=document.getElementById('pupil-lesson-extra');if(extra)extra.onclick=()=>openPupilLessonRequest({extra:true});
@@ -1917,6 +1932,18 @@ async function openWeekHours(){
   openAvailabilityDialog(result.availability);
  }catch(err){toast(errText(err))}
 }
+function offerWindowNotice(notice){
+ if(!notice)return;
+ setTimeout(()=>{
+  const dlg=settingsDialog('Уведомить о новых окнах?',`<p>Новых окон: ${Number(notice.windows)}. Получателей в Telegram: ${Number(notice.recipients)}.</p>`);
+  dlg.querySelector('[data-close]').textContent='Не отправлять';
+  dlg.querySelector('[type=submit]').textContent='Отправить уведомления';
+  bindSettingsSave(dlg,async()=>{
+   const result=await adm('windowNoticeSend',{token:notice.token});
+   toast('Отправлено: '+result.sent+(result.failed?'. Ошибок: '+result.failed:''));
+  });
+ },0);
+}
 function openWeekAdd(time,canAdd,opened){
  const when=fmtWhen(new Date(time),'Europe/Samara');
  const dlg=settingsDialog('Действия с клеткой',`<p>${esc(when)} · Самара</p>
@@ -1949,6 +1976,7 @@ function openWeekAdd(time,canAdd,opened){
    dlg.close();
    renderTeacherWeek();
    toast(opened?'Разовое окно убрано':'Разовое окно открыто');
+   offerWindowNotice(result.windowNotice);
   }catch(err){error.textContent=errText(err)}
   finally{opening.disabled=false}
  };
@@ -2656,8 +2684,9 @@ function openAvailabilityDialog(availability){
   if(form.elements['extra-days'].value.trim())addExtra();
   if(extra.size>100)throw new Error('Можно сохранить до 100 дат с дополнительными часами.');
   const updated={...availability,week,blocks,extra:[...extra.values()]};
-  await adm('lessonAvailabilitySet',{availability:updated,expected:availability});
+  const result=await adm('lessonAvailabilitySet',{availability:updated,expected:availability});
   teacherWeekAvailability=updated;
+  offerWindowNotice(result.windowNotice);
   renderTeacherWeek();
   toast('Рабочие часы сохранены');
  });

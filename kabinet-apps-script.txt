@@ -413,7 +413,7 @@ function doGet(e) {
   if (p.schedule === 'public') {
     return json_(cachedRead_('pubsched:weekly', () => lrPublicWindows_(SpreadsheetApp.getActive(), Date.now())));
   }
-  if (p.schedule === 'capabilities') return json_({ok: true, lessonAvailability: 5, lessonOpenings: 1, weeklyWindows: 1, lessonExtraRequests: 1, lessonRequestNotices: 1});
+  if (p.schedule === 'capabilities') return json_({ok: true, lessonAvailability: 5, lessonOpenings: 1, weeklyWindows: 1, lessonExtraRequests: 1, lessonRequestNotices: 1, monthWindows: 1, windowSubscriptions: 1});
   if (p.schedule === 'options') {
     const st = code && findStudentRow_(code);
     if (!st || st.row[11] === false) return json_({error: 'not_found'});
@@ -458,6 +458,12 @@ function doPostRun_(e) {
     if (body.quiz) return json_(body.quiz.start ? quizStart_(code, body.quiz) : quizSubmit_(code, body.quiz));
     if (body.dz) return json_(dzSubmit_(code, body.dz));
     if (body.oge32) return json_(oge32Submit_(code, st, body.oge32));
+    if (typeof body.windowSubscription === 'boolean') {
+      const props = PropertiesService.getScriptProperties(), key = 'WINDOW_SUB_' + code;
+      if (body.windowSubscription) props.setProperty(key, '1');
+      else props.deleteProperty(key);
+      return json_({ok: true, windowSubscribed: body.windowSubscription});
+    }
     if (body.telegram === 'connect') return json_(telegramConnect_(code));
     if (body.workflow === true) return json_(workflowHw_(code, body, false));
     if (body.pet !== undefined) {
@@ -560,6 +566,18 @@ function admin_(b) {
   let r;
   try { r = adminRun_(b); } catch (err) { if (!isRead) bumpVer_(); throw err; }
   if (!isRead && !(r && (r.error === 'bad_password' || r.error === 'locked'))) bumpVer_();
+  if (b.op === 'windowNoticeSend' && r && r.ok) {
+    const props = PropertiesService.getScriptProperties();
+    let sent = 0, failed = 0;
+    for (const code of r.codes) {
+      if (props.getProperty('WINDOW_SUB_' + code) !== '1') continue;
+      try {
+        if (telegramSend_(code, 'В lili.math появились новые свободные окна. Посмотри время в своём кабинете.').ok) sent++;
+        else failed++;
+      } catch (err) { failed++; }
+    }
+    return {ok: true, sent, failed};
+  }
   return r;
 }
 
@@ -616,14 +634,30 @@ function adminRun_(b) {
         const current = lrAvailability_();
         if (b.expected && JSON.stringify(lrValidateAvailability_(b.expected)) !== JSON.stringify(lrValidateAvailability_(current))) return {error: 'changed'};
         const availability = lrValidateAvailability_({...b.availability, extra: b.availability.extra ?? current.extra, openings: current.openings});
+        const now = Date.now(), before = lrPublicWindows_(ss, now).windows;
         props.setProperty('LESSON_AVAILABILITY', JSON.stringify(availability));
-        return {ok: true};
+        return {ok: true, windowNotice: lrWindowNotice_(ss, before, now)};
       }
       case 'lessonStatus': {
         const result = lrSetStatus_(ss, code, need(), b, Date.now());
         return result.error ? result : fresh();
       }
-      case 'lessonOpening': return lrSetOpening_(ss, b, Date.now());
+      case 'windowNoticeSend': {
+        if (typeof b.token !== 'string' || !/^[0-9a-f-]{36}$/i.test(b.token)) return {error: 'bad_value'};
+        const cache = CacheService.getScriptCache(), key = 'window-notice:' + b.token;
+        const saved = cache.get(key);
+        if (!saved) return {error: 'window_notice_expired'};
+        const available = new Set(lrPublicWindows_(ss, Date.now()).windows);
+        cache.remove(key);
+        if (!JSON.parse(saved).some(time => available.has(time))) return {error: 'lesson_unavailable'};
+        return {ok: true, codes: lrWindowSubscribers_()};
+      }
+      case 'lessonOpening': {
+        const now = Date.now(), before = b.open === true ? lrPublicWindows_(ss, now).windows : [];
+        const result = lrSetOpening_(ss, b, now);
+        if (result.ok && b.open === true) result.windowNotice = lrWindowNotice_(ss, before, now);
+        return result;
+      }
       case 'lessonExtra': {
         const result = lrAddExtra_(ss, code, need(), b.start, Date.now());
         return result.error ? result : fresh();
@@ -990,6 +1024,7 @@ function studentData_(code, admin) {
     lessonRoute: 1, routeHistory: rj.slice().reverse().map(x => ({date: day_(x.v[2]), title: String(x.v[3]), theory: String(x.v[4] || '')})),
     routes: admin ? routesOf_(r) : [], routeDone: admin ? rj.map(x => String(x.v[1]).split('|')[1]) : [],
     quiz: 1, ogeMocks: 2, quizHistory: quizHistory_(code, admin), workflow: 1, nickEdit: true, name: admin ? String(r[1]) : (nick || String(r[1])), nick: nick, dat: admin ? String(r[2] || r[1]) : (nick || String(r[1])), goal: Number(r[3]) || Math.round(goalMax_(prog) * 0.8),
+    windowSubscribed: PropertiesService.getScriptProperties().getProperty('WINDOW_SUB_' + code) === '1',
     lessonMoves: lesson.moves, lessonStates: admin ? lesson.states || [] : (lesson.states || []).filter(x => x.status === 'cancelled'), lessonRequest: lrPublicRequest_(lesson.request), lessonExtraRequests: 1, days: String(r[4] || ''), time: st.time, topic: String(r[6] || ''), board: String(r[7] || ''),
     work: String(r[8] || '').split(';').map(s => s.trim()).filter(Boolean),
     lessonsPlan: Number(r[9]) || 0, lessonsDone: Math.max(autoDone, Number(r[10]) || 0), lessonsDoneAuto: autoDone,
@@ -2049,7 +2084,9 @@ function lrWindows_(availability, busy, now, end, expected) {
 }
 function lrPublicWindows_(ss, now) {
   const day = lrSamaraDay_(now);
-  const end = day + 14 * 86400000, recurringEnd = day + LR_TRANSFER_DAYS * 86400000;
+  const samara = new Date(day + 4 * 3600000);
+  const end = Date.UTC(samara.getUTCFullYear(), samara.getUTCMonth() + 1, 1) - 4 * 3600000;
+  const recurringEnd = day + LR_TRANSFER_DAYS * 86400000;
   const availability = lrAvailability_();
   const busy = lrBusy_(ss, day - LR_BREAK_LOOKAROUND_MS, recurringEnd + LR_BREAK_LOOKAROUND_MS, '', 0);
   const windows = lrWindows_(availability, busy, now, end, 0);
@@ -2063,6 +2100,26 @@ function lrPublicWindows_(ss, now) {
   });
   return {ok: true, windows, weekly};
 }
+function lrWindowSubscribers_() {
+  if (!telegramAvailable_()) return [];
+  const props = PropertiesService.getScriptProperties().getProperties();
+  return [...new Set(telegramRows_('Telegram')
+    .filter(row => row.v[2] === true && row.v[3] !== true)
+    .map(row => String(row.v[0]))
+    .filter(code => props['WINDOW_SUB_' + code] === '1' && telegramStudent_(code)))];
+}
+
+function lrWindowNotice_(ss, before, now) {
+  const prior = new Set(before);
+  const added = lrPublicWindows_(ss, now).windows.filter(time => !prior.has(time));
+  if (!added.length) return null;
+  const recipients = lrWindowSubscribers_().length;
+  if (!recipients) return null;
+  const token = Utilities.getUuid();
+  CacheService.getScriptCache().put('window-notice:' + token, JSON.stringify(added), 600);
+  return {token, windows: added.length, recipients};
+}
+
 function lrPublicRequest_(request) {
   if (!request) return null;
   const {id, status, kind, from, expected, to} = request;
