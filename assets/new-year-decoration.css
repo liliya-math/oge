@@ -168,6 +168,13 @@ html.new-year body { isolation: isolate; }
   100% { transform: translate(0, var(--fall-distance)); opacity: 0; }
 }
 
+.new-year-snowflakes.snow-motion-paused span {
+  top: var(--y);
+  animation: none;
+}
+
+.new-year-snowflakes.snow-motion-paused span::after { animation: none; opacity: 0; }
+
 @media (prefers-reduced-motion: reduce) {
   .new-year-garland::after { opacity: 0; }
 

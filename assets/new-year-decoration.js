@@ -1,7 +1,7 @@
 (() => {
   // Новогодний сезон 2026–2027, время Самары (UTC+4).
   const endsAt = Date.parse('2027-01-11T00:00:00+04:00');
-  const stylesheetUrl = new URL('new-year-decoration.css?v=20261129-snow-motion', document.currentScript.src);
+  const stylesheetUrl = new URL('new-year-decoration.css?v=20261201-snow-control', document.currentScript.src);
   const assetBase = document.currentScript.src;
   // Note attacks measured from this recording, in hundredths of a second.
   const noteAttacks = [
@@ -170,22 +170,27 @@
     musicControls.hidden = true;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const snowPreference = 'lilimath-holiday-snow-motion';
-    let snowMotionEnabled = false;
-    try { snowMotionEnabled = sessionStorage.getItem(snowPreference) === 'true'; } catch {}
+    let preference;
+    try {
+      preference = localStorage.getItem(snowPreference) ??
+        (sessionStorage.getItem(snowPreference) === 'true' ? 'true' : null);
+    } catch {}
+    const snowMotionEnabled = () => preference == null ? !reducedMotion.matches : preference === 'true';
 
     const snowButton = document.createElement('button');
     snowButton.type = 'button';
     snowButton.className = 'new-year-snow-toggle';
 
     function updateSnowMotion() {
-      snowButton.hidden = !reducedMotion.matches;
-      snowButton.textContent = snowMotionEnabled ? 'Остановить снег' : 'Включить снегопад';
-      snow.classList.toggle('snow-motion-enabled', snowMotionEnabled);
+      const enabled = snowMotionEnabled();
+      snowButton.textContent = enabled ? 'Остановить снег' : 'Включить снегопад';
+      snow.classList.toggle('snow-motion-enabled', enabled);
+      snow.classList.toggle('snow-motion-paused', !enabled);
     }
 
     snowButton.addEventListener('click', () => {
-      snowMotionEnabled = !snowMotionEnabled;
-      try { sessionStorage.setItem(snowPreference, String(snowMotionEnabled)); } catch {}
+      preference = String(!snowMotionEnabled());
+      try { localStorage.setItem(snowPreference, preference); } catch {}
       updateSnowMotion();
     });
     reducedMotion.addEventListener('change', updateSnowMotion);
