@@ -76,6 +76,12 @@ svg circle[data-field]:hover{fill:rgba(221,122,58,.3)}
 .li select{font-size:12.5px;padding:4px 6px}
 .li button{font-size:12.5px;padding:5px 10px}
 #lmsg{font-size:13px;color:#C9AB82;min-height:18px}
+.vector-panel{margin:12px 0;padding:12px 16px;border:1px solid #9BB08A;border-radius:10px;background:#263829}
+.vector-panel summary{cursor:pointer;font-weight:700}
+.vector-panel p,.vector-panel li{line-height:1.5}
+.vector-panel select{max-width:100%;margin:4px}
+.vector-panel fieldset{border:0;margin:0 0 8px;padding:0;min-width:0}
+.vector-panel #vector-controls{display:flex;flex-wrap:wrap;gap:12px}
 </style>
 
 <script src="/assets/new-year-decoration.js" defer></script>
@@ -95,6 +101,31 @@ svg circle[data-field]:hover{fill:rgba(221,122,58,.3)}
  <div class="main">
   <div class="stage" id="stage"><svg id="svg" viewBox="0 0 640 440" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"></svg></div>
   <div id="msg"></div>
+  <details id="vector-panel" class="vector-panel">
+  <summary>Векторы</summary>
+  <p>Выбери начало и конец каждого вектора. Порядок точек задаёт направление стрелки.</p>
+  <div id="vector-controls"></div>
+  <details><summary>Правила</summary>
+    <ul>
+      <li>Вектор имеет длину и направление. У нулевого вектора начало совпадает с концом, длина равна нулю.</li>
+      <li>Два ненулевых вектора равны, если их длины равны и они сонаправлены. Все нулевые векторы равны.</li>
+      <li>Коллинеарные ненулевые векторы лежат на одной или параллельных прямых. Они могут быть сонаправлены или противоположно направлены.</li>
+      <li>Противоположные векторы имеют одинаковые длины и противоположные направления.</li>
+      <li>Для сложения по правилу треугольника совмести конец первого с началом второго. Вектор суммы идёт из начала первого в конец второго. По правилу параллелограмма сумма идёт из общего начала по диагонали.</li>
+      <li>Вычесть вектор значит прибавить противоположный. При умножении на число длина умножается на его модуль. Отрицательное число меняет направление, ноль даёт нулевой вектор.</li>
+      <li>Координаты вектора получаются вычитанием координат начала из координат конца. Длина вектора с координатами (x; y) равна √(x² + y²).</li>
+      <li>Скалярное произведение равно произведению длин на косинус угла между ненулевыми векторами. В координатах это x₁x₂ + y₁y₂. У двух ненулевых перпендикулярных векторов оно равно нулю.</li>
+    </ul>
+  </details>
+  <p><label for="vector-task">Задача</label> <select id="vector-task">
+    <option value="">Выбрать задачу</option>
+    <option value="parallel">Параллелограмм: половины диагонали</option>
+    <option value="reverse">Параллелограмм: стрелки к центру</option>
+    <option value="trap">Равнобедренная трапеция: половины боковых сторон</option>
+    <option value="middle">Трапеция: основания и средняя линия</option>
+  </select></p>
+  <div id="vector-exercise"></div>
+</details>
   <div class="btns">
    <button id="copy">Скопировать картинку</button>
    <button class="g" id="dl">Скачать PNG</button>
@@ -865,7 +896,7 @@ function drawTrap(){
  }
  let h1=null,m1=null;
  if(cons.hA){const H=drawAlt(P[3],P[0],P[1],COL.alt);hit2(P[3],H,'h');h1=[P[3],H,T('h',h,'h')];feet.push([H,P[3],fl('alt',0,'H')]);}
- if(cons.mid){const m=mid(P[0],P[3]),n=mid(P[1],P[2]);const mE=[fl('mid',0,'M').toUpperCase(),fl('mid',1,'N').toUpperCase()],own=EQG((state.eq[vkey('trap')]||{}).s).some(g=>g.some(it=>it.length===2&&mE.some(x=>it.indexOf(x)>=0)));if(!own){halves(P[0],P[3],1);halves(P[1],P[2],2);}line(m,n,COL.ink,2);dot(m);dot(n);XL.push([m,n]);feet.push([m,n,fl('mid',0,'M'),1],[n,m,fl('mid',1,'N'),1]);hit2(m,n,'m');m1=[m,n,T('m',(a+b)/2,'m')];}
+ if(cons.mid){const m=mid(P[0],P[3]),n=mid(P[1],P[2]);const mE=[fl('mid',0,'M').toUpperCase(),fl('mid',1,'N').toUpperCase()],own=EQG((state.eq[vkey('trap')]||{}).s).some(g=>g.some(it=>it.length===2&&mE.some(x=>it.indexOf(x)>=0)));if(!own){halves(P[0],P[3],1);halves(P[1],P[2],2);}line(m,n,COL.ink,2);dot(m);dot(n);PT[fl('mid',0,'M').toUpperCase()]=m;PT[fl('mid',1,'N').toUpperCase()]=n;XL.push([m,n]);feet.push([m,n,fl('mid',0,'M'),1],[n,m,fl('mid',1,'N'),1]);hit2(m,n,'m');m1=[m,n,T('m',(a+b)/2,'m')];}
  polyLines(P);hitPoly(P,['a','d','b','c'],[[0,'A'],[1,'B'],[2,'C'],[3,'D']]);
  const angs=cornerAngles(P,[[0,Aact,T('A',Aact,'α',true),rA],[1,Bact,T('B',Bact,'β',true),rB],[2,180-Bact,T('C',180-Bact,'γ',true),rC],[3,180-Aact,T('D',180-Aact,'δ',true),rD]]);
  const c0=centroid(P);
@@ -1100,6 +1131,126 @@ function drawPsec(){
 }
 
 /* ---------- сборка ---------- */
+const vectorSelections={};
+const vectorPanel=$('vector-panel');
+const vectorPoints=()=>Object.keys(PT).sort();
+const vectorColors=()=>[COL.med,opt.board?'#B6CBE3':'#2F5BB5'];
+function drawVectors(){
+ if(!vectorPanel.open)return;
+ const pairs=vectorSelections[vkey(state.fig)]||[];
+ pairs.forEach(([start,end],i)=>{
+  const p=PT[start],q=PT[end];
+  if(!p||!q)return;
+  const color=vectorColors()[i],dx=q[0]-p[0],dy=q[1]-p[1],length=Math.hypot(dx,dy);
+  if(length<1e-8){circle(p,6+i*4,color,2.5);return;}
+  const ux=dx/length,uy=dy/length,offset=i?5:-5;
+  const a=[p[0]-uy*offset,p[1]+ux*offset],b=[q[0]-uy*offset,q[1]+ux*offset];
+  const head=Math.min(12,length*.42),base=[b[0]-ux*head,b[1]-uy*head];
+  line(a,b,color,3);
+  const corners=[b,[base[0]-uy*head*.45,base[1]+ux*head*.45],[base[0]+uy*head*.45,base[1]-ux*head*.45]];
+  els.push('<polygon fill="'+color+'" points="'+corners.map(point=>point.map(ff).join(',')).join(' ')+'"/>');
+ });
+}
+function vectorControls(){
+ if(!vectorPanel.open)return;
+ const names=vectorPoints(),container=$('vector-controls'),key=vkey(state.fig);
+ const pairs=vectorSelections[key]||[['',''],['','']];
+ const signature=JSON.stringify([key,names,pairs,!!beforeVectorTask]);
+ if(container.dataset.signature===signature)return;
+ container.dataset.signature=signature;
+ container.replaceChildren();
+ if(!names.length){container.textContent='Выбери фигуру с подписанными точками.';return;}
+ pairs.forEach((pair,i)=>{
+  const group=document.createElement('fieldset'),legend=document.createElement('legend');
+  legend.textContent=i?'Вектор 2 · синий':'Вектор 1 · терракотовый';
+  group.append(legend);
+  ['Начало','Конец'].forEach((label,index)=>{
+   const row=document.createElement('label'),select=document.createElement('select');
+   row.append(label+' ',select);
+   select.add(new Option('—',''));
+   names.forEach(name=>select.add(new Option(name,name)));
+   select.value=pair[index];
+   select.disabled=!!beforeVectorTask;
+   select.onchange=()=>{
+    pair[index]=select.value;
+    vectorSelections[key]=pairs;
+    container.dataset.signature=JSON.stringify([key,names,pairs,!!beforeVectorTask]);
+    render();
+   };
+   group.append(row);
+  });
+  container.append(group);
+ });
+}
+const vectorTasks={
+ parallel:{fig:'par',pairs:[['A','O'],['O','C']],sameLength:true,sameDirection:true,length:'Диагонали параллелограмма точкой пересечения делятся пополам, поэтому AO = OC.',direction:'По диагонали AC обе стрелки направлены от A в сторону C.'},
+ reverse:{fig:'par',pairs:[['A','O'],['C','O']],sameLength:true,sameDirection:false,length:'Точка O делит диагональ AC пополам, поэтому AO = CO.',direction:'Стрелки идут по одной прямой навстречу друг другу.'},
+ trap:{fig:'trap',pairs:[['A','M'],['B','N']],sameLength:true,sameDirection:false,length:'Боковые стороны AD и BC равны. Точки M и N делят их пополам, поэтому AM = BN.',direction:'Стрелки лежат на боковых сторонах, которые не параллельны. Векторы неколлинеарны.'},
+ middle:{fig:'trap',pairs:[['A','B'],['M','N']],sameLength:false,sameDirection:true,length:'MN = (AB + DC) / 2. При разных основаниях среднее арифметическое отличается от каждого основания.',direction:'Средняя линия параллельна основаниям. Обе стрелки направлены от левой стороны к правой.'}
+};
+let beforeVectorTask=null;
+function endVectorTask(){
+ if(!beforeVectorTask)return;
+ const original=beforeVectorTask.state;
+ Object.assign(opt,original.opt);
+ Object.assign(state,original,{opt});
+ Object.keys(vectorSelections).forEach(key=>delete vectorSelections[key]);
+ Object.assign(vectorSelections,beforeVectorTask.vectors);
+ beforeVectorTask=null;
+ document.querySelector('.wrap > .panel').inert=false;
+ $('vector-task').value='';
+ $('vector-exercise').replaceChildren();
+}
+function showVectorTask(){
+ const card=$('vector-exercise'),task=vectorTasks[$('vector-task').value];
+ card.replaceChildren();
+ if(!task){endVectorTask();buildUI();return;}
+ if(!beforeVectorTask)beforeVectorTask=JSON.parse(JSON.stringify({state,vectors:vectorSelections}));
+ document.querySelector('.wrap > .panel').inert=true;
+ state.fig=task.fig;
+ state.cl.p='ABCDO';
+ const key=vkey(task.fig);
+ state.vals[key]=task.fig==='trap'?{a:'8',b:'4',h:'3'}:{};
+ state.cons[key]=task.fig==='trap'?{mid:true}:{diag:true};
+ state.lt[key]='';state.lo[key]='';state.lf[key]={};state.eq[key]={};state.ttl[key]='';
+ vectorSelections[key]=task.pairs.map(pair=>pair.slice());
+ buildUI();
+ const question=document.createElement('p');
+ const names=task.pairs.map(pair=>pair.join(''));
+ question.textContent='Равны ли векторы '+names[0]+' и '+names[1]+'? Для '+(task.fig==='par'?'параллелограмма ABCD точка O является точкой пересечения диагоналей.':(task===vectorTasks.trap?'равнобедренной трапеции ABCD ':'трапеции ABCD ')+'точки M и N являются серединами AD и BC.');
+ card.append(question);
+ const steps=[
+  ['Равны ли длины?',task.sameLength,task.length],
+  ['Сонаправлены ли стрелки?',task.sameDirection,task.direction],
+  ['Равны ли векторы?',task.sameLength&&task.sameDirection,'Для равенства ненулевых векторов нужны одинаковые длины и одинаковое направление.']
+ ];
+ function ask(index){
+  const [prompt,answer,why]=steps[index],section=document.createElement('fieldset'),legend=document.createElement('legend'),feedback=document.createElement('p');
+  legend.textContent=(index+1)+'. '+prompt;
+  feedback.setAttribute('aria-live','polite');
+  section.append(legend);
+  const buttons=[true,false].map(value=>{
+   const button=document.createElement('button');
+   button.type='button';button.textContent=value?'Да':'Нет';
+   button.onclick=()=>{
+    feedback.textContent=(value===answer?'Верно. ':'Попробуй ещё. ')+why;
+    if(value!==answer)return;
+    buttons.forEach(item=>item.disabled=true);
+    if(index+1<steps.length)ask(index+1);
+   };
+   section.append(button);
+   return button;
+  });
+  section.append(feedback);card.append(section);
+ }
+ ask(0);
+}
+vectorPanel.addEventListener('toggle',()=>{
+ if(!vectorPanel.open&&beforeVectorTask){endVectorTask();buildUI();return;}
+ render();
+});
+$('vector-task').addEventListener('change',showVectorTask);
+
 function render(){
  const fig=state.fig;
  inp={};let err=null;
@@ -1116,12 +1267,13 @@ function render(){
   if(hasSegs()&&fig!=='cross'&&fig!=='psec'){fn();PT0=PT;els=[];segs=[];circs=[];rects=[];hits=[];hits2=[];hitsA=[];PT={};EQV=[];}
   err=fn();
  }
- if(!err){eqLate();customLate();titleLate();}
+ if(!err){eqLate();customLate();drawVectors();titleLate();}
  if(err){els=[];hits=[];hits2=[];hitsA=[];}
  $('msg').textContent=err||'';
  const cimg=cards.map(c=>'<image data-card="'+c.id+'" x="'+ff(c.x)+'" y="'+ff(c.y)+'" width="'+ff(c.w*c.s)+'" height="'+ff(c.h*c.s)+'" href="'+c.src+'" xlink:href="'+c.src+'" style="cursor:move"/>').join('')+cards.filter(c=>c.id===selId).map(c=>'<rect data-ui="1" x="'+ff(c.x-3)+'" y="'+ff(c.y-3)+'" width="'+ff(c.w*c.s+6)+'" height="'+ff(c.h*c.s+6)+'" rx="10" fill="none" stroke="#2F5BB5" stroke-width="1.6" stroke-dasharray="5 4" pointer-events="none"/>').join('');
  $('svg').innerHTML=(COL.bg?'<rect width="'+W+'" height="'+H+'" fill="'+COL.bg+'"/>':'')+els.join('')+hits.join('')+hits2.join('')+hitsA.join('')+cimg;
  $('stage').className='stage'+(opt.board?' board':'');
+ vectorControls();
 }
 
 /* ---------- интерфейс ---------- */
@@ -1409,12 +1561,17 @@ let lib=libLoad();
 function libSave(){try{localStorage.setItem(LIBK,JSON.stringify(lib));return true;}catch(e){$('lmsg').textContent='Браузер не дал сохранить. Скачайте копию файлом.';return false;}}
 function snap(){
  const vk=vkey(state.fig),cp=o=>JSON.parse(JSON.stringify(o===undefined?null:o));
- return {fig:state.fig,pk:cp(state.pk),kind:cp(state.kind),opt:cp(state.opt),cl:cp(state.cl),vals:cp(state.vals[vk]||{}),cons:cp(state.cons[vk]||{}),lt:state.lt[vk]||'',lo:state.lo[vk]||'',lf:cp(state.lf[vk]||{}),eq:cp(state.eq[vk]||{}),ttl:state.ttl[vk]||''};
+ return {fig:state.fig,pk:cp(state.pk),kind:cp(state.kind),opt:cp(state.opt),cl:cp(state.cl),vals:cp(state.vals[vk]||{}),cons:cp(state.cons[vk]||{}),lt:state.lt[vk]||'',lo:state.lo[vk]||'',lf:cp(state.lf[vk]||{}),eq:cp(state.eq[vk]||{}),ttl:state.ttl[vk]||'',vectors:cp(vectorSelections[vk]||[]),vectorOpen:vectorPanel.open};
 }
 function restore(d){
+ endVectorTask();
  state.fig=d.fig;state.pk=d.pk||state.pk;state.kind=d.kind||state.kind;Object.assign(state.opt,d.opt||{});state.cl=d.cl||state.cl;
  const vk=vkey(d.fig);
  state.vals[vk]=d.vals||{};state.cons[vk]=d.cons||{};state.lt[vk]=d.lt||'';state.lo[vk]=d.lo||'';state.lf[vk]=d.lf||{};state.eq[vk]=d.eq||{};state.ttl[vk]=d.ttl||'';
+ if(Array.isArray(d.vectors)&&d.vectors.length===2&&d.vectors.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(name=>typeof name==='string')))vectorSelections[vk]=d.vectors;
+ else delete vectorSelections[vk];
+ vectorPanel.open=!!d.vectorOpen;
+ $('vector-task').value='';$('vector-exercise').replaceChildren();
  cards=[];selId=null;buildUI();window.scrollTo({top:0,behavior:'smooth'});
 }
 function thumb(cb){
