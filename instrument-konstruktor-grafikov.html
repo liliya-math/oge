@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Конструктор графиков функций | lili.math</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#16231a;color:#eee0c8;font:16px/1.5 system-ui,sans-serif}header{padding:14px 22px;background:#2b3d2b;border-bottom:3px solid #dd7a3a}header b{font-size:20px}header span{color:#c9ab82;margin-left:10px}main{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,900px);gap:22px;padding:18px 22px;align-items:start}aside,article,details{background:#2b3d2b;border-radius:14px;padding:16px}h2{font-size:16px;margin:22px 0 12px;border-left:4px solid #dd7a3a;padding-left:9px}h2:first-child{margin-top:0}label{display:block;min-width:0;margin:12px 0}label > :is(select,textarea,input:not([type=checkbox])){display:block;margin-top:7px}label[for="formula"]{margin-bottom:7px}button,input,textarea,select{font:inherit;color:#16231a;border:0;border-radius:8px;padding:8px;background:#eee0c8}input:not([type=checkbox]),textarea,select{width:100%}textarea{resize:vertical}button{cursor:pointer;background:#dd7a3a;font-weight:650}button.secondary{background:#eee0c8}button[aria-pressed=true]{background:#2f5bb5;color:#fff}button:disabled{opacity:.55}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #e2b04a;outline-offset:2px}.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.hint{font-size:.85rem;color:#e4c9a3;line-height:1.45}.workspace{min-width:0}.board{background:#f7eddc;border-radius:12px;padding:5px}canvas{display:block;width:100%;height:auto;touch-action:manipulation;border-radius:8px;cursor:crosshair}.below{margin-top:12px;display:grid;gap:12px}table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:6px;border-bottom:1px solid #627763}.scroll{overflow:auto;max-height:235px}.status{min-height:1.5em;color:#f6cf7d}summary{cursor:pointer;font-weight:700}[hidden]{display:none!important}output{font-weight:650}small{display:block}.controls{margin-bottom:10px}.properties label{margin:4px 0 8px}
+.practice{grid-column:1/-1;padding:20px}
+.practice-picker{align-items:flex-end}
+.practice-picker label{flex:0 1 300px}
+.practice-picker select,.practice-picker button{min-height:44px}
+.practice .row label{margin:0}
+#practiceValues{margin-bottom:14px}
+#practicePanel:not([hidden]){margin-top:18px}.practice #practiceValues label{width:105px}.practice #practiceStatus{color:#f6cf7d}.feedback{margin:8px 0 0;padding-left:20px}.feedback li{margin:5px 0}
+@media(max-width:720px){main{display:flex;flex-direction:column;padding:12px;gap:12px}aside,.workspace{width:100%}header{padding:12px}header b{display:block}header span{margin:0}.practice{width:100%;padding:16px}}
+@media(max-width:480px){.practice-picker label{flex-basis:100%}.properties{grid-template-columns:1fr}}
+</style>
+<header><b>Конструктор графиков функций</b><span>lili.math</span></header>
+<main>
+<article class="practice" aria-label="Задания">
+<div class="row practice-picker"><label>Задание<select id="practiceChoice">
+<option value="">Свободное построение</option>
+<option value="parabola">Парабола и её свойства</option>
+<option value="hole">Прямая с выколотой точкой</option>
+<option value="piece">Функция из двух частей</option>
+</select></label><button id="startPractice">Начать задание</button></div>
+<section id="practicePanel" hidden>
+<p id="practiceTask"></p>
+<div class="row" id="practiceValues"></div>
+<div class="row"><button id="checkPracticeTable">Проверить вычисления</button>
+<button id="checkPracticePoints">Проверить точки</button></div>
+<p id="practiceStatus" role="status"></p>
+</section>
+</article>
+<aside>
+<h2>1. Выбери способ построения</h2>
+<div class="row"><button id="formulaMode" aria-pressed="true">По формуле</button><button id="sketchMode" aria-pressed="false">Эскиз</button></div>
+<section id="formulaPanel">
+<label>Пример<select id="example"><option value="">Выбрать пример</option><option value="2*x-3">Линейная функция</option><option value="x^2-4">Парабола</option><option value="1/x">Гипербола</option><option value="sqrt(x+2)">Квадратный корень</option><option value="abs(x-2)">Модуль</option><option value="sin(x)">Синус</option><option value="a*x+b">Прямая с параметрами</option><option value="piece">Функция из двух частей</option><option value="hole">График с выколотой точкой</option></select></label>
+<label for="formula">Формула или части функции</label>
+<textarea id="formula" rows="3" spellcheck="false">x^2-4</textarea>
+<p class="hint">Каждая часть на своей строке. После точки с запятой можно указать промежуток: <code>2*x; (-∞; 0]</code>. Доступны <code>sqrt(x)</code>, <code>abs(x)</code>, <code>ln(x)</code>, <code>sin(x)</code> и степени <code>x^2</code>.</p>
+<div class="pair">
+<label>Переменная<input id="variable" value="x" maxlength="12"></label>
+<label>Имя функции<input id="name" value="f" maxlength="12"></label>
+</div>
+<label>Параметры<input id="params" placeholder="a=2; b=-3" spellcheck="false"></label>
+<button id="apply">Применить формулу</button>
+<h2>2. Заполни таблицу значений</h2>
+<label>Значения аргумента<input id="values" value="-3; -2; 0; 2; 3" spellcheck="false"></label>
+<div class="row"><button id="tableButton">Составить таблицу</button><button class="secondary" id="plotValues">Отметить точки</button></div>
+</section>
+<p class="hint" id="sketchHelp" hidden>Выбери «Линия эскиза» над графиком и нажимай на клетках, через которые проходит линия. Нажми «Новая ветвь» перед началом следующей части.</p>
+<h2>Масштаб</h2>
+<label>По горизонтали, от −<span id="scaleXValue">10</span> до <span id="scaleXMax">10</span><input id="scaleX" type="range" min="4" max="30" value="10"></label>
+<label>По вертикали, от −<span id="scaleYValue">6</span> до <span id="scaleYMax">6</span><input id="scaleY" type="range" min="4" max="24" value="6"></label>
+<label><input type="checkbox" id="snap" checked> Привязать к клеткам</label>
+<p class="status" id="status" role="status"></p>
+</aside>
+<section class="workspace">
+<div class="row controls" aria-label="Инструменты графика">
+<button class="secondary tool" data-tool="closed" aria-pressed="true">● Закрашенная</button>
+<button class="secondary tool" data-tool="open" aria-pressed="false">○ Выколотая</button>
+<button class="secondary tool" data-tool="stroke" aria-pressed="false">Линия эскиза</button>
+<button class="secondary" id="newBranch">Новая ветвь</button>
+<button class="secondary" id="undo">Отменить</button>
+<button id="checkCurve" aria-pressed="false">Показать кривую</button>
+</div>
+<div class="board"><canvas id="graph" width="1200" height="720" aria-label="График на координатной плоскости"></canvas></div>
+<div class="below">
+<article>
+<div class="row">
+<label>Координаты точки<input id="coordinates" placeholder="1,5; -2"></label>
+<button class="secondary" id="addPoint">Поставить точку</button>
+<button class="secondary" id="save">Скачать PNG</button>
+</div>
+<small class="hint">Можно нажать на сетку или ввести точные координаты через точку с запятой.</small>
+</article>
+<article id="tablePanel">
+<h2>Таблица значений</h2>
+<div class="scroll"><table><thead><tr><th id="argHead">x</th><th id="valueHead">f(x)</th></tr></thead><tbody id="tableRows"><tr><td colspan="2">Введите значения аргумента и составьте таблицу.</td></tr></tbody></table></div>
+</article>
+<article>
+<h2>3. Прочитай график и запиши свойства</h2>
+<p class="hint">Нули ищи на горизонтальной оси. Выше оси значения положительные, ниже оси отрицательные. Для возрастания и убывания смотри на график слева направо. Квадратная скобка включает конечную точку, круглая исключает её. У бесконечности всегда круглая скобка.</p>
+<div class="properties pair">
+<label>Область определения<input data-property="domain" placeholder="D(f)"></label>
+<label>Множество значений<input data-property="range" placeholder="E(f)"></label>
+<label>Нули функции<input data-property="zero" placeholder="f(x) = 0"></label>
+<label>Наибольшее и наименьшее значения<input data-property="extremes"></label>
+<label>Положительные значения<input data-property="positive" placeholder="f(x) > 0"></label>
+<label>Отрицательные значения<input data-property="negative" placeholder="f(x) < 0"></label>
+<label>Промежутки возрастания<input data-property="up"></label>
+<label>Промежутки убывания<input data-property="down"></label>
+<label>Промежутки постоянства<input data-property="constant"></label>
+<label>Чётность и периодичность<input data-property="symmetry"></label>
+</div>
+<div id="practiceReading" hidden>
+<button id="checkPracticeProperties">Проверить свойства</button>
+<ul id="propertyFeedback" class="feedback" aria-live="polite"></ul>
+</div>
+<p id="highlightStatus" class="hint" role="status"></p>
+<label>Подсветить на графике<select id="highlight"><option value="">Выбрать свойство</option><option value="zero">Нули</option><option value="positive">Положительные значения</option><option value="negative">Отрицательные значения</option><option value="up">Возрастание</option><option value="down">Убывание</option><option value="constant">Постоянство</option><option value="domain">Область определения</option></select></label>
+<p class="hint">Для подсветки введи промежутки, например <code>(−∞; −2) ∪ [2; 5]</code>, или нули через точку с запятой.</p>
+</article>
+</div>
+</section>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const canvas = byId('graph'), ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const math = Object.freeze({sqrt:Math.sqrt,abs:Math.abs,sin:Math.sin,cos:Math.cos,tan:Math.tan,tg:Math.tan,
+ ctg:x=>1/Math.tan(x),asin:Math.asin,acos:Math.acos,atan:Math.atan,ln:Math.log,log:Math.log10,
+ exp:Math.exp,floor:Math.floor,ceil:Math.ceil,sign:Math.sign,cbrt:Math.cbrt});
+const constants = Object.freeze({pi:Math.PI,e:Math.E,'π':Math.PI});
+const numeric = text => {
+ const value = text.trim().replaceAll('−','-').replace(',','.');
+ if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value) || !Number.isFinite(Number(value))) throw Error('Проверь число «'+text+'».');
+ return Number(value);
+};
+function compile(source, variable, parameters) {
+ const input = source.replace(/^(?:y|[\p{L}_][\p{L}\d_]*\s*\(\s*[\p{L}_][\p{L}\d_]*\s*\))\s*=\s*/u,'')
+ .replace(/[−–]/g,'-').replace(/[·×]/g,'*').replace(/÷/g,'/').replace(/,/g,'.').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3');
+ if (input.length > 500) throw Error('Сократи формулу до 500 символов.');
+ const tokens = input.match(/\d+(?:\.\d*)?(?:e[+-]?\d+)?|\.\d+(?:e[+-]?\d+)?|[\p{L}_][\p{L}\d_]*|[^\s]/giu) || [];
+ let index = 0;
+ const peek = () => tokens[index];
+ const consume = token => peek() === token && (++index > 0);
+ function sum() {
+  let left = product();
+  while (peek() === '+' || peek() === '-') {
+   const previous = left, op = tokens[index++], right = product();
+   left = x => op === '+' ? previous(x)+right(x) : previous(x)-right(x);
+  }
+  return left;
+ }
+ function product() {
+  let left = unary();
+  while (peek() && (/^(?:[\p{L}_.\d]|\()/u.test(peek()) || peek() === '*' || peek() === '/')) {
+   const previous = left, op = consume('/') ? '/' : (consume('*'), '*'), right = unary();
+   left = x => op === '/' ? previous(x)/right(x) : previous(x)*right(x);
+  }
+  return left;
+ }
+ function unary() {
+  if (consume('-')) { const term = unary(); return x => -term(x); }
+  if (consume('+')) return unary();
+  const base = atom();
+  if (!consume('^')) return base;
+  const exponent = unary();
+  return x => base(x)**exponent(x);
+ }
+ function atom() {
+  if (consume('(')) {
+   const term = sum();
+   if (!consume(')')) throw Error('Закрой скобку в формуле.');
+   return term;
+  }
+  const token = tokens[index++];
+  if (!token) throw Error('В формуле не хватает числа или выражения.');
+  if (/^[\d.]/.test(token)) { const value = numeric(token); return () => value; }
+  if (token === variable) return x => x;
+  if (Object.hasOwn(parameters,token)) return () => parameters[token];
+  if (Object.hasOwn(constants,token)) return () => constants[token];
+  if (Object.hasOwn(math,token)) {
+   if (peek() !== '(') throw Error('Запиши аргумент '+token+' в скобках.');
+   const arg = atom();
+   return x => math[token](arg(x));
+  }
+  throw Error('Неизвестный символ или параметр «'+token+'».');
+ }
+ const result = sum();
+ if (index !== tokens.length) throw Error('Проверь формулу около «'+peek()+'».');
+ return result;
+}
+function bound(source) {
+ const token = source.trim().replace('−','-');
+ if (token === '-∞') return -Infinity;
+ if (token === '∞' || token === '+∞') return Infinity;
+ return numeric(token);
+}
+function interval(source) {
+ const match = source.trim().match(/^([[(])\s*([^;]+);\s*([^;]+)\s*([\])])$/);
+ if (!match) throw Error('Запиши промежуток в виде (−2; 5].');
+ const [,left,a,b,right] = match, lo = bound(a), hi = bound(b);
+ const lc = left === '[', rc = right === ']';
+ if (lo > hi || (lo === hi && !(lc && rc)) || (lc && !Number.isFinite(lo)) || (rc && !Number.isFinite(hi))) throw Error('Проверь границы и скобки промежутка.');
+ return {lo,hi,lc,rc};
+}
+const allReal = {lo:-Infinity,hi:Infinity,lc:false,rc:false};
+const includes = (part,x) => (x > part.lo || part.lc && x === part.lo) && (x < part.hi || part.rc && x === part.hi);
+const fmt = value => Number(value.toPrecision(9)).toString().replace('-', '−').replace('.', ',');
+let parts = [], points = [], paths = [], history = [], activePath = null, rows = [];
+let mode = 'formula', tool = 'closed', curve = false, argument = 'x', name = 'f';
+let marks = null;
+function apply() {
+ const variable = byId('variable').value.trim(), label = byId('name').value.trim();
+ const validName = /^[\p{L}_][\p{L}\d_]*$/u;
+ if (!validName.test(variable) || !validName.test(label) || Object.hasOwn(math,variable) || Object.hasOwn(constants,variable)) throw Error('Проверь имена аргумента и функции.');
+ const parameters = Object.create(null);
+ for (const entry of byId('params').value.split(';').filter(item=>item.trim())) {
+  const [raw,value,...rest] = entry.split('='), key = raw.trim();
+  if (!validName.test(key) || value === undefined || rest.length || key === variable || Object.hasOwn(parameters,key) || Object.hasOwn(math,key) || Object.hasOwn(constants,key)) throw Error('Запиши разные параметры в виде a=2; b=-3.');
+  parameters[key] = numeric(value);
+ }
+ const next = byId('formula').value.split('\n').filter(line=>line.trim()).map(line=>{
+  const separator = line.indexOf(';');
+  const range = separator < 0 ? allReal : interval(line.slice(separator+1));
+  return {...range, fn:compile(separator < 0 ? line : line.slice(0,separator),variable,parameters)};
+ });
+ if (!next.length) throw Error('Введи формулу.');
+ const sorted = [...next].sort((a,b)=>a.lo-b.lo || a.hi-b.hi);
+ for (let i=1;i<sorted.length;i++) {
+  const a=sorted[i-1], b=sorted[i];
+  if (a.hi > b.lo || a.hi === b.lo && a.rc && b.lc) throw Error('Части функции пересекаются. Укажи разные промежутки.');
+ }
+ parts = next; argument = variable; name = label;
+ rows = []; updateTable(); draw();
+}
+function updateTable() {
+ byId('argHead').textContent = argument;
+ byId('valueHead').textContent = name+'('+argument+')';
+ byId('tableRows').replaceChildren();
+ if (!rows.length) {
+  const tr = byId('tableRows').insertRow(), td = tr.insertCell();
+  td.colSpan = 2; td.textContent = 'Введите значения аргумента и составьте таблицу.';
+ }
+ for (const {x,y} of rows) {
+  const tr = byId('tableRows').insertRow();
+  tr.insertCell().textContent = fmt(x);
+  tr.insertCell().textContent = Number.isFinite(y) ? fmt(y) : 'не определено';
+ }
+}
+function table() {
+ const values = byId('values').value.split(';').filter(text=>text.trim()).map(numeric);
+ if (!values.length || values.length > 100) throw Error('Укажи от 1 до 100 значений через точку с запятой.');
+ apply();
+ rows = values.map(x=>({x,y:parts.find(part=>includes(part,x))?.fn(x)}));
+ updateTable();
+}
+function transform() {
+ const sx = Number(byId('scaleX').value), sy = Number(byId('scaleY').value);
+ return {sx,sy,dx:W/(2*sx+1),dy:H/(2*sy+1)};
+}
+function draw() {
+ const {sx,sy,dx,dy} = transform();
+ const px = x => W/2+x*dx, py = y => H/2-y*dy;
+ const line = (x1,y1,x2,y2) => { ctx.moveTo(x1,y1);ctx.lineTo(x2,y2); };
+ const dot = (x,y,open,color='#dd7a3a')=>{
+  ctx.beginPath(); ctx.arc(px(x),py(y),8,0,2*Math.PI);
+  ctx.fillStyle = open ? '#f7eddc' : color; ctx.fill();
+  ctx.lineWidth=3;ctx.strokeStyle=color;ctx.stroke();
+ };
+ ctx.fillStyle='#f7eddc';ctx.fillRect(0,0,W,H);
+ ctx.beginPath();
+ for(let x=-sx;x<=sx;x++) line(px(x),0,px(x),H);
+ for(let y=-sy;y<=sy;y++) line(0,py(y),W,py(y));
+ ctx.strokeStyle='#c5c9ad';ctx.lineWidth=1;ctx.stroke();
+ if(marks?.ranges) {
+  ctx.fillStyle='rgba(47,91,181,.13)';
+  for(const {lo,hi} of marks.ranges) {
+   const start=Math.max(0,px(lo)), end=Math.min(W,px(hi));
+   if(end>=start)ctx.fillRect(start,0,end-start,H);
+  }
+ }
+ ctx.beginPath();line(8,H/2,W-12,H/2);line(W-25,H/2-7,W-12,H/2);line(W-25,H/2+7,W-12,H/2);
+ line(W/2,H-8,W/2,12);line(W/2-7,25,W/2,12);line(W/2+7,25,W/2,12);
+ ctx.strokeStyle='#16231a';ctx.lineWidth=2.5;ctx.stroke();
+ const fontSize = Math.max(19, 12*W/Math.max(canvas.clientWidth, 1));
+ ctx.font=fontSize+'px system-ui';
+ ctx.fillStyle='#16231a';
+ const labelWidth = ctx.measureText(fmt(-sx)).width;
+ const steps = [1,2,5,10,20,50];
+ const stepX = steps.find(step=>step*dx>=labelWidth+fontSize*.55);
+ const stepY = steps.find(step=>step*dy>=fontSize*1.55);
+ const xLabelY = H/2+fontSize*1.25;
+ ctx.textAlign='center';
+ for(let x=-Math.floor(sx/stepX)*stepX;x<=sx;x+=stepX) {
+  if(x && px(x)>=labelWidth/2 && px(x)<=W-labelWidth/2) ctx.fillText(fmt(x),px(x),xLabelY);
+ }
+ ctx.textAlign='right';
+ for(let y=-Math.floor(sy/stepY)*stepY;y<=sy;y+=stepY) {
+  if(y && py(y)>=fontSize && py(y)<=H-fontSize*.35) ctx.fillText(fmt(y),W/2-9,py(y)+fontSize*.33);
+ }
+ ctx.fillText('0',W/2-9,xLabelY);
+ ctx.fillText(argument,W-14,H/2-Math.max(12,fontSize*.45));
+ ctx.fillText('y',W/2-10,Math.max(25,fontSize));
+ if(curve && mode==='formula') {
+  const endpoints=[];
+  for(const part of parts) {
+   const lo=Math.max(part.lo,-sx-.5), hi=Math.min(part.hi,sx+.5);
+   if(lo>hi)continue;
+   const count=Math.max(1,Math.ceil((hi-lo)*dx*2));
+   ctx.beginPath();let previous=null;
+   for(let i=0;i<=count;i++){
+    const x=i===count?hi:lo+(hi-lo)*i/count, y=part.fn(x);
+    if(!Number.isFinite(y)||Math.abs(y)>sy*8){previous=null;continue;}
+    const a=px(x),b=py(y);
+    if(previous!==null && Math.abs(b-previous)<H*.6)ctx.lineTo(a,b);
+    else ctx.moveTo(a,b);
+    previous=b;
+   }
+   ctx.strokeStyle='#b34e16';ctx.lineWidth=4;ctx.stroke();
+   for(const [x,closed] of [[part.lo,part.lc],[part.hi,part.rc]]) {
+    if(x<lo || x>hi)continue;
+    const y=part.fn(x);
+    if(Number.isFinite(y) && Math.abs(y)<=sy+.5)endpoints.push({x,y,closed});
+   }
+  }
+  endpoints.sort((a,b)=>Number(a.closed)-Number(b.closed));
+  for(const {x,y,closed} of endpoints)dot(x,y,!closed,'#b34e16');
+ }
+ ctx.lineJoin='round';ctx.lineCap='round';
+ for(const path of paths){
+  if(path.length===1){dot(path[0].x,path[0].y,false,'#b34e16');continue;}
+  ctx.beginPath();
+  path.forEach(({x,y},i)=>i?ctx.lineTo(px(x),py(y)):ctx.moveTo(px(x),py(y)));
+  ctx.strokeStyle='#b34e16';ctx.lineWidth=4;ctx.stroke();
+ }
+ for(const {x,y,open} of points)dot(x,y,open);
+ if(marks?.zeros)for(const x of marks.zeros)dot(x,0,false,'#2f5bb5');
+ if(marks?.ranges)for(const range of marks.ranges){
+  const start=Math.max(0,px(range.lo)),end=Math.min(W,px(range.hi));
+  if(end<start)continue;
+  ctx.beginPath();line(start,H/2,end,H/2);ctx.strokeStyle='#2f5bb5';ctx.lineWidth=5;ctx.stroke();
+  if(Number.isFinite(range.lo)&&start>0)dot(range.lo,0,!range.lc,'#2f5bb5');
+  if(Number.isFinite(range.hi)&&end<W)dot(range.hi,0,!range.rc,'#2f5bb5');
+ }
+}
+function notify(message){ byId('status').textContent=message; }
+function action(fn,message='') { try { fn(); notify(message); } catch(error) { notify(error.message); } }
+function checkpoint() { history.push(structuredClone({points,paths,activePath})); if(history.length>50)history.shift(); }
+function place(x,y) {
+ checkpoint();
+ if(tool==='stroke'){
+  if(activePath===null){activePath=paths.length;paths.push([]);}
+  paths[activePath].push({x,y});
+ }else{
+  points=points.filter(point=>point.x!==x || point.y!==y);
+  points.push({x,y,open:tool==='open'});
+ }
+ draw();notify('Отмечено ('+fmt(x)+'; '+fmt(y)+').');
+}
+function changeMode(next) {
+ mode=next;
+ byId('formulaPanel').hidden = byId('tablePanel').hidden = byId('checkCurve').hidden = mode==='sketch';
+ byId('sketchHelp').hidden=mode!=='sketch';
+ byId('formulaMode').setAttribute('aria-pressed',mode==='formula');
+ byId('sketchMode').setAttribute('aria-pressed',mode==='sketch');
+ selectTool(mode==='sketch'?'stroke':'closed');draw();
+}
+function selectTool(next) {
+ tool=next;
+ document.querySelectorAll('.tool').forEach(button=>button.setAttribute('aria-pressed',button.dataset.tool===tool));
+}
+function highlight() {
+ const key=byId('highlight').value;
+ marks=null;draw();
+ if(!key)return;
+ const input=document.querySelector('[data-property="'+key+'"]').value.trim();
+ if(!input)throw Error('Запиши выбранное свойство перед подсветкой.');
+ marks=key==='zero'?{zeros:parseZeros(input)}:{ranges:parseRanges(input)};
+ draw();
+}
+const examples = {
+ piece:'x+2; (-∞; 0]\n2-x; (0; ∞)',
+ hole:'x+1; (-∞; 2)\nx+1; (2; ∞)'
+};
+byId('example').onchange=()=> {
+ const value=byId('example').value;if(!value)return;
+ byId('formula').value=examples[value]||value;
+ byId('params').value=value==='a*x+b'?'a=2; b=-1':'';
+ byId('variable').value='x';
+ action(apply,'Формула примера применена.');
+};
+byId('formulaMode').onclick=()=>changeMode('formula');
+byId('sketchMode').onclick=()=>changeMode('sketch');
+byId('apply').onclick=()=>action(apply,'Формула применена.');
+byId('tableButton').onclick=()=>action(table,'Таблица составлена.');
+byId('plotValues').onclick=()=>action(()=>{
+ table(); const valid=rows.filter(point=>Number.isFinite(point.y));
+ if(!valid.length)throw Error('Для выбранных значений функция не определена.');
+ checkpoint();
+ const added=valid.filter(point=>!points.some(item=>item.x===point.x&&item.y===point.y));
+ points.push(...added.map(point=>({...point,open:false})));draw();
+},'Точки таблицы отмечены.');
+byId('checkCurve').onclick=()=>action(()=>{
+ if(!curve)apply();
+ curve=!curve;
+ byId('checkCurve').textContent=curve?'Скрыть кривую':'Показать кривую';
+ byId('checkCurve').setAttribute('aria-pressed',curve);draw();
+});
+document.querySelectorAll('.tool').forEach(button=>button.onclick=()=>selectTool(button.dataset.tool));
+byId('newBranch').onclick=()=>{activePath=null;selectTool('stroke');notify('Отметь первую точку новой ветви.');};
+byId('undo').onclick=()=>{
+ const state=history.pop();if(!state){notify('Пока нечего отменять.');return;}
+ ({points,paths,activePath}=state);draw();notify('Последнее изменение отменено.');
+};
+byId('addPoint').onclick=()=>action(()=>{
+ const fields=byId('coordinates').value.split(';');
+ if(fields.length!==2)throw Error('Введи две координаты через точку с запятой.');
+ const [x,y]=fields.map(numeric);place(x,y);
+},'Точка добавлена.');
+canvas.onclick=event=>{
+ const box=canvas.getBoundingClientRect(), {dx,dy}=transform();
+ const round=byId('snap').checked ? Math.round : value=>Number(value.toFixed(2));
+ place(round(((event.clientX-box.left)*W/box.width-W/2)/dx),
+       round((H/2-(event.clientY-box.top)*H/box.height)/dy));
+};
+for(const axis of ['X','Y']) byId('scale'+axis).oninput=()=>{
+ byId('scale'+axis+'Value').textContent=byId('scale'+axis+'Max').textContent=byId('scale'+axis).value;
+ draw();
+};
+function showHighlight() {
+ try { highlight(); byId('highlightStatus').textContent=''; }
+ catch(error) { byId('highlightStatus').textContent=error.message; }
+}
+byId('highlight').onchange=showHighlight;
+document.querySelectorAll('[data-property]').forEach(input=>input.onchange=()=>{
+ if(input.dataset.property===byId('highlight').value)showHighlight();
+});
+byId('save').onclick=()=>{
+ const anchor=document.createElement('a');anchor.download='grafik-funktsii.png';anchor.href=canvas.toDataURL('image/png');anchor.click();
+};
+
+const exercises = {
+ parabola: {
+  formula:'x^2-4', display:'f(x) = x² − 4',
+  xs:[-3,-2,0,2,3], ys:[5,0,-4,0,5],
+  answers:{domain:'ℝ',range:'[−4; ∞)',zero:'−2; 2',positive:'(−∞; −2) ∪ (2; ∞)',negative:'(−2; 2)',down:'(−∞; 0]',up:'[0; ∞)'}
+ },
+ hole: {
+  formula:examples.hole, display:'f(x) = x + 1 при x ≠ 2',
+  xs:[-2,-1,0,2,3], ys:[-1,0,1,null,4], open:[[2,3]],
+  answers:{domain:'(−∞; 2) ∪ (2; ∞)',range:'(−∞; 3) ∪ (3; ∞)',zero:'−1',positive:'(−1; 2) ∪ (2; ∞)',negative:'(−∞; −1)',up:'(−∞; 2) ∪ (2; ∞)'}
+ },
+ piece: {
+  formula:'x+2; (-∞; 0]\n1-x; (0; ∞)', display:'f(x) = x + 2 при x ≤ 0, f(x) = 1 − x при x > 0',
+  xs:[-3,-2,0,1,2], ys:[-1,0,2,0,-1], open:[[0,1]],
+  answers:{domain:'ℝ',range:'(−∞; 2]',zero:'−2; 1',positive:'(−2; 1)',negative:'(−∞; −2) ∪ (1; ∞)',up:'(−∞; 0]',down:'[0; ∞)'}
+ }
+};
+const propertyLabels = {
+ domain:'Область определения',range:'Множество значений',zero:'Нули',
+ positive:'Где f(x) > 0',negative:'Где f(x) < 0',up:'Возрастание',down:'Убывание'
+};
+const propertyHints = {
+ domain:'Посмотри, для каких x существует точка графика.',
+ range:'Посмотри, какие высоты y занимает график.',
+ zero:'Запиши абсциссы закрашенных точек на оси x.',
+ positive:'Отметь значения x, при которых график выше оси x.',
+ negative:'Отметь значения x, при которых график ниже оси x.',
+ up:'Проследи, где значения функции увеличиваются слева направо. Для прямой с выколотой точкой запиши два промежутка.',
+ down:'Проследи, где значения функции уменьшаются слева направо.'
+};
+let exercise = null;
+function parseZeros(input) {
+ if (/^(?:∅|нет)$/i.test(input.trim())) return [];
+ return [...new Set(input.split(';').map(numeric))].sort((a,b)=>a-b);
+}
+function parseRanges(input) {
+ const value = input.trim().replace(/\+?\s*беск(?:онечность)?\.?/gi,'∞');
+ if (/^(?:ℝ|R|все действительные числа)$/i.test(value)) return [allReal];
+ if (/^(?:∅|нет)$/i.test(value)) return [];
+ return value.split(/∪|\n/).map(interval).sort((a,b)=>a.lo-b.lo || Number(b.lc)-Number(a.lc));
+}
+function canonicalRanges(input, monotonic) {
+ const merged = [];
+ for (const range of parseRanges(input)) {
+  const last = merged.at(-1);
+  if (!monotonic && last && (last.hi>range.lo || last.hi===range.lo && (last.rc || range.lc))) {
+   if (range.hi>last.hi) { last.hi=range.hi; last.rc=range.rc; }
+   else if (last.hi===range.hi) last.rc ||= range.rc;
+  } else merged.push({...range});
+ }
+ return merged.map(({lo,hi,lc,rc})=>[String(lo),String(hi),lc,rc]);
+}
+function matchesProperty(key, input, answer) {
+ if (key==='zero') return JSON.stringify(parseZeros(input))===JSON.stringify(parseZeros(answer));
+ const monotonic=key==='up' || key==='down';
+ const actual=canonicalRanges(input,monotonic);
+ const expected=canonicalRanges(answer,monotonic);
+ if (monotonic && actual.length===expected.length) {
+  // A finite included endpoint may also be omitted in school monotonicity notation.
+  actual.forEach((range,index)=>{
+   for (const side of [2,3]) if (expected[index][side]) range[side]=true;
+  });
+ }
+ return JSON.stringify(actual)===JSON.stringify(expected);
+}
+function resetPractice() {
+ exercise = exercises[byId('practiceChoice').value] || null;
+ byId('practicePanel').hidden = byId('practiceReading').hidden = !exercise;
+ byId('practiceStatus').textContent='';
+ byId('practiceValues').replaceChildren();
+ byId('propertyFeedback').replaceChildren();
+ for (const id of ['formula','variable','name','params']) byId(id).readOnly=Boolean(exercise);
+ byId('example').disabled=Boolean(exercise);
+ if (!exercise) return;
+ points=[];paths=[];history=[];activePath=null;marks=null;
+ byId('highlight').value='';
+ byId('highlightStatus').textContent='';
+ document.querySelectorAll('[data-property]').forEach(input=>input.value='');
+ byId('variable').value='x';
+ byId('name').value='f';
+ byId('params').value='';
+ byId('example').value='';
+ byId('formula').value=exercise.formula;
+ byId('values').value=exercise.xs.join('; ');
+ changeMode('formula');
+ curve=false;
+ byId('checkCurve').textContent='Показать кривую';
+ byId('checkCurve').setAttribute('aria-pressed','false');
+ apply();
+ const holeHelp = exercise.open ? ' Отметь также выколотую точку.' : '';
+ byId('practiceTask').textContent=exercise.display+'. Вычисли значения, отметь точки и построй график.'+holeHelp+' Затем запиши его свойства.';
+ for (const x of exercise.xs) {
+  const label=document.createElement('label'), input=document.createElement('input');
+  label.textContent='f('+fmt(x)+')';
+  input.placeholder='Число или «нет»';
+  label.append(input);
+  byId('practiceValues').append(label);
+ }
+}
+byId('startPractice').onclick=resetPractice;
+byId('checkPracticeTable').onclick=()=>{
+ const inputs=[...byId('practiceValues').querySelectorAll('input')];
+ const retry=exercise.xs.filter((x,index)=>{
+  const input=inputs[index].value.trim(), expected=exercise.ys[index];
+  if (expected===null) return !/^(?:нет|не определено)$/i.test(input);
+  try { return numeric(input)!==expected; } catch { return true; }
+ });
+ byId('practiceStatus').textContent=retry.length ? 'Проверь значения при x = '+retry.map(fmt).join('; ')+'.' : 'Все значения верны. Отметь точки на клетках.';
+};
+byId('checkPracticePoints').onclick=()=>{
+ const expected=exercise.xs.flatMap((x,index)=>exercise.ys[index]===null?[]:[{x,y:exercise.ys[index],open:false}]);
+ for(const [x,y] of exercise.open || []) expected.push({x,y,open:true});
+ const samePoint=(a,b)=>a.x===b.x && a.y===b.y && a.open===b.open;
+ const missing=expected.filter(target=>!points.some(point=>samePoint(point,target)));
+ const extra=points.filter(point=>!expected.some(target=>samePoint(target,point)));
+ byId('practiceStatus').textContent=missing.length || extra.length
+  ? 'Проверь координаты и вид точек при x = '+[...new Set([...missing,...extra].map(point=>fmt(point.x)))].join('; ')+'.'
+  : 'Все нужные точки отмечены. Построй линию или покажи кривую для сверки, затем запиши свойства.';
+};
+byId('checkPracticeProperties').onclick=()=>{
+ const feedback=byId('propertyFeedback');
+ feedback.replaceChildren();
+ for(const [key,answer] of Object.entries(exercise.answers)) {
+  const input=document.querySelector('[data-property="'+key+'"]').value.trim();
+  const item=document.createElement('li');
+  try {
+   item.textContent=propertyLabels[key]+'. '+(input && matchesProperty(key,input,answer)?'Верно.':propertyHints[key]);
+  } catch(error) { item.textContent=propertyLabels[key]+'. '+error.message; }
+  feedback.append(item);
+ }
+};
+
+apply();
+new ResizeObserver(()=>draw()).observe(canvas);
+</script>
+</html>
