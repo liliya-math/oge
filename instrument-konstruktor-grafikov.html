@@ -15,6 +15,8 @@
 @media(max-width:720px){main{display:flex;flex-direction:column;padding:12px;gap:12px}aside,.workspace{width:100%}header{padding:12px}header b{display:block}header span{margin:0}.practice{width:100%;padding:16px}}
 @media(max-width:480px){.practice-picker label{flex-basis:100%}.properties{grid-template-columns:1fr}}
 </style>
+<script src="assets/new-year-decoration.js?v=20261201-snow-control" defer></script>
+<body class="holiday-learning-page">
 <header><b>Конструктор графиков функций</b><span>lili.math</span></header>
 <main>
 <article class="practice" aria-label="Задания">
@@ -163,6 +165,7 @@ function compile(source, variable, parameters) {
   if (/^[\d.]/.test(token)) { const value = numeric(token); return () => value; }
   if (token === variable) return x => x;
   if (Object.hasOwn(parameters,token)) return () => parameters[token];
+  if (variable === 'x' && token === 'х') return x => x;
   if (Object.hasOwn(constants,token)) return () => constants[token];
   if (Object.hasOwn(math,token)) {
    if (peek() !== '(') throw Error('Запиши аргумент '+token+' в скобках.');
@@ -373,11 +376,22 @@ byId('example').onchange=()=> {
  byId('formula').value=examples[value]||value;
  byId('params').value=value==='a*x+b'?'a=2; b=-1':'';
  byId('variable').value='x';
- action(apply,'Формула примера применена.');
+ action(buildCurve,'График примера построен.');
 };
 byId('formulaMode').onclick=()=>changeMode('formula');
 byId('sketchMode').onclick=()=>changeMode('sketch');
-byId('apply').onclick=()=>action(apply,'Формула применена.');
+function setCurveVisible(visible) {
+ curve=visible;
+ const button=byId('checkCurve');
+ button.textContent=curve?'Скрыть кривую':'Показать кривую';
+ button.setAttribute('aria-pressed',curve);
+ draw();
+}
+function buildCurve() {
+ apply();
+ setCurveVisible(true);
+}
+byId('apply').onclick=()=>action(buildCurve,'График построен.');
 byId('tableButton').onclick=()=>action(table,'Таблица составлена.');
 byId('plotValues').onclick=()=>action(()=>{
  table(); const valid=rows.filter(point=>Number.isFinite(point.y));
@@ -388,9 +402,7 @@ byId('plotValues').onclick=()=>action(()=>{
 },'Точки таблицы отмечены.');
 byId('checkCurve').onclick=()=>action(()=>{
  if(!curve)apply();
- curve=!curve;
- byId('checkCurve').textContent=curve?'Скрыть кривую':'Показать кривую';
- byId('checkCurve').setAttribute('aria-pressed',curve);draw();
+ setCurveVisible(!curve);
 });
 document.querySelectorAll('.tool').forEach(button=>button.onclick=()=>selectTool(button.dataset.tool));
 byId('newBranch').onclick=()=>{activePath=null;selectTool('stroke');notify('Отметь первую точку новой ветви.');};
@@ -510,9 +522,7 @@ function resetPractice() {
  byId('formula').value=exercise.formula;
  byId('values').value=exercise.xs.join('; ');
  changeMode('formula');
- curve=false;
- byId('checkCurve').textContent='Показать кривую';
- byId('checkCurve').setAttribute('aria-pressed','false');
+ setCurveVisible(false);
  apply();
  const holeHelp = exercise.open ? ' Отметь также выколотую точку.' : '';
  byId('practiceTask').textContent=exercise.display+'. Вычисли значения, отметь точки и построй график.'+holeHelp+' Затем запиши его свойства.';
@@ -560,4 +570,5 @@ byId('checkPracticeProperties').onclick=()=>{
 apply();
 new ResizeObserver(()=>draw()).observe(canvas);
 </script>
+</body>
 </html>
