@@ -6,6 +6,11 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#16231a;color:#eee0c8;font:16px/1.5 system-ui,sans-serif}header{padding:14px 22px;background:#2b3d2b;border-bottom:3px solid #dd7a3a}header b{font-size:20px}header span{color:#c9ab82;margin-left:10px}main{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,900px);gap:22px;padding:18px 22px;align-items:start}aside,article,details{background:#2b3d2b;border-radius:14px;padding:16px}h2{font-size:16px;margin:22px 0 12px;border-left:4px solid #dd7a3a;padding-left:9px}h2:first-child{margin-top:0}label{display:block;min-width:0;margin:12px 0}label > :is(select,textarea,input:not([type=checkbox])){display:block;margin-top:7px}label[for="formula"]{margin-bottom:7px}button,input,textarea,select{font:inherit;color:#16231a;border:0;border-radius:8px;padding:8px;background:#eee0c8}input:not([type=checkbox]),textarea,select{width:100%}textarea{resize:vertical}button{cursor:pointer;background:#dd7a3a;font-weight:650}button.secondary{background:#eee0c8}button[aria-pressed=true]{background:#2f5bb5;color:#fff}button:disabled{opacity:.55}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #e2b04a;outline-offset:2px}.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.hint{font-size:.85rem;color:#e4c9a3;line-height:1.45}.workspace{min-width:0}.board{background:#f7eddc;border-radius:12px;padding:5px}canvas{display:block;width:100%;height:auto;touch-action:manipulation;border-radius:8px;cursor:crosshair}.below{margin-top:12px;display:grid;gap:12px}table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:6px;border-bottom:1px solid #627763}.scroll{overflow:auto;max-height:235px}.status{min-height:1.5em;color:#f6cf7d}summary{cursor:pointer;font-weight:700}[hidden]{display:none!important}output{font-weight:650}small{display:block}.controls{margin-bottom:10px}.properties label{margin:4px 0 8px}
 .practice{grid-column:1/-1;padding:20px}
+.second-graph{margin:12px 0}
+.intersection-summary{margin:10px 0 0;padding:10px 14px;background:#2b3d2b;border-radius:8px}
+.graph-key{display:inline-block;width:1.2em;border-top:3px solid #dd7a3a;vertical-align:middle;margin-right:5px}
+.graph-key.second{border-color:#7298ec;border-top-style:dashed}
+#intersections{margin:4px 0 0;overflow-wrap:anywhere}
 .practice-picker{align-items:flex-end}
 .practice-picker label{flex:0 1 300px}
 .practice-picker select,.practice-picker button{min-height:44px}
@@ -48,6 +53,13 @@
 </div>
 <label>Параметры<input id="params" placeholder="a=2; b=-3" spellcheck="false"></label>
 <button id="apply">Применить формулу</button>
+<div id="comparison" class="second-graph">
+<label><input type="checkbox" id="compare"> Добавить второй график</label>
+<section id="secondPanel" hidden>
+<label>Формула второго графика<textarea id="secondFormula" rows="2" spellcheck="false" placeholder="Например, x+2"></textarea></label>
+<button id="buildBoth">Построить оба графика</button>
+</section>
+</div>
 <h2>2. Заполни таблицу значений</h2>
 <label>Значения аргумента<input id="values" value="-3; -2; 0; 2; 3" spellcheck="false"></label>
 <div class="row"><button id="tableButton">Составить таблицу</button><button class="secondary" id="plotValues">Отметить точки</button></div>
@@ -69,6 +81,10 @@
 <button id="checkCurve" aria-pressed="false">Показать кривую</button>
 </div>
 <div class="board"><canvas id="graph" width="1200" height="720" aria-label="График на координатной плоскости"></canvas></div>
+<div class="intersection-summary" id="intersectionSummary" hidden>
+<div class="row"><span><i class="graph-key" aria-hidden="true"></i>Первый график</span><span><i class="graph-key second" aria-hidden="true"></i>Второй график</span></div>
+<p id="intersections" role="status"></p>
+</div>
 <div class="below">
 <article>
 <div class="row">
@@ -195,9 +211,26 @@ function interval(source) {
 const allReal = {lo:-Infinity,hi:Infinity,lc:false,rc:false};
 const includes = (part,x) => (x > part.lo || part.lc && x === part.lo) && (x < part.hi || part.rc && x === part.hi);
 const fmt = value => Number(value.toPrecision(9)).toString().replace('-', '−').replace('.', ',');
-let parts = [], points = [], paths = [], history = [], activePath = null, rows = [];
+let parts = [], secondParts = [], points = [], paths = [], history = [], activePath = null, rows = [];
 let mode = 'formula', tool = 'closed', curve = false, argument = 'x', name = 'f';
 let marks = null;
+const firstColor = '#b34e16', secondColor = '#2f5bb5';
+
+function readParts(source, variable, parameters) {
+ const result = source.split('\n').filter(line=>line.trim()).map(line=>{
+  const separator = line.indexOf(';');
+  const range = separator < 0 ? allReal : interval(line.slice(separator+1));
+  return {...range, fn:compile(separator < 0 ? line : line.slice(0,separator),variable,parameters)};
+ });
+ if (!result.length) throw Error('Введи формулу.');
+ const sorted = [...result].sort((a,b)=>a.lo-b.lo || a.hi-b.hi);
+ for (let i=1;i<sorted.length;i++) {
+  const a=sorted[i-1], b=sorted[i];
+  if (a.hi > b.lo || a.hi === b.lo && a.rc && b.lc) throw Error('Части функции пересекаются. Укажи разные промежутки.');
+ }
+ return result;
+}
+
 function apply() {
  const variable = byId('variable').value.trim(), label = byId('name').value.trim();
  const validName = /^[\p{L}_][\p{L}\d_]*$/u;
@@ -208,18 +241,13 @@ function apply() {
   if (!validName.test(key) || value === undefined || rest.length || key === variable || Object.hasOwn(parameters,key) || Object.hasOwn(math,key) || Object.hasOwn(constants,key)) throw Error('Запиши разные параметры в виде a=2; b=-3.');
   parameters[key] = numeric(value);
  }
- const next = byId('formula').value.split('\n').filter(line=>line.trim()).map(line=>{
-  const separator = line.indexOf(';');
-  const range = separator < 0 ? allReal : interval(line.slice(separator+1));
-  return {...range, fn:compile(separator < 0 ? line : line.slice(0,separator),variable,parameters)};
- });
- if (!next.length) throw Error('Введи формулу.');
- const sorted = [...next].sort((a,b)=>a.lo-b.lo || a.hi-b.hi);
- for (let i=1;i<sorted.length;i++) {
-  const a=sorted[i-1], b=sorted[i];
-  if (a.hi > b.lo || a.hi === b.lo && a.rc && b.lc) throw Error('Части функции пересекаются. Укажи разные промежутки.');
+ const next = readParts(byId('formula').value,variable,parameters);
+ let second = [];
+ if (byId('compare').checked) {
+  try { second = readParts(byId('secondFormula').value,variable,parameters); }
+  catch (error) { throw Error('Второй график. '+error.message); }
  }
- parts = next; argument = variable; name = label;
+ parts = next; secondParts = second; argument = variable; name = label;
  rows = []; updateTable(); draw();
 }
 function updateTable() {
@@ -247,6 +275,109 @@ function transform() {
  const sx = Number(byId('scaleX').value), sy = Number(byId('scaleY').value);
  return {sx,sy,dx:W/(2*sx+1),dy:H/(2*sy+1)};
 }
+
+function findIntersections(first, second, limit) {
+ const found = [], overlap = [];
+ const step = 2*limit/3000;
+ for (const a of first) for (const b of second) {
+  const lo = Math.max(-limit,a.lo,b.lo), hi = Math.min(limit,a.hi,b.hi);
+  if (hi < lo) continue;
+  function evaluate(x) {
+   if (!includes(a,x) || !includes(b,x)) return null;
+   const y = a.fn(x), other = b.fn(x), delta = y-other;
+   return Number.isFinite(delta) ? {x,y,other,delta} : null;
+  }
+  function add(point, scale) {
+   if (point && Math.abs(point.delta) <= 64*Number.EPSILON*scale) found.push(point);
+  }
+  const scaleAt = point => Math.max(Math.abs(point.y),Math.abs(point.other));
+  function crossing(left,right) {
+   const scale = Math.max(scaleAt(left),scaleAt(right));
+   for (let i=0;i<60;i++) {
+    const middle = evaluate((left.x+right.x)/2);
+    if (!middle) return;
+    if (middle.delta===0) { found.push(middle); return; }
+    if (middle.x===left.x || middle.x===right.x) break;
+    if (Math.sign(middle.delta)===Math.sign(left.delta)) left=middle;
+    else right=middle;
+   }
+   add(Math.abs(left.delta)<Math.abs(right.delta)?left:right,scale);
+  }
+  function tangent(left,center,right) {
+   const scale = Math.max(scaleAt(left),scaleAt(center),scaleAt(right));
+   let low=left.x, high=right.x, best=center;
+   for (let i=0;i<72;i++) {
+    const p=evaluate(low+(high-low)/3), q=evaluate(high-(high-low)/3);
+    if (!p || !q || p.x>=q.x) break;
+    for (const sample of [p,q]) if (Math.abs(sample.delta)<Math.abs(best.delta)) best=sample;
+    if (Math.abs(p.delta)<Math.abs(q.delta)) high=q.x;
+    else low=p.x;
+   }
+   add(best,scale);
+  }
+  function domainEdge(defined,undefinedX) {
+   let edge=defined;
+   for (let i=0;i<60;i++) {
+    const x=(edge.x+undefinedX)/2;
+    if (x===edge.x || x===undefinedX) break;
+    const point=evaluate(x);
+    if (point) edge=point;
+    else undefinedX=x;
+   }
+   if (edge.delta===0) found.push(edge);
+   else if (Math.sign(edge.delta)!==Math.sign(defined.delta)) crossing(...[edge,defined].sort((p,q)=>p.x-q.x));
+  }
+  if (lo===hi) {
+   const point=evaluate(lo);
+   if (point) add(point,scaleAt(point));
+   continue;
+  }
+  const count=Math.max(2,Math.ceil((hi-lo)/step));
+  const xs=Array.from({length:count+1},(_,i)=>i===count?hi:lo+(hi-lo)*i/count);
+  const samples=xs.map(evaluate);
+  for (let i=0;i<=count;i++) {
+   const point=samples[i], left=samples[i-1], right=samples[i+1];
+   if (!point) continue;
+   if (point.delta===0) {
+    let end=i;
+    while (samples[end+1]?.delta===0) end++;
+    if (end>i) {
+     // Check between samples to avoid mistaking repeated roots for coincident graphs.
+     const continuous = [0.271828,0.618034].every(fraction=>evaluate(point.x+(samples[end].x-point.x)*fraction)?.delta===0);
+     if (continuous) {
+      let min=point.y, max=point.y;
+      for (let j=i+1;j<=end;j++) { min=Math.min(min,samples[j].y); max=Math.max(max,samples[j].y); }
+      overlap.push({min,max}); i=end; continue;
+     }
+    }
+    found.push(point);
+   }
+   if (left && left.delta!==0 && point.delta!==0 && Math.sign(left.delta)!==Math.sign(point.delta)) crossing(left,point);
+   if (left && right && point.delta!==0 && Math.sign(left.delta)===Math.sign(point.delta) && Math.sign(right.delta)===Math.sign(point.delta)
+    && Math.abs(point.delta)<=Math.abs(left.delta) && Math.abs(point.delta)<=Math.abs(right.delta)
+    && (Math.abs(point.delta)<Math.abs(left.delta) || Math.abs(point.delta)<Math.abs(right.delta))) tangent(left,point,right);
+   if (!left && i>0 && includes(a,xs[i-1]) && includes(b,xs[i-1])) domainEdge(point,xs[i-1]);
+   if (!right && i<count && includes(a,xs[i+1]) && includes(b,xs[i+1])) domainEdge(point,xs[i+1]);
+  }
+ }
+ found.sort((a,b)=>a.x-b.x);
+ const points=[];
+ for (const point of found) {
+  const previous=points.at(-1);
+  if (!previous || Math.abs(point.x-previous.x)>1e-8) points.push(point);
+  else if (Math.abs(point.delta)<Math.abs(previous.delta)) points[points.length-1]=point;
+ }
+ return {points,overlap};
+}
+
+let comparisonCache;
+function comparisonAtScale(sx) {
+ if (comparisonCache?.first!==parts || comparisonCache.second!==secondParts || comparisonCache.sx!==sx) {
+  comparisonCache={first:parts,second:secondParts,sx,...findIntersections(parts,secondParts,sx+.5)};
+ }
+ return comparisonCache;
+}
+
 function draw() {
  const {sx,sy,dx,dy} = transform();
  const px = x => W/2+x*dx, py = y => H/2-y*dy;
@@ -290,9 +421,10 @@ function draw() {
  ctx.fillText('0',W/2-9,xLabelY);
  ctx.fillText(argument,W-14,H/2-Math.max(12,fontSize*.45));
  ctx.fillText('y',W/2-10,Math.max(25,fontSize));
- if(curve && mode==='formula') {
+ function drawParts(graphParts,color,dashed=false) {
   const endpoints=[];
-  for(const part of parts) {
+  ctx.setLineDash(dashed?[12,8]:[]);
+  for(const part of graphParts) {
    const lo=Math.max(part.lo,-sx-.5), hi=Math.min(part.hi,sx+.5);
    if(lo>hi)continue;
    const count=Math.max(1,Math.ceil((hi-lo)*dx*2));
@@ -305,16 +437,20 @@ function draw() {
     else ctx.moveTo(a,b);
     previous=b;
    }
-   ctx.strokeStyle='#b34e16';ctx.lineWidth=4;ctx.stroke();
+   ctx.strokeStyle=color;ctx.lineWidth=4;ctx.stroke();
    for(const [x,closed] of [[part.lo,part.lc],[part.hi,part.rc]]) {
     if(x<lo || x>hi)continue;
     const y=part.fn(x);
     if(Number.isFinite(y) && Math.abs(y)<=sy+.5)endpoints.push({x,y,closed});
    }
   }
+  ctx.setLineDash([]);
   endpoints.sort((a,b)=>Number(a.closed)-Number(b.closed));
-  for(const {x,y,closed} of endpoints)dot(x,y,!closed,'#b34e16');
+  for(const {x,y,closed} of endpoints)dot(x,y,!closed,color);
  }
+ const comparing=curve && mode==='formula' && secondParts.length>0;
+ if(curve && mode==='formula') drawParts(parts,firstColor);
+ if(comparing) drawParts(secondParts,secondColor,true);
  ctx.lineJoin='round';ctx.lineCap='round';
  for(const path of paths){
   if(path.length===1){dot(path[0].x,path[0].y,false,'#b34e16');continue;}
@@ -330,6 +466,37 @@ function draw() {
   ctx.beginPath();line(start,H/2,end,H/2);ctx.strokeStyle='#2f5bb5';ctx.lineWidth=5;ctx.stroke();
   if(Number.isFinite(range.lo)&&start>0)dot(range.lo,0,!range.lc,'#2f5bb5');
   if(Number.isFinite(range.hi)&&end<W)dot(range.hi,0,!range.rc,'#2f5bb5');
+ }
+ byId('intersectionSummary').hidden=!comparing;
+ const curveButton=byId('checkCurve');
+ curveButton.textContent=secondParts.length
+  ? (curve?'Скрыть графики':'Показать графики')
+  : (curve?'Скрыть кривую':'Показать кривую');
+ curveButton.setAttribute('aria-pressed',curve);
+ if (comparing) {
+  const result=comparisonAtScale(sx);
+  const visible=result.points.filter(({y})=>Math.abs(y)<=sy+.5);
+  const overlaps=result.overlap.some(({min,max})=>min<=sy+.5 && max>=-sy-.5);
+  const shown=visible.slice(0,12);
+  const labelFor=index=>visible.length===1?'A':`A${index+1}`;
+  for (const [index,{x,y}] of visible.entries()) {
+   dot(x,y,false,'#16231a');
+   if (index>=shown.length) continue;
+   const label=labelFor(index), a=px(x), b=py(y);
+   ctx.font=`bold ${fontSize}px system-ui`;
+   ctx.textAlign=a>W-3*fontSize?'right':'left';
+   const tx=a+(ctx.textAlign==='right'?-12:12), ty=b<fontSize+12?b+fontSize+8:b-12;
+   ctx.strokeStyle='#f7eddc';ctx.lineWidth=6;ctx.strokeText(label,tx,ty);
+   ctx.fillStyle='#16231a';ctx.fillText(label,tx,ty);
+  }
+  const coord=value=>fmt(Math.abs(value)<1e-12?0:value);
+  const coordinates=shown.map(({x,y},i)=>`${labelFor(i)} (${coord(x)}; ${coord(y)})`).join(', ');
+  const summary=[];
+  if (overlaps) summary.push('На видимом участке графики совпадают.');
+  if (shown.length) summary.push('Координаты общих точек (численно): '+coordinates+(visible.length>shown.length?` и ещё ${visible.length-shown.length}.`:'.'));
+  if (!summary.length) summary.push('В выбранном масштабе общих точек не найдено.');
+  const status=byId('intersections'), message=summary.join(' ');
+  if (status.textContent!==message) status.textContent=message;
  }
 }
 function notify(message){ byId('status').textContent=message; }
@@ -382,9 +549,6 @@ byId('formulaMode').onclick=()=>changeMode('formula');
 byId('sketchMode').onclick=()=>changeMode('sketch');
 function setCurveVisible(visible) {
  curve=visible;
- const button=byId('checkCurve');
- button.textContent=curve?'Скрыть кривую':'Показать кривую';
- button.setAttribute('aria-pressed',curve);
  draw();
 }
 function buildCurve() {
@@ -392,6 +556,16 @@ function buildCurve() {
  setCurveVisible(true);
 }
 byId('apply').onclick=()=>action(buildCurve,'График построен.');
+function updateComparisonControls() {
+ const enabled=byId('compare').checked;
+ byId('secondPanel').hidden=!enabled;
+ if (!enabled) { secondParts=[]; draw(); }
+}
+byId('compare').onchange=()=>{
+ updateComparisonControls();
+ if (byId('compare').checked) byId('secondFormula').focus();
+};
+byId('buildBoth').onclick=()=>action(buildCurve);
 byId('tableButton').onclick=()=>action(table,'Таблица составлена.');
 byId('plotValues').onclick=()=>action(()=>{
  table(); const valid=rows.filter(point=>Number.isFinite(point.y));
@@ -510,7 +684,10 @@ function resetPractice() {
  byId('propertyFeedback').replaceChildren();
  for (const id of ['formula','variable','name','params']) byId(id).readOnly=Boolean(exercise);
  byId('example').disabled=Boolean(exercise);
+ byId('comparison').hidden=Boolean(exercise);
  if (!exercise) return;
+ byId('compare').checked=false;
+ updateComparisonControls();
  points=[];paths=[];history=[];activePath=null;marks=null;
  byId('highlight').value='';
  byId('highlightStatus').textContent='';
