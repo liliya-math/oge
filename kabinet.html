@@ -787,8 +787,7 @@ a.gc{text-decoration:none}
 .error-notebook .note{color:#C9AB82}.focuswork .btn{height:auto;min-height:48px;white-space:normal;padding:13px 18px;line-height:1.35}
 @media(max-width:520px){.assignment-card{padding:16px!important}.assignment-card .focus-actions>.btn{width:100%;justify-content:center}.error-entry summary{align-items:flex-start}.error-body .btn{font-size:14px}}
 
-.mpf{white-space:nowrap}.mpeek:has(.mpb){max-width:min(620px,96vw)}.mpeek:has(.mpb) .say{max-width:none;justify-self:stretch;text-align:left;padding:16px 20px;line-height:1.45}.mpeek .say .mpb{text-indent:-1em;padding-left:1em}.hwfilters button.hwdebt{border-color:#9b4a3a;color:#f0b8a8;background:rgba(155,74,58,.18)}.hwfilters button.hwdebt[aria-pressed=true]{background:rgba(155,74,58,.35);color:#fff}.debtnote{display:flex;gap:12px;align-items:center;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:rgba(155,74,58,.16);border:1px solid rgba(155,74,58,.5);color:var(--fg);font-size:14px;line-height:1.4}.debtnote span{font-size:28px;line-height:1;filter:grayscale(.3)}.plan-layout{display:grid;grid-template-columns:minmax(250px,340px) minmax(0,1fr);gap:24px}.plan-layout .hbcal{width:100%}.plan-layout .hbcal-g button{font-size:16px}.plan-layout small{position:absolute;right:0;bottom:0;border-radius:12px;padding:0 4px;background:#2f5bb5;color:#fff;font-size:11px}.plan-task{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}@media(max-width:680px){.plan-layout{grid-template-columns:minmax(0,1fr);gap:10px}}
-</style>
+.mpf{white-space:nowrap}.mpeek:has(.mpb){max-width:min(620px,96vw)}.mpeek:has(.mpb) .say{max-width:none;justify-self:stretch;text-align:left;padding:16px 20px;line-height:1.45}.mpeek .say .mpb{text-indent:-1em;padding-left:1em}.hwfilters button.hwdebt{border-color:#9b4a3a;color:#f0b8a8;background:rgba(155,74,58,.18)}.hwfilters button.hwdebt[aria-pressed=true]{background:rgba(155,74,58,.35);color:#fff}.debtnote{display:flex;gap:12px;align-items:center;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:rgba(155,74,58,.16);border:1px solid rgba(155,74,58,.5);color:var(--fg);font-size:14px;line-height:1.4}.debtnote span{font-size:28px;line-height:1;filter:grayscale(.3)}.cab:has(>#pupil-calendar)>:not(#pupil-calendar){width:min(100%,728px);justify-self:center;min-width:0}.cab:has(>#pupil-calendar){grid-template-columns:minmax(0,1fr)}.pupil-week-task{border:1px solid #c9a259;border-radius:10px;background:#423c2c;padding:7px;color:#fff0c9;overflow-wrap:anywhere;font-size:14px}.pupil-week-task+.pupil-week-task{margin-top:5px}.pupil-week-task summary{cursor:pointer}.pupil-week-task small{display:block;margin-top:4px}.pupil-week-task .btn{white-space:normal;padding:5px}</style>
 <link rel="stylesheet" href="assets/kabinet-theme.css?v=3">
 <link rel="stylesheet" href="assets/quiz-cabinet.css?v=714">
 <script src="assets/quiz-ui.js?v=ans1"></script>
@@ -1727,38 +1726,52 @@ function planParts(title){
 }
 function planTitle(day,title){return day?'[На '+day.split('-').reverse().join('.')+'] '+title:title}
 function pupilCalendar(){
- const tz=pupilScheduleTz()||'Europe/Samara';
- const dateKey=t=>new Intl.DateTimeFormat('sv-SE',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
- const today=dateKey(new Date()), selected=pupilCalendar.selected||today;
- const [year,month]=selected.split('-').map(Number), first=new Date(Date.UTC(year,month-1,1));
- const days=new Date(Date.UTC(year,month,0)).getUTCDate(), lessons=new Map(),tasks=new Map();
- function group(map,key,value){if(!map.has(key))map.set(key,[]);map.get(key).push(value)}
- lessonTimes(first.getTime()-86400000).forEach(t=>group(lessons,dateKey(t),t));
- (D.hw||[]).forEach(h=>group(tasks,planParts(h.t).day||h.due,h));
- const grid=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>'<span class="w">'+x+'</span>');
- for(let i=0;i<(first.getUTCDay()+6)%7;i++)grid.push('<span></span>');
- for(let d=1;d<=days;d++){
-  const key=selected.slice(0,8)+String(d).padStart(2,'0'), lesson=lessons.has(key), count=(tasks.get(key)||[]).length;
-  grid.push('<button type="button" data-plan-day="'+key+'" aria-pressed="'+(key===selected)+'" aria-label="'+key+(lesson?', занятие':'')+(count?', карточек '+count:'')+'" class="'+(lesson?'les ':'')+(key===selected?'sel ':'')+(key===today?'today':'')+'">'+d+(count?'<small>'+count+'</small>':'')+'</button>');
+ const tz=pupilScheduleTz()||'Europe/Samara', dayMs=86400000;
+ const dateFmt=new Intl.DateTimeFormat('sv-SE',{timeZone:tz});
+ const clock=new Intl.DateTimeFormat('ru-RU',{timeZone:tz,hour:'2-digit',minute:'2-digit'});
+ const today=dateFmt.format(Date.now()), base=Date.parse(today+'T00:00:00Z');
+ const weekday=(new Date(base).getUTCDay()+6)%7, selected=pupilCalendar.day??weekday;
+ const start=base+(7*(pupilCalendar.week||0)-weekday)*dayMs;
+ const days=Array.from({length:7},(_,i)=>new Date(start+i*dayMs));
+ const keys=days.map(d=>d.toISOString().slice(0,10)), labels=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+ const fmt=d=>d.toLocaleDateString('ru-RU',{timeZone:'UTC',day:'numeric',month:'short'});
+ const slots=new Map(),hours=[8,19];
+ function put(t,html){
+  const day=dateFmt.format(t);if(!keys.includes(day))return;
+  const hour=Number(clock.format(t).slice(0,2)),key=day+' '+hour;
+  hours.push(hour);slots.set(key,(slots.get(key)||'')+html);
  }
- const events=(lessons.get(selected)||[]).map(t=>'<p><b>Занятие</b> · '+new Date(t).toLocaleTimeString('ru-RU',{timeZone:tz,hour:'2-digit',minute:'2-digit'})+'</p>');
- (tasks.get(selected)||[]).forEach(h=>events.push('<article class="plan-task"><b>'+esc(planParts(h.t).title)+'</b><p>'+(h.due?'Выполнить до '+esc(h.due.split('-').reverse().join('.')):'Без срока')+(h.done?' · выполнено':'')+'</p>'+hwAction(h)+secondaryFiles(h)+'</article>'));
- const label=(date,opts)=>date.toLocaleDateString('ru-RU',Object.assign({timeZone:'UTC'},opts));
- return '<section class="card" id="pupil-calendar"><h2>Мой календарь</h2><div class="plan-layout"><div class="hbcal"><div class="hbcal-h"><button type="button" class="chip" data-plan-month="-1" aria-label="Предыдущий месяц">‹</button><b>'+label(first,{month:'long',year:'numeric'})+'</b><button type="button" class="chip" data-plan-month="1" aria-label="Следующий месяц">›</button></div><div class="hbcal-g">'+grid.join('')+'</div><p class="note">Цветом отмечены занятия. Число в кружке показывает, сколько домашних карточек на день.</p></div><div aria-live="polite"><h3>'+label(new Date(selected+'T12:00:00Z'),{weekday:'long',day:'numeric',month:'long'})+'</h3>'+(events.join('')||'<p>На этот день занятий и домашних карточек пока нет.</p>')+'</div></div></section>';
+ const events=LiliWeek.events([{...D,active:true}],parseSched,start-dayMs,start+8*dayMs);
+ for(const e of events){
+  const label=e.status==='cancelled'?'Отменено':e.extra?'Допзанятие':e.moved?'Перенесено':'Занятие';
+  put(e.start,'<article class="week-lesson '+(e.status==='cancelled'?'week-cancelled':e.extra?'week-extra':e.moved?'week-moved':'')+'"><span><strong>'+label+'</strong>'+clock.format(e.start)+'–'+clock.format(e.start+3600000)+'</span></article>');
+ }
+ for(const t of pupilCalendar.windows||[]){
+  if(t<=Date.now()||events.some(e=>e.status!=='cancelled'&&LiliWeek.overlaps(t,e.start)))continue;
+  put(t,'<a class="week-personal week-opening" href="'+esc(pupilWindowsUrl())+'"><strong>Свободное окно</strong><span>'+clock.format(t)+'</span></a>');
+ }
+ const attr=(i,cls='')=>'data-week-day="'+i+'" class="'+cls+(i===selected?' week-selected':'')+'"';
+ const cells=(fn,cls)=>keys.map((key,i)=>'<td '+attr(i,cls)+'>'+fn(key)+'</td>').join('');
+ const tasks=key=>(D.hw||[]).filter(h=>(planParts(h.t).day||h.due)===key).map(h=>'<details class="pupil-week-task"><summary>'+esc(planParts(h.t).title)+'<small>'+(h.due?'До '+esc(h.due.split('-').reverse().join('.')):'Без срока')+'</small></summary>'+(h.done?'Выполнено ':'')+hwAction(h)+secondaryFiles(h)+'</details>').join('');
+ const rows=[];for(let hour=Math.min(...hours);hour<=Math.max(...hours);hour++)rows.push('<tr><th scope="row">'+String(hour).padStart(2,'0')+':00</th>'+cells(key=>slots.get(key+' '+hour)||'','week-cell-off')+'</tr>');
+ return '<section class="teacher-week" id="pupil-calendar"><header class="week-toolbar"><div><h1>Мой календарь</h1><p class="week-range" aria-live="polite">'+fmt(days[0])+' – '+fmt(days[6])+' · '+esc(tzLabel(tz))+'</p></div><div class="week-nav"><button type="button" data-plan-week="-1" aria-label="Предыдущая неделя">‹</button><button type="button" data-plan-week="0">Сегодня</button><button type="button" data-plan-week="1" aria-label="Следующая неделя">›</button></div></header><ul class="week-legend"><li><i class="week-key-regular"></i> Занятие</li><li><i class="week-key-opening"></i> Свободное окно</li><li><i class="week-key-moved"></i> Домашняя карточка</li></ul><div class="week-day-tabs">'+days.map((d,i)=>'<button data-plan-pick="'+i+'" aria-pressed="'+(i===selected)+'">'+labels[i]+'<br>'+d.getUTCDate()+'</button>').join('')+'</div><div class="week-grid" tabindex="0" role="region" aria-label="Расписание ученика"><table><colgroup><col class="week-clock"></colgroup><thead><tr><th>Время</th>'+days.map((d,i)=>'<th scope="col" '+attr(i)+(keys[i]===today?' aria-current="date"':'')+'><span>'+labels[i]+'</span>'+d.getUTCDate()+'</th>').join('')+'</tr></thead><tbody><tr><th scope="row">ДЗ</th>'+cells(tasks,'week-cell-off')+'</tr>'+rows.join('')+'</tbody></table></div></section>';
 }
 function bindPupilCalendar(){
- const box=document.getElementById('pupil-calendar');
- if(!box)return;
+ const box=document.getElementById('pupil-calendar');if(!box)return;
+ function repaint(selector){box.outerHTML=pupilCalendar();bindPupilCalendar();if(selector)document.querySelector('#pupil-calendar '+selector)?.focus({preventScroll:true})}
  box.onclick=e=>{
-  const button=e.target.closest('button');if(!button)return;
-  if(button.dataset.planDay)pupilCalendar.selected=button.dataset.planDay;
-  else if(button.dataset.planMonth){
-   const d=new Date(box.querySelector('[aria-pressed="true"]').dataset.planDay+'T12:00:00Z');
-   d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+Number(button.dataset.planMonth));pupilCalendar.selected=d.toISOString().slice(0,10);
-  }else return;
-  box.outerHTML=pupilCalendar();bindPupilCalendar();
-  document.querySelector('#pupil-calendar [aria-pressed="true"]').focus({preventScroll:true});
+  const b=e.target.closest('[data-plan-week],[data-plan-pick]');if(!b)return;
+  if(b.hasAttribute('data-plan-pick')){pupilCalendar.day=Number(b.dataset.planPick);repaint('[data-plan-pick="'+b.dataset.planPick+'"]')}
+  else{const step=Number(b.dataset.planWeek);pupilCalendar.week=step?(pupilCalendar.week||0)+step:0;if(!step)delete pupilCalendar.day;repaint('[data-plan-week="'+step+'"]')}
  };
+ if(API&&Date.now()-(pupilCalendar.fetched||0)>60000){
+  pupilCalendar.fetched=Date.now();
+  tableRequest(API+'?schedule=public',{cache:'no-store'},true).then(j=>{
+   if(!Array.isArray(j.windows))return;
+   pupilCalendar.windows=j.windows.filter(Number.isSafeInteger);
+   const current=document.getElementById('pupil-calendar');if(current){current.outerHTML=pupilCalendar();bindPupilCalendar()}
+  }).catch(()=>{});
+ }
 }
 function kidWorkspace(bday){const prog=quizCabinetCard(D)+(SHOW('exams')?chartCard():'')+(SHOW('grades')?gradesCard():'');
  return pupilCalendar()+`<div class="lessonstrip">${lessonCard()}</div>`+welcomeKid()+mascotPeek()+bday+focusWork()+cabNav()
