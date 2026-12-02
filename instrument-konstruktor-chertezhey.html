@@ -434,8 +434,15 @@ function textParts(str,fs){
  return {parts:parts,w:w};
 }
 let LC=null;
-function cplace(col,str,cands,fs){LC=opt.cl?col:null;place(str,cands,fs);LC=null;}
-function labelSvg(str,cx,cy,fs,hl){
+function cplace(col,str,cands,fs,vector=false){LC=opt.cl?col:null;place(str,cands,fs,vector);LC=null;}
+function labelSvg(str,cx,cy,fs,hl,vector=false){
+ if(vector){
+  const color=LC||COL.ink, halfWidth=str.length*fs*.36;
+  const left=cx-halfWidth,right=cx+halfWidth,top=cy-fs*.57,head=fs*.23;
+  const path='M'+ff(left)+' '+ff(top)+' H'+ff(right)+' M'+ff(right-head)+' '+ff(top-head)+' L'+ff(right)+' '+ff(top)+' L'+ff(right-head)+' '+ff(top+head);
+  const outline=COL.halo?'<path d="'+path+'" stroke="'+COL.halo+'" stroke-width="4.5"/>':'';
+  return '<g role="img" aria-label="Вектор '+str.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'"><g fill="none" stroke-linecap="round" stroke-linejoin="round">'+outline+'<path d="'+path+'" stroke="'+color+'" stroke-width="1.4"/></g><g text-anchor="middle">'+labelSvg(str,cx+textParts(str,fs).w/2,cy+fs*.34,fs,hl)+'</g></g>';
+ }
  const tp=textParts(str,fs);const IC=hl?HLC:(LC||COL.ink),WT=(hl||LC)?' font-weight="700"':'';let x=cx-tp.w/2,o='';
  const halo=COL.halo?' stroke="'+COL.halo+'" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round"':'';
  for(const p of tp.parts){
@@ -465,11 +472,12 @@ function clearance(x,y,hw,hh){
  }
  return c;
 }
-function place(str,cands,fs){
+function place(str,cands,fs,vector=false){
  if(!str)return;fs=fs||16;
  if(str[0]===NM)str=str.slice(1);
  const hl=str[0]===MK;if(hl)str=str.slice(1);
- const w=textParts(str,fs).w,hw=w/2+3,hh=fs*0.58+2;
+ const hw=(vector?str.length*fs*.36:textParts(str,fs).w/2)+3;
+ const hh=fs*(vector?.94:.58)+2;
  let best=cands[0],bs=-1e9;
  for(const c of cands){
   let sc=clearance(c[0],c[1],hw,hh);
@@ -479,7 +487,7 @@ function place(str,cands,fs){
   if(sc>bs){bs=sc;best=c;}
  }
  rects.push({x:best[0],y:best[1],hw:hw,hh:hh,t:str});
- els.push(labelSvg(str,best[0],best[1],fs,hl));
+ els.push(labelSvg(str,best[0],best[1],fs,hl,vector));
 }
 function hiLine(p,q){els.push('<line x1="'+ff(p[0])+'" y1="'+ff(p[1])+'" x2="'+ff(q[0])+'" y2="'+ff(q[1])+'" stroke="'+HLC+'" stroke-width="4.2" stroke-linecap="round"/>');}
 function hiArc(V,u1,u2,r){
@@ -1184,9 +1192,9 @@ function drawVectors(){
   const cands=[];
   for(const t of [.5,.32,.68]){
    const m=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-   for(const offset of [15,-15,24,-24])cands.push(add(m,n,offset));
+   for(const offset of [22,-22,30,-30,40,-40])cands.push(add(m,n,offset));
   }
-  cplace(color,'→'+name,cands,14);
+  cplace(color,name,cands,14,true);
  }
 }
 function vectorControls(){
