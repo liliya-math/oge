@@ -305,12 +305,14 @@ function centerO(pt){
  centerLabels.push({name,pt});
 }
 function drawCenterLabels(){
- for(const {name,pt} of centerLabels){
+ for(const {name,pt,fs=16} of centerLabels){
   const cands=[];
-  for(const r of [20,27,34]){
-   for(const deg of [-90,90,0,180,-45,-135,45,135])cands.push(add(pt,rot([1,0],deg*Math.PI/180),r));
+  for(const r of [24,32,42,55,72,94,122]){
+   for(const offset of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8]){
+    cands.push(add(pt,rot([0,-1],offset*Math.PI/8),r));
+   }
   }
-  cplace(COL.mid,name,cands,16);
+  cplace(COL.mid,name,cands,fs);
  }
 }
 
@@ -919,7 +921,7 @@ function drawTrap(){
  feet.forEach(x=>footLab(x[0],x[1],x[2],x[3]));
  if(h1)segLab(h1[0],h1[1],h1[2]);if(m1)segLab(m1[0],m1[1],m1[2]);
  if(rl)segLab(rl[0],rl[1],rl[2]);
- if(Oc)cplace(COL.mid,mapL('O'),[[Oc[0]+13,Oc[1]-13],[Oc[0]-13,Oc[1]-13],[Oc[0]+13,Oc[1]+13],[Oc[0]-13,Oc[1]+13]],16);
+ if(Oc)centerLabels.push({name:mapL('O'),pt:Oc});
  areaCap(pm);return null;
 }
 
@@ -984,7 +986,7 @@ function drawPolyReg(){
  let ca=null;
  if(cons.cen)ca=angleMark(O,P[0],P[1],cen,T('cA',cen,'φ',true),[]);
  PL.slice(0,n).split('').forEach((nm,i)=>vertexLab(P[i],O,nm));
- if(showO)cplace(COL.mid,mapL('O'),[[O[0]+14,O[1]+14],[O[0]-14,O[1]+14],[O[0]+14,O[1]-14],[O[0]-14,O[1]-14],[O[0],O[1]+20],[O[0],O[1]-20]],17);
+ if(showO)centerLabels.push({name:mapL('O'),pt:O,fs:17});
  sideLab(P[0],P[1],T('a',a,'a'),O);
  if(cons.radR)segLab(O,P[0],T('R',R,'R'));
  if(cons.radr)segLab(O,Mab,T('r',r,'r'));
@@ -1081,9 +1083,9 @@ function drawCross(){
   const bi=[1,2,3,4].filter(k=>cons['bis'+k]).indexOf(i+1);
   if(bt[bi]){const e=add(O,m,0.8*Math.hypot(A[0]-O[0],A[1]-O[1]));dot(e,2.8);bl.push([e,bt[bi],m]);}
  }
- const sec=[],mids=[],hh=[];
+ const sec=[],hh=[];
  for(let i=0;i<4;i++){
-  const m=midDir(O,ends[i][0],ends[i][1]);mids.push(m);
+  const m=midDir(O,ends[i][0],ends[i][1]);
   const a=angleMark(O,ends[i][0],ends[i][1],vals[i],TA('a'+(i+1),vals[i],i+1),rays[i]);
   if(a&&a.txt)sec.push(a);
   hitC(add(O,m,34),'a'+(i+1),15);
@@ -1098,8 +1100,7 @@ function drawCross(){
  }
  [A,B,C,D].forEach((P0,i)=>vertexLab(P0,O,L[i]));
  bl.forEach(x=>{const cs=[];[14,22].forEach(r=>[0,0.6,-0.6].forEach(a=>cs.push(add(x[0],rot(x[2],a),r))));cplace(COL.med,x[1],cs,17);});
- const oc=[];mids.forEach(m=>{oc.push(add(O,m,15));oc.push(add(O,m,24));});
- cplace(COL.mid,L[4],oc,16);
+ centerLabels.push({name:L[4],pt:O});
  sec.forEach(a=>angleLab(a.V,a.N1,a.N2,a.rays,a.txt));
  hh.forEach(x=>angleLab(x[0],x[1],x[2],[],x[3],26));
  return null;
@@ -1304,7 +1305,7 @@ function render(){
   if(hasSegs()&&fig!=='cross'&&fig!=='psec'){fn();PT0=PT;els=[];segs=[];circs=[];rects=[];hits=[];hits2=[];hitsA=[];PT={};EQV=[];centerLabels=[];}
   err=fn();
  }
- if(!err){eqLate();customLate();drawCenterLabels();titleLate();drawVectors();}
+ if(!err){eqLate();customLate();titleLate();drawVectors();drawCenterLabels();}
  if(err){els=[];hits=[];hits2=[];hitsA=[];}
  $('msg').textContent=err||'';
  const cimg=cards.map(c=>'<image data-card="'+c.id+'" x="'+ff(c.x)+'" y="'+ff(c.y)+'" width="'+ff(c.w*c.s)+'" height="'+ff(c.h*c.s)+'" href="'+c.src+'" xlink:href="'+c.src+'" style="cursor:move"/>').join('')+cards.filter(c=>c.id===selId).map(c=>'<rect data-ui="1" x="'+ff(c.x-3)+'" y="'+ff(c.y-3)+'" width="'+ff(c.w*c.s+6)+'" height="'+ff(c.h*c.s+6)+'" rx="10" fill="none" stroke="#2F5BB5" stroke-width="1.6" stroke-dasharray="5 4" pointer-events="none"/>').join('');
