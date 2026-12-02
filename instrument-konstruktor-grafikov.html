@@ -11,6 +11,8 @@
 .graph-key{display:inline-block;width:1.2em;border-top:3px solid #dd7a3a;vertical-align:middle;margin-right:5px}
 .graph-key.second{border-color:#7298ec;border-top-style:dashed}
 #intersections{margin:4px 0 0;overflow-wrap:anywhere}
+#pointRemovalStatus{margin:0 0 8px;color:#f6cf7d}
+canvas.removing-point{cursor:pointer}
 .practice-picker{align-items:flex-end}
 .practice-picker label{flex:0 1 300px}
 .practice-picker select,.practice-picker button{min-height:44px}
@@ -77,9 +79,11 @@
 <button class="secondary tool" data-tool="open" aria-pressed="false">○ Выколотая</button>
 <button class="secondary tool" data-tool="stroke" aria-pressed="false">Линия эскиза</button>
 <button class="secondary" id="newBranch">Новая ветвь</button>
+<button class="secondary" id="removePoint" aria-pressed="false">Удалить точку</button>
 <button class="secondary" id="undo">Отменить</button>
 <button id="checkCurve" aria-pressed="false">Показать кривую</button>
 </div>
+<p id="pointRemovalStatus" role="status" hidden></p>
 <div class="board"><canvas id="graph" width="1200" height="720" aria-label="График на координатной плоскости"></canvas></div>
 <div class="intersection-summary" id="intersectionSummary" hidden>
 <div class="row"><span><i class="graph-key" aria-hidden="true"></i>Первый график</span><span><i class="graph-key second" aria-hidden="true"></i>Второй график</span></div>
@@ -493,7 +497,10 @@ function draw() {
   const coordinates=shown.map(({x,y},i)=>`${labelFor(i)} (${coord(x)}; ${coord(y)})`).join(', ');
   const summary=[];
   if (overlaps) summary.push('На видимом участке графики совпадают.');
-  if (shown.length) summary.push('Координаты общих точек (численно): '+coordinates+(visible.length>shown.length?` и ещё ${visible.length-shown.length}.`:'.'));
+  if (shown.length) {
+   const title=visible.length===1?'Точка пересечения':'Точки пересечения';
+   summary.push(`${title}: ${coordinates}${visible.length>shown.length?` и ещё ${visible.length-shown.length}.`:'.'}`);
+  }
   if (!summary.length) summary.push('В выбранном масштабе общих точек не найдено.');
   const status=byId('intersections'), message=summary.join(' ');
   if (status.textContent!==message) status.textContent=message;
@@ -522,8 +529,21 @@ function changeMode(next) {
  selectTool(mode==='sketch'?'stroke':'closed');draw();
 }
 function selectTool(next) {
+ setPointRemoval(false);
  tool=next;
  document.querySelectorAll('.tool').forEach(button=>button.setAttribute('aria-pressed',button.dataset.tool===tool));
+}
+let removingPoint=false;
+function pointRemovalStatus(message) {
+ const status=byId('pointRemovalStatus');
+ status.hidden=!message;
+ status.textContent=message;
+}
+function setPointRemoval(enabled) {
+ removingPoint=enabled;
+ byId('removePoint').setAttribute('aria-pressed',enabled);
+ canvas.classList.toggle('removing-point',enabled);
+ pointRemovalStatus(enabled?'Нажми на точку, которую хочешь удалить.':'');
 }
 function highlight() {
  const key=byId('highlight').value;
@@ -580,20 +600,37 @@ byId('checkCurve').onclick=()=>action(()=>{
 });
 document.querySelectorAll('.tool').forEach(button=>button.onclick=()=>selectTool(button.dataset.tool));
 byId('newBranch').onclick=()=>{activePath=null;selectTool('stroke');notify('Отметь первую точку новой ветви.');};
+byId('removePoint').onclick=()=>setPointRemoval(!removingPoint);
 byId('undo').onclick=()=>{
- const state=history.pop();if(!state){notify('Пока нечего отменять.');return;}
- ({points,paths,activePath}=state);draw();notify('Последнее изменение отменено.');
+ const state=history.pop();
+ const report=removingPoint?pointRemovalStatus:notify;
+ if(!state){report('Пока нечего отменять.');return;}
+ ({points,paths,activePath}=state);draw();report('Последнее изменение отменено.');
 };
 byId('addPoint').onclick=()=>action(()=>{
  const fields=byId('coordinates').value.split(';');
  if(fields.length!==2)throw Error('Введи две координаты через точку с запятой.');
- const [x,y]=fields.map(numeric);place(x,y);
+ const [x,y]=fields.map(numeric);setPointRemoval(false);place(x,y);
 },'Точка добавлена.');
 canvas.onclick=event=>{
  const box=canvas.getBoundingClientRect(), {dx,dy}=transform();
+ const x=((event.clientX-box.left)*W/box.width-W/2)/dx;
+ const y=(H/2-(event.clientY-box.top)*H/box.height)/dy;
+ if(removingPoint){
+  let nearest=-1, distance=12;
+  points.forEach((point,index)=>{
+   if(Math.abs(point.x*dx)>W/2 || Math.abs(point.y*dy)>H/2)return;
+   const pixels=Math.hypot((point.x-x)*dx*box.width/W,(point.y-y)*dy*box.height/H);
+   if(pixels<=distance){nearest=index;distance=pixels;}
+  });
+  if(nearest<0){pointRemovalStatus('Нажми на поставленную точку на сетке.');return;}
+  checkpoint();
+  const [point]=points.splice(nearest,1);
+  draw();pointRemovalStatus('Удалена точка ('+fmt(point.x)+'; '+fmt(point.y)+').');
+  return;
+ }
  const round=byId('snap').checked ? Math.round : value=>Number(value.toFixed(2));
- place(round(((event.clientX-box.left)*W/box.width-W/2)/dx),
-       round((H/2-(event.clientY-box.top)*H/box.height)/dy));
+ place(round(x),round(y));
 };
 for(const axis of ['X','Y']) byId('scale'+axis).oninput=()=>{
  byId('scale'+axis+'Value').textContent=byId('scale'+axis+'Max').textContent=byId('scale'+axis).value;
