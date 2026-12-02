@@ -343,7 +343,13 @@ function crossL(){
 }
 function mapL(ch){
  const f=state.fig;if(f==='cross'||f==='psec')return ch;
- const vk=vkey(f),t=(state.lt[vk]||'').replace(/[\s,;]+/g,''),i='ABCDEFGHIJKL'.indexOf(ch);
+ const vk=vkey(f),i='ABCDEFGHIJKL'.indexOf(ch);
+ if(f==='sim'){
+  const names=(state.lt[vk]||'').match(/\p{L}[0-9₀-₉]*/gu)||[];
+  const name=i>=0?names[i]:null;
+  return name?name.toUpperCase().replace(/[0-9]/g,digit=>'₀₁₂₃₄₅₆₇₈₉'[Number(digit)]):ch;
+ }
+ const t=(state.lt[vk]||'').replace(/[\s,;]+/g,'');
  if(i>=0&&t[i])return t[i].toUpperCase();
  const o=(state.lo[vk]||'').replace(/\s+/g,'');
  if(ch==='O'&&o)return o[0].toUpperCase();
@@ -774,7 +780,10 @@ function drawSimilar(){
     if(Math.abs(angles[i]-90)<.001)rightMark(point,U(point,next),U(point,prev),9);
     else for(let j=0;j<=i;j++)arc(point,U(point,next),U(point,prev),12+j*4,COL.bis,1.4);
    }
-   if(cons.sides)sideLab(point,next,String(Number((sides[i]*(index?k:1)).toPrecision(7))).replace('.',','),center);
+   const side=['AB','BC','AC','DE','EF','DF'][index*3+i];
+   const caption=(state.lf.sim?.['side'+side]||'').trim() || (!index?inp[['c','a','b'][i]].text:'');
+   const length=String(Number((sides[i]*(index?k:1)).toPrecision(7))).replace('.',',');
+   if(caption||cons.sides)sideLab(point,next,caption||length,center);
   });
  }
  place('△'+EQV.slice(0,3).join('')+' ∼ △'+EQV.slice(3).join('')+'    k = '+String(k).replace('.',','),[[W/2,23]],17);
@@ -1403,7 +1412,8 @@ function buildUI(){
    i.oninput=()=>{store[vk]=i.value;render();};i.onchange=()=>buildUI();
    $('kind').appendChild(lb);$('kind').appendChild(i);
   };
-  mk('Вершины по порядку (по умолчанию '+defs+'), например MNKP','lt',defs,state.lt);
+  if(fig==='sim')mk('Вершины по порядку, например A B C A1 B1 C1','lt','A B C A1 B1 C1',state.lt);
+  else mk('Вершины по порядку (по умолчанию '+defs+'), например MNKP','lt',defs,state.lt);
   if(fig==='tri'||(fig==='poly'&&state.pk.t==='reg'))mk('Буква центра (по умолчанию O)','lo','O',state.lo);
   const lf=state.lf[vk]=state.lf[vk]||{};
   const mf=(lbl,type,ph)=>{
@@ -1416,6 +1426,9 @@ function buildUI(){
   if(fig==='par'||fig==='rho'||fig==='trap')mf('Основание высоты (по умолчанию H)','alt','H');
   if(fig!=='cross'&&fig!=='psec'&&fig!=='sim')mf('Буквы точек пересечения нарисованных отрезков и средней линии (по умолчанию O, P, Q...)','x','O');
   if(fig==='trap')mf('Концы средней линии: на AD и на BC (по умолчанию MN)','mid','MN');
+  if(fig==='sim'){
+   for(const side of ['AB','BC','AC','DE','EF','DF'])mf('Подпись стороны '+mapLab(side),'side'+side,'');
+  }
   if(fig!=='sim'){
   const eq=state.eq[vk]=state.eq[vk]||{};
   const h2=document.createElement('h3');h2.textContent='Равные стороны и углы';h2.className='g';$('kind').appendChild(h2);
