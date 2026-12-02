@@ -149,6 +149,7 @@ svg circle[data-field]:hover{fill:rgba(221,122,58,.3)}
 <script>
 const W=640,H=440,rad=Math.PI/180,deg=180/Math.PI;
 const FIGS={
+ sim:{name:'Подобные треугольники',fields:[['a','Сторона BC'],['b','Сторона AC'],['c','Сторона AB'],['A','Угол A'],['B','Угол B'],['C','Угол C'],['k','Коэффициент k = DE / AB']]},
  tri:{name:'Треугольник',fields:[['a','Сторона a (BC)'],['b','Сторона b (AC)'],['c','Сторона c (AB)'],['A','Угол A'],['B','Угол B'],['C','Угол C'],['R','Радиус описанной окр. R'],['eA','Внешний угол при A'],['eB','Внешний угол при B'],['eC','Внешний угол при C'],['pA','Точка на продолжении при A'],['pB','Точка на продолжении при B'],['pC','Точка на продолжении при C'],['S','Площадь S'],['P','Периметр P']]},
  par:{name:'Параллелограмм',fields:[['a','Сторона a (AB)'],['b','Сторона b (AD)'],['A','Угол A'],['h','Высота h к стороне a'],['S','Площадь S'],['P','Периметр P']]},
  rho:{name:'Ромб',fields:[['a','Сторона a'],['A','Угол A'],['d1','Диагональ AC'],['d2','Диагональ BD'],['S','Площадь S'],['P','Периметр P']]},
@@ -160,6 +161,7 @@ const FIGS={
  trap:{name:'Трапеция',fields:[['a','Нижнее основание a (AB)'],['b','Верхнее основание b (DC)'],['h','Высота h'],['c','Боковая сторона c (AD)'],['d','Боковая сторона d (BC)'],['A','Угол A'],['B','Угол B'],['C','Угол C'],['D','Угол D'],['dA','Угол ∠CAB (диагональ AC и основание AB)'],['dB','Угол ∠DBA (диагональ BD и основание AB)'],['m','Средняя линия m'],['r','Радиус вписанной окружности r'],['S','Площадь S'],['P','Периметр P']]}
 };
 const CONS={
+ sim:[['sides','Показать длины соответствующих сторон'],['angles','Отметить равные углы']],
  tri:[['medA','Медиана из A'],['medB','Медиана из B'],['medC','Медиана из C'],['altA','Высота из A'],['altB','Высота из B'],['altC','Высота из C'],['bisA','Биссектриса из A'],['bisB','Биссектриса из B'],['bisC','Биссектриса из C'],['midA','Средняя линия ∥ a'],['midB','Средняя линия ∥ b'],['midC','Средняя линия ∥ c'],['circ','Описанная окружность'],['radR','Радиус R описанной окружности'],['inc','Вписанная окружность'],['radr','Радиус r вписанной окружности'],['exAB','Внешний угол при A: продолжить BA, влево'],['exAC','Внешний угол при A: продолжить CA, вниз-влево'],['exBA','Внешний угол при B: продолжить AB, вправо'],['exBC','Внешний угол при B: продолжить CB, вниз-вправо'],['exCA','Внешний угол при C: продолжить AC, вверх-вправо'],['exCB','Внешний угол при C: продолжить BC, вверх-влево']],
  par:[['hA','Высота к стороне a'],['hB','Высота к стороне b'],['diag','Диагонали']],
  rho:[['hA','Высота'],['diag','Диагонали']],
@@ -733,6 +735,51 @@ function cornerAngles(P,items){
  });
  return res;
 }
+function parseSimilarityRatio(raw){
+ const fraction=(raw||'').trim().match(/^(\d+)\s*\/\s*(\d+)$/);
+ if(fraction&&+fraction[2]>0){
+  const v=Number(fraction[1])/Number(fraction[2]);
+  if(v>0&&Number.isFinite(v))return {v,text:raw};
+ }
+ const result=parseVal(raw);
+ if(result.err||!Number.isFinite(result.v??2))return {err:'Коэффициент k должен быть положительным числом, например 2, 0,5 или 1/2.'};
+ return result;
+}
+function drawSimilar(){
+ const k=inp.k.v??2;
+ if(inp.k.text&&inp.k.v==null)return 'Введи положительное число для коэффициента k.';
+ const given=Object.fromEntries(['a','b','c','A','B','C'].map(key=>[key,inp[key].v]));
+ const tri=solveTri({...given,R:null},opt.obt,{t:'any',v:'B'});
+ if(tri.err)return tri.err;
+ for(const [key,value] of Object.entries(given)){
+  if(value!=null&&Math.abs(tri[key]-value)>1e-6*Math.max(1,value))return 'Проверь длины и углы первого треугольника. Эти данные не согласуются.';
+ }
+ const model=[[0,0],[tri.c,0],[tri.b*Math.cos(tri.A*rad),tri.b*Math.sin(tri.A*rad)]];
+ const xs=model.map(p=>p[0]), left=Math.min(...xs), width=Math.max(...xs)-left;
+ const firstScale=1/Math.max(1,k), secondScale=k*firstScale;
+ const gap=.6;
+ const first=model.map(([x,y])=>[(x-left)*firstScale/width,y*firstScale/width]);
+ const second=model.map(([x,y])=>[(x-left)*secondScale/width+firstScale+gap,y*secondScale/width]);
+ const drawing=fit(first.concat(second),[]), P=first.map(drawing.P), Q=second.map(drawing.P);
+ EQV=[...'ABCDEF'].map(mapL);
+ P.concat(Q).forEach((point,i)=>{PT[EQV[i]]=point;});
+ const angles=[tri.A,tri.B,tri.C], sides=[tri.c,tri.a,tri.b];
+ for(const [index,points] of [P,Q].entries()){
+  const center=centroid(points);
+  polyLines(points);
+  points.forEach((point,i)=>vertexLab(point,center,'ABCDEF'[index*3+i]));
+  points.forEach((point,i)=>{
+   const next=points[(i+1)%3],prev=points[(i+2)%3];
+   if(cons.angles){
+    if(Math.abs(angles[i]-90)<.001)rightMark(point,U(point,next),U(point,prev),9);
+    else for(let j=0;j<=i;j++)arc(point,U(point,next),U(point,prev),12+j*4,COL.bis,1.4);
+   }
+   if(cons.sides)sideLab(point,next,String(Number((sides[i]*(index?k:1)).toPrecision(7))).replace('.',','),center);
+  });
+ }
+ place('△'+EQV.slice(0,3).join('')+' ∼ △'+EQV.slice(3).join('')+'    k = '+String(k).replace('.',','),[[W/2,23]],17);
+ return null;
+}
 function drawPar(){
  let a=inp.a.v,b=inp.b.v,A=inp.A.v,h=inp.h.v;
  if(A!=null&&A>=180)return 'Угол должен быть меньше 180°';
@@ -1300,7 +1347,8 @@ $('vector-task').addEventListener('change',showVectorTask);
 function render(){
  const fig=state.fig;
  inp={};let err=null;
- fieldsOf(fig).forEach(f=>{const p=parseVal((state.vals[vkey(fig)]||{})[f[0]]);inp[f[0]]=p;if(p.err)err=p.err;});
+ fieldsOf(fig).forEach(f=>{const raw=(state.vals[vkey(fig)]||{})[f[0]];
+  const p=fig==='sim'&&f[0]==='k'?parseSimilarityRatio(raw):parseVal(raw);inp[f[0]]=p;if(p.err)err=p.err;});
  cons=Object.assign({},state.cons[vkey(fig)]||{});
  const AUTO={tri:{R:'radR'},par:{h:'hA'},rho:{d1:'diag',d2:'diag'},rect:{d:'diag'},sq:{d:'diag'},trap:{h:'hA',m:'mid',r:'radr',dA:'diag',dB:'diag'},poly:{R:'radR',r:'radr',cA:'cen',eB:'ext'},cross:{h1:'bis1',h2:'bis2',h3:'bis3',h4:'bis4'}}[fig]||{};
  Object.keys(AUTO).forEach(k=>{if(inp[k]&&inp[k].text)cons[AUTO[k]]=true;});
@@ -1308,7 +1356,7 @@ function render(){
               :{ink:'#16231A',med:'#DD7A3A',alt:'#5F7B3F',bis:'#2F5BB5',mid:'#9C6B40',cir:'#2F5BB5',halo:'#ffffff',bg:'#ffffff'};
  els=[];segs=[];circs=[];rects=[];hits=[];hits2=[];hitsA=[];PT={};EQV=[];centerLabels=[];
  if(!err){
-  const fn={tri:drawTri,par:drawPar,rho:drawRho,rect:()=>drawRect(false),sq:()=>drawRect(true),trap:drawTrap,poly:drawPoly,cross:drawCross,psec:drawPsec}[fig];
+  const fn={tri:drawTri,sim:drawSimilar,par:drawPar,rho:drawRho,rect:()=>drawRect(false),sq:()=>drawRect(true),trap:drawTrap,poly:drawPoly,cross:drawCross,psec:drawPsec}[fig];
   PT0={};
   if(hasSegs()&&fig!=='cross'&&fig!=='psec'){fn();PT0=PT;els=[];segs=[];circs=[];rects=[];hits=[];hits2=[];hitsA=[];PT={};EQV=[];centerLabels=[];}
   err=fn();
@@ -1347,7 +1395,7 @@ function buildUI(){
  }
  if(fig!=='cross'&&fig!=='psec'){
   const h=document.createElement('h3');h.textContent='Буквы точек';h.className='m';$('kind').appendChild(h);
-  const nn={tri:3,poly:state.pk.t==='reg'?state.pk.n||5:state.pk.m}[fig]||4;
+  const nn={tri:3,sim:6,poly:state.pk.t==='reg'?state.pk.n||5:state.pk.m}[fig]||4;
   const defs='ABCDEFGHIJKL'.slice(0,nn);
   const mk=(lbl,key,ph,store)=>{
    const lb=document.createElement('label');lb.textContent=lbl;lb.style.cssText='display:block;font-size:12px;margin:6px 0 2px';
@@ -1366,8 +1414,9 @@ function buildUI(){
   };
   if(fig==='tri'){mf('Основания медиан из A, B, C (по умолчанию MNK)','med','MNK');mf('Основания высот из A, B, C (по умолчанию HPT)','alt','HPT');mf('Основания биссектрис из A, B, C (по умолчанию LEF)','bis','LEF');}
   if(fig==='par'||fig==='rho'||fig==='trap')mf('Основание высоты (по умолчанию H)','alt','H');
-  if(fig!=='cross'&&fig!=='psec')mf('Буквы точек пересечения нарисованных отрезков и средней линии (по умолчанию O, P, Q...)','x','O');
+  if(fig!=='cross'&&fig!=='psec'&&fig!=='sim')mf('Буквы точек пересечения нарисованных отрезков и средней линии (по умолчанию O, P, Q...)','x','O');
   if(fig==='trap')mf('Концы средней линии: на AD и на BC (по умолчанию MN)','mid','MN');
+  if(fig!=='sim'){
   const eq=state.eq[vk]=state.eq[vk]||{};
   const h2=document.createElement('h3');h2.textContent='Равные стороны и углы';h2.className='g';$('kind').appendChild(h2);
   [['s','Равные стороны и отрезки: пары букв через =, группы через ; (например AB=CD; AO=OC). O - точка пересечения диагоналей','AB=CD; BC=AD'],['a','Равные углы: например A=C; B=D','A=C; B=D'],['l','Отрезки между точками (рисует только указанные): AC; BD; AO; HM. Буквы - вершины, O, основания высот и медиан','AC; BD'],['c','Длины и углы по буквам: AO=5; OC=x; B=70; ∠AOB=40; AO=OC=5; QR-SM=8 (одна буква - угол при вершине; буквы - вершины, O, основания высот и медиан). Выражения с + - · : выводятся в правом верхнем углу','AO=5; QR-SM=8']].forEach(x=>{
@@ -1377,6 +1426,7 @@ function buildUI(){
    $('kind').appendChild(lb);$('kind').appendChild(i);
   });
   const hn=document.createElement('div');hn.className='hint';hn.textContent='В поле равенств первая группа получит одну чёрточку (одну дугу), вторая две, третья три.';$('kind').appendChild(hn);
+  }
  }
  if(fig==='cross'){
   const h=document.createElement('h3');h.textContent='Буквы на чертеже';h.className='m';$('kind').appendChild(h);
@@ -1403,7 +1453,7 @@ function buildUI(){
  fieldsOf(fig).forEach(f=>{
   const d=document.createElement('div');d.className='f';
   d.innerHTML='<label>'+mapLab(f[1])+'</label>';
-  const i=document.createElement('input');i.value=state.vals[vk][f[0]]||'';i.autocomplete='off';i.dataset.k=f[0];
+  const i=document.createElement('input');i.value=state.vals[vk][f[0]]||'';i.autocomplete='off';i.dataset.k=f[0];if(fig==='sim'&&f[0]==='k')i.placeholder='2';
   i.oninput=()=>{state.vals[vk][f[0]]=i.value;render();};
   d.appendChild(i);$('fields').appendChild(d);
  });
@@ -1416,11 +1466,12 @@ function buildUI(){
  });
  $('opts').innerHTML='';
  let os=[['hl','Подсвечивать искомое (всё, что обозначено буквой x, y)'],['ls','Неизвестные стороны подписывать буквами'],['la','Неизвестные углы подписывать буквами'],['comp','Показывать вычисленные значения']];
+ if(fig==='sim')os=[];
  if(fig==='cross'||fig==='psec')os=[os[0],['num','Подписывать углы номерами (если значение не введено)'],os[3]];
  if(fig==='poly')os=state.pk.t==='reg'?[os[0],os[1],os[2],os[3]]:[os[0],os[2],os[3]];
  if(fig==='tri')os.push(['obt','Если угол по синусу неоднозначен: взять тупой']);
  os.push(['cl','Цветные буквы точек']);
- os.push(['ttl','Название на чертеже']);
+ if(fig!=='sim')os.push(['ttl','Название на чертеже']);
  os.push(['board','Мелом для доски (прозрачный фон)']);
  os.forEach(o=>{
   const l=document.createElement('label');l.className='c';
@@ -1428,7 +1479,7 @@ function buildUI(){
   i.onchange=()=>{opt[o[0]]=i.checked;render();};
   l.appendChild(i);l.appendChild(document.createTextNode(o[1]));$('opts').appendChild(l);
  });
- {
+ if(fig!=='sim'){
   const ti=document.createElement('input');ti.type='text';ti.value=state.ttl[vk]||'';ti.placeholder='Своё название (иначе подставится само)';ti.style.cssText='width:100%;margin-top:6px;font:inherit;font-size:14px;padding:6px 9px;border:0;border-radius:8px;background:#EEE0C8;color:#16231A';ti.autocomplete='off';
   ti.oninput=()=>{state.ttl[vk]=ti.value;if(ti.value.trim()&&!opt.ttl){opt.ttl=true;buildUI();return;}render();};
   $('opts').appendChild(ti);
@@ -1533,7 +1584,7 @@ function buildTheory(){
  $('theory').innerHTML=h;
 }
 function theoryOpen(){
- const k=state.fig==='tri'?'tri':((state.fig==='cross'||state.fig==='psec')?'lines':(state.fig==='poly'?'poly':'quad'));
+ const k=state.fig==='tri'||state.fig==='sim'?'tri':((state.fig==='cross'||state.fig==='psec')?'lines':(state.fig==='poly'?'poly':'quad'));
  document.querySelectorAll('#theory .tg').forEach(d=>{d.open=(d.dataset.k===k);});
 }
 
