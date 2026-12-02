@@ -787,7 +787,8 @@ a.gc{text-decoration:none}
 .error-notebook .note{color:#C9AB82}.focuswork .btn{height:auto;min-height:48px;white-space:normal;padding:13px 18px;line-height:1.35}
 @media(max-width:520px){.assignment-card{padding:16px!important}.assignment-card .focus-actions>.btn{width:100%;justify-content:center}.error-entry summary{align-items:flex-start}.error-body .btn{font-size:14px}}
 
-.mpf{white-space:nowrap}.mpeek:has(.mpb){max-width:min(620px,96vw)}.mpeek:has(.mpb) .say{max-width:none;justify-self:stretch;text-align:left;padding:16px 20px;line-height:1.45}.mpeek .say .mpb{text-indent:-1em;padding-left:1em}.hwfilters button.hwdebt{border-color:#9b4a3a;color:#f0b8a8;background:rgba(155,74,58,.18)}.hwfilters button.hwdebt[aria-pressed=true]{background:rgba(155,74,58,.35);color:#fff}.debtnote{display:flex;gap:12px;align-items:center;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:rgba(155,74,58,.16);border:1px solid rgba(155,74,58,.5);color:var(--fg);font-size:14px;line-height:1.4}.debtnote span{font-size:28px;line-height:1;filter:grayscale(.3)}</style>
+.mpf{white-space:nowrap}.mpeek:has(.mpb){max-width:min(620px,96vw)}.mpeek:has(.mpb) .say{max-width:none;justify-self:stretch;text-align:left;padding:16px 20px;line-height:1.45}.mpeek .say .mpb{text-indent:-1em;padding-left:1em}.hwfilters button.hwdebt{border-color:#9b4a3a;color:#f0b8a8;background:rgba(155,74,58,.18)}.hwfilters button.hwdebt[aria-pressed=true]{background:rgba(155,74,58,.35);color:#fff}.debtnote{display:flex;gap:12px;align-items:center;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:rgba(155,74,58,.16);border:1px solid rgba(155,74,58,.5);color:var(--fg);font-size:14px;line-height:1.4}.debtnote span{font-size:28px;line-height:1;filter:grayscale(.3)}.plan-layout{display:grid;grid-template-columns:minmax(250px,340px) minmax(0,1fr);gap:24px}.plan-layout .hbcal{width:100%}.plan-layout .hbcal-g button{font-size:16px}.plan-layout small{position:absolute;right:0;bottom:0;border-radius:12px;padding:0 4px;background:#2f5bb5;color:#fff;font-size:11px}.plan-task{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}@media(max-width:680px){.plan-layout{grid-template-columns:minmax(0,1fr);gap:10px}}
+</style>
 <link rel="stylesheet" href="assets/kabinet-theme.css?v=3">
 <link rel="stylesheet" href="assets/quiz-cabinet.css?v=714">
 <script src="assets/quiz-ui.js?v=ans1"></script>
@@ -1274,7 +1275,7 @@ function lessonCard(teach){const t=nextLesson();if(!t)return `<div class="card">
  <div class="when">${fmtWhen(t,teach?'Europe/Samara':tz)}${teach||pupilSamaraTime?' <small class="tzs">по Самаре</small>':''}</div>
  ${teach&&wkS?`<div class="tzalt">у ученика: ${fmtWhen(t,P.tz)} · ${esc(P.city||tzLabel(P.tz))}</div>`:''}
  <span class="cd ${c.live?'live':''}" id="cd"><i></i>${c.s}</span>
- ${!routeActive()&&D.topic?topicHTML(D.topic):'<div style="height:14px"></div>'}
+ ${D.topic?topicHTML(D.topic):'<div style="height:14px"></div>'}
  ${boardOpenButtons(teach)}
  ${lessonSchedule(teach,t)}
  <div class="tzn">${teach?'В кабинете ученика можно выбрать часовой пояс.':pupilSamaraTime?'Время по Самаре.':`Время по твоему часовому поясу${tz?' ('+esc(P.tz?tzLabel(tz):tz)+')':''}.`}${diff?` Сейчас твоё устройство в другом поясе: там это ${t.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}.`:''}</div></div>`}
@@ -1720,13 +1721,52 @@ function openLessonRoute(){
  try{sessionStorage.setItem('lili-route-student',D.code||CODE)}catch(e){}
  location.href=(D.routes||[]).length?'karta.html#MY':'karta.html#8A';
 }
+function planParts(title){
+ const match=/^\[На (\d{2})\.(\d{2})\.(\d{4})\] ([\s\S]*)$/.exec(title||'');
+ return match?{day:match[3]+'-'+match[2]+'-'+match[1],title:match[4]}:{day:'',title:title||''};
+}
+function planTitle(day,title){return day?'[На '+day.split('-').reverse().join('.')+'] '+title:title}
+function pupilCalendar(){
+ const tz=pupilScheduleTz()||'Europe/Samara';
+ const dateKey=t=>new Intl.DateTimeFormat('sv-SE',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
+ const today=dateKey(new Date()), selected=pupilCalendar.selected||today;
+ const [year,month]=selected.split('-').map(Number), first=new Date(Date.UTC(year,month-1,1));
+ const days=new Date(Date.UTC(year,month,0)).getUTCDate(), lessons=new Map(),tasks=new Map();
+ function group(map,key,value){if(!map.has(key))map.set(key,[]);map.get(key).push(value)}
+ lessonTimes(first.getTime()-86400000).forEach(t=>group(lessons,dateKey(t),t));
+ (D.hw||[]).forEach(h=>group(tasks,planParts(h.t).day||h.due,h));
+ const grid=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>'<span class="w">'+x+'</span>');
+ for(let i=0;i<(first.getUTCDay()+6)%7;i++)grid.push('<span></span>');
+ for(let d=1;d<=days;d++){
+  const key=selected.slice(0,8)+String(d).padStart(2,'0'), lesson=lessons.has(key), count=(tasks.get(key)||[]).length;
+  grid.push('<button type="button" data-plan-day="'+key+'" aria-pressed="'+(key===selected)+'" aria-label="'+key+(lesson?', занятие':'')+(count?', карточек '+count:'')+'" class="'+(lesson?'les ':'')+(key===selected?'sel ':'')+(key===today?'today':'')+'">'+d+(count?'<small>'+count+'</small>':'')+'</button>');
+ }
+ const events=(lessons.get(selected)||[]).map(t=>'<p><b>Занятие</b> · '+new Date(t).toLocaleTimeString('ru-RU',{timeZone:tz,hour:'2-digit',minute:'2-digit'})+'</p>');
+ (tasks.get(selected)||[]).forEach(h=>events.push('<article class="plan-task"><b>'+esc(planParts(h.t).title)+'</b><p>'+(h.due?'Выполнить до '+esc(h.due.split('-').reverse().join('.')):'Без срока')+(h.done?' · выполнено':'')+'</p>'+hwAction(h)+secondaryFiles(h)+'</article>'));
+ const label=(date,opts)=>date.toLocaleDateString('ru-RU',Object.assign({timeZone:'UTC'},opts));
+ return '<section class="card" id="pupil-calendar"><h2>Мой календарь</h2><div class="plan-layout"><div class="hbcal"><div class="hbcal-h"><button type="button" class="chip" data-plan-month="-1" aria-label="Предыдущий месяц">‹</button><b>'+label(first,{month:'long',year:'numeric'})+'</b><button type="button" class="chip" data-plan-month="1" aria-label="Следующий месяц">›</button></div><div class="hbcal-g">'+grid.join('')+'</div><p class="note">Цветом отмечены занятия. Число в кружке показывает, сколько домашних карточек на день.</p></div><div aria-live="polite"><h3>'+label(new Date(selected+'T12:00:00Z'),{weekday:'long',day:'numeric',month:'long'})+'</h3>'+(events.join('')||'<p>На этот день занятий и домашних карточек пока нет.</p>')+'</div></div></section>';
+}
+function bindPupilCalendar(){
+ const box=document.getElementById('pupil-calendar');
+ if(!box)return;
+ box.onclick=e=>{
+  const button=e.target.closest('button');if(!button)return;
+  if(button.dataset.planDay)pupilCalendar.selected=button.dataset.planDay;
+  else if(button.dataset.planMonth){
+   const d=new Date(box.querySelector('[aria-pressed="true"]').dataset.planDay+'T12:00:00Z');
+   d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+Number(button.dataset.planMonth));pupilCalendar.selected=d.toISOString().slice(0,10);
+  }else return;
+  box.outerHTML=pupilCalendar();bindPupilCalendar();
+  document.querySelector('#pupil-calendar [aria-pressed="true"]').focus({preventScroll:true});
+ };
+}
 function kidWorkspace(bday){const prog=quizCabinetCard(D)+(SHOW('exams')?chartCard():'')+(SHOW('grades')?gradesCard():'');
- return welcomeKid()+mascotPeek()+bday+focusWork()+`<div class="lessonstrip">${lessonCard()}</div>`+cabNav()
+ return pupilCalendar()+`<div class="lessonstrip">${lessonCard()}</div>`+welcomeKid()+mascotPeek()+bday+focusWork()+cabNav()
   +cabPanel('homework',newHwCard()+(SHOW('notebook')?notebookCard():'')+telegramCard()+(SHOW('letter')?letterCard():'')+contactLine())
   +(LIB()?cabPanel('materials',memorizeCard(false)+routeHistoryCard()+materialsFolders()+((D.mats&&D.mats.length)||!D.matsAll?matCard():'')):'')
   +(prog?cabPanel('progress',prog):'')+(CAB_TABS().some(x=>x[0]==='mocks')?cabPanel('mocks',LiliOgeProgress.html(D.quizHistory||[],T_OGE)):'')+(SHOW('rewards')?cabPanel('rewards',stkCard()):'')}
 function bindHomeworkRows(){document.querySelectorAll('[data-hwrow] .hwm a').forEach(a=>a.dataset.hwopen=a.closest('[data-hwrow]').dataset.hwrow);document.querySelectorAll('#hw-results .chk').forEach(b=>b.onclick=()=>toggleHW(b.dataset.hw,b));bindWorkflowButtons()}
-function bindWorkspace(){const pl=document.getElementById('petlink');if(pl)pl.onclick=openPetPicker;const nl=document.getElementById('namelink');if(nl)nl.onclick=openNameDialog;bindNotebook();document.querySelectorAll('[data-cabtab]').forEach(b=>b.onclick=()=>switchCabTab(b.dataset.cabtab));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>switchCabTab(b.dataset.go));document.querySelectorAll('[data-hwfilter]').forEach(b=>b.onclick=()=>{S.hwFilter=b.dataset.hwfilter;save();document.querySelectorAll('[data-hwfilter]').forEach(x=>x.setAttribute('aria-pressed',x===b));paintHwList()});const search=document.getElementById('hw-search');if(search)search.oninput=()=>{S.hwQuery=search.value;save();paintHwList()};paintHwList();bindWorkflowButtons()}
+function bindWorkspace(){bindPupilCalendar();const pl=document.getElementById('petlink');if(pl)pl.onclick=openPetPicker;const nl=document.getElementById('namelink');if(nl)nl.onclick=openNameDialog;bindNotebook();document.querySelectorAll('[data-cabtab]').forEach(b=>b.onclick=()=>switchCabTab(b.dataset.cabtab));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>switchCabTab(b.dataset.go));document.querySelectorAll('[data-hwfilter]').forEach(b=>b.onclick=()=>{S.hwFilter=b.dataset.hwfilter;save();document.querySelectorAll('[data-hwfilter]').forEach(x=>x.setAttribute('aria-pressed',x===b));paintHwList()});const search=document.getElementById('hw-search');if(search)search.oninput=()=>{S.hwQuery=search.value;save();paintHwList()};paintHwList();bindWorkflowButtons()}
 function bindWorkflowButtons(){document.querySelectorAll('[data-hwopen]').forEach(a=>{const h=D.hw.find(h=>String(h.id)===String(a.dataset.hwopen));if(h){const original=new URL(a.href,BASE);if(original.origin===new URL(BASE).origin&&original.pathname.endsWith('.html')){original.searchParams.set('lili_student',STUDENT_KEY);original.searchParams.set('lili_hw',String(h.id));original.searchParams.set('lili_resume','1');a.href=original.href}}});document.querySelectorAll('[data-wfsubmit],[data-wfhelp],[data-wfreview]').forEach(b=>b.onclick=()=>{const id=b.dataset.wfsubmit||b.dataset.wfhelp||b.dataset.wfreview;const h=D.hw.find(h=>String(h.id)===String(id));if(h)openWorkflow(h,b.dataset.wfreview?'review':b.dataset.wfhelp?'help':'submit')});document.querySelectorAll('[data-hwopen]').forEach(a=>a.onclick=()=>{const h=D.hw.find(h=>String(h.id)===String(a.dataset.hwopen));if(h&&wfEnabled()&&wfStatus(h)==='new')workflowSave(h,{status:'solving'}).then(()=>{const y=scrollY;render();scrollTo({top:y})}).catch(()=>toast('Задание открыто. Отметка «Решаю» не сохранилась — проверь связь.'))})}
 async function workflowSave(h,fields){syncNotebook();if(D.demo){Object.assign(h,fields,{studentNote:fields.note===undefined?h.studentNote:fields.note,revision:Date.now()});h.done=['submitted','checked','done'].includes(h.status);return}const body={t:CODE,id:h.id,text:h.t,revision:h.revision||'',...fields};let j;if(TEACH)j=await adm('hwReview',body);else{const response=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,workflow:true})});j=await response.json();if(j.error||!j.ok)throw new Error(j.error||'net')}if(TEACH)D=j.d;else if(j.hw){Object.assign(h,j.hw);cacheSave()}else throw new Error('net')}
 function openWorkflow(h,mode){const review=mode==='review',help=mode==='help',dlg=document.createElement('dialog');dlg.className='workflow-dialog';dlg.setAttribute('aria-labelledby','wf-title');const current=wfStatus(h);dlg.innerHTML=`<form><h2 id="wf-title">${review?'Проверка работы':help?'Нужна помощь':'Отправить на проверку'}</h2><p class="note">${esc(h.t)}</p>${review?`<label>Результат проверки<select name="status"><option value="checked" ${current==='checked'?'selected':''}>Проверено</option><option value="revise" ${current==='revise'?'selected':''}>Нужно исправить</option></select></label>`:help?`<label>Где возникла трудность<select name="reason"><option>Не понимаю условие</option><option>Не знаю, с чего начать</option><option>Ответ не сходится</option></select></label>`:''}<label>${review?'Комментарий ученику':help?'Что уже попробовал сделать':'Ход мысли или вопрос (необязательно)'}<textarea name="note" maxlength="2000">${esc(review?h.feedback||'':h.studentNote||'')}</textarea></label>${review?(h.solutionUrl?`<a href="${esc(href(h.solutionUrl))}" target="_blank" rel="noopener">Открыть решение ученика →</a>`:''):`<label>Фото решения или PDF (до 5 МБ)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></label><p class="note">Можно прикрепить фото тетради или написать ход решения выше.</p>`}<p class="ferr" role="alert"></p><div class="focus-actions"><button type="button" class="btn ghost" data-close>Отмена</button><button type="submit" class="btn">${review?'Сохранить':help?'Отправить вопрос':'Отправить работу'}</button></div></form>`;document.body.appendChild(dlg);dlg.onclose=()=>dlg.remove();dlg.querySelector('[data-close]').onclick=()=>dlg.close();dlg.addEventListener('cancel',e=>{if(dlg.dataset.busy)e.preventDefault()});dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,error=dlg.querySelector('.ferr'),submit=f.querySelector('[type=submit]');error.textContent='';const note=f.elements.note.value.trim(),photo=f.elements.photo?.files[0];if(photo&&photo.size>5*1024*1024){error.textContent='Файл больше 5 МБ. Пришли фото меньшего размера.';return}if(!review&&!help&&!note&&!photo&&!h.solutionUrl){error.textContent='Добавь фото решения или напиши ход решения.';return}if(review&&f.elements.status.value==='revise'&&!note){error.textContent='Напиши, что нужно исправить.';return}submit.disabled=true;dlg.dataset.busy='1';f.querySelector('[data-close]').disabled=true;try{const fields=review?{status:f.elements.status.value,feedback:note}:{status:help?'help':'submitted',note:help?f.elements.reason.value+(note?'\n'+note:''):note};if(photo)fields.photo={name:photo.name,mime:photo.type,data:await readB64(photo)};await workflowSave(h,fields);dlg.close();if(TEACH)tRender();else render();toast(D.demo?'Демо: изменение показано только в этом примере.':review?'Проверка сохранена':help?'Вопрос сохранён — Преподаватель увидит его в кабинете':'Работа отправлена на проверку')}catch(err){error.textContent=errText(err);submit.disabled=false;delete dlg.dataset.busy;f.querySelector('[data-close]').disabled=false}};dlg.showModal()}
@@ -2776,9 +2816,9 @@ function openHwEditor(h){
  if(h.file&&!files.some(f=>f.url===h.file))files.unshift({name:'PDF с заданиями',url:h.file});
  const dlg=document.createElement('dialog');dlg.className='hwedit-dialog';dlg.setAttribute('aria-labelledby','he-title');
  dlg.innerHTML=`<form id="he-form"><h2 id="he-title">Редактировать ДЗ</h2>
- <label class="fld"><span>Что сделать</span><textarea id="he-t" required>${esc(h.t)}</textarea></label>
+ <label class="fld"><span>Что сделать</span><textarea id="he-t" required>${esc(planParts(h.t).title)}</textarea></label>
  <div class="fgrid"><label class="fld"><span>Разделы карты / задания ОГЭ</span><input id="he-n" value="${esc(h.n||'')}"></label>
- <label class="fld"><span>Срок</span><input id="he-d" type="date" value="${esc(h.due||'')}"></label>
+ <label class="fld"><span>День карточки в календаре</span><input id="he-plan" type="date" value="${esc(planParts(h.t).day)}"></label><label class="fld"><span>Выполнить до</span><input id="he-d" type="date" value="${esc(h.due||'')}"></label>
  <label class="fld"><span>Раздел домашки</span><select id="he-s">${hwSecOptions(h.sec||'')}</select></label></div>
  <label class="fld"><span>Интерактив с сайта или ссылка</span><input id="he-u" list="sitepages" value="${esc(h.url||'')}" placeholder="Страница с сайта или https://…"></label>
  <label class="fld"><span>Подпись ссылки</span><input id="he-l" value="${esc(h.label||'')}"></label>
@@ -2793,9 +2833,10 @@ function openHwEditor(h){
  dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();if(saving)return;const notify=!!(e.submitter&&e.submitter.id==='he-save-notify');
   const v=id=>dlg.querySelector('#'+id).value.trim(),er=dlg.querySelector('#he-e'),btn=dlg.querySelector('#he-save');
   er.textContent='';if(!v('he-t')){er.textContent='Впиши, что нужно сделать.';return}
+  if(v('he-plan')&&v('he-d')&&v('he-plan')>v('he-d')){er.textContent='Срок сдачи раньше дня карточки.';return}
   const u=v('he-u');if(u&&/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(u)&&!/^https?:\/\//i.test(u)){er.textContent='Укажи страницу с сайта или ссылку, начинающуюся с https://.';return}
   const fs=[...dlg.querySelector('#he-f').files];if(fs.some(f=>f.size>20*1024*1024)){er.textContent='Один из файлов больше 20 МБ. Сожми его или раздели на части.';return}
-  const pg=PAGES.find(p=>p[0]===u),payload={id:h.id,expected,notify,text:v('he-t'),n:v('he-n'),due:v('he-d'),sec:v('he-s'),url:u,label:v('he-l')||(pg?pg[1]:''),files:files.filter((f,i)=>dlg.querySelector('[data-keep="'+i+'"]').checked)};
+  const pg=PAGES.find(p=>p[0]===u),payload={id:h.id,expected,notify,text:planTitle(v('he-plan'),v('he-t')),n:v('he-n'),due:v('he-d')||v('he-plan'),sec:v('he-s'),url:u,label:v('he-l')||(pg?pg[1]:''),files:files.filter((f,i)=>dlg.querySelector('[data-keep="'+i+'"]').checked)};
   saving=true;dlg.querySelectorAll('button,input,textarea,select').forEach(x=>x.disabled=true);btn.textContent='Сохраняю…';
   try{
    const caps=await adm('ping');if(!caps.hwEdit)throw new Error('hw_edit_update');
@@ -2850,7 +2891,7 @@ function hwBuilder(){const nx=nextLesson(),quick=[['Завтра',(()=>{const d=
   <div class="hblist" id="hb-list">${hbListHTML()}</div>
   <div><span class="eyebrow">В задании</span><div class="hbpicked" id="hb-picked">${hbPickHTML()}</div></div>
   <label class="fld"><span>Комментарий или задание текстом (появится отдельной карточкой)</span><textarea id="h-t" rows="2" placeholder="Например: реши в тетради №5 и пришли фото"></textarea></label>
-  <div class="fgrid"><label class="fld"><span>Срок</span><input id="h-d" type="date"></label><div class="fld"><span>Быстрый срок</span><div class="hbquick">${quick.map(q=>`<button type="button" class="chip" data-hbdue="${q[1]}">${q[0]}</button>`).join('')}</div></div></div>
+  <div class="fgrid"><label class="fld"><span>День карточки в календаре</span><input id="h-plan" type="date"></label><label class="fld"><span>Выполнить до</span><input id="h-d" type="date"></label><div class="fld"><span>Быстрый срок</span><div class="hbquick">${quick.map(q=>`<button type="button" class="chip" data-hbdue="${q[1]}">${q[0]}</button>`).join('')}</div></div></div>
   <div id="hb-cal"></div>
   <details class="hbmore"><summary>Дополнительно: свой файл или ссылка, темы, раздел</summary>
    <div class="fgrid"><label class="fld"><span>${PROG().oge?'Задания ОГЭ (если не из каталога)':'Разделы карты'}</span><input id="h-n" placeholder="${PROG().oge?'4, 5':'3, 8'}"></label>
@@ -2986,12 +3027,13 @@ function tBind(){
   if(own){const t=(!jobs.length&&comment)?comment:(lab||fs[0]&&fs[0].name||u||'Материал');merged=!jobs.length&&!!comment;jobs.push({text:t,url:u,label:lab,sec:v('h-s'),n:'',own:true})}
   if(comment&&!merged)jobs.push({text:comment,url:'',label:'',sec:v('h-s'),n:'',own:false});
   if(!jobs.length){er.textContent='Выбери материал из списка или впиши задание текстом.';return}
+  if(v('h-plan')&&v('h-d')&&v('h-plan')>v('h-d')){er.textContent='Срок сдачи раньше дня карточки.';return}
   ha.disabled=true;if(hn)hn.disabled=true;er.textContent='';
-  const due=v('h-d'),nAll=v('h-n'),secAll=v('h-s'),idle=ha.textContent;
+  const plan=v('h-plan'),due=v('h-d')||plan,nAll=v('h-n'),secAll=v('h-s'),idle=ha.textContent;
   const up=(own&&fs.length)?(ha.textContent='Загружаю файлы…',fs.reduce((p,f)=>p.then(a=>readB64(f).then(data=>adm('upload',{fname:f.name,mime:f.type||'application/pdf',data})).then(j=>{a.push({name:f.name,url:j.url});return a})),Promise.resolve([]))):Promise.resolve([]);
   up.then(async files=>{let last=null,done=0,recovered=false;
    try{for(let k=0;k<jobs.length;k++){const j=jobs[k];ha.textContent='Задаю '+(k+1)+' из '+jobs.length+'…';
-     const payload={text:j.text,n:nAll||j.n,due,url:j.url,label:j.label,file:'',sec:secAll||j.sec,files:j.own?files:[],notify:notify&&k===jobs.length-1};
+     const payload={text:planTitle(plan,j.text),n:nAll||j.n,due,url:j.url,label:j.label,file:'',sec:secAll||j.sec,files:j.own?files:[],notify:notify&&k===jobs.length-1};
      const before=last?.d||D;
      try{last=await adm('hwAdd',payload)}catch(err){
       if(err.message!=='save_unknown')throw err;
@@ -3002,7 +3044,7 @@ function tBind(){
      }
      done++;if(j.pick)HB.pick=HB.pick.filter(x=>x!==j.pick)}
     }catch(err){if(last&&err.message!=='save_unknown'){D=last.d}ha.disabled=false;if(hn)hn.disabled=false;ha.textContent=idle;tRender();const e2=document.getElementById('h-e');if(e2)e2.textContent=(done?'Подтверждено '+done+' из '+jobs.length+'. ':'')+errText(err);return}
-   ['h-t','h-n','h-d','h-u','h-l'].forEach(id=>{const i=document.getElementById(id);if(i)i.value=''});if(fi)fi.value='';HB.q='';apply(last,true);
+   ['h-t','h-n','h-d','h-plan','h-u','h-l'].forEach(id=>{const i=document.getElementById(id);if(i)i.value=''});if(fi)fi.value='';HB.q='';apply(last,true);
    toast(last.notification?notificationText(last.notification):recovered?'Задание найдено в кабинете'+(notify?'. Доставка уведомления не подтверждена.':''):(jobs.length>1?'Задано карточек: '+jobs.length:'Задание добавлено'));
   }).catch(err=>{ha.disabled=false;if(hn)hn.disabled=false;ha.textContent=idle;er.textContent=errText(err)})};
  document.querySelectorAll('.hwfi').forEach(inp=>inp.onchange=()=>{const fs=[...inp.files];if(!fs.length)return;const h=D.hw.find(x=>String(x.id)===inp.dataset.hw);if(!h)return;
