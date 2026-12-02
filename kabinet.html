@@ -1369,7 +1369,7 @@ function memorizeURL(value){
 }
 function memorizeCard(teacher){
  const items=memorizeItems().map(m=>({name:m.name,url:memorizeURL(m.url)})).filter(x=>x.url);
- if(!teacher&&!items.length)return '';
+ 
  const list=items.map(({name,url})=>`<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${logoMark(26)}<span>${esc(name)}</span></a></li>`).join('');
  return `<section class="card" aria-label="${teacher?'Библиотека ученика':'Учить наизусть'}"><div class="sh"><h2>${teacher?'Библиотека ученика':'Учить наизусть'}</h2>${teacher?'<button class="btn" type="button" id="memorize-add">Добавить материал</button>':''}</div>${teacher?'<h3>Учить наизусть</h3>':''}${list?`<ul class="mats memorize-list">${list}</ul>`:'<p class="note">Здесь будут материалы, которые нужно выучить наизусть.</p>'}</section>`;
 }
@@ -1592,7 +1592,7 @@ function choosePet(id){if(!TALS.some(t=>t.id===id))return;S.tal=id;S.picked=true
  if(LIVE&&API)fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,pet:id})}).catch(()=>{})}
 /* Uses the current cabinet data and feature-detects Apps Script 7.6. */
 const WF_LABEL={new:'Не начато',solving:'Решаю',submitted:'На проверке',checked:'Проверено',revise:'Нужно исправить',help:'Нужна помощь',done:'Выполнено'};
-function CAB_TABS(){const t=[['homework','Домашка']];if(LIB())t.push(['materials','Библиотека']);
+function CAB_TABS(){const t=[['homework','Домашка']];t.push(['materials','Библиотека']);
  if(D.quiz===1||SHOW('exams')||SHOW('grades'))t.push(['progress','Прогресс']);
  if(clsOf()===9||(D.quizHistory||[]).some(LiliOgeProgress.isMock))t.push(['mocks','Пробники ОГЭ']);
  if(SHOW('rewards'))t.push(['rewards','Коллекция']);
@@ -1763,7 +1763,7 @@ function bindPupilCalendar(){
 function kidWorkspace(bday){const prog=quizCabinetCard(D)+(SHOW('exams')?chartCard():'')+(SHOW('grades')?gradesCard():'');
  return pupilCalendar()+`<div class="lessonstrip">${lessonCard()}</div>`+welcomeKid()+mascotPeek()+bday+focusWork()+cabNav()
   +cabPanel('homework',newHwCard()+(SHOW('notebook')?notebookCard():'')+telegramCard()+(SHOW('letter')?letterCard():'')+contactLine())
-  +(LIB()?cabPanel('materials',memorizeCard(false)+routeHistoryCard()+materialsFolders()+((D.mats&&D.mats.length)||!D.matsAll?matCard():'')):'')
+  +cabPanel('materials',memorizeCard(false)+(LIB()?routeHistoryCard()+materialsFolders()+((D.mats&&D.mats.length)||!D.matsAll?matCard():''):''))
   +(prog?cabPanel('progress',prog):'')+(CAB_TABS().some(x=>x[0]==='mocks')?cabPanel('mocks',LiliOgeProgress.html(D.quizHistory||[],T_OGE)):'')+(SHOW('rewards')?cabPanel('rewards',stkCard()):'')}
 function bindHomeworkRows(){document.querySelectorAll('[data-hwrow] .hwm a').forEach(a=>a.dataset.hwopen=a.closest('[data-hwrow]').dataset.hwrow);document.querySelectorAll('#hw-results .chk').forEach(b=>b.onclick=()=>toggleHW(b.dataset.hw,b));bindWorkflowButtons()}
 function bindWorkspace(){bindPupilCalendar();const pl=document.getElementById('petlink');if(pl)pl.onclick=openPetPicker;const nl=document.getElementById('namelink');if(nl)nl.onclick=openNameDialog;bindNotebook();document.querySelectorAll('[data-cabtab]').forEach(b=>b.onclick=()=>switchCabTab(b.dataset.cabtab));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>switchCabTab(b.dataset.go));document.querySelectorAll('[data-hwfilter]').forEach(b=>b.onclick=()=>{S.hwFilter=b.dataset.hwfilter;save();document.querySelectorAll('[data-hwfilter]').forEach(x=>x.setAttribute('aria-pressed',x===b));paintHwList()});const search=document.getElementById('hw-search');if(search)search.oninput=()=>{S.hwQuery=search.value;save();paintHwList()};paintHwList();bindWorkflowButtons()}
