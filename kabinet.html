@@ -792,7 +792,13 @@ a.gc{text-decoration:none}
 #pupil-calendar .week-toolbar h1{font-size:clamp(20px,2vw,26px)}
 #pupil-calendar .week-legend{margin:8px 0 4px}
 #pupil-calendar .week-grid table{min-width:0;border-spacing:3px}
-#pupil-calendar .week-clock{width:48px}
+#pupil-calendar .week-clock{width:68px}
+#pupil-calendar .week-grid tr>th:first-child{padding-inline-end:14px;text-align:right}
+#pupil-calendar .week-lesson:not(.week-cancelled),#pupil-calendar .week-key-regular{background:#902b46;border-color:#eb849c;color:white}
+#pupil-calendar button.week-lesson{width:100%;text-align:start;font:inherit}
+#pupil-calendar .week-lesson strong{color:white}
+#pupil-calendar .calendar-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#pupil-calendar .calendar-heading h1{margin:0;font-size:clamp(20px,2vw,26px)}
 #pupil-calendar .week-grid td{height:30px;border-radius:8px}
 #pupil-calendar .week-grid th[scope=row]{padding:5px 2px 0 0}
 #pupil-calendar .week-grid th[scope=col]{padding:3px}
@@ -1755,22 +1761,35 @@ function pupilCalendar(){
  const events=LiliWeek.events([{...D,active:true}],parseSched,start-dayMs,start+8*dayMs);
  for(const e of events){
   const label=e.status==='cancelled'?'Отменено':e.extra?'Допзанятие':e.moved?'Перенесено':'Занятие';
-  put(e.start,'<article class="week-lesson '+(e.status==='cancelled'?'week-cancelled':e.extra?'week-extra':e.moved?'week-moved':'')+'"><span><strong>'+label+'</strong>'+clock.format(e.start)+'–'+clock.format(e.start+3600000)+'</span></article>');
+  const clickable=LIVE&&e.start>Date.now()&&!e.status&&D.lessonRequest!==undefined;
+  const tag=clickable?'button':'article';
+  put(e.start,'<'+tag+(clickable?' type="button" data-plan-move="'+e.start+'" title="Запросить перенос"':'')+' class="week-lesson '+(e.status==='cancelled'?'week-cancelled':e.extra?'week-extra':e.moved?'week-moved':'')+'"><span><strong>'+label+'</strong>'+clock.format(e.start)+'–'+clock.format(e.start+3600000)+'</span></'+tag+'>');
  }
  for(const t of pupilCalendar.windows||[]){
   if(t<=Date.now()||events.some(e=>e.status!=='cancelled'&&LiliWeek.overlaps(t,e.start)))continue;
+  if(LIVE&&D.lessonExtraRequests){put(t,'<button type="button" class="week-personal week-opening" data-plan-extra="'+t+'" title="Запросить допзанятие"><strong>Свободное окно</strong><span>'+clock.format(t)+'</span></button>');continue}
   put(t,'<a class="week-personal week-opening" href="'+esc(pupilWindowsUrl())+'"><strong>Свободное окно</strong><span>'+clock.format(t)+'</span></a>');
  }
  const attr=(i,cls='')=>'data-week-day="'+i+'" class="'+cls+(i===selected?' week-selected':'')+'"';
  const cells=(fn,cls)=>keys.map((key,i)=>'<td '+attr(i,cls)+'>'+fn(key)+'</td>').join('');
  const tasks=key=>(D.hw||[]).filter(h=>(planParts(h.t).day||h.due)===key).map(h=>'<details class="pupil-week-task"><summary>'+esc(planParts(h.t).title)+'<small>'+(h.due?'До '+esc(h.due.split('-').reverse().join('.')):'Без срока')+'</small></summary>'+(h.done?'Выполнено ':'')+hwAction(h)+secondaryFiles(h)+'</details>').join('');
  const rows=[];for(let hour=Math.min(...hours);hour<=Math.max(...hours);hour++)rows.push('<tr><th scope="row">'+String(hour).padStart(2,'0')+':00</th>'+cells(key=>slots.get(key+' '+hour)||'','week-cell-off')+'</tr>');
- return '<section class="teacher-week" id="pupil-calendar"><header class="week-toolbar"><div><h1>Мой календарь</h1><p class="week-range" aria-live="polite">'+fmt(days[0])+' – '+fmt(days[6])+' · '+esc(tzLabel(tz))+'</p></div><div class="week-nav"><button type="button" data-plan-week="-1" aria-label="Предыдущая неделя">‹</button><button type="button" data-plan-week="0">Сегодня</button><button type="button" data-plan-week="1" aria-label="Следующая неделя">›</button></div></header><ul class="week-legend"><li><i class="week-key-regular"></i> Занятие</li><li><i class="week-key-opening"></i> Свободное окно</li><li><i class="week-key-moved"></i> Домашняя карточка</li></ul><div class="week-day-tabs">'+days.map((d,i)=>'<button data-plan-pick="'+i+'" aria-pressed="'+(i===selected)+'">'+labels[i]+'<br>'+d.getUTCDate()+'</button>').join('')+'</div><div class="week-grid" tabindex="0" role="region" aria-label="Расписание ученика"><table><colgroup><col class="week-clock"></colgroup><thead><tr><th>Время</th>'+days.map((d,i)=>'<th scope="col" '+attr(i)+(keys[i]===today?' aria-current="date"':'')+'><span>'+labels[i]+'</span>'+d.getUTCDate()+'</th>').join('')+'</tr></thead><tbody><tr><th scope="row">ДЗ</th>'+cells(tasks,'week-cell-off')+'</tr>'+rows.join('')+'</tbody></table></div></section>';
+ return '<section class="teacher-week" id="pupil-calendar"><div class="calendar-heading"><h1>Мой календарь</h1><button class="chip" data-plan-toggle type="button" aria-expanded="'+(!S.calendarCollapsed)+'" aria-controls="pupil-week-content">'+(S.calendarCollapsed?'Показать календарь':'Скрыть календарь')+'</button></div><div id="pupil-week-content" '+(S.calendarCollapsed?'hidden':'')+'><header class="week-toolbar"><div><p class="week-range" aria-live="polite">'+fmt(days[0])+' – '+fmt(days[6])+' · '+esc(tzLabel(tz))+'</p></div><div class="week-nav"><button type="button" data-plan-week="-1" aria-label="Предыдущая неделя">‹</button><button type="button" data-plan-week="0">Сегодня</button><button type="button" data-plan-week="1" aria-label="Следующая неделя">›</button></div></header><ul class="week-legend"><li><i class="week-key-regular"></i> Занятие</li><li><i class="week-key-opening"></i> Свободное окно</li><li><i class="week-key-moved"></i> Домашняя карточка</li></ul><div class="week-day-tabs">'+days.map((d,i)=>'<button data-plan-pick="'+i+'" aria-pressed="'+(i===selected)+'">'+labels[i]+'<br>'+d.getUTCDate()+'</button>').join('')+'</div><div class="week-grid" tabindex="0" role="region" aria-label="Расписание ученика"><table><colgroup><col class="week-clock"></colgroup><thead><tr><th>Время</th>'+days.map((d,i)=>'<th scope="col" '+attr(i)+(keys[i]===today?' aria-current="date"':'')+'><span>'+labels[i]+'</span>'+d.getUTCDate()+'</th>').join('')+'</tr></thead><tbody><tr><th scope="row">ДЗ</th>'+cells(tasks,'week-cell-off')+'</tr>'+rows.join('')+'</tbody></table></div></div></section>';
 }
 function bindPupilCalendar(){
  const box=document.getElementById('pupil-calendar');if(!box)return;
  function repaint(selector){box.outerHTML=pupilCalendar();bindPupilCalendar();if(selector)document.querySelector('#pupil-calendar '+selector)?.focus({preventScroll:true})}
  box.onclick=e=>{
+  if(e.target.closest('[data-plan-toggle]')){
+   S.calendarCollapsed=!S.calendarCollapsed;save();
+   const toggle=box.querySelector('[data-plan-toggle]');
+   box.querySelector('#pupil-week-content').hidden=S.calendarCollapsed;
+   toggle.setAttribute('aria-expanded',String(!S.calendarCollapsed));
+   toggle.textContent=S.calendarCollapsed?'Показать календарь':'Скрыть календарь';
+   return;
+  }
+  const action=e.target.closest('[data-plan-move],[data-plan-extra]');
+  if(action){openPupilLessonRequest(action.hasAttribute('data-plan-extra')?{extra:true,preferred:Number(action.dataset.planExtra)}:{source:Number(action.dataset.planMove)});return}
   const b=e.target.closest('[data-plan-week],[data-plan-pick]');if(!b)return;
   if(b.hasAttribute('data-plan-pick')){pupilCalendar.day=Number(b.dataset.planPick);repaint('[data-plan-pick="'+b.dataset.planPick+'"]')}
   else{const step=Number(b.dataset.planWeek);pupilCalendar.week=step?(pupilCalendar.week||0)+step:0;if(!step)delete pupilCalendar.day;repaint('[data-plan-week="'+step+'"]')}
@@ -2575,14 +2594,14 @@ function lessonRequestCard(teach){
 function weeklyRequestTime(time,tz){
  return new Intl.DateTimeFormat('ru-RU',{timeZone:tz,weekday:'long',hour:'2-digit',minute:'2-digit'}).format(time);
 }
-function openPupilLessonRequest({extra=false,preferred=0}={}){
+function openPupilLessonRequest({extra=false,preferred=0,source=0}={}){
  const dlg=settingsDialog(extra?'Запросить допзанятие':'Запросить перенос',`<p class="note">Занятие появится в расписании после подтверждения преподавателем.</p>
- ${extra?'':`<label class="fld"><span>Как перенести</span><select name="kind"><option value="once">Один урок</option><option value="weekly">Каждую неделю</option></select></label>`}
+ ${extra||source?'':`<label class="fld"><span>Как перенести</span><select name="kind"><option value="once">Один урок</option><option value="weekly">Каждую неделю</option></select></label>`}
  <p class="note" data-request-status role="status"></p>
  <label class="fld"><span>${pupilSamaraTime?'Свободное время по Самаре':'Свободное время по твоему часовому поясу'}</span><select name="when" required disabled></select></label>`);
  const form=dlg.querySelector('form'), save=form.querySelector('[type=submit]'), select=form.elements.when;
  const kind=form.elements.kind, status=dlg.querySelector('[data-request-status]');
- const requestKind=()=>extra?'extra':kind.value;
+ const requestKind=()=>extra?'extra':(kind?.value||'once');
  save.textContent='Отправить запрос';
  let current=null, sequence=0;
  const load=async()=>{
@@ -2590,9 +2609,16 @@ function openPupilLessonRequest({extra=false,preferred=0}={}){
   current=null;save.disabled=select.disabled=true;select.replaceChildren();
   status.textContent='Проверяю свободное время…';
   try{
-   const j=await tableRequest(API+'?schedule=options&t='+encodeURIComponent(CODE)+'&kind='+requestKind(),{cache:'no-store'},true);
+   const j=await tableRequest(API+'?schedule=options&t='+encodeURIComponent(CODE)+'&kind='+requestKind()+(source?'&source='+source:''),{cache:'no-store'},true);
    if(seq!==sequence||!dlg.open)return;
    if(j.error||!Array.isArray(j.options)||(extra&&(j.from!==null||j.expected!==null)))throw new Error('net');
+   if(source){
+    if(j.expected!==source){status.textContent='Выбранное занятие недоступно для переноса. Обнови календарь.';return}
+    const dates=new Intl.DateTimeFormat('sv-SE',{timeZone:tz||'Europe/Samara'});
+    const day=Date.parse(dates.format(source)+'T00:00:00Z');
+    const monday=day-((new Date(day).getUTCDay()+6)%7)*86400000;
+    j.options=j.options.filter(t=>{const d=Date.parse(dates.format(t)+'T00:00:00Z');return d>=monday&&d<monday+7*86400000});
+   }
    D.lessonRequest=j.request;current=j;
    const pending=j.request?.status==='pending';
    const message=pending?'Запрос уже отправлен. Дождись решения преподавателя.':!j.options.length?
