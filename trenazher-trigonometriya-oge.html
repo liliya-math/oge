@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122a24">
+  <meta name="description" content="Интерактивный урок с чертежами и задачами на тригонометрию для ОГЭ">
+  <title>Тригонометрия на ОГЭ · lili.math</title>
+  
+  <style>:root{--bg:#16231a;--panel:#2b3d2b;--card:#2b3d2b;--line:#2b3d2b;--text:#ffffff;--muted:#c9ab82;--lime:#c9ab82;--orange:#c9ab82;--blue:#b6cbe3;--ink:#2b3d2b;--radius:23px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}button,input{font:inherit}button,a,input{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:default}a{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:4px}button{transition:background .16s,transform .16s,border-color .16s}button:hover:not(:disabled){filter:brightness(1.07)}button:active:not(:disabled){transform:translateY(1px)}.app-shell{display:flex;min-height:100vh}.sidebar{width:249px;flex-shrink:0;border-right:1px solid var(--line);padding:34px 23px 25px;display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;background:#16231a;overflow-y:auto}.brand{font-size:23px;letter-spacing:-1px;text-decoration:none;font-weight:650;display:flex;align-items:center;gap:10px}.brand-icon{background:var(--lime);color:var(--ink);border-radius:11px;width:35px;height:35px;text-align:center;line-height:34px;font-family:Georgia,serif;font-style:italic;font-size:25px}.sidebar-title{font-size:10px;font-weight:700;letter-spacing:1.8px;color:var(--muted);margin:54px 10px 18px}.stage-link{border:1px solid transparent;background:none;color:var(--muted);display:flex;align-items:center;width:100%;gap:12px;padding:12px 11px;margin-bottom:5px;border-radius:13px;text-align:left}.stage-link.active{background:#2b3d2b;border-color:#2b3d2b;color:var(--text)}.stage-index{width:29px;height:29px;border-radius:50%;border:1px solid #2b3d2b;display:grid;place-items:center;font-size:11px;flex-shrink:0}.stage-link.active .stage-index{background:var(--lime);border-color:var(--lime);color:var(--ink)}.stage-link.done .stage-index{color:var(--lime);border-color:var(--lime)}.stage-name{font-size:13px;font-weight:550;line-height:1.4}.stage-name small{display:block;font-size:10px;font-weight:400;color:#c9ab82;margin-top:3px}.lab-nav{margin-top:22px;padding:16px 10px;border:0;border-top:1px solid var(--line);background:none;display:flex;gap:11px;color:var(--text);text-align:left;font-size:12px}.lab-nav small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.lab-symbol{color:var(--orange);font-size:24px;line-height:1.1}.sidebar-bottom{margin-top:auto;padding:45px 10px 5px;display:flex;align-items:flex-start;gap:8px;font-size:10px;color:var(--muted)}.save-dot{height:6px;width:6px;background:var(--lime);border-radius:50%;margin-top:6px;flex-shrink:0}.reset{background:none;color:var(--muted);font-size:10px;border:0;padding:8px 10px;text-align:left;text-decoration:underline;text-underline-offset:4px}.main-shell{margin-left:249px;width:calc(100% - 249px)}.topbar{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 47px;gap:15px}.breadcrumb{font-size:11px;color:var(--muted)}.breadcrumb span{margin:0 13px;color:#c9ab82}.grade-tag{font-size:11px;border:1px solid #2b3d2b;padding:6px 12px;border-radius:100px;white-space:nowrap}main{max-width:1270px;margin:auto;padding:40px 47px 20px}.page-heading{display:flex;justify-content:space-between;gap:15px;align-items:center}.eyebrow{font-size:9px;font-weight:650;letter-spacing:1.8px;color:var(--orange)}h1{font-size:clamp(31px,3.1vw,47px);line-height:1.15;font-weight:500;letter-spacing:-1.8px;margin:14px 0 13px}h1 em{font-family:Georgia,serif;font-weight:400;color:var(--lime)}.page-heading p{color:var(--muted);font-size:13px;margin:0}.percent-mark{font-size:74px;color:var(--lime);line-height:1;font-family:Georgia,serif;transform:rotate(12deg);margin-right:18px}.route-progress{margin:31px 0 26px}.route-progress>div:first-child{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:9px}.progress-track{height:4px;background:#2b3d2b;border-radius:5px;overflow:hidden}.progress-track>div{height:100%;background:var(--lime);transition:width .3s}.exercise-layout{display:grid;grid-template-columns:minmax(0,1fr) 275px;gap:20px;align-items:start}.lesson-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.lesson-top{padding:22px 27px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}.lesson-label{color:var(--lime);font-size:10px;font-weight:650;letter-spacing:1px}.exercise-count{font-size:10px;color:var(--muted)}.lesson-intro{padding:14px 27px 19px}h2{font-size:26px;font-weight:500;letter-spacing:-.6px;line-height:1.25;margin:0 0 12px}.lesson-intro p{font-size:13px;color:var(--muted);margin:0}.lesson-intro strong{font-weight:550;color:var(--text)}.visual-panel{background:#eee0c8;color:var(--ink);margin:0 20px;border-radius:16px;padding:22px 24px}.visual-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}.visual-header>span:first-child{font-size:11px;font-weight:600}.visual-pill{font-size:10px;white-space:nowrap;background:#eee0c8;border-radius:20px;padding:5px 10px}.visual-body{display:flex;gap:23px;align-items:center;justify-content:center}.grid-100{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:160px;flex-shrink:0}.cell{aspect-ratio:1;border-radius:2px;background:#eee0c8}.cell.filled{background:#2b3d2b}.visual-description{max-width:190px}.visual-number{font-family:Georgia,serif;font-size:45px;line-height:1.05;letter-spacing:-2px}.visual-description p{font-size:11px;color:#2b3d2b;margin:10px 0 0}.visual-description strong{color:#2b3d2b}.visual-foot{font-size:10px;margin-top:17px;color:#2b3d2b;border-top:1px solid #eee0c8;padding-top:10px}.answer-area{padding:24px 27px 25px}.task-kicker{font-size:9px;letter-spacing:1.2px;color:var(--orange);font-weight:600;margin-bottom:8px}.question{font-size:19px;line-height:1.45;font-weight:500;letter-spacing:-.25px;margin:0 0 19px}.answer-form{display:flex;gap:10px;align-items:stretch}.input-wrap{flex:1;min-width:0;display:flex;align-items:center;background:#16231a;border:1px solid #2b3d2b;border-radius:11px;padding:0 13px}.input-wrap:focus-within{border-color:var(--lime)}.input-wrap input{width:100%;border:0;outline:0!important;background:none;color:var(--text);padding:12px 0;min-width:0;font-size:18px}.input-wrap input::placeholder{font-size:12px;color:#c9ab82}.answer-unit{color:var(--muted);font-size:12px;margin-left:8px}.primary{background:var(--lime);color:var(--ink);border:1px solid var(--lime);border-radius:11px;font-size:12px;font-weight:650;padding:13px 20px}.secondary{background:transparent;color:var(--text);border:1px solid #c9ab82;border-radius:10px;padding:10px 14px;font-size:11px}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.choice{background:#16231a;border:1px solid #2b3d2b;color:var(--text);border-radius:10px;min-height:46px;padding:11px 14px;text-align:left;font-size:13px}.choice.selected{border-color:var(--lime);background:#2b3d2b}.choice.wrong{border-color:var(--orange)}.feedback{margin-top:15px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:1.65}.feedback.good{background:#2b3d2b;color:#eee0c8;border:1px solid #5f7b3f}.feedback.retry{background:#2b3d2b;color:#eee0c8;border:1px solid #9c6b40}.feedback.neutral{background:#2b3d2b;color:var(--blue)}.feedback strong{display:block;font-weight:650;margin-bottom:2px}.next-row{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}.next-row small{color:var(--muted);font-size:10px}.right-column{display:flex;flex-direction:column;gap:17px}.support-card{border:1px solid var(--line);border-radius:20px;padding:22px 21px;background:#2b3d2b}.support-card h3{font-size:15px;font-weight:550;margin:0 0 4px}.support-caption{font-size:11px;color:var(--muted);margin:0 0 17px}.hint-row{border-top:1px solid var(--line);padding:13px 0}.hint-row:last-of-type{padding-bottom:3px}.hint-trigger{display:flex;align-items:center;gap:9px;background:none;border:0;width:100%;text-align:left;color:var(--text);padding:0;font-size:11px}.hint-number{font-size:9px;border:1px solid #5f7b3f;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;color:var(--lime);flex-shrink:0}.hint-arrow{margin-left:auto;color:var(--muted)}.hint-text{font-size:11px;color:var(--muted);line-height:1.7;margin:10px 0 0 30px}.anchor-card{background:#b6cbe3;color:#16231a;border:0}.anchor-card .anchor-label{font-size:9px;font-weight:650;letter-spacing:1.5px}.anchor-card p{font-size:15px;line-height:1.5;letter-spacing:-.2px;margin:13px 0}.anchor-card small{font-size:10px;color:#2b3d2b}.solution{border-top:1px solid var(--line);margin-top:18px;padding-top:13px}.solution summary{font-size:11px;color:var(--muted);cursor:pointer}.solution ol{padding-left:20px;font-size:12px;color:var(--muted);line-height:1.8}.formula-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.formula-strip span{font-size:10px;border:1px solid #2b3d2b;padding:5px 8px;border-radius:6px;color:var(--lime)}.question-dots{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}.question-dot{width:25px;height:25px;border:1px solid #2b3d2b;border-radius:7px;background:none;color:var(--muted);font-size:10px;padding:0}.question-dot.current{border-color:var(--lime);color:var(--lime)}.question-dot.solved{background:#5f7b3f;color:#eee0c8;border-color:#5f7b3f}.bar-visual{width:100%}.segment-bar{height:76px;display:flex;gap:5px;margin-bottom:10px}.segment{flex:1;border-radius:7px;background:#eee0c8}.segment.filled{background:#2b3d2b}.segment-labels{display:flex;justify-content:space-between;font-size:11px;color:#2b3d2b}.bar-equation{font-size:27px;text-align:center;font-family:Georgia,serif;letter-spacing:-.5px;margin:17px 0 3px}.bar-equation small{font-family:inherit;font-size:18px}.part-caption{text-align:center;font-size:11px;color:#2b3d2b}.page-footer{display:flex;justify-content:space-between;gap:10px;color:#c9ab82;font-size:9px;margin-top:25px}.lab-card{padding:27px}.lab-card .visual-panel{margin:22px 0 0}.lab-toolbar{display:flex;gap:25px;flex-wrap:wrap;margin-top:22px}.lab-toolbar fieldset{border:0;margin:0;padding:0}.lab-toolbar legend{font-size:11px;color:var(--muted);margin-bottom:9px}.segmented{display:flex;gap:6px;flex-wrap:wrap}.segmented button{background:#16231a;border:1px solid #2b3d2b;color:var(--muted);border-radius:8px;padding:9px 15px;font-size:12px}.segmented button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--ink)}.lab-equation{font-size:20px;color:var(--lime);margin-top:21px}.lab-note{font-size:12px;color:var(--muted)}.completion-card{padding:36px;max-width:800px;margin:auto;text-align:center}.completion-icon{font-size:35px;color:var(--lime)}.completion-card h2{font-size:33px;margin-top:14px}.completion-card>p{color:var(--muted);font-size:14px}.recap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0}.recap-item{background:#2b3d2b;border:1px solid #2b3d2b;border-radius:14px;padding:20px 10px}.recap-item strong{display:block;font-size:28px;color:var(--lime);font-family:Georgia,serif;font-weight:400}.recap-item span{font-size:11px;color:var(--muted)}.end-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.review-list{text-align:left;margin:24px 0;padding:18px;border:1px solid var(--line);border-radius:12px}.review-list p{font-size:12px;margin:7px 0;color:var(--muted)}dialog{background:var(--panel);color:var(--text);border:1px solid #c9ab82;border-radius:20px;max-width:450px;width:calc(100% - 32px);padding:28px}dialog::backdrop{background:#16231adb}dialog h2{font-size:23px}dialog p{color:var(--muted);font-size:13px}.dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:23px}[hidden]{display:none!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(min-width:1500px){main{padding-top:52px}.visual-panel{padding-top:28px;padding-bottom:24px}.grid-100{width:190px}.answer-area{padding-top:28px;padding-bottom:30px}.lesson-intro{padding-bottom:24px}}
+@media(max-width:1180px){.sidebar{width:220px;padding:28px 15px}.main-shell{margin-left:220px;width:calc(100% - 220px)}main{padding:32px 28px 20px}.topbar{padding:0 28px}.exercise-layout{grid-template-columns:minmax(0,1fr) 240px;gap:15px}.support-card{padding:19px 17px}.visual-body{gap:17px}.grid-100{width:137px}.visual-panel{padding:19px 17px}.visual-number{font-size:38px}.lesson-intro,.answer-area{padding-left:22px;padding-right:22px}.lesson-top{padding-left:22px;padding-right:22px}.answer-form{flex-wrap:wrap}.answer-form .primary{flex-shrink:0}}
+@media(max-width:950px){.sidebar{width:195px;padding-left:12px;padding-right:12px}.main-shell{margin-left:195px;width:calc(100% - 195px)}.stage-link{padding:11px 7px;gap:8px}.stage-name{font-size:11px}.exercise-layout{grid-template-columns:minmax(0,1fr)}.right-column{display:grid;grid-template-columns:1.25fr 1fr}.percent-mark{font-size:60px}.visual-body{gap:30px}.grid-100{width:160px}.visual-description{max-width:220px}.hint-row{padding:10px 0}.sidebar-title{margin-top:40px}.sidebar-bottom{padding-top:30px}}
+@media(max-width:650px){.app-shell{display:block}.sidebar{position:static;width:100%;padding:17px 19px 13px;border-right:0;border-bottom:1px solid var(--line);display:block;overflow:visible}.brand{font-size:19px}.brand-icon{width:29px;height:29px;font-size:21px;line-height:28px;border-radius:8px}.sidebar-title,.sidebar-bottom,.sidebar .reset,.lab-nav small{display:none}#stage-nav{display:flex;overflow-x:auto;gap:7px;margin:18px -1px 0;padding-bottom:7px;scrollbar-width:thin}.stage-link{width:auto;flex-shrink:0;padding:8px 10px;margin:0;gap:7px;border-color:var(--line);border-radius:10px}.stage-index{width:22px;height:22px;font-size:9px}.stage-name{font-size:10px;white-space:nowrap}.stage-name small{display:none}.lab-nav{position:absolute;top:17px;right:19px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:0;font-size:9px;align-items:center;gap:5px}.lab-symbol{font-size:15px}.main-shell{margin:0;width:100%}.topbar{height:49px;padding:0 21px}.breadcrumb{font-size:9px}.breadcrumb span{margin:0 7px}.grade-tag{font-size:9px;padding:3px 8px}main{padding:25px 18px 20px}.page-heading{gap:0}.eyebrow{font-size:7px;letter-spacing:1.25px}h1{font-size:34px;letter-spacing:-1.3px;max-width:270px;margin:12px 0 10px}.percent-mark{font-size:48px;margin-right:2px}.page-heading p{font-size:11px;max-width:260px}.route-progress{margin:24px 0 19px}.lesson-top{padding:19px 18px 0}.lesson-intro{padding:12px 18px 18px}.lesson-label{font-size:9px}h2{font-size:23px}.lesson-intro p{font-size:12px}.visual-panel{margin:0 12px;padding:17px 14px}.visual-header>span:first-child{font-size:10px}.visual-pill{font-size:9px;padding:4px 8px}.visual-body{gap:17px}.grid-100{width:138px;gap:3px}.visual-description{max-width:132px}.visual-number{font-size:37px}.visual-description p{font-size:10px}.visual-foot{font-size:9px}.answer-area{padding:20px 18px}.question{font-size:18px}.answer-form{flex-wrap:nowrap;gap:7px}.answer-form .primary{padding:12px 13px;font-size:11px}.input-wrap{padding:0 11px}.input-wrap input{font-size:17px}.right-column{display:flex}.support-card{padding:20px}.anchor-card{display:none}.page-footer{font-size:8px}.page-footer>span:last-child{display:none}.next-row small{max-width:130px}.segment-bar{height:65px}.bar-equation{font-size:25px}.lab-card{padding:22px 18px}.lab-toolbar{gap:18px}.segmented button{padding:8px 11px}.completion-card{padding:27px 18px}.completion-card h2{font-size:28px}.recap-grid{gap:7px}.recap-item{padding:16px 5px}.recap-item strong{font-size:25px}.recap-item span{font-size:10px}.dialog-actions{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Site mascot */
+.page-heading>div:first-child{flex:1;min-width:0}
+.mascot-hero{flex:0 0 132px;width:132px;margin:0 0 0 20px;text-align:center}
+.mascot-hero img{display:block;width:132px;height:132px;object-fit:cover;border-radius:25px;border:1px solid #2b3d2b}
+.mascot-hero figcaption{font-size:10px;color:var(--muted);margin-top:9px;line-height:1.4}
+@media(max-width:950px){.mascot-hero{flex-basis:112px;width:112px;margin-left:12px}.mascot-hero img{width:112px;height:112px;border-radius:21px}}
+@media(max-width:650px){.page-heading{gap:12px}.mascot-hero{flex-basis:88px;width:88px;margin-left:0;align-self:center}.mascot-hero img{width:88px;height:88px;border-radius:19px}.mascot-hero figcaption{font-size:8px;margin-top:7px}.page-heading h1{font-size:clamp(25px,7vw,34px)}.page-heading p{max-width:245px}}
+.factor-list{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}.factor{border:1px solid #c9ab82;border-radius:7px;padding:4px 9px}.factor.common{background:#2b3d2b;color:#ffffff}.div-label{font-size:12px;font-weight:600}.nod-inputs{display:flex;gap:14px;flex-wrap:wrap}.nod-inputs label{font-size:12px}.nod-inputs input{display:block;width:110px;margin-top:6px;padding:9px;border:1px solid #c9ab82;border-radius:9px;background:#16231a;color:var(--text)}
+/* Shared visual language for lili.math trainers. */
+:root {
+  --trainer-bg: #16231A;
+  --trainer-panel: #2B3D2B;
+  --trainer-cream: #EEE0C8;
+  --trainer-sand: #C9AB82;
+  --trainer-cobalt: #2F5BB5;
+  --trainer-orange: #DD7A3A;
+  --trainer-gold: #E2B04A;
+  --trainer-blue: #B6CBE3;
+  --trainer-moss: #5F7B3F;
+  --trainer-caramel: #9C6B40;
+  --trainer-border: #EEE0C826;
+  --trainer-card: #2B3D2B66;
+  --trainer-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  --bg: var(--trainer-bg);
+  --fg: var(--trainer-cream);
+  --text: var(--trainer-cream);
+  --cream: var(--trainer-cream);
+  --muted: var(--trainer-sand);
+  --faint: var(--trainer-sand);
+  --line: var(--trainer-border);
+  --mint: var(--trainer-gold);
+  --ok: var(--trainer-gold);
+  --bad: var(--trainer-orange);
+  --miss: var(--trainer-orange);
+  --sans: var(--trainer-font);
+  --display: var(--trainer-font);
+  color-scheme: dark;
+}
+html, body {
+  background: var(--trainer-bg) !important;
+  color: var(--trainer-cream);
+  font-family: var(--trainer-font) !important;
+}
+body *, body *::before, body *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  font-style: normal !important;
+}
+h1, h2, h3, .page-heading h1 { font-family: var(--trainer-font); }
+h1, h2, .page-heading h1 { color: var(--trainer-cream); font-weight: 800; }
+:where(.sub, .lead, .caption, .muted, .small, figcaption) { color: var(--trainer-sand); }
+body :is(.eyebrow, .sidebar-title, .lesson-label, .task-kicker, .anchor-label, .visual-kicker, .sect) {
+  color: var(--trainer-gold);
+}
+body :is(.sidebar, .topbar) { background-image: none; }
+body .sidebar { background-color: var(--trainer-bg); }
+body .board text { font-family: var(--trainer-font); }
+body :is(.amb, .board) { background-image: none; }
+body :is(.mascot-hero, .mascot-hero img) { mask-image: none; }
+body svg.fig text {
+  paint-order: stroke;
+  stroke: var(--trainer-bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+body :is(.brand, .brand b, .trainer-wordmark) {
+  color: var(--trainer-cream);
+  font-family: var(--trainer-font);
+}
+.brand .brand-icon { display: none; }
+.trainer-wordmark { font-size: 1.2rem; font-weight: 800; letter-spacing: -.045em; margin: 0 0 1.2rem; }
+
+body :is(.card, .lesson-card, .support-card, .route-progress, .mode, dialog) {
+  --trainer-card-stripe: var(--trainer-cobalt);
+  color: var(--trainer-cream);
+  background: var(--trainer-card);
+  border: 1px solid var(--trainer-border);
+  border-top: 4px solid var(--trainer-card-stripe);
+  border-radius: 24px;
+}
+body :is(.card, .mode):nth-of-type(6n + 2), body .route-progress {
+  --trainer-card-stripe: var(--trainer-gold);
+}
+body :is(.card, .mode):nth-of-type(6n + 3), body .right-column .support-card:first-child {
+  --trainer-card-stripe: var(--trainer-orange);
+}
+body :is(.card, .mode):nth-of-type(6n + 4), body .right-column .support-card:nth-child(2) {
+  --trainer-card-stripe: var(--trainer-blue);
+}
+body :is(.card, .mode):nth-of-type(6n + 5) { --trainer-card-stripe: var(--trainer-moss); }
+body :is(.card, .mode):nth-of-type(6n + 6) { --trainer-card-stripe: var(--trainer-caramel); }
+body :is(.solution, .why) {
+  background: var(--trainer-card);
+  border-color: var(--trainer-border);
+}
+body .app-shell .visual-panel {
+  background: var(--trainer-cream);
+  color: var(--trainer-bg);
+}
+body .app-shell .visual-panel :is(.visual-description p, .visual-description strong, .visual-foot) {
+  color: var(--trainer-bg);
+}
+body .visual-number { font-family: var(--trainer-font); }
+body dialog { background: var(--trainer-bg); }
+body .mode:hover { border-top-color: var(--trainer-card-stripe); }
+
+body :is(button.primary, button.btn, a.btn, input[type="submit"]) {
+  color: var(--trainer-cream);
+  background: var(--trainer-cobalt);
+  border: 1.5px solid transparent;
+  border-radius: 18px;
+  filter: none;
+}
+body :is(.primary, .btn):is(.apr, .accent),
+body :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) +
+  :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) {
+  color: var(--trainer-bg);
+  background: var(--trainer-orange);
+}
+body :is(.primary, .btn):is(.gold, .yellow),
+body :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) +
+  :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) +
+  :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) {
+  color: var(--trainer-bg);
+  background: var(--trainer-gold);
+}
+body :is(button.secondary, a.secondary, button.ghost, .btn.sec, .btn.ghost, .btn.alt, .btn.secondary) {
+  color: var(--trainer-cream);
+  background: transparent;
+  border: 1.5px solid var(--trainer-cream);
+  border-radius: 18px;
+}
+body :is(.primary, .btn, .secondary):hover:not(:disabled) { filter: none; border-color: var(--trainer-cream); }
+body :is(button, a, input, summary, select):focus-visible {
+  outline: 2px solid var(--trainer-blue);
+  outline-offset: 3px;
+}
+body :is(.chip, .tag, .grade-tag, .pill, .visual-pill, .tile, .tabs button, .segmented button) {
+  color: var(--trainer-blue);
+  background: transparent;
+  border-color: var(--trainer-blue);
+}
+body :is(.chip, .tabs button, .segmented button):is(.on, .active, [aria-pressed="true"]) {
+  color: var(--trainer-gold);
+  background: transparent;
+  border-color: var(--trainer-gold);
+}
+body :is(.stage-link, .row, .choice, .opt) { color: var(--trainer-cream); }
+body :is(.stage-link.active, .row.run, .choice.selected, .opt.sel) {
+  border-color: var(--trainer-gold);
+}
+body :is(.stage-link.done, .row.ok, .row.passed, .row.pass) {
+  border-color: var(--trainer-moss);
+}
+body :is(.row.help, .choice.wrong, .opt.bad, input.bad, [aria-invalid="true"]) {
+  border-color: var(--trainer-orange);
+}
+body :is(.feedback.good, .fb.ok, .msg.good, .done:not(button, .stage-link), .ok:not(input, .row, .opt)) {
+  color: var(--trainer-gold);
+}
+body :is(.feedback.retry, .fb.bad, .msg.bad, .bad:not(input, .opt)) {
+  color: var(--trainer-orange);
+}
+body :is(.feedback.good, .fb.ok) {
+  border-color: var(--trainer-gold);
+  background: #E2B04A15;
+}
+body :is(.feedback.retry, .fb.bad) {
+  border-color: var(--trainer-orange);
+  background: #DD7A3A15;
+}
+body :is(.stage-link.done .stage-index, .row.ok .num) {
+  background: var(--trainer-moss);
+  color: var(--trainer-cream);
+}
+body :is(#progress-fill, .progress-fill, .progress-track > i) { background: var(--trainer-gold); }
+
+body :is(.qbig, .question, .expr, .fx, .cond, .stmt, .bar-equation) {
+  font-family: var(--trainer-font);
+  font-variant-numeric: tabular-nums;
+}
+body :is(.qbig, .expr, .fx, .bar-equation, .question:has(> .trainer-math, > .formula), .cond, .stmt):not(:has(svg:not(.trainer-root-mark, .radical-mark, .rs), canvas)) {
+  background: var(--trainer-cream);
+  color: var(--trainer-bg);
+  border: 1px solid transparent;
+  border-radius: 18px;
+  padding: .45em .65em;
+}
+body :is(.qbig, .expr, .fx, .bar-equation, .question:has(> .trainer-math), .question:has(> .formula), .cond, .stmt)
+  :is(.fr, .rad, .ov, .formula, .rs, .rs path, .rt, .ro, .q, .mid, .ex, .key, .trainer-math) {
+  color: inherit;
+}
+body :is(.qbig, .expr, .fx, .cond, .stmt) .rs path { stroke: currentColor; }
+body :is(.qbig, .expr, .fx, .cond, .stmt) .ov { border-top-color: currentColor; }
+body .rad .ov { padding-top: .16em; }
+.trainer-math, .trainer-root { display: inline-block; white-space: nowrap; }
+.trainer-root, .rt:has(> .trainer-root-mark) { position: relative; display: inline-block; padding-left: .74em; }
+.trainer-root-mark { position: absolute; left: 0; top: 0; width: .77em; height: 100%; overflow: visible; }
+.trainer-radicand, .rt:has(> .trainer-root-mark) > .ro {
+  display: inline-block;
+  padding: .16em .12em 0;
+  margin: 0;
+  border-top: .075em solid currentColor;
+  line-height: 1.15;
+}
+.trainer-frac {
+  display: inline-grid;
+  vertical-align: middle;
+  text-align: center;
+  font-size: .92em;
+  line-height: 1.12;
+}
+.trainer-frac > span { padding: .07em .18em; }
+.trainer-frac > span:first-child { border-bottom: .075em solid currentColor; }
+
+body .route-progress { padding: 10px 16px; }
+body :is(.anchor-card small, .route-progress small) { color: var(--trainer-sand); }
+body .row.run .stt { color: var(--trainer-gold); }
+body .row.help .stt { color: var(--trainer-orange); }
+body :is(input:not([type]), input[type="text"], input[type="number"], input[type="search"], textarea, select) {
+  background-color: var(--trainer-bg);
+  color: var(--trainer-cream);
+  border-color: var(--trainer-border);
+}
+body :is(input, textarea)::placeholder { color: var(--trainer-sand); opacity: 1; }
+body :is(input.bad, [aria-invalid="true"]) { border-color: var(--trainer-orange); }
+body :is(input.ok, input.good) { border-color: var(--trainer-gold); }
+body a:not(:where(.brand, .btn, .secondary, .pill, .chip, .breadcrumb a)) {
+  color: var(--trainer-blue) !important;
+}
+
+/* Cycle all six accents through repeated controls. Text stays light on dark. */
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row) { --trainer-item: var(--trainer-cobalt); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 2) { --trainer-item: var(--trainer-gold); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 3) { --trainer-item: var(--trainer-orange); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 4) { --trainer-item: var(--trainer-blue); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 5) { --trainer-item: var(--trainer-moss); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 6) { --trainer-item: var(--trainer-caramel); }
+body :is(.tabs button, .segmented button, .chips .chip):not(.on, .active, [aria-pressed="true"]) {
+  color: var(--trainer-cream);
+  border-color: var(--trainer-item);
+}
+body :is(.stage-link:not(.active, .done) .stage-index, .hint-row .hint-number) {
+  color: var(--trainer-cream);
+  border-color: var(--trainer-item);
+}
+body .mascot-hero img { object-fit: contain; }
+.trainer-identity { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.trainer-identity .trainer-wordmark { margin: 0; }
+.trainer-identity img {
+  display: block;
+  margin-left: auto;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 18px;
+  border: 1px solid var(--trainer-border);
+}
+.trainer-identity--outer { width: min(100%, 660px); margin: 0 auto; padding: 16px 16px 0; }
+
+.intro-content{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.intro-content>p{flex:1 1 240px}
+.identity-mark{display:block;object-fit:contain;flex:none;border-radius:7px}.identity-label{display:inline-flex;align-items:center;gap:9px}.identity-brand{width:36px;height:36px}.identity-progress,.identity-hint,.identity-footer{width:26px;height:26px}.page-footer .identity-label{gap:7px}
+body, body .sidebar {
+  background-image: linear-gradient(#C9AB8233 1px, transparent 1px),
+                    linear-gradient(90deg, #C9AB8233 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+body .lesson-intro .intro-content > p {
+  font-size: clamp(16px, 1.35vw, 18px);
+  line-height: 1.65;
+  color: var(--trainer-cream);
+}
+body .question { font-size: clamp(17px, 1.5vw, 20px); }
+.math-nowrap { display: inline-block; max-width: 100%; white-space: nowrap; overflow-x: auto; vertical-align: bottom; }
+body :is(.hint-text, .solution ol, .feedback, .anchor-card p) { font-size: clamp(15px, 1.25vw, 17px); line-height: 1.6; }
+body .anchor-card small { font-size: 15px; line-height: 1.5; }
+body .intro-content > p { min-width: 0; }
+body .lesson-intro .math-definition { color: var(--trainer-cream); font-weight: 400; }
+body .lesson-intro .math-definition > strong { color: var(--trainer-gold); font-weight: 750; }
+
+body .math-var-x { color: #B6CBE3; font-weight: 800; font-style: normal; }
+body .math-var-y { color: #DD7A3A; font-weight: 800; font-style: normal; }
+body .visual-panel .math-var-x { color: #2F5BB5; }
+body .visual-panel .math-var-y { color: #16231A; }
+
+body .math-var-k { color: #E2B04A; font-weight: 800; }
+body .math-var-b { color: #EEE0C8; font-weight: 800; text-decoration: underline; text-decoration-color: #9C6B40; text-underline-offset: .16em; }
+body :is(.math-var-k, .math-var-b) { font-size: 1.14em; line-height: 1; }
+body .visual-panel .math-var-k { color: #9C6B40; }
+body .visual-panel .math-var-b { color: #2B3D2B; }
+.coordinate-graph { width: 100%; max-width: 500px; min-width: 0; margin: 0 auto; }
+.coordinate-graph svg { display: block; height: auto; }
+.coordinate-graph figcaption { color: #16231A; font-size: 1.15rem; font-weight: 800; }
+.intro-content .coordinate-graph figcaption { color: var(--trainer-cream); }
+.coordinate-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr)); gap: 18px; width: 100%; }
+.coordinate-group .coordinate-graph { max-width: 500px; }
+body .intro-content > p, .intro-content > .coordinate-graph { flex: 0 0 100%; }
+.coordinate-graph svg text { font-weight: 650; }
+@media (min-width: 951px) and (max-width: 1350px) {
+  .exercise-layout:has(.coordinate-graph) { grid-template-columns: minmax(0, 1fr); }
+  .exercise-layout:has(.coordinate-graph) .right-column { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 650px) {
+  .coordinate-group { grid-template-columns: minmax(0,1fr); }
+}
+</style>
+<style>
+.intro-content .theory-figure{flex:0 0 100%;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 7px;padding:11px;border:1px solid var(--trainer-gold);border-radius:14px;background:var(--trainer-dark,#16231A)}
+.theory-row{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}
+.theory-cell{display:grid;align-content:start;gap:3px;min-width:0;padding:7px 10px;border-radius:9px;background:var(--panel);border-left:3px solid var(--trainer-gold);color:var(--trainer-cream)}
+.theory-cell:nth-child(even){border-left-color:var(--trainer-cobalt,#2F5BB5)}
+.theory-cell b{font-size:clamp(15px,2vw,20px);line-height:1.35;overflow-wrap:anywhere}
+.theory-note{font-size:12px;line-height:1.35}
+.theory-arrow{color:var(--trainer-gold);font-size:20px;font-weight:750}
+.theory-grid{width:min(100%,28rem);border-collapse:separate;border-spacing:4px;text-align:center;color:var(--trainer-cream)}
+.theory-grid caption{padding:0 0 5px;font-size:13px;text-align:left}
+.theory-grid :is(th,td){padding:6px 10px;border-radius:6px;background:var(--panel)}
+.theory-grid th{color:var(--trainer-gold)}
+@media(max-width:520px){.theory-arrow{flex:0 0 100%;line-height:1;text-align:left}.theory-arrow::before{content:'↓'}.theory-arrow{font-size:0}.theory-arrow::before{font-size:17px}}
+</style>
+<style>
+.worked-example{scroll-margin-top:20px;margin:0 0 20px;padding:13px 16px;background:var(--panel);border:1px solid var(--trainer-gold);border-radius:14px}
+.worked-example h3{margin:0 0 6px;color:var(--trainer-gold);font-size:1rem}
+.worked-example p{margin:0;color:var(--trainer-cream);line-height:1.55}
+</style>
+<style>
+.intro-content .definition-parts{flex:0 0 100%;min-width:0}
+.definition-parts .definition-parts-label{margin:0 0 7px;color:var(--trainer-cream);font-weight:700}
+.definition-parts ol{margin:0;padding:0 0 0 26px;display:grid;gap:8px}
+.definition-parts li{padding:8px 10px;border:1px solid var(--panel);border-radius:9px;background:var(--trainer-dark,#16231A);overflow-wrap:anywhere}
+.definition-parts li::marker,.definition-parts li strong{color:var(--trainer-gold);font-weight:700}
+.definition-parts li p{margin:3px 0 7px;color:var(--trainer-cream);line-height:1.5}
+.definition-parts li .theory-cell{width:fit-content;max-width:100%}
+.definition-parts li .theory-cell b{font-size:clamp(15px,1.65vw,18px)}
+</style>
+<style>
+.intro-content .theory-topic{flex:0 0 100%;min-width:0;display:grid;gap:12px;padding:0 0 16px}
+.intro-content .theory-topic + .theory-topic{border-top:1px solid var(--trainer-gold);padding-top:17px}
+.theory-topic > h3{margin:0;color:var(--trainer-cream);font-size:clamp(18px,1.8vw,23px);line-height:1.3}
+.theory-topic > p{margin:0;color:var(--trainer-cream);font-size:clamp(16px,1.35vw,18px);line-height:1.6}
+.theory-topic > .math-definition{padding:9px 12px;border-left:2px solid var(--trainer-gold)}
+.theory-topic .definition-parts h4{margin:0;color:var(--trainer-cream);font-size:1rem;font-weight:700;line-height:1.35}
+.theory-topic .definition-parts li .theory-note{color:var(--trainer-cream)}
+</style>
+<style>
+.math-fraction{display:inline-grid;grid-template-rows:auto auto;vertical-align:middle;min-width:1.12em;margin:.12em .12em;padding:0 .06em;text-align:center;line-height:1.14;font-size:1em;white-space:nowrap;color:inherit}
+.math-fraction>span{display:block;padding:.1em .24em}
+.math-fraction>span:first-child{border-bottom:2px solid currentColor}
+.choices .choice{font-size:clamp(21px,1.65vw,24px);font-weight:600;line-height:1.35}
+.choices .choice .math-fraction{font-size:inherit;font-weight:inherit}
+body .choices .choice :is(.math-var-k,.math-var-b){font-size:inherit;line-height:inherit}
+.question .math-fraction{font-size:1em}
+</style>
+
+<style>
+  body {
+    background-image:
+      radial-gradient(circle at 9px 15px, #eef7ff45 0 1px, transparent 1.6px),
+      radial-gradient(circle at 34px 37px, #eef7ff34 0 1.5px, transparent 2.2px),
+      linear-gradient(135deg, #263b3c, transparent 56%) !important;
+    background-size: 53px 53px, 79px 79px, auto !important;
+    background-attachment: fixed !important;
+  }
+  body .page-heading {
+    padding-inline-start: 16px;
+    border-inline-start: 3px solid #b6cbe3;
+  }
+  body .sidebar { box-shadow: inset 0 3px #b6cbe3; }
+  .trig-figure {
+    width: min(100%, 485px);
+    margin: 14px auto;
+    padding: 8px;
+    border: 1px solid #c9ab82;
+    border-radius: 12px;
+    background-color: #eee0c8;
+    background-image: linear-gradient(#9e80562e 1px, transparent 1px), linear-gradient(90deg, #9e80562e 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .trig-figure svg { display: block; width: 100%; height: auto; }
+  .trig-formula { color: #f5a879 !important; font-size: 1.22rem; font-weight: 750; line-height: 1.65; }
+  .trig-root { white-space: nowrap; display: inline-flex; align-items: center; }
+  .trig-root > span { border-top: .075em solid currentColor; line-height: 1; padding: .05em .07em 0 .03em; }
+  .trig-compare {
+    font-weight: 750; border: 1px solid #b6cbe3; background: #22313f; color: #e6efff;
+    border-radius: 9px; min-height: 44px; padding: 8px 14px;
+  }
+  .trig-compare:focus-visible { outline: 2px solid #e2b04a; outline-offset: 3px; }
+  .trig-table { border-collapse: collapse; width: min(100%, 420px); text-align: center; margin: 12px 0; }
+  .trig-table td, .trig-table th { padding: 4px; border-bottom: 1px solid #c9ab825c; }
+  .trig-extra { margin-block: 14px; }
+  .trig-extra summary { cursor: pointer; color: #b6cbe3; padding-block: 5px; }
+  [data-option] { font-size: max(21px, 1.15rem) !important; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Маршрут обучения">
+      <a class="brand" href="#" aria-label="lili.math — начало"><img src="data:image/webp;base64,UklGRuIEAABXRUJQVlA4INYEAADQGQCdASpwAHAAPj0ci0OiIaEWOUU0IAPEoAzmgQfLcpT0j4R5neY/Ni47/4H25doD7Zt8z5gP16/U31bvab6AH7Vdar6AH63emV7Jn7q+lBd8f4e0Auud9XX33oDjH9I/wHgh/wFZm57foT0Zt85P0YicEhHjYgiW+CExr040n+MyT4eX3AYNZoH8P+3HfYcC2ZLaB9HTippRoAW6snjC0xk8QTUZhFSJNI6q6QPtf1/tEQJUdnXKqBjY3vPUcGF9FXHanBl3p3LPmewrouvpJxwVzP/2wAD+/Y4fU3DnwE85NCiSvdNC+c7ID6zFSFG8FbYqDYwldTvxpzp5rTsG3mznUOTYa2qoQpKC5bZrwi0xNuQQ8QhzrkBjyAw0Lijlb1JEEGUFngjpMIsphV8AdrWCsz/iWlQWb58ogfHd15h4s/OmgLZq2woBU8mp7iJh/+6+eY9u2ocf8Z4uo2ga2fp9Kh4JCRM8owzdQD8E3DztqhJrlf215Ci3sjzeZ9Vj82nQctxLx+/s6Ilv0/Ft+pMemviermos4K9V5x1TL0L0StXjJnqP+4/L/P/1r6lQPvS76tbN0Sv2/pSOuw+YErDqLmHqYfg36WGGj0d/BkoFGHhgrLX81+BAA/jJVlyohN+cG747erTe9g0mXLJ1zcgCoANvCdzu/0rf1BfnqlabI0OVgsHIKZoECH5u88XDl7YRP/FLDcFX6IexuGZq98I7zU6r4Vfr/+LC+Eg3MXEPt6ELm+RF8RVdvXpxxXg9yA7zX9Fz1k/7epy43XnjJOiqCnS4megWU4f47wLLyLXf8gC/XrGDqUAMcohgSeydnBImFH6UWfqowJnUJe/M5fzNQlQElMAnCwZwz9aJk158g+GCiPyhVUthJ71neJSKzRjY+wTANqwQqXFNjey8ClsCp+kh8av/iMwgSod2wx93AcrSHdkE4bctA9JYclg3ZOfdeZ0salPbSfUymqaWdOidsHxFyAKBnq/cFuJopMuQLM3oEgOyJucVNSdlZ44XXEnhV1fQQxiMbq8ZIl8Wmj4v/dDX/dSZPpCs8YcdPa/cKqGizYY+BLYBMoX8iJ7Bix+hp7mIBPPB4XRMRQr81bllUrcRdmHmnzimz3cIXMITIHmxb+19C3lmMAzfQX7ThPY6yLYSW0s5R1jb6RnVxerjeyOCW7ieXSLzCtlqYOSaXszH3TtyJbnF/9apf/7lP6N19xJurzyYT+GDPbqg6z7cnCUaUOpb4oimfypL551rgP+6BcCp+iaYxltdDSp2DFWU22+x/qVrDlUGTfnuV2QNu9TGi+Du8yUyqCECvUPHFzJAOQxWYXtssqRbDXE4245G8VPLqodMpL3tQGrCwS5MArWIpe9TVVwttFdKOK9DxdRURSnNAXT8x3cGE/yLwgtOgelOAyOfO24CprgXdO0hqCtOemeWx+hNkpXhouzOr+I6Ct/l7xArBM/BArv62vpKgkXSFljMEC8Ymfku1zX4AgXokN5VGegIv79P0PU8o7bAiMNsttQ0dlwOPUomME3OSQINH3y7fkASawST0cmr86TIafOwg42ocd7naFyU3Xe3z6mYApa8DB3ItU2gI/PtQo3oUMT9ZhdR0Nn8UD8kte357UzGqCwGVKqK0ITrdiAAAA==" class="identity-mark identity-brand" width="32" height="32" alt=""> lili.math</a>
+      <div class="sidebar-title">ТВОЙ МАРШРУТ</div>
+      <nav id="stage-nav"></nav>
+      <button class="lab-nav" id="open-lab"><span class="lab-symbol">↗</span><span>Сравнение углов<small>60° и 120°</small></span></button>
+      <div class="sidebar-bottom"><div class="save-dot"></div><span id="save-status">Прогресс сохраняется<br>в этом браузере</span></div>
+      <button class="reset" id="reset-progress">Начать заново</button>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar"><span class="breadcrumb"><a href="https://lilimath.ru/materialy.html" style="text-decoration:none">← Все материалы</a></span><span class="grade-tag">9 класс · ОГЭ</span></header>
+      <main id="main-content">
+        <section class="page-heading"><div><h1>Тригонометрия на ОГЭ</h1><p>От высоты в треугольнике к выбору формулы · 60 минут</p></div><figure class="mascot-hero"><img src="https://lilimath.ru/img/cat-think.jpg" width="132" height="132" alt="Кот, маскот тренажёра" decoding="async"></figure></section>
+        <section class="route-progress" aria-label="Общий прогресс"><div><span class="identity-label"><img src="data:image/webp;base64,UklGRtQEAABXRUJQVlA4IMgEAABQGwCdASpwAHAAPj0Yi0OiIaEW2q1IIAPEswbdD8AqQLmsHH8r2XniOo/kX0b+/3eXpNUS9On8r+i+4D0GeYB+hn6Vf1nsMfyf0Afbd70voz9AD+Z9RN6AHloft38GX7h/tp7RzlMdgMoHgBpApj37B+az8j/d33A+iN+5HsPIfpvVvNgIA9NkdXws0/bBiKRCKOAnxjAfuydv5XrZRIWKF5wiaKtlyArYiUTd4XU927pWVYHLGu50Y3yoJ1Sco1YcuLGFrrsEFderwTL8cTZmMgrTR5EZVNx5fXmsQroRhGsiQAD+88hY0+PibOaW9LkZuwTN5bSPZ2cNEJeQh7Hhlw1Qa3+EBUJxh9x9e/92L3S3sKDPdJLv8qdmYLGNpLR+UB28CHsvArUycMNmA9mq0nIh0mGdeutp1iO26WYDL6p1p//LbCJwvVUoZFvZLpNEAweQi2A0LWRlge0a9wAmzXRnj0lxuGqP1ZpD1JU9zY8Nqk8pNwNmrxJ0ETAzuj7W/xP3av+JV4rBcLThhlPWRw1qpYeRi6w9cJqGWqdXjEsIBjuuXXdwKi/KQz2EyEJYQYp1VJO0RhZCBmKzg5q40knVTAS3i4i42ELJNNio8N4OujCMM2+PAvNDrrq6BfwKoOt3TRiPCkLHEtBbPgvnONOMiORR1Qxwa4oiXB029h09+9UnlJqqcPIvmTnMUaM/QTZrpbmOU6NJSZX+uKHVr1P73lbsXA9NAn2e3ICdr68PTEQBVkwG3h392OoP9BL+hvd6IICjUwJxr6lSaGVITM91KGBzmXwRRFoVxVlvQXUm9h5KqM/oo78WfxvBNUev/5V4dNbjUpHGRvOmZDL2rthDXJ4HsKWH/P/Br1dkyS7n+NMkE61TKaTpQtLxtldJFeKiJw1ZmKBn4c+wimray0FKJY7SizpscRY7mGRm1eLu4/wH1wAYSfaiGfVUcyYS202nkGSozf+s+Iz14fggFcZYx0amrbm8Riz8gxnAlL3Wndq1PRnF95VQDPkMTDK6cvqdKBj+p1feCTKxQ53X/L4zWsVAkzhLva1H5pYDtBgrlksuUw911XYArcWo1CACxvzZs1hUCzDdnuFDlNn7PsTn6Pn7wql9OouWhxqhihYfp6uIgP4VfcvTbfLrEe/wBxZQI6sYJdk7eEuMmEvb1qPqoBe9cPDTXfeuHhpsJLYdHGHkmA7Oh7kwHZ0VCLDxehobk2LeAuHnSak4KftCzEPyEU+su4AfmMWAZYi3BaDYbPwSiV1ckPoyGajRDB0QjM01oRatR995DkcNb4fxFf9ANbe7pfzE/tsJ6Qj+P+WBIT68y+Vezex0P+bcaI46GaYWAh+UmztbCbGTHNETtx1UmNE5qPX4N/y/tn9qHecl9nYpoVZ/g/654x0V1T/atcTTA5Aht3OMJXykbqyBklpq1Z1lHzJZ6ZsTopWaKmqD6Ax6/zpBJSePrgb+laIK/7msMhEfhImpcaxJ8osI9B5+31BqHJr+tlhLCwiI/exC9hqDxHCDq9DC+ml+X9flL2b5IBKN7/CF8d2LM1jfuwXwxdeCqWi/3oXRvyDUu4P/gCXGgmFkeHagfPh3hk1yQhGNdj1GOG6Pkyvueed7n0gRgfMAAAA=" class="identity-mark identity-progress" width="32" height="32" alt=""><span id="progress-caption">Загрузка заданий</span></span><span id="progress-percent">0%</span></div><div class="progress-track"><div id="progress-fill"></div></div></section>
+        <div id="workspace"></div>
+        <footer class="page-footer"><span class="identity-label"><img src="data:image/webp;base64,UklGRqYHAABXRUJQVlA4IJoHAAAwJwCdASpwAHAAPj0YikMiIaEXKR9kIAPEtQBkLRN/Zuty1P2P+bfszz0+83gXngC9dmP7b7mfmz/Lf8B7KPxt/r/cA/S79WP692APMB/HP8f+0vu+egr0AP8B/t/Wg/4XsTfrZ7AH7M+m5+0/wnf3b/Qekj1/+WLyFXaf9Z7De0Xa4/vG/WcX/pH+M44NNbj49AzQX9Of9/3Bv5f/VOs+OUf9blial/hc0qsFKeAMhNKzZz1TiUGl5KFcjA4pz+XMGD7Gbf5J9jN8M7lldbRSU81VaBPvR/cz+vgJLBDXjwcuClZAs/+ZHxXONc0frzkuAdzpCyAyhaskrc5pFTj7Hn6Oj+9KU9W/4JH17FF4V9MduY7Nd+3+wdciajnhqZ6bfahov/6LjWXwD2PMZqIaBCPO9QgJnNvdqiCy9BJUsGSAAP7/Ogq1z7lGO9YpD/2Ac40wnf0XdvrsIqtMcFla2vlmZF/hwzzi/9g9KQDdW3McZX32HQq+nlSwHAqPU9f/5+IWL16GK2GYkGAzsy3lVl5lWyBsk2tJEaJL0Vp36Sz/693UNaDVFhIDcWtO6/MH7Q8BSwSlnQ8MyaJ8ijGtETE0TaWSLAZjNAiRFOI4kw2HST2GgC1kkORKXoGwnFIGyfkGRK/je7ICwmJBDDIk7PNIQQCmVz6iGiN9Dpj4VAnOyZf6zYV60TlICC8P2VImTOkjCt4fMJU/0QDPD8Sw4j2oNGmRVXsYL0pGqNL41oB+ZIH/k20/LH+rOWeq1EvPVCGPnCltr5b/yXxAG8SLnfzYepfCZFp1w4vPYj2vmm3rAaYBtTYAnxBbwY7R8j8TNxTeNIF/f/Ni7XRaCvbsIcH1+ch0jMircH2rhefqWfgNL0JldecbOb1h2iIFyRUwDxGPTGmA4HCvmzEWO3TA0Epo86lGvQc+GmLfg1tuJFeYsanNu7UC8XlEBKLIgNGoJf5yUAkelicUlfMn6JegKuTtk1/XqNskBU74M1a7NGxZzsoutz2HmBnPCXQ4L1RcAsiQIKf+MFr4/IMgb8DR3z541rgvpC/4uETeNJI60bCg6Tc8LHOpfGVPkGaQVE8UTTtM/0vBirk7zDGhgHex+9uauKpuT4D9j+Q2Vcn9aczHX3rSEjGg1iemZPkTbswa6Idb9zOQXypoxK1JEkcUUGZjZvg0OCGGR5uj1agD8E22NWU8fbwmzy27zLYVYJcD1yaGcvjq08Fe26fOAWEBg6eosyrHmtC+ux+C+YiFSl8sZKawrdKdIL3OujNsSreQ6SR9WffxcoqmB6mrlGi7v+sk9oeoo6A9OoMk8ebJBy9zwKRRcJZWzgvG7GCGUMTR0SQpd5kJ4F/vB0kLm7+HLEtgDsdNDbr/tyAzxwxRlmeeP/lf1Wds0XBRndCC+ItJ6seUKKTgCu8Qd8Skx8ZlVQ/slb7EsGKHQull5WeDHhHfq0x/6JRED3ygI9W3X7GYBp1gTfQg0wFSeBEHopS2ZR+b+v9rw5fWCQupGYl+FqGdswFsj9EO2jCO/2BODe9iVnp/MhfzlZVdSf/NxvzKBHsjqMnxZIepJTaormoWSSXCA7pSjnf3tbK5C6Je4VkIThj5KKxC2SERde6yYsqPofBewZXNc9/OjpR1z2HmdMP3a3VjtmDfs9aMXPoa80Bs+PT91bOvV55vKL+gP+XTR7Z92XoEz1bWgPVm23YvZ90/3B9Ono6m7JlGhoFgyFZ59l5HPiDeiM2MpH8mGIf6iom7agSOXXV8uNcPQetD+BvXz3ndfObAkjW5RSC9bfxilTW0rWXjHAbHw2K/5ZkG2sPUHBZCWKkOgbqxN5QH//gxsNNhlMxHCvbeSJOvZvlCjDsdMrB5mfz51zR/C+bIr8dgV0TwUkwHgFwMTv2BHxdZWZvXOJKP0I0x6VsyrDwlQK+W0FYc/WhSDV7a9isOnp/uBGT+u1UAg0Gmu9W4EiAvxl+hFHcb9J+9EjF1Byb72BqIpp+5qHuhJ7tf6tK5PFXAeZ0dNsw7PSjVYvDS3L9GmU/ao7rqEUQLQAxk2r95dXHbiEcM6reY44hxTW5G7wbgP3jR9idcs8pD80qzIdXS61jKZBAIdX3Z5FcdYCke7yxm6r0Y4VJmVHNV1m5eHVaZek5PfwntprCjNzTsu2Lvmq+aMyxfuF7a3+VX17CSZ6wec7BVVz4kMBsLOiTg0V6WnW2C6J7qsn1OsIIhSYxfUEMEiLBiDi+t8xbOHNiIgKGFmqoH96+wnuaEQKsCMTbEvg9epn1BPJe3RtzUJ9ZqG89ukjt/cZOXwGJhYVJtNx1J7w6dC/a9YZ7fr/7UBNm6mS63oRHORBVxfQEBxEEg+uRFRy+oigi+n9c0oFh3/N2IBqsIaoXdb/MdvnlkiQLvF2ivVOjD/bPJtRPnqUOSm14pNq4kxJL9OjTaVhqgaLXH2XnftJQn/pFoFGZM6Uc+H9SZ5ta/syfB72A5rdgXpo324KA+AqiBSWXvavxrqzTtv2A6qGnASVqYq+bO5EAfcpn42HWvjD/fATBpXWDbCWtTdo2rOd7fF34SEWyIFp3DaGwtOK+kWOM7CzMYrnT+fjAwyPAAAA==" class="identity-mark identity-footer" width="32" height="32" alt="">lili.math</span></footer>
+      </main>
+    </div>
+  </div>
+  <dialog id="reset-dialog"><h2>Начать с первого шага?</h2><p>Сохранённые ответы и прогресс в этом браузере будут удалены.</p><div class="dialog-actions"><button class="secondary" id="cancel-reset">Продолжить учиться</button><button class="primary" id="confirm-reset">Начать заново</button></div></dialog>
+  <script>
+window.TrainerData={"id":"trigonometriya-oge-lilimath","version":1,"title":"Тригонометрия на ОГЭ · lili.math","heading":"Тригонометрия на ОГЭ","subtitle":"От высоты в треугольнике к выбору формулы · 60 минут","description":"Интерактивный урок с чертежами и задачами на тригонометрию для ОГЭ","grade":"9 класс · ОГЭ","stages":[{"name":"От угла к высоте","subtitle":"0–8 мин","title":"Прямоугольный треугольник внутри обычного","intro":"\u003csection class=\"theory-topic\">\u003ch3>Высота треугольника\u003c/h3>\u003cp class=\"math-definition\">\u003cstrong>Высота треугольника\u003c/strong> – перпендикуляр, опущенный из вершины на прямую, содержащую противоположную сторону.\u003c/p>\u003cfigure class=\"trig-figure\">\u003csvg viewBox=\"0 0 375 225\" role=\"img\" aria-label=\"Треугольник ABC, высота BH на стороне AC\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003cpath d=\"M 35 165 H 344\" stroke=\"#ae946e\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/>\n    \u003cpath d=\"M 144 165 L 210 50.685 L 320 165 Z\" fill=\"#dd7a3a\" fill-opacity=\".16\" stroke=\"#253826\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n    \u003cpath d=\"M 210 50.685 V 165 M 210 165 v -11 h 11 v 11\" fill=\"none\" stroke=\"#b45025\" stroke-width=\"2.8\"/>\n    \u003cpath d=\"M 144 165 H 210\" stroke=\"#2f5bb5\" stroke-width=\"4\"/>\n    \u003cg font-family=\"system-ui,sans-serif\" font-weight=\"700\" font-size=\"17\" fill=\"#16231a\">\n    \u003ctext x=\"138\" y=\"188\">A\u003c/text>\u003ctext x=\"203\" y=\"34\">B\u003c/text>\u003ctext x=\"316\" y=\"188\">C\u003c/text>\u003ctext x=\"204\" y=\"188\">H\u003c/text>\n    \u003ctext x=\"161\" y=\"155\">60°\u003c/text>\u003ctext x=\"161.0\" y=\"102\">6\u003c/text>\n    \u003ctext x=\"227.0\" y=\"187\">8\u003c/text>\u003ctext x=\"224\" y=\"120\" fill=\"#a34920\">h\u003c/text>\n    \u003c/g>\u003c/svg>\u003c/figure>\u003cp class=\"theory-cell trig-formula\">BH = AB · sin A &nbsp; · &nbsp; AH = AB · cos A\u003c/p>\u003cp>В треугольнике ABH сторона AB лежит напротив прямого угла. При одинаковом угле A все такие прямоугольные треугольники подобны. Во сколько раз увеличится AB, во столько же раз увеличатся BH и AH. Поэтому отношения, которые мы называем синусом и косинусом, зависят только от угла.\u003c/p>\u003c/section>\u003cp class=\"theory-cell trig-formula\">sin A = \u003cspan class=\"math-fraction\">\u003cspan>BH\u003c/span>\u003cspan>AB\u003c/span>\u003c/span> &nbsp; cos A = \u003cspan class=\"math-fraction\">\u003cspan>AH\u003c/span>\u003cspan>AB\u003c/span>\u003c/span> &nbsp; tg A = \u003cspan class=\"math-fraction\">\u003cspan>BH\u003c/span>\u003cspan>AH\u003c/span>\u003c/span>\u003c/p>","anchor":"Покажи прямой угол","anchorNote":"В маленьком треугольнике сначала найди гипотенузу, а затем катеты относительно угла A.","tasks":[{"kind":"choice","q":"В треугольнике ABC из B опустили высоту BH на сторону AC. Какая сторона является гипотенузой в ABH?","answer":"AB","before":"В прямоугольном треугольнике KLM с прямым углом L сторона KM лежит напротив него. Поэтому KM является гипотенузой.","see":"Найди вершину прямого угла.","similar":"В прямоугольном треугольнике KLM с прямым углом L сторона KM лежит напротив него. Поэтому KM является гипотенузой.","algorithm":"Убери из обозначения треугольника букву прямого угла. Две оставшиеся буквы обозначают гипотенузу.","retry":"BH и AH образуют прямой угол.","steps":["Прямой угол в ABH находится при H.","Напротив H лежит сторона AB."],"visual":"\u003cfigure class=\"trig-figure\">\u003csvg viewBox=\"0 0 375 225\" role=\"img\" aria-label=\"Треугольник ABC, высота BH на стороне AC\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003cpath d=\"M 35 165 H 344\" stroke=\"#ae946e\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/>\n    \u003cpath d=\"M 144 165 L 210 50.685 L 320 165 Z\" fill=\"#dd7a3a\" fill-opacity=\".16\" stroke=\"#253826\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n    \u003cpath d=\"M 210 50.685 V 165 M 210 165 v -11 h 11 v 11\" fill=\"none\" stroke=\"#b45025\" stroke-width=\"2.8\"/>\n    \u003cpath d=\"M 144 165 H 210\" stroke=\"#2f5bb5\" stroke-width=\"4\"/>\n    \u003cg font-family=\"system-ui,sans-serif\" font-weight=\"700\" font-size=\"17\" fill=\"#16231a\">\n    \u003ctext x=\"138\" y=\"188\">A\u003c/text>\u003ctext x=\"203\" y=\"34\">B\u003c/text>\u003ctext x=\"316\" y=\"188\">C\u003c/text>\u003ctext x=\"204\" y=\"188\">H\u003c/text>\n    \u003ctext x=\"161\" y=\"155\">60°\u003c/text>\u003ctext x=\"161.0\" y=\"102\">6\u003c/text>\n    \u003ctext x=\"227.0\" y=\"187\">8\u003c/text>\u003ctext x=\"224\" y=\"120\" fill=\"#a34920\">h\u003c/text>\n    \u003c/g>\u003c/svg>\u003c/figure>","options":["BH","AH","AB"],"unit":""},{"kind":"number","q":"Высоту BH опустили на сторону AC. AB = 15, sin A = 0,6. Найди BH.","answer":9,"before":"Если AB = 10 и sin A = 0,6, то BH = 10 · 0,6 = 6.","see":"Какой катет расположен напротив A?","similar":"Если AB = 10 и sin A = 0,6, то BH = 10 · 0,6 = 6.","algorithm":"Умножь гипотенузу на синус угла.","retry":"Найди шесть десятых от 15.","steps":["BH лежит напротив угла A, AB является гипотенузой.","sin A = BH/AB.","BH = 15 · 0,6 = 9."],"visual":"","unit":""},{"kind":"number","q":"В прямоугольном треугольнике ABH угол H прямой. AH = 12, BH = 5. Найди tg A.","answer":0.4166666666666667,"before":"Если прилежащий катет равен 4, а противолежащий равен 3, то тангенс угла равен 3/4.","see":"Тангенс связывает два катета.","similar":"Если прилежащий катет равен 4, а противолежащий равен 3, то тангенс угла равен 3/4.","algorithm":"Поставь противолежащий катет в числитель, прилежащий в знаменатель.","retry":"Начни дробь с длины BH.","steps":["Относительно угла A противолежащий катет BH равен 5.","Прилежащий катет AH равен 12.","tg A = 5/12."],"visual":"","unit":""}]},{"name":"Острый и тупой углы","subtitle":"8–18 мин","title":"Высота и проекция при 60° и 120°","intro":"\u003csection class=\"theory-topic\">\u003ch3>Горизонтальная проекция\u003c/h3>\u003cp class=\"math-definition\">\u003cstrong>Горизонтальная проекция\u003c/strong> – в этой задаче координата точки H на оси с началом в A и положительным направлением к C.\u003c/p>\u003cp>\u003cbutton type=\"button\" class=\"trig-compare\">Сравнить 60° и 120°\u003c/button>\u003c/p>\u003cfigure class=\"trig-figure\">\u003csvg viewBox=\"0 0 375 225\" role=\"img\" aria-label=\"Треугольник ABC, высота BH на стороне AC\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003cpath d=\"M 35 165 H 344\" stroke=\"#ae946e\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/>\n    \u003cpath d=\"M 144 165 L 210 50.685 L 320 165 Z\" fill=\"#dd7a3a\" fill-opacity=\".16\" stroke=\"#253826\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n    \u003cpath d=\"M 210 50.685 V 165 M 210 165 v -11 h 11 v 11\" fill=\"none\" stroke=\"#b45025\" stroke-width=\"2.8\"/>\n    \u003cpath d=\"M 144 165 H 210\" stroke=\"#2f5bb5\" stroke-width=\"4\"/>\n    \u003cg font-family=\"system-ui,sans-serif\" font-weight=\"700\" font-size=\"17\" fill=\"#16231a\">\n    \u003ctext x=\"138\" y=\"188\">A\u003c/text>\u003ctext x=\"203\" y=\"34\">B\u003c/text>\u003ctext x=\"316\" y=\"188\">C\u003c/text>\u003ctext x=\"204\" y=\"188\">H\u003c/text>\n    \u003ctext x=\"161\" y=\"155\">60°\u003c/text>\u003ctext x=\"161.0\" y=\"102\">6\u003c/text>\n    \u003ctext x=\"227.0\" y=\"187\">8\u003c/text>\u003ctext x=\"224\" y=\"120\" fill=\"#a34920\">h\u003c/text>\n    \u003c/g>\u003c/svg>\u003c/figure>\u003cp class=\"theory-cell trig-formula\">BH = AB · sin A &nbsp; · &nbsp; x\u003csub>H\u003c/sub> = AB · cos A\u003c/p>\u003cp>При 60° точка H находится на 3 единицы правее A. При 120° она на 3 единицы левее A, а острый угол BAH равен 60°. Высота у обоих треугольников равна \u003cspan class=\"trig-root\">√\u003cspan>3\u003c/span>\u003c/span> · 3. Длина AH в обоих случаях равна 3, а координаты H равны 3 и −3.\u003c/p>\u003c/section>\u003cp class=\"theory-cell trig-formula\">sin 120° = sin 60° = \u003cspan class=\"math-fraction\">\u003cspan>\u003cspan class=\"trig-root\">√\u003cspan>3\u003c/span>\u003c/span>\u003c/span>\u003cspan>2\u003c/span>\u003c/span> &nbsp; · &nbsp; cos 120° = −cos 60° = −\u003cspan class=\"math-fraction\">\u003cspan>1\u003c/span>\u003cspan>2\u003c/span>\u003c/span>\u003c/p>\u003cp class=\"theory-cell trig-formula\">sin 90° = 1 &nbsp; · &nbsp; cos 90° = 0 &nbsp; · &nbsp; tg A = \u003cspan class=\"math-fraction\">\u003cspan>sin A\u003c/span>\u003cspan>cos A\u003c/span>\u003c/span>\u003c/p>\u003cp>При 90° высота равна AB, а её основание совпадает с A. Тангенс при 90° не определён: его знаменатель равен нулю. У тупого угла синус положительный, косинус и тангенс отрицательные.\u003c/p>\u003cdetails class=\"trig-extra\">\u003csummary>Таблица значений для заданий\u003c/summary>\u003ctable class=\"trig-table\">\u003cthead>\u003ctr>\u003cth>Угол\u003c/th>\u003cth>30°\u003c/th>\u003cth>45°\u003c/th>\u003cth>60°\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003cth>sin\u003c/th>\u003ctd>\u003cspan class=\"math-fraction\">\u003cspan>1\u003c/span>\u003cspan>2\u003c/span>\u003c/span>\u003c/td>\u003ctd>\u003cspan class=\"math-fraction\">\u003cspan>\u003cspan class=\"trig-root\">√\u003cspan>2\u003c/span>\u003c/span>\u003c/span>\u003cspan>2\u003c/span>\u003c/span>\u003c/td>\u003ctd>\u003cspan class=\"math-fraction\">\u003cspan>\u003cspan class=\"trig-root\">√\u003cspan>3\u003c/span>\u003c/span>\u003c/span>\u003cspan>2\u003c/span>\u003c/span>\u003c/td>\u003c/tr>\u003ctr>\u003cth>cos\u003c/th>\u003ctd>\u003cspan class=\"math-fraction\">\u003cspan>\u003cspan class=\"trig-root\">√\u003cspan>3\u003c/span>\u003c/span>\u003c/span>\u003cspan>2\u003c/span>\u003c/span>\u003c/td>\u003ctd>\u003cspan class=\"math-fraction\">\u003cspan>\u003cspan class=\"trig-root\">√\u003cspan>2\u003c/span>\u003c/span>\u003c/span>\u003cspan>2\u003c/span>\u003c/span>\u003c/td>\u003ctd>\u003cspan class=\"math-fraction\">\u003cspan>1\u003c/span>\u003cspan>2\u003c/span>\u003c/span>\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/details>","anchor":"Сравни две величины","anchorNote":"Высота измеряется в единицах длины. Координата H показывает, с какой стороны от A находится основание высоты.","tasks":[{"kind":"choice","q":"Если угол A равен 120°, где находится H при положительном направлении от A к C?","answer":"На продолжении AC за точкой A","before":"Если A = 150°, острый угол между AB и продолжением AC за A равен 30°. Перпендикуляр из B пересекает это продолжение.","see":"Проведи прямую AC в обе стороны.","similar":"Если A = 150°, острый угол между AB и продолжением AC за A равен 30°. Перпендикуляр из B пересекает это продолжение.","algorithm":"Представь вертикаль из B на горизонтальную прямую AC.","retry":"При угле больше 90° луч AB направлен вверх и влево от A.","steps":["Угол между AB и лучом AC тупой.","Угол между AB и лучом, направленным влево от A, равен 180° − 120° = 60°.","H лежит на продолжении AC за A."],"visual":"\u003cfigure class=\"trig-figure\">\u003csvg viewBox=\"0 0 375 225\" role=\"img\" aria-label=\"Треугольник ABC, высота BH на продолжении AC\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003cpath d=\"M 35 165 H 344\" stroke=\"#ae946e\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/>\n    \u003cpath d=\"M 144 165 L 78 50.685 L 320 165 Z\" fill=\"#dd7a3a\" fill-opacity=\".16\" stroke=\"#253826\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n    \u003cpath d=\"M 78 50.685 V 165 M 78 165 v -11 h 11 v 11\" fill=\"none\" stroke=\"#b45025\" stroke-width=\"2.8\"/>\n    \u003cpath d=\"M 144 165 H 78\" stroke=\"#2f5bb5\" stroke-width=\"4\"/>\n    \u003cg font-family=\"system-ui,sans-serif\" font-weight=\"700\" font-size=\"17\" fill=\"#16231a\">\n    \u003ctext x=\"138\" y=\"188\">A\u003c/text>\u003ctext x=\"71\" y=\"34\">B\u003c/text>\u003ctext x=\"316\" y=\"188\">C\u003c/text>\u003ctext x=\"72\" y=\"188\">H\u003c/text>\n    \u003ctext x=\"161\" y=\"155\">120°\u003c/text>\u003ctext x=\"95.0\" y=\"102\">6\u003c/text>\n    \u003ctext x=\"227.0\" y=\"187\">8\u003c/text>\u003ctext x=\"92\" y=\"120\" fill=\"#a34920\">h\u003c/text>\n    \u003c/g>\u003c/svg>\u003c/figure>","options":["На отрезке AC","На продолжении AC за точкой A","В точке C"],"unit":""},{"kind":"choice","q":"Выбери верное утверждение о 60° и 120°.","answer":"Синусы равны, косинусы противоположны","before":"У углов 30° и 150° одинаковая высота при одинаковом AB. Проекции находятся по разные стороны от A.","see":"Сравни высоты и координаты оснований высот.","similar":"У углов 30° и 150° одинаковая высота при одинаковом AB. Проекции находятся по разные стороны от A.","algorithm":"Синус читай по высоте, косинус по проекции со знаком.","retry":"Координата H меняет знак при переносе влево от A.","steps":["60° + 120° = 180°.","Высоты одинаковые, поэтому синусы равны.","Абсолютные величины проекций совпадают, а их знаки противоположны."],"visual":"","options":["Синусы равны, косинусы противоположны","Косинусы равны, синусы противоположны","Синусы и косинусы равны"],"unit":""},{"kind":"number","q":"AB = 10, A = 120°. Положительное направление от A к C. Какова координата H, если AH = 5?","answer":-5,"before":"Если основание высоты на 4 единицы левее A, то AH = 4, а координата H равна −4.","see":"Укажи сторону от A, на которой лежит H.","similar":"Если основание высоты на 4 единицы левее A, то AH = 4, а координата H равна −4.","algorithm":"Длину AH возьми со знаком стороны оси.","retry":"Левее нуля стоят отрицательные числа.","steps":["Угол A тупой, поэтому H левее A.","AH = 5.","Координата H равна −5."],"visual":"","unit":""},{"kind":"choice","q":"Какое значение имеет tg 90°?","answer":"Не определён","before":"У угла 45° sin 45° = cos 45°, поэтому tg 45° = 1. Для тангенса нужен ненулевой косинус.","see":"Вспомни значение cos 90°.","similar":"У угла 45° sin 45° = cos 45°, поэтому tg 45° = 1. Для тангенса нужен ненулевой косинус.","algorithm":"Проверь знаменатель в формуле тангенса.","retry":"При 90° горизонтальная проекция равна нулю.","steps":["tg A = (sin A)/(cos A).","cos 90° = 0.","Деление на ноль невозможно."],"visual":"","options":["0","1","Не определён"],"unit":""}]},{"name":"Площадь через синус","subtitle":"18–28 мин","title":"Две стороны и угол между ними","intro":"\u003csection class=\"theory-topic\">\u003ch3>Площадь треугольника через синус\u003c/h3>\u003cp class=\"math-definition\">\u003cstrong>Площадь треугольника через синус\u003c/strong> – половина произведения двух сторон и синуса угла между ними.\u003c/p>\u003cfigure class=\"trig-figure\">\u003csvg viewBox=\"0 0 375 225\" role=\"img\" aria-label=\"Треугольник ABC, высота BH на продолжении AC\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003cpath d=\"M 35 165 H 344\" stroke=\"#ae946e\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/>\n    \u003cpath d=\"M 144 165 L 78 50.685 L 320 165 Z\" fill=\"#dd7a3a\" fill-opacity=\".16\" stroke=\"#253826\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n    \u003cpath d=\"M 78 50.685 V 165 M 78 165 v -11 h 11 v 11\" fill=\"none\" stroke=\"#b45025\" stroke-width=\"2.8\"/>\n    \u003cpath d=\"M 144 165 H 78\" stroke=\"#2f5bb5\" stroke-width=\"4\"/>\n    \u003cg font-family=\"system-ui,sans-serif\" font-weight=\"700\" font-size=\"17\" fill=\"#16231a\">\n    \u003ctext x=\"138\" y=\"188\">A\u003c/text>\u003ctext x=\"71\" y=\"34\">B\u003c/text>\u003ctext x=\"316\" y=\"188\">C\u003c/text>\u003ctext x=\"72\" y=\"188\">H\u003c/text>\n    \u003ctext x=\"161\" y=\"155\">120°\u003c/text>\u003ctext x=\"95.0\" y=\"102\">6\u003c/text>\n    \u003ctext x=\"227.0\" y=\"187\">8\u003c/text>\u003ctext x=\"92\" y=\"120\" fill=\"#a34920\">h\u003c/text>\n    \u003c/g>\u003c/svg>\u003c/figure>\u003cp class=\"theory-cell trig-formula\">S = \u003cspan class=\"math-fraction\">\u003cspan>1\u003c/span>\u003cspan>2\u003c/span>\u003c/span> · AC · BH = \u003cspan class=\"math-fraction\">\u003cspan>1\u003c/span>\u003cspan>2\u003c/span>\u003c/span> · AC · AB · sin A\u003c/p>\u003cp>Синус помогает получить высоту из наклонной стороны AB. После этого площадь вычисляется по знакомой формуле. При одинаковых сторонах 6 и 8 углы 60° и 120° дают одну площадь: 12\u003cspan class=\"trig-root\">√\u003cspan>3\u003c/span>\u003c/span>.\u003c/p>\u003c/section>\u003cp class=\"theory-cell trig-formula\">S\u003csub>параллелограмма\u003c/sub> = a · b · sin α\u003c/p>","anchor":"Покажи угол между сторонами","anchorNote":"Для параллелограмма умножь всё основание на высоту. Для треугольника возьми половину произведения.","tasks":[{"kind":"choice","q":"Чтобы найти площадь треугольника по сторонам AB и BC, синус какого угла нужен?","answer":"∠ABC","before":"Стороны AB и AC сходятся в A, поэтому для них берём sin A.","see":"Найди общую вершину двух сторон.","similar":"Стороны AB и AC сходятся в A, поэтому для них берём sin A.","algorithm":"Её буква должна стоять в середине обозначения угла.","retry":"Какая буква есть в записях AB и BC?","steps":["AB и BC имеют общую вершину B.","Угол между ними ∠ABC."],"visual":"","options":["∠BAC","∠ABC","∠ACB"],"unit":""},{"kind":"number","q":"№15. Две стороны треугольника равны 8 и 10, угол между ними 30°. Найди площадь.","answer":20,"before":"При сторонах 6 и 8 и угле 30° площадь равна (1/2) · 6 · 8 · (1/2) = 12.","see":"Понадобится sin 30°.","similar":"При сторонах 6 и 8 и угле 30° площадь равна (1/2) · 6 · 8 · (1/2) = 12.","algorithm":"Умножь стороны, синус и коэффициент 1/2.","retry":"Здесь два множителя 1/2: из формулы и из значения синуса.","steps":["Площадь равна половине произведения сторон и синуса угла между ними.","sin 30° = 1/2.","S = (1/2) · 8 · 10 · (1/2) = 20."],"visual":"","unit":""},{"kind":"number","q":"№17. Стороны параллелограмма 12 и 5, угол между ними 150°. Найди площадь.","answer":30,"before":"Если стороны параллелограмма 8 и 6, а угол 30°, то высота к стороне 8 равна 3 и площадь равна 24.","see":"Какой острый угол дополняет 150° до 180°?","similar":"Если стороны параллелограмма 8 и 6, а угол 30°, то высота к стороне 8 равна 3 и площадь равна 24.","algorithm":"Найди высоту через синус и умножь её на основание.","retry":"Для параллелограмма площадь равна всему произведению основания и высоты.","steps":["sin 150° = sin 30° = 1/2.","Высота к стороне 12 равна 5 · (1/2) = 2,5.","S = 12 · 2,5 = 30."],"visual":"","unit":""},{"kind":"number","q":"№17. Боковая сторона трапеции длиной 10 образует с основанием угол 30°. Основания равны 8 и 14. Найди площадь.","answer":55,"before":"У трапеции с основаниями 6 и 10 и высотой 3 площадь равна ((6 + 10)/2) · 3 = 24.","see":"Сначала найди высоту.","similar":"У трапеции с основаниями 6 и 10 и высотой 3 площадь равна ((6 + 10)/2) · 3 = 24.","algorithm":"Умножь наклонную сторону на синус, затем умножь высоту на полусумму оснований.","retry":"10 является боковой стороной. Высота равна 5.","steps":["Высота h = 10 · sin 30° = 5.","Полусумма оснований равна (8 + 14)/2 = 11.","S = 11 · 5 = 55."],"visual":"","unit":""}]},{"name":"Теорема косинусов","subtitle":"28–39 мин","title":"Как найти третью сторону","intro":"\u003csection class=\"theory-topic\">\u003ch3>Теорема косинусов\u003c/h3>\u003cp class=\"math-definition\">\u003cstrong>Теорема косинусов\u003c/strong> – связь трёх сторон треугольника и косинуса угла между двумя из них.\u003c/p>\u003cfigure class=\"trig-figure\">\u003csvg viewBox=\"0 0 375 225\" role=\"img\" aria-label=\"Треугольник ABC, высота BH на стороне AC\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003cpath d=\"M 35 165 H 344\" stroke=\"#ae946e\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/>\n    \u003cpath d=\"M 144 165 L 210 50.685 L 320 165 Z\" fill=\"#dd7a3a\" fill-opacity=\".16\" stroke=\"#253826\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n    \u003cpath d=\"M 210 50.685 V 165 M 210 165 v -11 h 11 v 11\" fill=\"none\" stroke=\"#b45025\" stroke-width=\"2.8\"/>\n    \u003cpath d=\"M 144 165 H 210\" stroke=\"#2f5bb5\" stroke-width=\"4\"/>\n    \u003cg font-family=\"system-ui,sans-serif\" font-weight=\"700\" font-size=\"17\" fill=\"#16231a\">\n    \u003ctext x=\"138\" y=\"188\">A\u003c/text>\u003ctext x=\"203\" y=\"34\">B\u003c/text>\u003ctext x=\"316\" y=\"188\">C\u003c/text>\u003ctext x=\"204\" y=\"188\">H\u003c/text>\n    \u003ctext x=\"161\" y=\"155\">60°\u003c/text>\u003ctext x=\"161.0\" y=\"102\">6\u003c/text>\n    \u003ctext x=\"227.0\" y=\"187\">8\u003c/text>\u003ctext x=\"224\" y=\"120\" fill=\"#a34920\">h\u003c/text>\n    \u003c/g>\u003c/svg>\u003c/figure>\u003cp class=\"theory-cell trig-formula\">BC² = AB² + AC² − 2 · AB · AC · cos A\u003c/p>\u003cp>При угле 60° отрезок HC равен 8 − 3 = 5, а при 120° он равен 8 + 3 = 11. Высота в обоих случаях равна 3\u003cspan class=\"trig-root\">√\u003cspan>3\u003c/span>\u003c/span>. По Пифагору получаем BC² = 52 и BC² = 148. Теорема косинусов даёт те же значения сразу. При A = 90° последнее слагаемое равно нулю.\u003c/p>\u003c/section>\u003cp class=\"theory-cell trig-formula\">cos A = \u003cspan class=\"math-fraction\">\u003cspan>AB² + AC² − BC²\u003c/span>\u003cspan>2 · AB · AC\u003c/span>\u003c/span>\u003c/p>","anchor":"Угол между известными сторонами","anchorNote":"Искомая сторона лежит напротив этого угла. Если известны все стороны, формулу можно решить относительно косинуса.","tasks":[{"kind":"choice","q":"A = 90°. Какой множитель обнуляет последнее слагаемое в теореме косинусов?","answer":"cos 90°","before":"Для стороны напротив угла 60° поправка равна −2 · AB · AC · (1/2), поскольку cos 60° = 1/2.","see":"Найди в формуле функцию угла.","similar":"Для стороны напротив угла 60° поправка равна −2 · AB · AC · (1/2), поскольку cos 60° = 1/2.","algorithm":"Подставь A = 90° в множитель cos A.","retry":"Синус 90° равен 1, косинус равен 0.","steps":["При 90° величина горизонтальной проекции равна нулю.","cos 90° = 0.","Остаётся теорема Пифагора."],"visual":"","options":["sin 90°","cos 90°","AB²"],"unit":""},{"kind":"number","q":"№15. AB = 5, AC = 8, A = 60°. Найди BC.","answer":7,"before":"При AB = 3, AC = 5 и A = 60° имеем BC² = 9 + 25 − 2 · 3 · 5 · (1/2) = 19. Значит, BC = √19.","see":"cos 60° = 1/2.","similar":"При AB = 3, AC = 5 и A = 60° имеем BC² = 9 + 25 − 2 · 3 · 5 · (1/2) = 19. Значит, BC = √19.","algorithm":"Подставь данные, найди квадрат стороны, извлеки корень.","retry":"49 представляет квадрат искомой длины.","steps":["Сторона BC лежит напротив A.","BC² = 25 + 64 − 2 · 5 · 8 · (1/2) = 49.","BC = 7."],"visual":"","unit":""},{"kind":"number","q":"AB = AC = 5, BC = 5√3. Найди угол A в градусах.","answer":120,"before":"При сторонах 3, 4 и 5 угол напротив стороны 5 имеет косинус (9 + 16 − 25)/(2 · 3 · 4) = 0, значит, это 90°.","see":"Поставь квадрат противоположной стороны со знаком минус в числитель.","similar":"При сторонах 3, 4 и 5 угол напротив стороны 5 имеет косинус (9 + 16 − 25)/(2 · 3 · 4) = 0, значит, это 90°.","algorithm":"Вычисли cos A, затем найди угол с таким косинусом.","retry":"Отрицательный косинус соответствует тупому углу.","steps":["AB² = AC² = 25, BC² = 75.","cos A = (25 + 25 − 75)/50 = −1/2.","Косинус угла 120° равен −1/2."],"visual":"","unit":""},{"kind":"number","q":"№23. Диагонали параллелограмма равны 10 и 16. Угол между лучами OA и OB равен 60°, O — точка пересечения диагоналей. Найди сторону AB.","answer":7,"before":"Если диагональ параллелограмма равна 18, от вершины до точки пересечения диагоналей будет 9.","see":"Выдели треугольник AOB.","similar":"Если диагональ параллелограмма равна 18, от вершины до точки пересечения диагоналей будет 9.","algorithm":"Возьми половины диагоналей и примени теорему косинусов.","retry":"10 и 16 относятся к целым диагоналям.","steps":["Диагонали параллелограмма делятся пополам: OA и OB равны 5 и 8 в некотором порядке.","В треугольнике AOB угол между ними равен 60°.","AB² = 25 + 64 − 2 · 5 · 8 · (1/2) = 49. Значит, AB = 7."],"visual":"","unit":""}]},{"name":"Теорема синусов и окружность","subtitle":"39–50 мин","title":"Сторона и угол напротив неё","intro":"\u003csection class=\"theory-topic\">\u003ch3>Теорема синусов\u003c/h3>\u003cp class=\"math-definition\">\u003cstrong>Теорема синусов\u003c/strong> – равенство отношений каждой стороны треугольника к синусу противоположного угла.\u003c/p>\u003cp class=\"theory-cell trig-formula\">\u003cspan class=\"math-fraction\">\u003cspan>BC\u003c/span>\u003cspan>sin A\u003c/span>\u003c/span> = \u003cspan class=\"math-fraction\">\u003cspan>AC\u003c/span>\u003cspan>sin B\u003c/span>\u003c/span> = \u003cspan class=\"math-fraction\">\u003cspan>AB\u003c/span>\u003cspan>sin C\u003c/span>\u003c/span> = 2R\u003c/p>\u003cfigure class=\"trig-figure\">\u003csvg viewBox=\"0 0 375 225\" role=\"img\" aria-label=\"Окружность с центром O, хордой AB и вписанным углом ACB\" xmlns=\"http://www.w3.org/2000/svg\">\u003ccircle cx=\"187\" cy=\"111\" r=\"83\" fill=\"none\" stroke=\"#253826\" stroke-width=\"2.5\"/>\u003cpath d=\"M145.5 39.1 L187 194 L228.5 39.1\" fill=\"none\" stroke=\"#253826\" stroke-width=\"2.5\"/>\u003cpath d=\"M145.5 39.1 H228.5 M187 111 L145.5 39.1\" fill=\"none\" stroke=\"#b45025\" stroke-width=\"3\"/>\u003ccircle cx=\"187\" cy=\"111\" r=\"3\" fill=\"#253826\"/>\u003cg fill=\"#16231a\" font-family=\"system-ui\" font-size=\"17\" font-weight=\"700\">\u003ctext x=\"126\" y=\"36\">A\u003c/text>\u003ctext x=\"233\" y=\"36\">B\u003c/text>\u003ctext x=\"182\" y=\"215\">C\u003c/text>\u003ctext x=\"197\" y=\"116\">O\u003c/text>\u003ctext x=\"160\" y=\"85\">R\u003c/text>\u003c/g>\u003c/svg>\u003c/figure>\u003cp>Дважды запиши одну площадь: S = \u003cspan class=\"math-fraction\">\u003cspan>1\u003c/span>\u003cspan>2\u003c/span>\u003c/span> · AB · AC · sin A и S = \u003cspan class=\"math-fraction\">\u003cspan>1\u003c/span>\u003cspan>2\u003c/span>\u003c/span> · AB · BC · sin B. Сократи общий множитель и получишь первые два равных отношения. Все три отношения равны диаметру описанной окружности 2R.\u003c/p>\u003c/section>\u003cp class=\"theory-cell trig-formula\">Хорда AB = 2R · sin C\u003c/p>\u003cp>Вписанный угол ACB опирается на хорду AB. Например, при R = 10 и C = 30° хорда AB равна 10.\u003c/p>\u003cdetails class=\"trig-extra\">\u003csummary>Почему в теореме появляется диаметр\u003c/summary>\u003cp>Проведи через A диаметр AD. Если D совпадает с B, хорда AB сама является диаметром, а угол C прямой. В остальных случаях ∠ABD прямой и sin ∠ADB равен AB, делённому на AD. Углы ADB и ACB опираются на одну хорду, поэтому они равны или в сумме составляют 180°. Их синусы одинаковы. Значит, AB = 2R · sin C.\u003c/p>\u003c/details>","anchor":"Отметь полную пару","anchorNote":"Найди угол и сторону напротив него, которые уже известны. Для окружности вместо полной пары можно взять диаметр.","tasks":[{"kind":"choice","q":"В треугольнике ABC какую сторону нужно поставить над sin B?","answer":"AC","before":"Угол A находится напротив стороны BC, поэтому пара записывается BC/(sin A).","see":"Найди сторону без вершины B.","similar":"Угол A находится напротив стороны BC, поэтому пара записывается BC/(sin A).","algorithm":"Соедини оставшиеся две вершины.","retry":"Стороны AB и BC образуют сам угол B.","steps":["Вершина B не лежит на стороне AC.","AC лежит напротив B, получаем AC/(sin B)."],"visual":"","options":["AB","BC","AC"],"unit":""},{"kind":"choice","q":"№15. A = 30°, B = 60°, BC = 5. Найди AC.","answer":"5√3","before":"Если A = 30° и BC = 3, отношение BC/(sin A) равно 6. При B = 45° имеем AC = 6 · (√2/2) = 3√2.","see":"Сначала используй BC и угол A.","similar":"Если A = 30° и BC = 3, отношение BC/(sin A) равно 6. При B = 45° имеем AC = 6 · (√2/2) = 3√2.","algorithm":"Раздели BC на sin A, затем умножь результат на sin B.","retry":"Сторона AC лежит напротив B.","steps":["BC лежит напротив A. Полная пара даёт BC/(sin A) = 5 : (1/2) = 10.","AC лежит напротив B.","AC = 10 · sin 60° = 10 · (√3/2) = 5√3."],"visual":"","options":["5√3","10√3","5√2"],"unit":""},{"kind":"number","q":"№16. Радиус окружности 12. Хорда AB видна из C под углом 30°. Найди AB.","answer":12,"before":"При R = 8 и вписанном угле 30° хорда равна 2 · 8 · (1/2) = 8.","see":"Для хорды известна пара из радиуса и вписанного угла.","similar":"При R = 8 и вписанном угле 30° хорда равна 2 · 8 · (1/2) = 8.","algorithm":"Умножь диаметр на синус угла, который опирается на хорду.","retry":"Используй диаметр 24.","steps":["AB лежит напротив угла ACB.","По расширенной теореме синусов AB = 2R · sin C.","AB = 2 · 12 · (1/2) = 12."],"visual":"\u003cfigure class=\"trig-figure\">\u003csvg viewBox=\"0 0 375 225\" role=\"img\" aria-label=\"Окружность с центром O, хордой AB и вписанным углом ACB\" xmlns=\"http://www.w3.org/2000/svg\">\u003ccircle cx=\"187\" cy=\"111\" r=\"83\" fill=\"none\" stroke=\"#253826\" stroke-width=\"2.5\"/>\u003cpath d=\"M145.5 39.1 L187 194 L228.5 39.1\" fill=\"none\" stroke=\"#253826\" stroke-width=\"2.5\"/>\u003cpath d=\"M145.5 39.1 H228.5 M187 111 L145.5 39.1\" fill=\"none\" stroke=\"#b45025\" stroke-width=\"3\"/>\u003ccircle cx=\"187\" cy=\"111\" r=\"3\" fill=\"#253826\"/>\u003cg fill=\"#16231a\" font-family=\"system-ui\" font-size=\"17\" font-weight=\"700\">\u003ctext x=\"126\" y=\"36\">A\u003c/text>\u003ctext x=\"233\" y=\"36\">B\u003c/text>\u003ctext x=\"182\" y=\"215\">C\u003c/text>\u003ctext x=\"197\" y=\"116\">O\u003c/text>\u003ctext x=\"160\" y=\"85\">R\u003c/text>\u003c/g>\u003c/svg>\u003c/figure>","unit":""},{"kind":"number","q":"№16. Хорда равна 18, вписанный угол, опирающийся на неё, равен 30°. Найди радиус.","answer":18,"before":"Хорда 7 под углом 30° даёт 7 = 2R · (1/2), поэтому R = 7.","see":"Вырази R через хорду и угол.","similar":"Хорда 7 под углом 30° даёт 7 = 2R · (1/2), поэтому R = 7.","algorithm":"Раздели длину хорды на 2·sin 30°.","retry":"Произведение 2·sin 30° равно единице.","steps":["Запиши 18 = 2R · sin 30°.","Подставь sin 30° = 1/2.","Множители 2 и 1/2 сокращаются. R = 18."],"visual":"","unit":""}]},{"name":"Выбор способа на ОГЭ","subtitle":"50–60 мин","title":"Клетки, утверждения и итоговая проверка","intro":"\u003csection class=\"theory-topic\">\u003ch3>Как выбрать первый шаг\u003c/h3>\u003cul>\u003cli>\u003cstrong>№15.\u003c/strong> Треугольник: ищи прямой угол, пару «сторона и угол напротив» или две стороны и угол между ними.\u003c/li>\u003cli>\u003cstrong>№16.\u003c/strong> Окружность: свяжи хорду с вписанным углом и диаметром.\u003c/li>\u003cli>\u003cstrong>№17.\u003c/strong> Четырёхугольник: проведи высоту или выдели треугольник по диагонали.\u003c/li>\u003cli>\u003cstrong>№18.\u003c/strong> Клетки: дострой прямоугольный треугольник. На рисунке tg α = \u003cspan class=\"math-fraction\">\u003cspan>3\u003c/span>\u003cspan>4\u003c/span>\u003c/span>.\u003c/li>\u003cli>\u003cstrong>№19.\u003c/strong> Утверждения: проверь знак и попробуй найти контрпример.\u003c/li>\u003cli>\u003cstrong>№23–25.\u003c/strong> Развёрнутый ответ: подпиши треугольник, укажи, откуда взялись угол и стороны, запиши применяемую формулу. В №24 доведи рассуждение до требуемого вывода.\u003c/li>\u003c/ul>\u003cfigure class=\"trig-figure\">\u003csvg viewBox=\"0 0 375 245\" role=\"img\" aria-label=\"Прямоугольный треугольник на сетке с катетами 4 по горизонтали и 3 по вертикали\" xmlns=\"http://www.w3.org/2000/svg\">\u003cpath d=\"M75 21V213 M107 21V213 M139 21V213 M171 21V213 M203 21V213 M235 21V213 M267 21V213 M299 21V213 M75 21H299 M75 53H299 M75 85H299 M75 117H299 M75 149H299 M75 181H299 M75 213H299\" stroke=\"#c8b28c\"/>\u003cpath d=\"M107 181H235V85Z\" fill=\"#dd7a3a\" fill-opacity=\".18\" stroke=\"#253826\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\u003cpath d=\"M225 181v-10h10 M131 181a24 24 0 0 0 -5 -14\" fill=\"none\" stroke=\"#b45025\" stroke-width=\"2.5\"/>\u003cg fill=\"#16231a\" font-family=\"system-ui\" font-size=\"17\" font-weight=\"700\">\u003ctext x=\"139\" y=\"174\">α\u003c/text>\u003ctext x=\"168\" y=\"204\">4\u003c/text>\u003ctext x=\"248\" y=\"139\">3\u003c/text>\u003c/g>\u003c/svg>\u003c/figure>\u003c/section>\u003cdetails class=\"trig-extra\">\u003csummary>Дополнительные примеры для развёрнутого ответа\u003c/summary>\u003cp>\u003cstrong>№24, доказательство.\u003c/strong> Докажите, что треугольник ABC с AB = AC и ∠A = 60° равносторонний. По теореме косинусов BC² = AB² + AB² − 2 · AB² · cos 60° = AB². Длины положительны, поэтому BC = AB = AC.\u003c/p>\u003cp>\u003cstrong>№25, несколько действий.\u003c/strong> Диагонали параллелограмма равны 10 и 16, угол между ними 60°. Найдите площадь. Точка их пересечения O делит обе диагонали пополам. Получаются четыре треугольника с двумя сторонами 5 и 8 и углами 60° или 120° между ними. Синусы этих углов равны, поэтому площади всех четырёх треугольников одинаковы. Площадь параллелограмма равна 4 · (1/2) · 5 · 8 · (√3/2) = 40√3.\u003c/p>\u003c/details>","anchor":"Сначала прочитай вопрос","anchorNote":"При тех же исходных данных способ зависит от того, что требуется найти.","tasks":[{"kind":"number","q":"№18. Луч поднимается на 5 клеток за 12 клеток вправо. Найди тангенс острого угла луча с горизонталью.","answer":0.4166666666666667,"before":"Подъём на 3 клетки за 4 клетки вправо даёт tg α = 3/4.","see":"Горизонтальный и вертикальный отрезки образуют прямой угол.","similar":"Подъём на 3 клетки за 4 клетки вправо даёт tg α = 3/4.","algorithm":"Раздели число клеток по вертикали на число клеток по горизонтали.","retry":"Поставь 5 в числитель.","steps":["Противолежащий катет равен 5 клеткам.","Прилежащий катет равен 12 клеткам.","tg α = 5/12."],"visual":"","unit":""},{"kind":"choice","q":"№19. Какой угол опровергает утверждение «тангенс любого острого угла меньше единицы»?","answer":"60°","before":"Чтобы опровергнуть утверждение «косинус любого угла положителен», достаточно угла 120°, у которого cos 120° = −1/2.","see":"Угол должен быть острым.","similar":"Чтобы опровергнуть утверждение «косинус любого угла положителен», достаточно угла 120°, у которого cos 120° = −1/2.","algorithm":"Оставь острые углы и выбери тот, у которого тангенс больше единицы.","retry":"При 60° синус больше косинуса.","steps":["tg 30° меньше 1.","tg 60° = (√3/2) : (1/2) = √3, а √3 больше 1.","60° острый и подходит для контрпримера."],"visual":"","options":["30°","60°","120°"],"unit":""},{"kind":"choice","q":"Две стороны равны 5 и 8, угол между ними 120°. Что нужно применить, чтобы найти третью сторону?","answer":"Теорему косинусов","before":"В задаче с углом 90° и двумя катетами гипотенузу находим по Пифагору. Для произвольного угла выбираем формулу, которая связывает его со всеми тремя сторонами.","see":"Сформулируй, что нужно найти.","similar":"В задаче с углом 90° и двумя катетами гипотенузу находим по Пифагору. Для произвольного угла выбираем формулу, которая связывает его со всеми тремя сторонами.","algorithm":"Сопоставь известные данные и неизвестную сторону с формулой.","retry":"Нужна формула, в которой есть квадраты трёх сторон.","steps":["Даны две стороны и угол между ними.","Нужна третья сторона: применяем теорему косинусов.","Третья сторона в квадрате равна 25 + 64 − 80 · (−1/2) = 129. Длина равна √129."],"visual":"","options":["Теорему косинусов","Теорему синусов","Формулу площади"],"unit":""},{"kind":"choice","q":"Те же стороны 5 и 8 и угол 120°. Теперь найди площадь.","answer":"10√3","before":"Если две стороны равны 6 и 10 и высота к стороне 10 равна 3, то площадь равна (1/2) · 10 · 3 = 15.","see":"Сторона 8 может быть основанием. Как получить высоту из стороны 5?","similar":"Если две стороны равны 6 и 10 и высота к стороне 10 равна 3, то площадь равна (1/2) · 10 · 3 = 15.","algorithm":"Подставь синус 120° в формулу площади.","retry":"Нужен множитель 1/2 из формулы и знаменатель 2 из синуса.","steps":["sin 120° = sin 60° = √3/2.","Площадь равна половине произведения сторон и синуса угла между ними.","S = (1/2) · 5 · 8 · (√3/2) = 10√3."],"visual":"","options":["20√3","10√3","10"],"unit":""},{"kind":"number","q":"Радиус окружности 8. Хорда видна из точки на окружности под углом 30°. Найди длину хорды.","answer":8,"before":"Радиусу 7 соответствует диаметр 14. По расширенной теореме синусов этот диаметр равен отношению стороны к синусу угла напротив неё.","see":"Начни с диаметра.","similar":"Радиусу 7 соответствует диаметр 14. По расширенной теореме синусов этот диаметр равен отношению стороны к синусу угла напротив неё.","algorithm":"Умножь диаметр на синус вписанного угла.","retry":"Умножь 16 на 1/2.","steps":["Диаметр равен 2 · 8 = 16.","Хорда лежит напротив вписанного угла 30°.","Длина хорды равна 16 · sin 30° = 8."],"visual":"","unit":""}]}],"lab":{"title":"Один треугольник при 60° и 120°","intro":"Переключи угол A. Сравни высоту BH и координату H, если начало оси в A, а направление вправо к C.","cases":[{"label":"60°","html":"\u003cfigure class=\"trig-figure\">\u003csvg viewBox=\"0 0 375 225\" role=\"img\" aria-label=\"Треугольник ABC, высота BH на стороне AC\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003cpath d=\"M 35 165 H 344\" stroke=\"#ae946e\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/>\n    \u003cpath d=\"M 144 165 L 210 50.685 L 320 165 Z\" fill=\"#dd7a3a\" fill-opacity=\".16\" stroke=\"#253826\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n    \u003cpath d=\"M 210 50.685 V 165 M 210 165 v -11 h 11 v 11\" fill=\"none\" stroke=\"#b45025\" stroke-width=\"2.8\"/>\n    \u003cpath d=\"M 144 165 H 210\" stroke=\"#2f5bb5\" stroke-width=\"4\"/>\n    \u003cg font-family=\"system-ui,sans-serif\" font-weight=\"700\" font-size=\"17\" fill=\"#16231a\">\n    \u003ctext x=\"138\" y=\"188\">A\u003c/text>\u003ctext x=\"203\" y=\"34\">B\u003c/text>\u003ctext x=\"316\" y=\"188\">C\u003c/text>\u003ctext x=\"204\" y=\"188\">H\u003c/text>\n    \u003ctext x=\"161\" y=\"155\">60°\u003c/text>\u003ctext x=\"161.0\" y=\"102\">6\u003c/text>\n    \u003ctext x=\"227.0\" y=\"187\">8\u003c/text>\u003ctext x=\"224\" y=\"120\" fill=\"#a34920\">h\u003c/text>\n    \u003c/g>\u003c/svg>\u003c/figure>\u003cp class=\"theory-cell trig-formula\">BH = 3\u003cspan class=\"trig-root\">√\u003cspan>3\u003c/span>\u003c/span> &nbsp; x\u003csub>H\u003c/sub> = 3 &nbsp; cos A = \u003cspan class=\"math-fraction\">\u003cspan>1\u003c/span>\u003cspan>2\u003c/span>\u003c/span>\u003c/p>"},{"label":"120°","html":"\u003cfigure class=\"trig-figure\">\u003csvg viewBox=\"0 0 375 225\" role=\"img\" aria-label=\"Треугольник ABC, высота BH на продолжении AC\" xmlns=\"http://www.w3.org/2000/svg\">\n    \u003cpath d=\"M 35 165 H 344\" stroke=\"#ae946e\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/>\n    \u003cpath d=\"M 144 165 L 78 50.685 L 320 165 Z\" fill=\"#dd7a3a\" fill-opacity=\".16\" stroke=\"#253826\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n    \u003cpath d=\"M 78 50.685 V 165 M 78 165 v -11 h 11 v 11\" fill=\"none\" stroke=\"#b45025\" stroke-width=\"2.8\"/>\n    \u003cpath d=\"M 144 165 H 78\" stroke=\"#2f5bb5\" stroke-width=\"4\"/>\n    \u003cg font-family=\"system-ui,sans-serif\" font-weight=\"700\" font-size=\"17\" fill=\"#16231a\">\n    \u003ctext x=\"138\" y=\"188\">A\u003c/text>\u003ctext x=\"71\" y=\"34\">B\u003c/text>\u003ctext x=\"316\" y=\"188\">C\u003c/text>\u003ctext x=\"72\" y=\"188\">H\u003c/text>\n    \u003ctext x=\"161\" y=\"155\">120°\u003c/text>\u003ctext x=\"95.0\" y=\"102\">6\u003c/text>\n    \u003ctext x=\"227.0\" y=\"187\">8\u003c/text>\u003ctext x=\"92\" y=\"120\" fill=\"#a34920\">h\u003c/text>\n    \u003c/g>\u003c/svg>\u003c/figure>\u003cp class=\"theory-cell trig-formula\">BH = 3\u003cspan class=\"trig-root\">√\u003cspan>3\u003c/span>\u003c/span> &nbsp; x\u003csub>H\u003c/sub> = −3 &nbsp; cos A = −\u003cspan class=\"math-fraction\">\u003cspan>1\u003c/span>\u003cspan>2\u003c/span>\u003c/span>\u003c/p>"}]},"recap":["Прямой угол уже есть или его можно получить высотой: выбери отношение сторон.","Даны две стороны и угол между ними: для площади нужен синус, для третьей стороны нужен косинус.","Известны сторона и угол напротив неё: составь отношение по теореме синусов.","Для хорды умножь диаметр на синус вписанного угла, который на неё опирается."]};
+(function(){
+ const d=window.TrainerData;
+ const parseNumber=raw=>{let s=String(raw).trim().replace(/\s+/g,'').replace(/,/g,'.').replace(/−/g,'-');if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\/[+-]?(?:\d+(?:\.\d+)?|\.\d+))?$/.test(s))return null;let p=s.split('/').map(Number),n=p.length===2?p[0]/p[1]:p[0];return Number.isFinite(n)?n:null;};
+
+ // Compare terms in standard form, allowing reordering of terms and variables.
+ function standardForm(raw) {
+   const digits = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+   let expression = String(raw).toLowerCase().replace(/\s+/g,'').replace(/−/g,'-')
+     .replace(/[ахувс]/g, letter => ({а:'a',х:'x',у:'y',в:'b',с:'c'})[letter])
+     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, power => '^'+[...power].map(d => digits.indexOf(d)).join(''))
+     .replace(/,/g,'.').replace(/([0-9a-z])[·*](?=[a-z])/g,'$1');
+   if (!expression || expression.length > 200) return null;
+   if (!/^[+-]/.test(expression)) expression = '+'+expression;
+   const terms = expression.match(/[+-][^+-]+/g) || [];
+   if (terms.join('') !== expression) return null;
+   const standard = [];
+   const seen = new Set();
+   for (const term of terms) {
+     const match = term.match(/^([+-])((?:\d+(?:\.\d+)?|\.\d+)?)([a-z].*)?$/);
+     if (!match || (!match[2] && !match[3])) return null;
+     const letters = match[3] || '';
+     const factors = letters.match(/[a-z](?:\^[1-9]\d*)?/g) || [];
+     if (factors.join('') !== letters) return null;
+     const variables = factors.map(factor => factor.replace(/\^1$/,'')).sort();
+     if (new Set(variables.map(variable => variable[0])).size !== variables.length) return null;
+     const literal = variables.join('');
+     const coefficient = Number(match[1]+(match[2] || '1'));
+     if (!Number.isFinite(coefficient) || seen.has(literal) || (coefficient === 0 && (literal || terms.length > 1))) return null;
+     seen.add(literal);
+     standard.push(coefficient+':'+literal);
+   }
+   return standard.sort().join('|');
+ }
+ window.TrainerCourse={...d,fmt:String,parseNumber,total:d.stages.reduce((n,s)=>n+s.tasks.length,0),isCorrect:(t,r)=>{if(t.expressionInput)return standardForm(r)===standardForm(t.answer);if(t.kind==='choice')return String(t.answer)===String(r);let n=parseNumber(r);return n!==null&&Math.abs(n-t.answer)<=1e-9*Math.max(1,Math.abs(t.answer));}};
+})();
+</script>
+  <script>(function(){
+  'use strict';
+  const C=window.TrainerCourse,KEY='lili-trainer-'+C.id+'-'+(C.version||1)+(window.LiliStudy?.suffix||''),TOTAL=C.total;
+  let storageOK=true,view='lesson',hints=new Set(),feedback=null,labIndex=0;
+  const blank=()=>({stage:0,task:0,solved:[],attempts:{},answers:{}});
+
+  function readState(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!s||!Number.isInteger(s.stage)||s.stage<0||s.stage>=C.stages.length)return blank();return {stage:s.stage,task:Number.isInteger(s.task)&&s.task>=0&&s.task<C.stages[s.stage].tasks.length?s.task:0,solved:Array.isArray(s.solved)?s.solved.filter(k=>validKey(k)):[],attempts:s.attempts&&typeof s.attempts==='object'?s.attempts:{},answers:s.answers&&typeof s.answers==='object'?s.answers:{}};}catch(e){storageOK=false;return blank();}}
+  function validKey(k){if(typeof k!=='string')return false;const a=k.split('-').map(Number);return a.length===2&&Number.isInteger(a[0])&&Number.isInteger(a[1])&&C.stages[a[0]]&&C.stages[a[0]].tasks[a[1]];}
+  let state=readState();state.solved=[...new Set(state.solved)];
+  const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const number = /\d+(?:[.,]\d+)?/.source;
+  const coefficient = `(?:${number}(?:\\s*/\\s*[−-]?${number})?)`;
+  const scalar = `[+−-]?(?:${coefficient}(?:[xykb]|kx)?|kx|[xykb])`;
+  const term = `(?:\\(${scalar}\\)|${scalar})`;
+  const point = `\\(\\s*[−-]?${number}\\s*;\\s*[−-]?${number}\\s*\\)`;
+  const expression = new RegExp(`(?<![A-Za-z0-9])(?:${point}|${term}(?:\\s*[=<>≤≥+−·×:/÷*-]\\s*${term})+)(?![A-Za-z0-9])`,'g');
+  const colorVariables = text => esc(text).replace(/(?<![A-Za-z])(?:kx|[xykb])(?![A-Za-z])/g, token =>
+    [...token].map(letter => `<span class="math-var-${letter}">${letter}</span>`).join(''));
+  function plainMath(value) {
+    const text = String(value);
+    let result = '', end = 0;
+    for (const match of text.matchAll(expression)) {
+      result += colorVariables(text.slice(end,match.index));
+      result += `<span class="math-nowrap">${colorVariables(match[0])}</span>`;
+      end = match.index + match[0].length;
+    }
+    return result + colorVariables(text.slice(end));
+  }
+  const fractionSymbols={ '¼':[1,4],'½':[1,2],'¾':[3,4],'⅐':[1,7],'⅑':[1,9],'⅒':[1,10],
+    '⅓':[1,3],'⅔':[2,3],'⅕':[1,5],'⅖':[2,5],'⅗':[3,5],'⅘':[4,5],'⅙':[1,6],'⅚':[5,6],
+    '⅛':[1,8],'⅜':[3,8],'⅝':[5,8],'⅞':[7,8],'↉':[0,3] };
+  const fractionAtom=String.raw`(?:\((?:[^()\n]|\([^()\n]*\))+\)|[−-]?√\d+|[−-]?(?:\d+(?:[.,]\d+)?[a-zA-Zа-яА-ЯёЁ⁰¹²³⁴⁵⁶⁷⁸⁹⁻]*|[a-zA-Zа-яА-ЯёЁ][a-zA-Zа-яА-ЯёЁ\d⁰¹²³⁴⁵⁶⁷⁸⁹⁻]*))`;
+  const fractionPattern=new RegExp(`([${Object.keys(fractionSymbols).join('')}])|(${fractionAtom})\\s*[/⁄∕]\\s*(${fractionAtom})`,'g');
+  function fractionMarkup(top,bottom,format){
+    const unpack=text=>String(text).replace(/^\((.*)\)$/,'$1');
+    const numerator=unpack(top),denominator=unpack(bottom);
+    return `<span class="math-fraction" role="math" aria-label="Дробь: числитель ${esc(numerator).replace(/√/g, 'корень из ')}, знаменатель ${esc(denominator).replace(/√/g, 'корень из ')}"><span aria-hidden="true">${format(numerator)}</span><span aria-hidden="true">${format(denominator)}</span></span>`;
+  }
+  function formatFractions(value,format,formatPart=format){
+    const text=String(value);
+    let result='',end=0;
+    for(const match of text.matchAll(fractionPattern)){
+      const parts=match[1]?fractionSymbols[match[1]]:[match[2],match[3]];
+      result+=format(text.slice(end,match.index))+fractionMarkup(...parts,formatPart);
+      end=match.index+match[0].length;
+    }
+    return result+format(text.slice(end));
+  }
+  function mathText(value){
+    return formatFractions(value,plainMath).replace(/√(\d+)/g,'<span class="trig-root">√<span>$1</span></span>');
+  }
+  function mathMarkup(markup){
+    return markup.split(/(<svg\b[\s\S]*?<\/svg\s*>|<!--[^]*?-->|<[^>]*>)/gi)
+      .map((piece,i)=>i%2?piece:formatFractions(piece,text=>text,plainMath)).join('');
+  }
+  const key=()=>`${state.stage}-${state.task}`,task=()=>C.stages[state.stage].tasks[state.task],done=()=>state.solved.includes(key());
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;}catch(e){storageOK=false;}window.LiliStudy?.report({current:state.solved.length,total:TOTAL,label:'Этап '+(state.stage+1)+' · задание '+(state.task+1),done:state.solved.length===TOTAL});updateStorage();}
+  function updateStorage(){ $('#save-status').innerHTML=storageOK?'Прогресс сохраняется<br>в этом браузере':'Прогресс доступен<br>пока открыта страница';}
+  function nav(){
+    $('#stage-nav').innerHTML=C.stages.map((s,i)=>{const n=s.tasks.filter((_,j)=>state.solved.includes(`${i}-${j}`)).length;return `<button class="stage-link ${i===state.stage&&view==='lesson'?'active':''} ${n===s.tasks.length?'done':''}" data-stage="${i}" ${i===state.stage&&view==='lesson'?'aria-current="step"':''}><span class="stage-index">${n===s.tasks.length?'✓':String(i+1).padStart(2,'0')}</span><span class="stage-name">${mathText(s.name)}<small>${n} / ${s.tasks.length} · ${mathText(s.subtitle)}</small></span></button>`;}).join('');
+    const n=state.solved.length,p=Math.round(n/TOTAL*100);$('#progress-caption').textContent=`${n} из ${TOTAL} заданий`;$('#progress-percent').textContent=p+'%';$('#progress-fill').style.width=p+'%';
+    document.querySelectorAll('[data-stage]').forEach(b=>b.addEventListener('click',()=>goStage(Number(b.dataset.stage))));updateStorage();
+  }
+  function visual(t){return t.visual?`<div class="visual-panel">${mathMarkup(t.visual)}</div>`:'';}
+  function hintsHtml(t){return ['Что видим','Как решаем подобное','Алгоритм'].map((title,i)=>`<div class="hint-row"><button class="hint-trigger" data-hint="${i}" aria-expanded="${hints.has(i)}" aria-controls="hint-${i}"><span class="hint-number">${i+1}</span><span>${title}</span><span class="hint-arrow">${hints.has(i)?'−':'+'}</span></button><p class="hint-text" id="hint-${i}" ${hints.has(i)?'':'hidden'}>${mathText([t.see,t.similar,t.algorithm][i])}</p></div>`).join('');}
+  function render(){nav();if(view==='lab')return renderLab();if(view==='complete')return renderComplete();renderLesson();}
+  function renderLesson(){
+    window.LiliStudy?.task(state.stage+'-'+state.task,{current:state.solved.length,total:TOTAL,label:'Этап '+(state.stage+1)+' · задание '+(state.task+1),done:state.solved.length===TOTAL});
+    const s=C.stages[state.stage],t=task(),solved=done();
+    if(solved&&!feedback)feedback={type:'good',title:'Задание уже решено.',text:'Можно посмотреть разбор или перейти дальше.'};
+    $('#workspace').innerHTML=`<div class="exercise-layout"><section class="lesson-card" aria-labelledby="lesson-title"><div class="lesson-top"><span class="lesson-label">ШАГ ${String(state.stage+1).padStart(2,'0')} из ${String(C.stages.length).padStart(2,'0')}</span><span class="exercise-count">Задание ${state.task+1} из ${s.tasks.length}</span></div><div class="lesson-intro"><h2 id="lesson-title">${mathText(s.title)}</h2><div class="intro-content">${mathMarkup(s.intro)}</div><div class="question-dots" aria-label="Задания этого шага">${s.tasks.map((_,i)=>`<button class="question-dot ${i===state.task?'current':''} ${state.solved.includes(`${state.stage}-${i}`)?'solved':''}" data-task="${i}" aria-label="Задание ${i+1}${state.solved.includes(`${state.stage}-${i}`)?', решено':''}" ${i===state.task?'aria-current="true"':''}>${i+1}</button>`).join('')}</div></div>${visual(t)}<div class="answer-area"><section id="worked-example" class="worked-example" tabindex="-1" aria-labelledby="worked-title"><h3 id="worked-title">Сначала разбери пример</h3><p>${mathText(t.before || t.similar)}</p></section><div class="task-kicker">ТЕПЕРЬ ПОПРОБУЙ</div><h3 class="question" id="question-text">${mathText(t.q)}</h3>${t.kind==='choice'&&!t.expressionInput?`<div class="choices" role="group" aria-labelledby="question-text">${t.options.map((o,i)=>`<button class="choice ${state.answers[key()]===String(o)?(solved?'selected':'wrong'):''}" data-option="${i}" ${solved?'disabled':''}>${mathText(o)}${t.unit==='%'?'%':''}</button>`).join('')}</div>`:`<form class="answer-form" novalidate><div class="input-wrap"><label class="sr-only" for="answer">Твой ответ${t.unit?', '+t.unit:''}</label><input id="answer" type="text" inputmode="${t.expressionInput?'text':'decimal'}" autocomplete="off" placeholder="${t.expressionInput?'Например, 2x^2 - 3x':'Твой ответ'}" aria-describedby="feedback" value="${esc(state.answers[key()]||'')}" ${solved?'readonly':''}><span class="answer-unit">${esc(t.unit)}</span></div><button class="primary" type="submit" ${solved?'disabled':''}>Проверить</button></form>`}<div id="feedback" role="status" aria-live="polite" aria-atomic="true">${feedbackHtml()}</div><div class="next-row"><small>${solved?'Можно двигаться дальше.':'Ответ можно пробовать снова.'}</small><button class="primary" id="next-task" ${solved?'':'hidden'}>${nextLabel()} <span aria-hidden="true">→</span></button></div><details class="solution"><summary>Показать подробный разбор</summary><ol>${t.steps.map(x=>`<li>${mathText(x)}</li>`).join('')}</ol></details></div></section><aside class="right-column" aria-label="Помощь"><section class="support-card"><h3 class="identity-label"><img src="data:image/webp;base64,UklGRnQEAABXRUJQVlA4IGgEAADwFwCdASpwAHAAPj0cjUQiIaGTSm0EIAPEsoBqntdfX/buWqBe+85i9AHot2ynPM+jveKt5x+4Cwtcm6kR+o/4DhZ2sN2xgV3FX+V42GNj0JP+Dy7/QPsF/y7+o/73sUfsZ7Gf7AFMm/AtSkSv/35YrCHbO5SjW7bGWQHuBb3b+ayELs67GOAZpjDJj/BmfIGRaaOgE1tXPmoa2pjnlVBzn7WlkjjYX5M+/AJnaMe0/Q/GpUeM/qTLdRUrSAC5W64n4FvxatVqAAD+/HCf/klS5Sfz2uTmepwoJ98XjCVV3pPwh+5IzgX0U1Nw54gpp69w/wh2fobkLgv1gQe7Y6eJMjgMpuhJ7Ykgln3yqJ5PrpJWyfrcuFqxm45HVC2d5rCuvwIvd38NPKyht9V4NgxwB7M1+3RGGcrvecyp5d1vWIKV5sNyRqhlKcPJ2M/mPjwMlseW7mc1LbKnyTj7FRMIkcK9s34egm2mUKlk3r9nx8yj3bXO0ijfTF43Ey1up28TvkUgvY7iAukYD7/ypHbdpy767JyAG7a/EXy3SRgx5UleHMNqCsk8/zP6aUpPS92vfjwFauTYjevCE0zP+mK44Qq5MfMrUceKjW/572zgbv8AfxkZ2nEiExWcB9xB4aAyABOeT7qnIk0ENA3TSkakH/5LODtIojCrsKAVFdY9UZrJWpeDDEHOGbm7/j8t4y+CqFLA7FvlmkUCvUYfWZa0OBgCdcGDL6i9Lx6fK/MYPTjCdnip+eY/VtcqrcPaQEIfub3J+Afo2hE+nx46dYnJVW7rnZiIZT3ZtfKt9rMzYgDzdlmd48Sv9gr/W3zeNOuM2j4mXidH9YxG/bfvxJIJgy07w/PtjFFMdth4w06bCEiuydb0UkScIXlGjio09sA5btgzbbaavPfRxfGALDmkS0irvm6yrJoaaa+nf/SdkniAkL67teKwF5+G7zGNOMhw6aa+ZAfuGvDd+UxTVG4bbVqv0CL1ADCEP27cjK4520X6UXZ2uMzAOGc8oMj86Erks5Mom811cxWa7zhNY39WvzGvto2UPU9yPe0AJx16zflnlfI0XS6wtVWLWKFZpm5fQWTdqGU/Gn0HBMJThsRqZp9BVsYEHtmISgi3waR/pKVb0ilbcqv/ElFB34efMcQbVp5VgDHL+Z67YYmbpvgUxYr564eiaXsbLArKNNQ2zSHKNgvhv+IegZxSrmVf5V//eu6HAPJ3c2Kwn33ds+VMw/O7smKcBEVe3MB1R9AwzRGjEJ+kAXbxMhbipgM7l+/hvaxaGesDz8WBsdXC/KptJlbDWbf92lkYx78ARp180wAwqACGxj/ieCMQaIdwjPiDi8r/sELXpf12L6fss6VvyNGTCA+NMoHBs30n/m7BraHeg6S5yEfUbne+UzOQrUGX1HRazd4gnomZ+SdyTzyv3ZPnR8DhYjLT5U7Zn6/5eyVii1IZiIn+ZD6Q+AOqgghzxlzyLKrUiHDNe8KggXKRGRt4AAAAAAA=" class="identity-mark identity-hint" width="32" height="32" alt="">Если нужен ориентир</h3><p class="support-caption">Открывай по одному шагу.</p><div id="hint-list">${hintsHtml(t)}</div></section><section class="support-card anchor-card"><p>${mathText(s.anchor)}</p><small>${mathText(s.anchorNote)}</small></section></aside></div>`;
+    document.querySelectorAll('[data-task]').forEach(b=>b.addEventListener('click',()=>goTask(Number(b.dataset.task))));
+    document.querySelectorAll('[data-option]').forEach(b=>b.addEventListener('click',()=>check(String(t.options[Number(b.dataset.option)]))));
+    const form=$('.answer-form');if(form)form.addEventListener('submit',e=>{e.preventDefault();check($('#answer').value);});
+    $('#next-task').addEventListener('click',next);bindHints();
+    $('.trig-compare')?.addEventListener('click',openLab);
+  }
+  function feedbackHtml(){return feedback?`<div class="feedback ${feedback.type}"><strong>${esc(feedback.title)}</strong>${mathText(feedback.text)}</div>`:'';}
+  function bindHints(){document.querySelectorAll('[data-hint]').forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.hint);hints.has(i)?hints.delete(i):hints.add(i);$('#hint-list').innerHTML=hintsHtml(task());bindHints();}));}
+  function nextLabel(){if(state.solved.length===TOTAL)return 'К итогу';if(state.task===C.stages[state.stage].tasks.length-1)return state.stage===C.stages.length-1?'К оставшимся заданиям':'Следующий шаг';return 'Дальше';}
+  function check(raw){
+    const t=task();if(done())return;
+    if(t.kind==='number'&&C.parseNumber(raw)===null){feedback={type:'neutral',title:raw.trim()?'Нужно только число.':'Введи свой ответ.',text:'Введи число. Для десятичной дроби можно использовать запятую или точку.'};$('#feedback').innerHTML=feedbackHtml();$('#answer').setAttribute('aria-invalid','true');return;}
+    state.answers[key()]=raw;state.attempts[key()]=(Number(state.attempts[key()])||0)+1;
+    if(C.isCorrect(t,raw)){
+ state.solved.push(key());feedback={type:'good',title:'Верно.',text:t.steps[t.steps.length-1]};
+ }else{feedback={type:'retry',title:'Пока не совпало. Давай ещё раз.',text:t.expressionInput?(t.retry+' Введи ответ в стандартном виде. Степень можно записать как x^2.'):t.retry||t.similar};hints.add(0);}
+    save();render();if(!done()&&$('#answer')){$('#answer').focus();$('#answer').select();$('#answer').setAttribute('aria-invalid','true');}else if(done())$('#next-task').focus({preventScroll:true});
+  }
+  function scrollToLesson(){const el=$('#workspace');if(el&&el.getBoundingClientRect().top<0)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  function goStage(i, showExample=false){view='lesson';state.stage=i;const j=C.stages[i].tasks.findIndex((_,n)=>!state.solved.includes(`${i}-${n}`));state.task=j<0?0:j;feedback=null;hints.clear();save();render();if(showExample) focusExample();else scrollToLesson();}
+  function goTask(i){
+    state.task=i;feedback=null;hints.clear();save();render();focusExample();
+  }
+  function focusExample(){
+    const example=$('#worked-example');
+    example.focus({preventScroll:true});
+    if(example.getBoundingClientRect().top < 16 || example.getBoundingClientRect().bottom > window.innerHeight){
+      example.scrollIntoView({block:'start'});
+    }
+  }
+  function next(){
+    if(!done())return;
+    if(state.solved.length===TOTAL){view='complete';feedback=null;render();scrollToLesson();return;}
+    if(state.task<C.stages[state.stage].tasks.length-1){goTask(state.task+1);return;}
+    if(state.stage<C.stages.length-1){goStage(state.stage+1,true);return;}
+    for(let i=0;i<C.stages.length;i++)if(C.stages[i].tasks.some((_,j)=>!state.solved.includes(`${i}-${j}`))){goStage(i,true);return;}
+  }
+  function renderLab(){
+ const lab=C.lab,c=lab.cases[labIndex];
+ $('#workspace').innerHTML=`<section class="lesson-card lab-card"><div class="lesson-label">ЛАБОРАТОРИЯ</div><h2>${mathText(lab.title)}</h2><p class="lab-note">${mathText(lab.intro)}</p><div class="segmented">${lab.cases.map((x,i)=>`<button data-case="${i}" aria-pressed="${i===labIndex}">${mathText(x.label)}</button>`).join('')}</div><div class="visual-panel" aria-live="polite">${mathMarkup(c.html)}</div><button class="secondary" id="back-to-route">← Вернуться к заданию</button></section>`;
+ document.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{labIndex=Number(b.dataset.case);renderLab();$(`[data-case="${labIndex}"]`).focus({preventScroll:true});}));$('#back-to-route').addEventListener('click',()=>{view='lesson';render();});
+ }
+  function renderComplete(){
+    const unresolved=TOTAL-state.solved.length;
+    $('#workspace').innerHTML=`<section class="lesson-card completion-card"><div class="completion-icon" aria-hidden="true">✧</div><div class="eyebrow">${unresolved?'МАРШРУТ ПРОДОЛЖАЕТСЯ':'МАРШРУТ ПРОЙДЕН'}</div><h2>${unresolved?'Уже многое получилось.':'Маршрут пройден!'}</h2><p>${unresolved?`Решено ${state.solved.length} из ${TOTAL} заданий. Осталось ${unresolved}.`:`Решено ${TOTAL} из ${TOTAL} заданий.`}</p><div class="review-list">${C.recap.map(x=>`<p>${mathText(x)}</p>`).join('')}</div><div class="end-actions"><button class="primary" id="review-stories">${unresolved?'Продолжить маршрут':'Посмотреть задачи'}</button>${C.lab?'<button class="secondary" id="finish-lab">В лабораторию</button>':''}<button class="secondary" id="finish-reset">Пройти заново</button></div></section>`;
+    $('#review-stories').addEventListener('click',()=>{if(unresolved){for(let i=0;i<C.stages.length;i++)if(C.stages[i].tasks.some((_,j)=>!state.solved.includes(`${i}-${j}`))){goStage(i);return;}}goStage(C.stages.length-1);});$('#finish-lab')?.addEventListener('click',openLab);$('#finish-reset').addEventListener('click',askReset);
+  }
+  function openLab(){if(!C.lab)return;view='lab';render();$('#workspace').scrollIntoView({block:'start'});$(`[data-case="${labIndex}"]`).focus({preventScroll:true});}
+  function askReset(){$('#reset-dialog').showModal();}
+  $('#open-lab').addEventListener('click',openLab);$('#reset-progress').addEventListener('click',askReset);$('#cancel-reset').addEventListener('click',()=>$('#reset-dialog').close());$('#confirm-reset').addEventListener('click',()=>{state=blank();feedback=null;hints.clear();view='lesson';save();$('#reset-dialog').close();render();});$('.brand').addEventListener('click',e=>{e.preventDefault();goStage(0);});
+  $('#open-lab').hidden=!C.lab;
+  render();
+})();
+</script>
+</body>
+</html>
