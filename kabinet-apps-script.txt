@@ -160,7 +160,7 @@ function sheet_(ss, name) {
    Любая запись (doPost, admin-операции кроме чтения, ручная правка таблицы) меняет «версию данных»,
    и старый кэш перестаёт использоваться. Если кэш недоступен или не влез, скрипт работает как раньше. */
 const CACHE_TTL_ = 120;
-const READ_OPS_ = ['ping', 'list', 'get', 'boardLibraryGet', 'quizList', 'quizGet', 'lessonDefaultsGet', 'lessonWindows', 'routeGet', 'routeEdits', 'diagResults'];
+const READ_OPS_ = ['dailyReport', 'ping', 'list', 'get', 'boardLibraryGet', 'quizList', 'quizGet', 'lessonDefaultsGet', 'lessonWindows', 'routeGet', 'routeEdits', 'diagResults'];
 
 function cacheVer_() {
   const c = CacheService.getScriptCache();
@@ -417,7 +417,7 @@ function doGet(e) {
   if (p.schedule === 'options') {
     const st = code && findStudentRow_(code);
     if (!st || st.row[11] === false) return json_({error: 'not_found'});
-    return json_(lrPupilOptions_(SpreadsheetApp.getActive(), code, st, lrRequestKind_(p.kind), Date.now()));
+    return json_(lrPupilOptions_(SpreadsheetApp.getActive(), code, st, lrRequestKind_(p.kind), Date.now(), Number(p.source)||0));
   }
   if (p.quiz === 'capabilities') return json_({ok:true,quiz:1,ogeMocks:2,quizTimer:1});
   if (p.quiz === 'load') return json_(quizLoad_(code,{work:p.q,version:p.v,assignment:p.a,row:p.row}));
@@ -450,9 +450,10 @@ function doPostRun_(e) {
     const st = findStudentRow_(body.t);
     if (!st || st.row[11] === false) return json_({error: 'not_found'});
     const code = String(body.t).trim();
+    if (body.dailyCard) return json_(dailyRecord_(SpreadsheetApp.getActive(), code, body.dailyCard));
     if (body.lessonRequest) {
       const result = lrRequest_(SpreadsheetApp.getActive(), code, st, body.lessonRequest, Date.now());
-      if (result.ok && result.request.kind === 'extra') lessonNotice = {code, row: st.row, time: result.request.to};
+      if (result.ok) lessonNotice = {code, row: st.row, request: result.request};
       return json_(result);
     }
     if (body.quiz) return json_(body.quiz.start ? quizStart_(code, body.quiz) : quizSubmit_(code, body.quiz));
@@ -682,6 +683,8 @@ function adminRun_(b) {
         lrSave_(code, cfg);
         return fresh();
       }
+      case 'dailyAssign': { need(); return dailyAssign_(ss, code, b); }
+      case 'dailyReport': return {ok:true, rows:dailyReport_(ss, String(b.date || dailyDay_()))};
       case 'lessonRequestDecision': {
         const st = need();
         const result = lrDecideRequest_(ss, code, st, b, Date.now());
@@ -1465,11 +1468,12 @@ function pollTelegramUpdates() {
   if (!lock.tryLock()) return;
   try {
     const props = PropertiesService.getScriptProperties();
-    const res = telegramApi_('getUpdates', {offset: Number(props.getProperty('TG_OFFSET') || 0), timeout: 0, limit: 30, allowed_updates: ['message']});
+    const res = telegramApi_('getUpdates', {offset: Number(props.getProperty('TG_OFFSET') || 0), timeout: 0, limit: 30, allowed_updates: ['message', 'callback_query']});
     if (!res.ok || !Array.isArray(res.result)) return;
     for (const update of res.result) {
       if (!Number.isSafeInteger(update.update_id)) continue;
-      telegramHandleUpdate_(update);
+      if (update.callback_query) lrTelegramDecision_(update.callback_query);
+      else telegramHandleUpdate_(update);
       props.setProperty('TG_OFFSET', String(update.update_id + 1));
     }
   } finally { lock.releaseLock(); }
@@ -2128,7 +2132,7 @@ function lrPublicRequest_(request) {
 function lrRequestKind_(kind) {
   return ['weekly', 'extra'].includes(kind) ? kind : 'once';
 }
-function lrPupilOptions_(ss, code, st, kind, now) {
+function lrPupilOptions_(ss, code, st, kind, now, source = 0) {
   const cfg = lrConfig_(code), day = lrSamaraDay_(now), end = day + LR_TRANSFER_DAYS * 86400000;
   const request = lrPublicRequest_(cfg.request);
   if (kind === 'extra') {
@@ -2138,8 +2142,10 @@ function lrPupilOptions_(ss, code, st, kind, now) {
     return {from: null, expected: null, options, request};
   }
   const parsed = lrParse_(st.row[4], st.time, 'Europe/Samara');
-  const regular = lrUpcoming_(parsed.slots, now, 8);
-  const expected = Math.min(...lrApplyMoves_(regular, cfg.moves, now, cfg.states));
+  const regular = lrUpcoming_(parsed.slots, now, source ? LR_TRANSFER_DAYS : 8);
+  const available = lrApplyMoves_(regular, cfg.moves, now, cfg.states);
+  if (source && (!available.includes(source) || source >= end)) return {options: [], request};
+  const expected = source || Math.min(...available);
   if (!Number.isFinite(expected)) return {options: [], request};
   const from = cfg.moves.find(move => move.to === expected)?.from ?? expected;
   return {from, expected, options: lrRequestWindows_(ss, code, st, cfg, kind, from, expected, now, end), request};
@@ -2150,7 +2156,7 @@ function lrRequestWindows_(ss, code, st, cfg, kind, from, expected, now, end) {
   const slots = lrParse_(st.row[4], st.time, 'Europe/Samara').slots;
   const move = cfg.moves.find(item => item.from === from);
   if (expected <= now || lrStatus_(cfg, from, expected) || (move?.to ?? from) !== expected ||
-      (!move && !lrUpcoming_(slots, now, 8).includes(from))) return [];
+      (!move && !lrUpcoming_(slots, now, LR_TRANSFER_DAYS).includes(from))) return [];
   if (weekly && (move?.extra || cfg.moves.some(item => Math.max(item.from, item.to) > now && (item.from - from) % week === 0))) return [];
   const busy = lrBusy_(ss, day - LR_BREAK_LOOKAROUND_MS, end + LR_BREAK_LOOKAROUND_MS, code, from, weekly);
   const availability = lrAvailability_();
@@ -2169,22 +2175,47 @@ function lrRequest_(ss, code, st, body, now) {
   const cfg = lrConfig_(code);
   if (cfg.request?.status === 'pending') return {error: 'lesson_request_pending'};
   const kind = lrRequestKind_(body.kind);
-  const {from, expected, options} = lrPupilOptions_(ss, code, st, kind, now);
+  const {from, expected, options} = lrPupilOptions_(ss, code, st, kind, now, body.expected);
   if (body.from !== from || body.expected !== expected || !options.includes(body.to)) return {error: 'lesson_request_stale'};
   cfg.request = {id: Utilities.getUuid(), status: 'pending', kind, from, expected, to: body.to};
   lrSave_(code, cfg);
   return {ok: true, request: lrPublicRequest_(cfg.request)};
 }
-function lrNotifyTeacher_({code, row, time}) {
+function lrNotifyTeacher_({code, row, request}) {
+  const chat = telegramTeacherChat_();
+  if (!chat || !telegramAvailable_()) return;
+  const title = request.kind === 'extra' ? 'Дополнительное занятие' : request.kind === 'weekly' ? 'Перенос каждую неделю' : 'Перенос занятия';
+  const before = request.expected ? lrWhen_(request.expected, 'Europe/Samara') + ' → ' : '';
+  const name = [row[1], row[14]].filter(Boolean).join(' ');
   try {
-    const name = [row[1], row[14]].map(value => String(value || '').trim()).filter(Boolean).join(' ');
-    const text = ['Запрос на дополнительное занятие', name || 'Ученик',
-      'Запрашивает: ' + lrWhen_(time, 'Europe/Samara') + ' по Самаре'].join('\n');
-    const result = telegramNotifyTeacher_(text, code);
-    if (!result.ok && result.error !== 'telegram_teacher_not_connected') console.warn('Extra lesson Telegram: ' + result.error);
-  } catch (e) {
-    console.warn('Extra lesson Telegram: notification failed');
-  }
+    telegramApi_('sendMessage', {chat_id: chat, text: [name, title, before + lrWhen_(request.to, 'Europe/Samara') + ' по Самаре'].join('\n'),
+      reply_markup: {inline_keyboard: [[{text:'Подтвердить', callback_data:'lesson:y:' + request.id}, {text:'Отклонить', callback_data:'lesson:n:' + request.id}],
+      [{text:'Открыть кабинет', url: PAGE + '#lilia-' + code}]]}});
+  } catch (e) { console.warn('Не удалось отправить запрос в Telegram'); }
+}
+function lrTelegramDecision_(query) {
+  const chat = telegramTeacherChat_();
+  const match = /^lesson:([yn]):([a-f0-9-]{36})$/i.exec(String(query.data || ''));
+  if (!chat || !match || query.message?.chat?.type !== 'private' ||
+      String(query.from?.id) !== chat || String(query.message.chat.id) !== chat) return;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  let message = 'Запрос уже обработан или заменён.';
+  try {
+    const properties = PropertiesService.getScriptProperties().getProperties();
+    const key = Object.keys(properties).find(k => k.startsWith('LESSON_') && properties[k].includes(match[2]) && JSON.parse(properties[k]).request?.id === match[2]);
+    if (key) {
+      const code = key.slice(7), st = findStudentRow_(code);
+      if (st && lrConfig_(code).request?.status === 'pending') {
+        const approve = match[1] === 'y';
+        const result = lrDecideRequest_(telegramSS_(), code, st, {id:match[2], approve}, Date.now());
+        if (!result.error) bumpVer_();
+        message = result.error ? 'Расписание изменилось. Проверь запрос в кабинете.' : approve ? 'Занятие подтверждено.' : 'Запрос отклонён.';
+      }
+    }
+  } finally { lock.releaseLock(); }
+  telegramApi_('answerCallbackQuery', {callback_query_id:query.id, text:message});
+  telegramApi_('sendMessage', {chat_id:chat, text:message});
 }
 function lrDecideRequest_(ss, code, st, body, now) {
   const cfg = lrConfig_(code), request = cfg.request;
@@ -2228,6 +2259,9 @@ function lrDecideRequest_(ss, code, st, body, now) {
   }
   request.status = body.approve === true ? 'approved' : 'rejected';
   lrSave_(code, cfg);
+  const label = request.kind === 'extra' ? 'Допзанятие' : request.kind === 'weekly' ? 'Еженедельный перенос' : 'Перенос занятия';
+  try { telegramSend_(code, label + (body.approve === true ? (request.kind === 'extra' ? ' подтверждено' : ' подтверждён') : ': запрос отклонён') + '. ' + lrWhen_(request.to, 'Europe/Samara') + ' по Самаре.'); }
+  catch (e) { console.warn('Не удалось уведомить ученика о решении'); }
   return {ok: true};
 }
 function lrMinutes_(value) {
@@ -2774,4 +2808,121 @@ function oge32Submit_(code, st, d) {
     });
   } catch (e) { console.error('oge32Submit_ mail: ' + e); }
   return {ok: true, saved: true, photos: photos};
+}
+
+function dailySheet_(ss, name, headers) {
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.appendRow(headers);
+  }
+  return sh;
+}
+function dailyDay_() {
+  return Utilities.formatDate(new Date(), 'Europe/Samara', 'yyyy-MM-dd');
+}
+function dailyKey_(code, date) {
+  return JSON.stringify([code, date]);
+}
+function dailyAnswer_(value) {
+  return String(value).trim().toLowerCase().replace(/−/g, '-').replace(/,/g, '.');
+}
+function dailyAssignments_(ss) {
+  return dailySheet_(ss, 'Карточки: назначения', ['Ключ', 'Ученик', 'Дата', 'Карточка', 'Ответы итоговой проверки']);
+}
+function dailyAttempts_(ss) {
+  return dailySheet_(ss, 'Карточки: попытки', ['Ключ', 'Событие', 'Время', 'Задание', 'Сырой ответ и отметка', 'Вердикт']);
+}
+function dailyRows_(sh) {
+  return sh.getDataRange().getValues().slice(1);
+}
+function dailyAssign_(ss, code, b) {
+  const date = String(b.date || ''), card = String(b.card || ''), answers = b.answers;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      !/^[a-z0-9_-]{1,80}$/.test(card) ||
+      !Array.isArray(answers) || answers.length !== 2 ||
+      !answers.every(a => typeof a === 'string' && a.trim() && a.length <= 200)) {
+    return {error: 'bad_daily_assignment'};
+  }
+  const sh = dailyAssignments_(ss), key = dailyKey_(code, date);
+  const existing = dailyRows_(sh).find(row => row[0] === key);
+  const packed = JSON.stringify(answers.map(dailyAnswer_));
+  if (existing) return existing[3] === card && existing[4] === packed
+    ? {ok: true} : {error: 'daily_already_assigned'};
+  sh.appendRow([key, JSON.stringify(code), 'd:' + date, card, packed]);
+  return {ok: true};
+}
+function dailyReport_(ss, date) {
+  const byKey = new Map();
+  dailyRows_(dailyAttempts_(ss)).forEach(row => {
+    if (!byKey.has(row[0])) byKey.set(row[0], []);
+    byKey.get(row[0]).push({time: row[2], task: row[3], data: JSON.parse(row[4]), verdict: row[5]});
+  });
+  return dailyRows_(dailyAssignments_(ss)).filter(row => row[2] === 'd:' + date).map(row => {
+    const events = byKey.get(row[0]) || [];
+    const passed = new Set(events.filter(e => e.verdict === 'passed').map(e => e.task));
+    const pending = new Set();
+    events.forEach(e => {
+      if (e.verdict === 'review') pending.add(e.task);
+      if (e.verdict === 'correct' || e.verdict === 'passed') pending.delete(e.task);
+    });
+    return {code: JSON.parse(row[1]), card: row[3], passed: passed.size,
+      status: passed.size === 2 && !pending.size ? 'выполнил' : pending.size ? 'нужен разбор' : events.length ? 'начал' : 'не открыл',
+      review: Array.from(pending), events};
+  });
+}
+function dailyRecord_(ss, code, b) {
+  const date = String(b.date || ''), key = dailyKey_(code, date);
+  const task = String(b.task || ''), id = String(b.id || ''), kind = String(b.kind || '');
+  const validTask = kind === 'open' ? task === 'open'
+    : kind === 'final' ? /^(final-1|final-2)$/.test(task)
+    : kind === 'practice' && /^[a-z0-9_-]{1,80}$/.test(task) && !/^(open|final-)/.test(task);
+  if (!validTask || !/^[a-zA-Z0-9_-]{8,100}$/.test(id) || date > dailyDay_() ||
+      (kind !== 'open' && (typeof b.answer !== 'string' || b.answer.length > 200)) ||
+      (kind === 'practice' && typeof b.correct !== 'boolean')) return {error: 'bad_daily_event'};
+  const assignment = dailyRows_(dailyAssignments_(ss)).find(row => row[0] === key && row[3] === b.card);
+  if (!assignment) return {error: 'daily_not_assigned'};
+  const sh = dailyAttempts_(ss);
+  const rows = dailyRows_(sh).filter(row => row[0] === key);
+  const prior = rows.find(row => row[1] === 'e:' + id);
+  if (prior) return {ok: true, verdict: prior[5]};
+  let verdict = 'opened';
+  if (kind === 'practice') {
+    const attempts = rows.filter(row => row[3] === 't:' + task);
+    const lastCorrect = attempts.map(row => row[5]).lastIndexOf('correct');
+    const errors = attempts.slice(lastCorrect + 1).filter(row => row[5] === 'wrong' || row[5] === 'review').length;
+    verdict = b.correct ? 'correct' : errors >= 1 ? 'review' : 'wrong';
+  }
+  if (kind === 'final') {
+    const expected = JSON.parse(assignment[4])[task === 'final-1' ? 0 : 1];
+    verdict = dailyAnswer_(b.answer) === expected ? 'passed' : 'wrong';
+  }
+  sh.appendRow([key, 'e:' + id, new Date(), 't:' + task, JSON.stringify({answer: b.answer || '', kind}), verdict]);
+  return {ok: true, verdict};
+}
+function sendDailyCardSummary() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const chat = telegramTeacherChat_(), date = dailyDay_();
+    if (!chat || !telegramAvailable_() || props.getProperty('DAILY_SENT') === date) return;
+    const ss = props.getProperty('DAILY_SHEET_ID') ? SpreadsheetApp.openById(props.getProperty('DAILY_SHEET_ID')) : telegramSS_();
+    const report = dailyReport_(ss, date);
+    if (!report.length) return;
+    const names = new Map(dailyRows_(ss.getSheetByName('Ученики')).map(row => [String(row[0]).trim(), String(row[1])]));
+    const lines = report.map(r => (names.get(r.code) || 'Ученик') + ' · ' + r.status +
+      ' · итог ' + r.passed + '/2' + (r.review.length ? ' · разбор ' + r.review.join(', ').replace(/t:/g, '') : ''));
+    const message = 'Ежедневные карточки · ' + date + '\n\n' + lines.join('\n');
+    if (message.length > 4000) throw new Error('Сводка превышает лимит Telegram');
+    const result = telegramApi_('sendMessage', {chat_id: chat, text: message});
+    if (!result.ok) throw new Error('Telegram не подтвердил отправку сводки');
+    props.setProperty('DAILY_SENT', date);
+  } finally { lock.releaseLock(); }
+}
+function installDailyCardSummary() {
+  PropertiesService.getScriptProperties().setProperty('DAILY_SHEET_ID', SpreadsheetApp.getActive().getId());
+  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'sendDailyCardSummary')) {
+    ScriptApp.newTrigger('sendDailyCardSummary').timeBased().atHour(20).everyDays(1).inTimezone('Europe/Samara').create();
+  }
 }
