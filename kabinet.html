@@ -1510,8 +1510,11 @@ function tBindTelegram(){
 
 function parentBody(){const two=[SHOW('exams')?chartCard():'',SHOW('work')?workCard():''].filter(Boolean);
  return heroPar()+quizCabinetCard(D)+(two.length>1?`<div class="two">${two.join('')}</div>`:two.join(''))+(SHOW('grades')?gradesCard():'')}
+function errorLocalDay(zone){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v=k=>parts.find(x=>x.type===k).value;return v('year')+'-'+v('month')+'-'+v('day')}
+function filterFutureErrorCards(){if(TEACH||!D||!Array.isArray(D.hw))return;const all=D._errorAllHw||D.hw;D._errorAllHw=all;const today=errorLocalDay(SCH().tz||devTz()||'Europe/Samara');D.hw=all.filter(h=>{try{const u=new URL(h.url||'',BASE),d=u.searchParams.get('error_date');return !u.pathname.endsWith('/podobnye-slagaemye.html')||!d||d<=today}catch(_){return true}})}
 function render(){
  if(!D)return;
+ filterFutureErrorCards();
  syncNotebook();
  const kid=S.mode==='kid',bday=isBday()?bdayCard():'';
  app.innerHTML=topbar()+`<div class="cab${firstPaint?' enter':''}">`+(kid
@@ -2516,7 +2519,7 @@ async function openPaymentImport(){
 function tRender(keep){setTimeout(()=>journalSync(false),800);LiliTeaching.preserveDraft(document,D.code||CODE);const y=scrollY,dr=keep===false?{}:drafts(),foc=document.activeElement&&document.activeElement.id;
  const kid=S.mode==='kid',bday=isBday()?bdayCard():'';
  app.innerHTML=tTop()+`<div class="cab enter"><section class="card"><div class="sh"><h1>${esc(fullName()||D.name)}</h1><span class="sub">${D.active?'':'В архиве'}</span></div>
- <div class="boardrow"><button class="btn ghost" id="lnkc" type="button">Скопировать ссылку ученика</button><button class="btn" type="button" id="assign-shortcut">Назначить задание</button>${routeActive()?'<button class="btn" id="lesson-route" type="button">Календарь и квадратики</button>':''}${D.makeupEnabled?'<button class="btn ghost" id="billing-open" type="button">Оплаты и занятия</button>':''}<button class="btn ghost" id="open-settings" type="button">Настройки</button></div></section>
+ <div class="boardrow"><button class="btn" type="button" id="assign-error-work">Работа над ошибками</button><button class="btn ghost" id="lnkc" type="button">Скопировать ссылку ученика</button><button class="btn" type="button" id="assign-shortcut">Назначить задание</button>${routeActive()?'<button class="btn" id="lesson-route" type="button">Календарь и квадратики</button>':''}${D.makeupEnabled?'<button class="btn ghost" id="billing-open" type="button">Оплаты и занятия</button>':''}<button class="btn ghost" id="open-settings" type="button">Настройки</button></div></section>
  ${lessonCard(true)}${lessonRequestCard(true)}${memorizeCard(true)}${prepCard()}${routeHistoryCard()}`+(kid
   ? quizCabinetCard(D)+tHwCard()+journalCard()+tMatCard()+`<div class="two">${chartCard()}${probCard()}</div>`+tGradesCard()+tLettersCard()+bday
   : heroPar()+quizCabinetCard(D)+`<div class="two">${chartCard()}${workCard()}</div>`+tGradesCard()+tLettersCard())+adminCard()+foot()+`</div>`;
@@ -3078,7 +3081,25 @@ function findSavedHomework(before,after,payload){
   (h.files||[]).map(f=>f.url).sort().join('\u001f')===files);
  return matches.length===1;
 }
+function openErrorAssignment(){
+ const dlg=document.createElement('dialog');dlg.className='workflow-dialog';
+ const today=errorLocalDay(SCH().tz||devTz()||'Europe/Samara');
+ dlg.innerHTML=`<form><h2>Работа над ошибками</h2><p class="note">Приведение подобных слагаемых. Выбери до семи дат: на каждый день будет назначена отдельная карточка.</p><div class="fgrid">${Array.from({length:7},(_,i)=>`<label class="fld"><span>День ${i+1}</span><input type="date" name="day" min="${today}"></label>`).join('')}</div><p class="ferr" role="alert"></p><div class="focus-actions"><button type="button" class="btn ghost" data-close>Отмена</button><button type="submit" class="btn">Назначить работу над ошибками</button></div></form>`;
+ document.body.appendChild(dlg);dlg.onclose=()=>dlg.remove();dlg.querySelector('[data-close]').onclick=()=>dlg.close();
+ dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();const error=dlg.querySelector('.ferr'),submit=dlg.querySelector('[type=submit]');const dates=[...dlg.querySelectorAll('input[name=day]')].map(x=>x.value).filter(Boolean).sort();
+ if(!dates.length||dates.some(d=>d<today)||new Set(dates).size!==dates.length){error.textContent='Выбери разные дни, начиная с сегодняшнего.';return}
+ submit.disabled=true;error.textContent='';let done=0;
+ try{let fresh=await adm('get');D=fresh.d;for(let i=0;i<dates.length;i++){
+  const date=dates[i], existing=(D.hw||[]).find(h=>{try{const u=new URL(h.url,BASE);return u.pathname.endsWith('/podobnye-slagaemye.html')&&u.searchParams.get('error_date')===date}catch(_){return false}});
+  if(existing){const previous=new URL(existing.url,BASE);if(previous.searchParams.get('error_card')!==String(i))throw new Error('На '+date+' уже назначена другая карточка по этой теме.');done++;continue}
+  const u=new URL('podobnye-slagaemye.html',BASE);u.searchParams.set('error_date',date);u.searchParams.set('error_card',String(i));u.searchParams.set('error_zone',SCH().tz||devTz()||'Europe/Samara');
+  const payload={text:planTitle(date,'Работа над ошибками: подобные слагаемые · карточка '+(i+1)),due:date,url:u.href,label:'Открыть карточку'};
+  const before=D;try{fresh=await adm('hwAdd',payload)}catch(err){if(err.message!=='save_unknown')throw err;const checked=await adm('get');if(!findSavedHomework(before.hw,checked.d.hw,payload))throw err;fresh=checked}D=fresh.d;done++;
+ }dlg.close();apply({d:D});toast('Назначено карточек: '+done)}catch(err){submit.disabled=false;error.textContent='Сохранено '+done+' из '+dates.length+'. '+errText(err)+' Повторное назначение не создаст дубликаты.'}
+ };dlg.showModal();
+}
 function tBind(){
+ const errorsButton=document.getElementById('assign-error-work');if(errorsButton)errorsButton.onclick=openErrorAssignment;
  const decisions=[...document.querySelectorAll('[data-lesson-decision]')];
  decisions.forEach(button=>button.onclick=async()=>{
   decisions.forEach(b=>b.disabled=true);
