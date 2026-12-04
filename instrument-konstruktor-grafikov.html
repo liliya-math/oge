@@ -84,6 +84,9 @@ canvas.removing-point{cursor:pointer}
 <button id="checkCurve" aria-pressed="false">Показать кривую</button>
 </div>
 <p id="pointRemovalStatus" role="status" hidden></p>
+<article style="margin:0 0 12px"><h2>ОГЭ № 22 · Прямая с параметром</h2>
+<label><input type="checkbox" id="levelOn"> Показать прямую y = m</label>
+<label id="levelPanel" hidden>Значение m = <output id="levelValue">0</output><input type="range" id="levelM" min="-6" max="6" step="0.1" value="0"></label></article>
 <div class="board"><canvas id="graph" width="1200" height="720" aria-label="График на координатной плоскости"></canvas></div>
 <div class="intersection-summary" id="intersectionSummary" hidden>
 <div class="row"><span><i class="graph-key" aria-hidden="true"></i>Первый график</span><span><i class="graph-key second" aria-hidden="true"></i>Второй график</span></div>
@@ -452,6 +455,13 @@ function draw() {
   endpoints.sort((a,b)=>Number(a.closed)-Number(b.closed));
   for(const {x,y,closed} of endpoints)dot(x,y,!closed,color);
  }
+ const level=byId('levelM');
+ level.min=-sy;level.max=sy;
+ byId('levelValue').textContent=fmt(Number(level.value));
+ if(byId('levelOn').checked){
+  ctx.save();ctx.beginPath();line(0,py(Number(level.value)),W,py(Number(level.value)));
+  ctx.strokeStyle='#2f5bb5';ctx.lineWidth=3;ctx.setLineDash([14,7]);ctx.stroke();ctx.restore();
+ }
  const comparing=curve && mode==='formula' && secondParts.length>0;
  if(curve && mode==='formula') drawParts(parts,firstColor);
  if(comparing) drawParts(secondParts,secondColor,true);
@@ -632,6 +642,9 @@ canvas.onclick=event=>{
  const round=byId('snap').checked ? Math.round : value=>Number(value.toFixed(2));
  place(round(x),round(y));
 };
+byId('levelOn').onchange=()=>{const enabled=byId('levelOn').checked;
+ byId('levelPanel').hidden=!enabled;if(enabled && mode==='formula')curve=true;draw()};
+byId('levelM').oninput=draw;
 for(const axis of ['X','Y']) byId('scale'+axis).oninput=()=>{
  byId('scale'+axis+'Value').textContent=byId('scale'+axis+'Max').textContent=byId('scale'+axis).value;
  draw();
