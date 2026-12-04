@@ -5,7 +5,7 @@
 <title>Конструктор шин | lili.math</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#16231a;color:#eee0c8;font:16px/1.5 system-ui,sans-serif}header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 22px;background:#2b3d2b;border-bottom:3px solid #dd7a3a}h1{font-size:20px;margin:0}header a{color:#eee0c8;margin-left:auto}header span{color:#c9ab82}main{display:grid;grid-template-columns:minmax(250px,320px) minmax(0,900px);gap:20px;padding:18px 22px;align-items:start}aside,article{padding:16px;background:#2b3d2b;border-radius:14px}h2{font-size:17px;border-left:4px solid #dd7a3a;padding-left:9px;margin:0 0 12px}label{display:block;margin:12px 0}input:not([type=checkbox]),select{display:block;width:100%;margin-top:5px;padding:9px;background:#eee0c8;color:#16231a;border:0;border-radius:8px;font:inherit}input[type=checkbox]{accent-color:#dd7a3a}.sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:#fff7e8;color:#16231a;padding:12px;border-radius:12px;min-width:0}.card h3{font-size:16px;margin:0}.card svg{display:block;width:100%;height:auto}.full{grid-column:1/-1}.full svg{max-width:430px;margin:auto}.result{margin-top:12px}.result p{margin:6px 0}.note{color:#e5caa3;font-size:14px}output{color:#f6cf7d}button{font:inherit;color:#16231a;background:#dd7a3a;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}@media(max-width:720px){main{display:block;padding:12px}aside{margin-bottom:12px}}@media(max-width:480px){.sheet{grid-template-columns:1fr}}
-</style><script src="assets/new-year-decoration.js?v=20261201-snow-control" defer></script><body class="holiday-learning-page">
+h4{margin:10px 0 4px;font-size:16px}.cut-intro{margin:0;font-size:14px}.cut-key{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}.cut-key span:before{display:inline-block;content:'';width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px;background:#303638}.cut-key span:nth-child(2):before{background:#d1e7eb;border:1px solid #8cafb4}.cut-key span:nth-child(3):before{background:#a7b3bb;border:1px solid #4c5a60}</style><script src="assets/new-year-decoration.js?v=20261201-snow-control" defer></script><body class="holiday-learning-page">
 <header><h1>Конструктор шин</h1><span>lili.math · ОГЭ № 1–5</span><a href="kabinet.html#lilia">Кабинет учителя</a></header><main><aside><h2>Маркировка шин</h2><label>Первое колесо<input id="first" value="195/65 R15" maxlength="22"></label><label>Второе колесо<input id="second" value="205/55 R16" maxlength="22"></label><p class="note">195 мм — ширина профиля, 65 % — отношение его высоты к ширине, 15 дюймов — посадочный диаметр. R обозначает радиальную конструкцию.</p><label>Что выделить<select id="measure"><option value="">Без размеров</option><option value="outer">Наружный диаметр</option><option value="rim">Диаметр диска</option><option value="height">Высота боковины</option><option value="width">Ширина профиля</option></select></label><label><input id="overlay" type="checkbox"> Совместить центры колёс</label><label><input id="answer" type="checkbox"> Показать расчёты</label><button id="reset">Начать заново</button><p role="status" id="error"></p></aside><section><div class="sheet" id="sheet"></div><article class="result" id="result" hidden></article></section></main>
 <script>
 const $=id=>document.getElementById(id),colors=['#b45a2a','#386b97'];
@@ -23,20 +23,34 @@ function wheel(t,s,c,m){
  const rubber='<g transform="translate(150 145) scale('+R/100+')"><circle r="100" fill="'+paint('rubber')+'"/>'+ticks+'<circle r="92.5" fill="none" stroke="#4c4e50" stroke-width=".6"/></g>';
  const metal='<g transform="translate(150 145) scale('+r/100+')"><circle r="100" fill="'+paint('alloy')+'" stroke="#333739" stroke-width="2"/><circle r="93" fill="#222629"/><circle r="71" fill="#5b6062" stroke="#303436" stroke-width="3"/><circle r="61" fill="none" stroke="#757b7c" stroke-width="1.5"/><path d="M 49 -43 Q 69 -40 70 -13 L 62 1 L 48 -3 Z" fill="#373c40"/><circle r="25" fill="'+paint('alloy')+'"/>'+spokes+'<circle r="10" fill="'+paint('alloy')+'" stroke="#707777" stroke-width="1.6"/></g>';
  const mark=m==='outer'?dim(150,145-R,150,145+R):m==='rim'?dim(150,145-r,150,145+r):m==='height'?dim(150,145-R,150,145-r):'';
- return gradients+rubber+metal+mark;
+ const slice='<path d="M150 '+(145-R-4)+' V'+(145-r)+'" stroke="#f2b441" stroke-width="3" stroke-dasharray="5 3"/>';return gradients+rubber+metal+(m==='height'||m==='outer'?'':slice)+mark;
 }
-function profile(t,s,c,m){
- const w=t.w*s,h=t.h*s;
- const shell='<g transform="translate(150 310) scale('+w/100+' '+h/100+')"><path d="M-36 0 C-45 -12 -50 -37 -50 -61 Q-50 -92 -36 -97 Q0 -103 36 -97 Q50 -92 50 -61 C50 -37 45 -12 36 0 L28 0 L28 -7 Q44 -36 42 -61 Q42 -81 33 -84 Q0 -89 -33 -84 Q-42 -81 -42 -61 Q-44 -36 -28 -7 L-28 0 Z" fill="#303336"/><path d="M-26 -98 l1 9 h4 l1 -10 M-4 -100 l1 11 h5 l1 -11 M20 -99 l1 10 h4 l1 -9" fill="#fff7e8"/><path d="M-37 -2 L-37 3 H37 V-2" fill="none" stroke="#91999d" stroke-width="4"/></g>';
- return shell+(m==='width'?dim(150-w/2,322,150+w/2,322):m==='height'?dim(150,310-h,150,310):'')
+function profile(t,s,m){
+ const w=t.w*s,h=t.h*s,cx=126,base=163,top=base-h,mid=base-h*.51;
+ const left=cx-w/2,right=cx+w/2;
+ const widthInk=m==='height'?'#516660':'#23664e', heightInk=m==='width'?'#776858':'#a64419';
+ const path=(d,stroke,fill='none',weight=1.5)=>'<path d="'+d+'" stroke="'+stroke+'" fill="'+fill+'" stroke-width="'+weight+'" vector-effect="non-scaling-stroke"/>';
+ const shell='<g transform="translate('+cx+' '+base+') scale('+w/100+' '+h/100+')">'+
+ path('M-36 0 Q-50 -25 -50 -51 Q-50 -82 -38 -94 Q-30 -100 0 -100 Q30 -100 38 -94 Q50 -82 50 -51 Q50 -25 36 0 Z','none','#303638')+
+ path('M-30 0 Q-44 -28 -44 -51 Q-44 -75 -33 -83 Q0 -90 33 -83 Q44 -75 44 -51 Q44 -28 30 0 Z','none','#d1e7eb')+
+ path('M-37 -4 V1 H-25 L-19 9 H19 L25 1 H37 V-4 L40 -4 V5 H28 L21 13 H-21 L-28 5 H-40 V-4 Z','#4c5a60','#a7b3bb')+
+ path('M-23 -99 L-22 -93 H-19 L-18 -99 M-3 -100 L-2 -94 H2 L3 -100 M18 -99 L19 -93 H22 L23 -99','none','#fff7e8')+'</g>';
+ const wY=39,hX=267;
+ const guides='<g fill="none" stroke="#808779" stroke-width="1" stroke-dasharray="3 3"><path d="M'+left+' '+mid+' V32 M'+right+' '+mid+' V32 M'+cx+' '+top+' H277 M'+(cx+w*.36)+' '+base+' H277"/></g>';
+ function measure(x1,y1,x2,y2,color){
+  const vertical=x1===x2,length=vertical?y2-y1:x2-x1,tip=Math.min(6,length/3);
+  return '<g transform="translate('+x1+' '+y1+') rotate('+(vertical?90:0)+')">'+path('M0 0 H'+length,color,'none',2)+path('M0 0 l'+tip+' -3 v6 Z M'+length+' 0 l-'+tip+' -3 v6 Z','none',color)+'</g>';
+ }
+ return '<svg viewBox="0 0 300 192" role="img" aria-label="Разрез верхней части колеса. Ширина между боковинами, высота от обода до протектора.">'+shell+guides+measure(left,wY,right,wY,widthInk)+measure(hX,top,hX,base,heightInk)+
+ '<g font-family="system-ui" font-weight="650" font-size="14"><text x="'+cx+'" y="26" text-anchor="middle" fill="'+widthInk+'">Ширина профиля</text><text transform="translate(287 '+((top+base)/2)+') rotate(-90)" text-anchor="middle" fill="'+heightInk+'">Высота</text></g></svg>';
 }
 function box(title,content,full=false){return '<div class="card'+(full?' full':'')+'"><h3>'+title+'</h3>'+content+'</div>'}
 function svg(content,height){return '<svg viewBox="0 0 300 '+height+'" role="img" aria-label="Схема колеса">'+content+'</svg>'}
 function draw(){const ts=[tyre('first'),tyre('second')];$('sheet').replaceChildren();$('result').hidden=true;if(ts.includes(null)){$('error').textContent='Введи обе маркировки в формате 195/65 R15.';return}
  $('error').textContent='';const scale=210/Math.max(...ts.map(t=>Math.max(t.D,t.w))),m=$('measure').value;
- const profileScale=Math.min(210/Math.max(...ts.map(t=>t.w)),94/Math.max(...ts.map(t=>t.h)));
+ const profileScale=Math.min(195/Math.max(...ts.map(t=>t.w)),102/Math.max(...ts.map(t=>t.h)));
  const sizes={outer:['Наружный диаметр','D'],rim:['Диаметр диска','d'],width:['Ширина профиля','w'],height:['Высота боковины','h']};
- let view=ts.map((t,i)=>box(t.name,svg(wheel(t,scale,colors[i],m),258)+'<p style="margin:4px 0 0;text-align:center">Поперечный разрез шины</p>'+svg(profile(t,profileScale,colors[i],m),336).replace('0 0 300 336','0 208 300 124')+(m?'<p>'+sizes[m][0]+($('answer').checked?' · '+fmt(t[sizes[m][1]])+' мм':'')+'</p>':''))).join('');
+ let view=ts.map((t,i)=>box(t.name,svg(wheel(t,scale,colors[i],m),258)+'<h4>Верх колеса в разрезе</h4><p class="cut-intro">Мысленно разрежь колесо сверху поперёк протектора. Внизу разреза виден обод, на котором сидит шина.</p>'+profile(t,profileScale,m)+'<div class="cut-key"><span>Резина</span><span>Воздух</span><span>Обод</span></div>'+(m?'<p>'+sizes[m][0]+($('answer').checked?' · '+fmt(t[sizes[m][1]])+' мм':'')+'</p>':''))).join('');
  if($('overlay').checked){const rings=ts.map((t,i)=>[t.D,t.d].map(d=>circle(d*scale/2,'none',colors[i],i?2:5,i?'6 4':'')).join('')).join('');view=box('Совмещённые колёса',svg(rings,270)+'<p>Сплошной контур: '+ts[0].name+'. Пунктир: '+ts[1].name+'.</p>',true)+view}
  $('sheet').innerHTML=view;$('result').hidden=!$('answer').checked;
  $('result').innerHTML='<h2>Расчёты</h2>'+ts.map(t=>'<p><b>'+t.name+'</b><br>Высота боковины: '+t.w+' × '+t.p+' / 100 = '+fmt(t.h)+' мм.<br>Диаметр диска: '+t.r+' × 25,4 = '+fmt(t.d)+' мм.<br>Диаметр колеса: '+fmt(t.d)+' + 2 × '+fmt(t.h)+' = '+fmt(t.D)+' мм.</p>').join('')+'<p>Разница наружных диаметров: '+fmt(Math.abs(ts[1].D-ts[0].D))+' мм.</p>'}
