@@ -1812,7 +1812,7 @@ function bindPupilCalendar(){
  }
 }
 function kidWorkspace(bday){const prog=quizCabinetCard(D)+(SHOW('exams')?chartCard():'')+(SHOW('grades')?gradesCard():'');
- return pupilCalendar()+`<div class="lessonstrip">${lessonCard()}</div>`+welcomeKid()+mascotPeek()+bday+focusWork()+cabNav()
+ return welcomeKid()+mascotPeek()+bday+`<div class="lessonstrip">${lessonCard()}</div>`+focusWork()+pupilCalendar()+cabNav()
   +cabPanel('homework',newHwCard()+(SHOW('notebook')?notebookCard():'')+telegramCard()+(SHOW('letter')?letterCard():'')+contactLine())
   +cabPanel('materials',memorizeCard(false)+(LIB()?routeHistoryCard()+materialsFolders()+((D.mats&&D.mats.length)||!D.matsAll?matCard():''):''))
   +(prog?cabPanel('progress',prog):'')+(CAB_TABS().some(x=>x[0]==='mocks')?cabPanel('mocks',LiliOgeProgress.html(D.quizHistory||[],T_OGE)):'')+(SHOW('rewards')?cabPanel('rewards',stkCard()):'')}
