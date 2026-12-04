@@ -2163,13 +2163,19 @@ function openWeekStatus(event){
   ...(canMark?[['done','Проведено']]:[]),
   ['cancelled','Отменить занятие'],
   ['makeup','Отменено — требуется перенос'],
-  ...(status?[['','Снять отметку']]:[])
+  ...(status?[['restore',status==='cancelled'?'Вернуть занятие':'Снять отметку']]:[])
  ];
  const dlg=settingsDialog('Отметка занятия',`<p><b>${esc(name)}</b> · ${esc(fmtWhen(new Date(start),'Europe/Samara'))} по Самаре</p>
-  <label class="fld"><span>Что отметить</span><select name="lesson-status">${options.map(([value,label])=>`<option value="${value}" ${value===(student.lessonStates?.some(x=>x.from===from&&x.start===start&&x.makeup)?'makeup':status)?'selected':''}>${label}</option>`).join('')}</select></label>
-  <p class="note">Отмена относится к выбранной дате. Ученик увидит занятие, если требуется перенос.</p>`);
+  <label class="fld"><span>Что отметить</span><select name="lesson-status" required>${!status?'<option value="" selected disabled>Выбери действие</option>':''}${options.map(([value,label])=>`<option value="${value}" ${value===(student.lessonStates?.some(x=>x.from===from&&x.start===start&&x.makeup)?'makeup':status)?'selected':''}>${label}</option>`).join('')}</select></label>
+  <p class="note" data-status-explanation aria-live="polite"></p>`);
+ const statusSelect=dlg.querySelector('[name="lesson-status"]'),explanation=dlg.querySelector('[data-status-explanation]');
+ const explainStatus=()=>{
+  explanation.textContent=({cancelled:'Занятие исчезнет из кабинета ученика. Перенос не потребуется.',makeup:'Ученик увидит занятие и сможет выбрать время для отработки.',done:'Занятие будет отмечено как проведённое.',restore:status==='cancelled'?'Отмена будет снята, и занятие снова появится в расписании.':'Отметка будет снята.'})[statusSelect.value]||'Выбери действие. Оно относится только к выбранной дате.';
+  if(!status&&!statusSelect.value)explanation.textContent='Выбери действие. Оно относится только к выбранной дате.';
+ };
+ statusSelect.addEventListener('change',explainStatus);explainStatus();
  bindSettingsSave(dlg,async form=>{
-  const next=form.elements['lesson-status'].value;
+  const next=form.elements['lesson-status'].value==='restore'?'':form.elements['lesson-status'].value;
   if(next==='makeup' && !student.makeupEnabled){
    const fresh=await adm('get',{t:student.code});
    if(!fresh.d?.makeupEnabled)throw new Error('Для переноса нужна версия 9.0 скрипта кабинета. Проверь действующее развёртывание.');
