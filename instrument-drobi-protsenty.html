@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дроби и проценты · lili.math</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#16231a;color:#eee0c8;font:16px/1.5 system-ui,sans-serif}
+header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:14px 22px;background:#2b3d2b;border-bottom:3px solid #dd7a3a}
+h1{margin:0;font-size:20px}header span,header a{color:#c9ab82}header a{margin-left:auto;font-size:14px}
+main{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,900px);gap:22px;padding:18px 22px;align-items:start}
+aside,.result{padding:16px;background:#2b3d2b;border-radius:14px}
+h2{font-size:16px;margin:0 0 12px;border-left:4px solid #dd7a3a;padding-left:9px}
+label{display:block;min-width:0;margin:12px 0}input,select,button{font:inherit;color:#16231a;border:0;border-radius:8px;padding:8px;background:#eee0c8}
+input,select{display:block;margin-top:7px;width:100%}button{background:#dd7a3a;font-weight:650;cursor:pointer}
+:is(button,input,select,a):focus-visible{outline:3px solid #e2b04a;outline-offset:2px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}aside p{margin:12px 0 0}
+.workspace{min-width:0}.board{margin:0;overflow-x:auto;padding:5px;border-radius:12px;background:#f7eddc}
+svg{width:100%;min-width:0;height:auto;display:block;border-radius:8px;background-color:#fffaf0;background-image:linear-gradient(#ddd7c9 1px,transparent 1px),linear-gradient(90deg,#ddd7c9 1px,transparent 1px);background-size:20px 20px}
+.result{margin-top:12px}output{font-size:20px;font-weight:650;color:#f6cf7d}[hidden]{display:none!important}
+@media(max-width:720px){main{display:flex;flex-direction:column;padding:12px;gap:12px}aside,.workspace{width:100%}header{padding:12px}header h1{flex-basis:100%}}
+.frac{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;line-height:1.14;margin:0 .12em}.frac>span:first-child{border-bottom:1.6px solid;padding:0 .14em .08em}.frac>span+span{padding-top:.08em}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fields label{font-size:14px}.fields input{font-size:16px}
+.sheet{background:#fffaf0;color:#16231a;border-radius:12px;padding:clamp(12px,3vw,25px)}.sheet h2{margin-top:18px}.sheet h2:first-child{margin-top:0}.strip{width:100%;height:34px;border:1px solid #574b3a;display:flex;margin:6px 0}.piece{flex:1;min-width:0;border-right:1px solid #7a6e5e}.piece:last-child{border:0}.filled{background:#dd7a3a}.other .filled{background:#88a6c9}.math{font-size:clamp(19px,3vw,26px);line-height:2.4;overflow-wrap:anywhere}
+.hundred{width:min(100%,240px);aspect-ratio:1;display:grid;grid-template-columns:repeat(10,1fr);gap:1px;background:#847764;border:1px solid #847764;margin-top:12px}.hundred i{background:#fffaf0}
+label.check{display:flex;gap:8px;align-items:center}.check input{width:auto;margin:0}.status{color:#f6cf7d}.sheet p{margin:8px 0}.scale{width:min(100%,400px);margin-top:16px}.scale input{padding:0;accent-color:#a24d21}.scale div{display:flex;justify-content:space-between}
+</style>
+<script src="assets/new-year-decoration.js?v=20261201-snow-control" defer></script>
+<body class="holiday-learning-page"><header><h1>Дроби и проценты</h1><span>lili.math</span><a href="kabinet.html#lilia">Кабинет учителя</a></header>
+<main><aside><h2>Построение</h2><label>Режим<select id="mode"><option value="convert">Дробь, десятичная запись и проценты</option><option value="compare">Сравнение дробей</option><option value="add">Сложение дробей</option><option value="sub">Вычитание дробей</option></select></label>
+<div id="controls"></div><label id="commonRow" class="check" hidden><input id="common" type="checkbox">Общий знаменатель</label><button id="reset">Начать заново</button><p role="status" class="status" id="error"></p></aside><section class="workspace sheet" id="sheet" aria-live="polite"></section></main>
+<script>
+const $=id=>document.getElementById(id), sheet=$('sheet');
+function fields(id,title,whole,top,bottom){
+ const group=document.createElement('div');group.id='group'+id;
+ group.innerHTML='<h2>'+title+'</h2><div class="fields">'+[['Целая часть','w',whole,0,3],['Числитель','n',top,0,100],['Знаменатель','d',bottom,1,100]].map(([name,key,value,min,max])=>'<label>'+name+'<input type="number" id="'+key+id+'" value="'+value+'" min="'+min+'" max="'+max+'" step="1"></label>').join('')+'</div>';$('controls').append(group)
+}
+fields(1,'Первая дробь',0,3,4);fields(2,'Вторая дробь',0,1,3);
+function read(id){const [w,n,d]=['w','n','d'].map(k=>$(k+id).valueAsNumber);if(![w,n,d].every(Number.isInteger)||w<0||w>3||n<0||n>100||d<1||d>100||w+n/d>4)throw Error('Укажи целую часть от 0 до 3, числитель от 0 до 100 и знаменатель от 1 до 100. На полосках помещается до четырёх целых.');return {n:w*d+n,d,w,top:n}}
+function gcd(a,b){return b?gcd(b,a%b):Math.abs(a)}
+function frac(n,d){return '<span class="frac" aria-label="'+n+' из '+d+'"><span>'+n+'</span><span>'+d+'</span></span>'}
+function reduced(n,d){const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):frac(n,d)}
+function mixed(n,d){const whole=Math.floor(n/d);return whole&&n%d?whole+' '+reduced(n%d,d):reduced(n,d)}
+function original(f){return f.w?(f.top?f.w+' '+frac(f.top,f.d):String(f.w)):frac(f.n,f.d)}
+function decimal(n,d){let digits=String(Math.floor(n/d)),r=n%d;if(!r)return digits;const seen=new Map(),parts=[];while(r&&!seen.has(r)){seen.set(r,parts.length);r*=10;parts.push(Math.floor(r/d));r%=d}const k=seen.get(r);return digits+','+(r?parts.slice(0,k).join('')+'('+parts.slice(k).join('')+')':parts.join(''))}
+function add(tag,html,cls){const item=document.createElement(tag);item.className=cls||'';item.innerHTML=html;sheet.append(item);return item}
+function bars(n,d,cls){for(let unit=0;unit<Math.max(1,Math.ceil(n/d));unit++){const strip=add('div','','strip '+cls);const count=Math.min(d,Math.max(0,n-unit*d));if(d>100){strip.style.background='linear-gradient(to right,'+(cls?'#88a6c9':'#dd7a3a')+' '+100*count/d+'%, transparent 0)';continue}for(let i=0;i<d;i++){const piece=document.createElement('span');piece.className='piece'+(i<count?' filled':'');strip.append(piece)}}}
+function hundred(n,d){for(let u=0;u<Math.max(1,Math.ceil(n/d));u++){const grid=add('div','','hundred');for(let i=0;i<100;i++){const cell=document.createElement('i'),p=Math.max(0,Math.min(100,(100*(n/d-u)-i)*100));cell.style.background='linear-gradient(to right,#dd7a3a '+p+'%,#fffaf0 0)';grid.append(cell)}}}
+function convert(f){add('h2','Доля целого');bars(f.n,f.d,'');add('p',original(f)+' = '+decimal(f.n,f.d)+' = '+decimal(100*f.n,f.d)+' %','math');add('h2','Сто клеток в одном целом');hundred(f.n,f.d);if(f.n<=f.d){const scale=add('div','<label>Выбери целый процент<input id="pct" aria-label="Выбери целый процент" type="range" min="0" max="100" value="'+Math.round(100*f.n/f.d)+'"></label><div><span>0 %</span><span>50 %</span><span>100 %</span></div>','scale');scale.querySelector('input').oninput=e=>{const value=e.target.value;$('w1').value=0;$('n1').value=value;$('d1').value=100;sheet.querySelectorAll(':scope > :not(.scale)').forEach(node=>node.remove());add('h2','Доля целого');bars(Number(value),100,'');add('p',reduced(Number(value),100)+' = '+decimal(Number(value),100)+' = '+value+' %','math');add('h2','Сто клеток в одном целом');hundred(Number(value),100);sheet.append(scale)}}}
+function draw(){const mode=$('mode').value,single=mode==='convert';$('group2').hidden=single;$('commonRow').hidden=single;sheet.replaceChildren();$('error').textContent='';
+ try{const a=read(1);if(single){convert(a);return}const b=read(2),l=a.d*b.d/gcd(a.d,b.d),p=a.n*l/a.d,q=b.n*l/b.d,common=$('common').checked;
+ for(const [f,v,title,cls] of [[a,p,'Первая дробь',''],[b,q,'Вторая дробь','other']]){add('h2',title);add('p',original(f)+(common?' = '+frac(v,l):''),'math');bars(common?v:f.n,common?l:f.d,cls)}
+ if(common&&l>100)add('p','Общий знаменатель '+l+'. Закрашенная длина показывает долю целого.');
+ if(mode==='compare'){add('p',original(a)+(p===q?' = ':p>q?' &gt; ':' &lt; ')+original(b),'math');return}
+ const plus=mode==='add',r=plus?p+q:p-q;add('h2',plus?'Сумма':'Разность');add('p',original(a)+(plus?' + ':' − ')+original(b)+' = '+frac(p,l)+(plus?' + ':' − ')+frac(q,l)+' = '+(r<0?'−':'')+mixed(Math.abs(r),l),'math')
+ }catch(e){$('error').textContent=e.message}}
+document.querySelector('aside').addEventListener('input',draw);$('reset').onclick=()=>{for(const [id,val] of Object.entries({mode:'convert',w1:0,n1:3,d1:4,w2:0,n2:1,d2:3}))$(id).value=val;$('common').checked=false;draw()};draw()
+</script></body></html>
