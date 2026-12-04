@@ -213,6 +213,11 @@
       state.day = Number(button.dataset.weekPick);
       render(box, {students, parse, zoneLabel, state, availability, add, move, status, block, workHours});
       box.querySelector(`[data-week-pick="${state.day}"]`).focus({preventScroll: true});
+      if (box.ownerDocument.defaultView.matchMedia('(max-width: 700px)').matches) {
+        const grid = box.querySelector('.week-grid');
+        const day = grid.querySelector(`thead [data-week-day="${state.day}"]`);
+        if (day) grid.scrollTo({left: Math.max(0, day.offsetLeft - grid.querySelector('.week-clock').offsetWidth - 8), behavior: 'smooth'});
+      }
     });
     box.querySelectorAll('[data-week-add]').forEach(button => button.onclick = () => add(Number(button.dataset.weekAdd), button.dataset.weekCanAdd === 'true', button.dataset.weekOpening === 'true'));
     box.querySelectorAll('[data-week-move]').forEach(button => button.onclick = () => move(list[Number(button.dataset.weekMove)]));

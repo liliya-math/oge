@@ -104,6 +104,15 @@
   .week-grid td { height: 60px; }
   .week-cell-open .week-plus { min-height: 58px; }
   .week-lesson .week-move-button { min-height: 44px; }
+  /* The teacher needs to compare several days while retaining readable names. */
+  #teacher-week .week-grid table { min-width: 770px; border-spacing: 4px; }
+  #teacher-week .week-grid .week-clock { width: 48px; }
+  #teacher-week .week-grid [data-week-day]:not(.week-selected) { display: table-cell; }
+  #teacher-week .week-grid tr > th:first-child {
+    position: sticky; left: 0; z-index: 2; background: #162a27;
+  }
+  #teacher-week .week-grid td { height: 55px; }
+  #teacher-week .week-lesson a, #teacher-week .week-lesson > span { padding: 5px; }
 }
 .week-legend .week-key-personal { background: #593e5d; border-color: #aa7fb0; }
 .week-lesson.week-done { border-color: #739c79; }
