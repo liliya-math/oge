@@ -1246,7 +1246,7 @@ function lessonSchedule(teach,t){
  return `<details class="formbox"${!teach?' id="pupil-schedule"':''}><summary>Расписание</summary>
  ${!teach&&stuTz()&&stuTz()!=='Europe/Samara'?'<button class="btn ghost tsm" id="pupil-schedule-clock" type="button" aria-pressed="'+pupilSamaraTime+'">По Самаре</button>':''}
  <p class="note">${teach||pupilSamaraTime?'Регулярно, по Самаре':'Регулярно, по твоему времени'} · ${esc(weekLine(tz))}</p>
- ${(D.lessonStates||[]).filter(item=>item.status==='cancelled'&&item.start+3600000>Date.now()).sort((a,b)=>a.start-b.start).map(item=>`<p class="note">${esc(fmtWhen(new Date(item.start),tz))} · отменено</p>`).join('')}
+ ${(D.lessonStates||[]).filter(item=>item.status==='cancelled'&&(teach||item.makeup)&&item.start+3600000>Date.now()).sort((a,b)=>a.start-b.start).map(item=>`<p class="note">${esc(fmtWhen(new Date(item.start),tz))} · отменено</p>`).join('')}
  <ul>${times.slice(0,8).map(ms=>`<li>${fmtWhen(new Date(ms),tz)}${(D.lessonMoves||[]).some(m=>m.to===ms&&m.extra)?' · дополнительное занятие':(D.lessonMoves||[]).some(m=>m.to===ms)?' · перенос':''}</li>`).join('')}</ul></details>
  ${teach&&D.active&&D.lessonReminders!==undefined&&+t>Date.now()?'<button class="btn ghost tsm" type="button" id="lesson-move">Перенести урок</button>':''}
  ${teach?'':pupilLessonActions(true)}`;
@@ -1762,6 +1762,7 @@ function pupilCalendar(){
  const events=LiliWeek.events([{...D,active:true}],parseSched,start-dayMs,start+8*dayMs);
  for(const e of events){
   const makeup=D.lessonStates?.some(x=>x.start===e.start&&x.makeup);
+  if(e.status==='cancelled'&&!makeup)continue;
   const label=makeup?'Нужна отработка':e.status==='cancelled'?'Отменено':e.extra?'Допзанятие':e.moved?'Перенесено':'Занятие';
   const clickable=LIVE&&e.start>Date.now()&&!e.status&&D.lessonRequest!==undefined;
   const tag=clickable?'button':'article';
@@ -2174,7 +2175,7 @@ function openWeekStatus(event){
  ];
  const dlg=settingsDialog('Отметка занятия',`<p><b>${esc(name)}</b> · ${esc(fmtWhen(new Date(start),'Europe/Samara'))} по Самаре</p>
   <label class="fld"><span>Что отметить</span><select name="lesson-status">${options.map(([value,label])=>`<option value="${value}" ${value===(student.lessonStates?.some(x=>x.from===from&&x.start===start&&x.makeup)?'makeup':status)?'selected':''}>${label}</option>`).join('')}</select></label>
-  <p class="note">Отмена относится к выбранной дате. Ученик увидит её в своём кабинете.</p>`);
+  <p class="note">Отмена относится к выбранной дате. Ученик увидит занятие, если требуется перенос.</p>`);
  bindSettingsSave(dlg,async form=>{
   const next=form.elements['lesson-status'].value;
   if(next==='makeup' && !student.makeupEnabled){
