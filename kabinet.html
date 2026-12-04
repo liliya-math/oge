@@ -1215,10 +1215,10 @@ function shiftSlot(x,delta){/* сдвиг дня недели и времени 
  let v=(x.wd*1440+x.h*60+x.m+delta)%10080;if(v<0)v+=10080;return {wd:Math.floor(v/1440),h:Math.floor(v%1440/60),m:v%60}}
 function SCH(){return parseSched(D.days,D.time)}
 function stuTz(){const z=SCH().tz;return z||devTz()}
-let pupilSamaraTime=lessonRequestRoute.get('clock')==='samara';
+const pupilSamaraTime=false;
 function pupilScheduleTz(){return pupilSamaraTime?'Europe/Samara':stuTz()}
 function pupilWindowsUrl(){
- const query=new URLSearchParams({tz:stuTz()||'Europe/Samara',clock:'local'});
+ const query=new URLSearchParams({tz:stuTz()||'Europe/Samara',clock:'local',source:'pupil'});
  return 'svobodnye-okna.html?'+query;
 }
 function lessonTimes(now=Date.now()){
@@ -1244,7 +1244,6 @@ function pupilLessonActions(hasLesson){
 function lessonSchedule(teach,t){
  const times=lessonTimes(), tz=teach?'Europe/Samara':pupilScheduleTz();
  return `<details class="formbox"${!teach?' id="pupil-schedule"':''}><summary>Расписание</summary>
- ${!teach&&stuTz()&&stuTz()!=='Europe/Samara'?'<button class="btn ghost tsm" id="pupil-schedule-clock" type="button" aria-pressed="'+pupilSamaraTime+'">По Самаре</button>':''}
  <p class="note">${teach||pupilSamaraTime?'Регулярно, по Самаре':'Регулярно, по твоему времени'} · ${esc(weekLine(tz))}</p>
  ${(D.lessonStates||[]).filter(item=>item.status==='cancelled'&&(teach||item.makeup)&&item.start+3600000>Date.now()).sort((a,b)=>a.start-b.start).map(item=>`<p class="note">${esc(fmtWhen(new Date(item.start),tz))} · отменено</p>`).join('')}
  <ul>${times.slice(0,8).map(ms=>`<li>${fmtWhen(new Date(ms),tz)}${(D.lessonMoves||[]).some(m=>m.to===ms&&m.extra)?' · дополнительное занятие':(D.lessonMoves||[]).some(m=>m.to===ms)?' · перенос':''}</li>`).join('')}</ul></details>
@@ -1528,13 +1527,6 @@ function screen(title,text,btn){app.innerHTML=topbar()+`<div class="cab enter"><
  const s=document.getElementById('snd');if(s)s.onclick=()=>{S.sound=!S.sound;save();s.innerHTML=S.sound?I.snd:I.mute};
  const r=document.getElementById('retry');if(r)r.onclick=()=>{screen('Открываю кабинет…','Секунду, забираю данные у преподавателя.','load');load()}}
 function bind(){
- const clock=document.getElementById('pupil-schedule-clock');
- if(clock)clock.onclick=()=>{
-  pupilSamaraTime=!pupilSamaraTime;
-  render();
-  document.getElementById('pupil-schedule').open=true;
-  document.getElementById('pupil-schedule-clock').focus();
- };
  const subscription=document.getElementById('pupil-window-subscription');
  if(subscription)subscription.onchange=async()=>{
   subscription.disabled=true;
