@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Конструктор числовой прямой · lili.math</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5efdf;color:#16231a;font:17px/1.5 system-ui,sans-serif}header{background:#16231a;color:white;padding:15px max(5vw,16px)}a{color:inherit}main{max-width:1000px;margin:auto;padding:24px 16px}h1{font-size:clamp(28px,5vw,44px);margin:0 0 20px}section,figure{background:#fffdf7;border:1px solid #d8d0ba;border-radius:16px;padding:18px;margin:16px 0}label{display:inline-grid;gap:4px;margin:6px 12px 6px 0}input,select,button{font:inherit;padding:8px;border:1px solid #829182;border-radius:8px;background:white;color:#16231a}input{width:8em}button{background:#16231a;color:white;cursor:pointer}figure{overflow-x:auto;background-color:#fffdf7;background-image:linear-gradient(#dbdfd466 1px,transparent 1px),linear-gradient(90deg,#dbdfd466 1px,transparent 1px);background-size:20px 20px}svg{width:100%;min-width:500px;display:block}output{font-weight:650;font-size:21px;display:block}[hidden]{display:none!important}input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #dd7a3a}
+</style>
+<header>lili.math · <a href="kabinet.html#lilia">Кабинет учителя</a></header><main><h1>Конструктор числовой прямой</h1>
+<section><label>Что показать<select id="mode"><option value="steps">Шаги по прямой</option><option value="ranges">Неравенства</option></select></label>
+<div id="steps"><label>Начальная точка<input id="start" value="−3" inputmode="decimal"></label><label>Шаг со знаком<input id="step" value="5" inputmode="decimal"></label></div>
+<div id="ranges" hidden><div><label>Первое условие<select id="op1" aria-label="Знак первого неравенства"></select></label><label>Граница<input id="v1" value="−2" inputmode="decimal"></label></div>
+<label>Второе условие<select id="combine"><option value="single">Не добавлять</option><option value="both">И (пересечение)</option></select></label><div id="second" hidden><label>Знак<select id="op2" aria-label="Знак второго неравенства"></select></label><label>Граница<input id="v2" value="3" inputmode="decimal"></label></div></div><p><button id="reset">Начать заново</button></p></section>
+<figure aria-label="Построение на числовой прямой"><svg viewBox="0 0 860 220" role="img" aria-label="Числовая прямая"></svg></figure><output aria-live="polite"></output></main>
+<script>
+const el=id=>document.getElementById(id), svg=document.querySelector('svg'), out=document.querySelector('output');
+const ink='#16231a',red='#ac4f21',blue='#30677b';
+for(const id of ['op1','op2'])for(const sign of ['>','≥','<','≤'])el(id).add(new Option('x '+sign,sign));
+function reset(){for(const [id,v] of Object.entries({mode:'steps',start:'−3',step:'5',op1:'>',op2:'≤',v1:'−2',v2:'3',combine:'single'}))el(id).value=v;draw()}
+function num(id){const s=el(id).value.trim().replace('−','-').replace(',','.');return /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)?Number(s):NaN}
+const fmt=n=>String(Number(n.toPrecision(12))).replace('.',',').replace('-','−');
+function shape(tag,attrs,label){const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(label!==undefined)node.textContent=label;svg.append(node)}
+function line(a,b,c,d,color,w=2){shape('line',{x1:a,y1:b,x2:c,y2:d,stroke:color,'stroke-width':w})}
+function label(x,y,s,color=ink){shape('text',{x,y,fill:color,'text-anchor':'middle','font-size':17},s)}
+function dot(x,y,color,closed){shape('circle',{cx:x,cy:y,r:6,stroke:color,'stroke-width':3,fill:closed?color:'#fffdf7'})}
+function arrow(x,y,dir,color){shape('path',{d:'M '+(x-dir*8)+' '+(y-5)+' L '+x+' '+y+' L '+(x-dir*8)+' '+(y+5),fill:'none',stroke:color,'stroke-width':3})}
+function interval(op,v){const right=op==='>'||op==='≥';return {lo:right?v:-Infinity,hi:right?Infinity:v,lc:op==='≥',hc:op==='≤'}}
+function draw(){
+ const steps=el('mode').value==='steps',both=!steps&&el('combine').value==='both';el('steps').hidden=!steps;el('ranges').hidden=steps;el('second').hidden=!both;svg.replaceChildren();
+ const a=num(steps?'start':'v1'),d=num(steps?'step':'v2'),b=steps?Number((a+d).toPrecision(12)):both?d:a;
+ if(![a,b].every(Number.isFinite)||Math.max(Math.abs(a),Math.abs(b))>1e9){out.textContent='Введи числа от −1 000 000 000 до 1 000 000 000.';return}
+ const span=Math.max(1,Math.max(0,a,b)-Math.min(0,a,b)),raw=span/8,pow=10**Math.floor(Math.log10(raw)),tick=[1,2,5,10].find(t=>t*pow>=raw)*pow;
+ const left=Math.floor(Math.min(0,a,b)/tick)-1,right=Math.ceil(Math.max(0,a,b)/tick)+1;
+ const x=v=>52+748*(v/tick-left)/(right-left);line(27,168,829,168,ink);arrow(829,168,1,ink);
+ for(let i=left;i<=right;i++){line(x(i*tick),163,x(i*tick),174,ink);label(x(i*tick),198,fmt(i*tick))}
+ if(steps){line(x(a),96,x(a),161,'#95a18f');line(x(b),96,x(b),161,'#95a18f');line(x(a),96,x(b),96,red,4);if(b!==a)arrow(x(b),96,Math.sign(b-a),red);dot(x(a),168,ink,true);dot(x(b),168,red,true);label(x(a),133,fmt(a));if(b!==a)label(x(b),78,fmt(b),red);out.textContent=fmt(a)+(d<0?' − ':' + ')+fmt(Math.abs(d))+' = '+fmt(b);return}
+ function band(r,y,color){const l=Number.isFinite(r.lo)?x(r.lo):30,h=Number.isFinite(r.hi)?x(r.hi):826;line(l,y,h,y,color,4);if(Number.isFinite(r.lo))dot(l,y,color,r.lc);else arrow(l,y,-1,color);if(Number.isFinite(r.hi))dot(h,y,color,r.hc);else arrow(h,y,1,color)}
+ const first=interval(el('op1').value,a);band(first,52,red);label(x(a),36,fmt(a),red);let r=first;
+ if(both){const s=interval(el('op2').value,b);band(s,103,blue);label(x(b),86,fmt(b),blue);const lo=Math.max(r.lo,s.lo),hi=Math.min(r.hi,s.hi);r={lo,hi,lc:(lo!==r.lo||r.lc)&&(lo!==s.lo||s.lc),hc:(hi!==r.hi||r.hc)&&(hi!==s.hi||s.hc)}}
+ if(r.lo>r.hi||(r.lo===r.hi&&!(r.lc&&r.hc))){out.textContent='Общих решений нет. Ответ ∅';return}
+ band(r,168,ink);out.textContent='Ответ '+(r.lo===r.hi?'x = '+fmt(r.lo):(r.lc?'[':'(')+(Number.isFinite(r.lo)?fmt(r.lo):'−∞')+'; '+(Number.isFinite(r.hi)?fmt(r.hi):'+∞')+(r.hc?']':')'))
+}
+document.querySelector('section').addEventListener('input',draw);el('reset').onclick=reset;reset()
+</script></html>
