@@ -804,6 +804,7 @@ a.gc{text-decoration:none}
 #pupil-calendar .week-grid th[scope=col]{padding:3px}
 #pupil-calendar .week-opening{min-height:32px;padding:3px 5px}
 #pupil-calendar .week-lesson>span,#pupil-calendar .pupil-week-task{padding:4px 6px}
+.makeup-alert{margin:14px 0;padding:16px;border-radius:16px;background:#ffb43c;color:#201406}.makeup-alert strong{font-size:18px}.makeup-alert p{margin:10px 0}.makeup-alert .btn{margin-left:8px;background:#16231a;color:#fff}.bill-total{font-size:22px;font-weight:700}.bill-lessons{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:12px}.bill-lessons p{margin:8px 0}
 </style>
 <link rel="stylesheet" href="assets/kabinet-theme.css?v=3">
 <link rel="stylesheet" href="assets/quiz-cabinet.css?v=714">
@@ -1760,10 +1761,11 @@ function pupilCalendar(){
  }
  const events=LiliWeek.events([{...D,active:true}],parseSched,start-dayMs,start+8*dayMs);
  for(const e of events){
-  const label=e.status==='cancelled'?'Отменено':e.extra?'Допзанятие':e.moved?'Перенесено':'Занятие';
+  const makeup=D.lessonStates?.some(x=>x.start===e.start&&x.makeup);
+  const label=makeup?'Нужна отработка':e.status==='cancelled'?'Отменено':e.extra?'Допзанятие':e.moved?'Перенесено':'Занятие';
   const clickable=LIVE&&e.start>Date.now()&&!e.status&&D.lessonRequest!==undefined;
   const tag=clickable?'button':'article';
-  put(e.start,'<'+tag+(clickable?' type="button" data-plan-move="'+e.start+'" title="Запросить перенос"':'')+' class="week-lesson '+(e.status==='cancelled'?'week-cancelled':e.extra?'week-extra':e.moved?'week-moved':'')+'"><span><strong>'+label+'</strong>'+clock.format(e.start)+'–'+clock.format(e.start+3600000)+'</span></'+tag+'>');
+  put(e.start,'<'+tag+(clickable?' type="button" data-plan-move="'+e.start+'" title="Запросить перенос"':'')+(makeup?' style="background:#ffb43c;color:#201406;opacity:1;text-decoration:none"':'')+' class="week-lesson '+(e.status==='cancelled'?'week-cancelled':e.extra?'week-extra':e.moved?'week-moved':'')+'"><span><strong>'+label+'</strong>'+clock.format(e.start)+'–'+clock.format(e.start+3600000)+'</span></'+tag+'>');
  }
  for(const t of pupilCalendar.windows||[]){
   if(t<=Date.now()||events.some(e=>e.status!=='cancelled'&&LiliWeek.overlaps(t,e.start)))continue;
@@ -1774,8 +1776,20 @@ function pupilCalendar(){
  const cells=(fn,cls)=>keys.map((key,i)=>'<td '+attr(i,cls)+'>'+fn(key)+'</td>').join('');
  const tasks=key=>(D.hw||[]).filter(h=>(planParts(h.t).day||h.due)===key).map(h=>'<details class="pupil-week-task"><summary>'+esc(planParts(h.t).title)+'<small>'+(h.due?'До '+esc(h.due.split('-').reverse().join('.')):'Без срока')+'</small></summary>'+(h.done?'Выполнено ':'')+hwAction(h)+secondaryFiles(h)+'</details>').join('');
  const rows=[];for(let hour=Math.min(...hours);hour<=Math.max(...hours);hour++)rows.push('<tr><th scope="row">'+String(hour).padStart(2,'0')+':00</th>'+cells(key=>slots.get(key+' '+hour)||'','week-cell-off')+'</tr>');
- return '<section class="teacher-week" id="pupil-calendar"><div class="calendar-heading"><h1>Мой календарь</h1><button class="chip" data-plan-toggle type="button" aria-expanded="'+(!S.calendarCollapsed)+'" aria-controls="pupil-week-content">'+(S.calendarCollapsed?'Показать календарь':'Скрыть календарь')+'</button></div><div id="pupil-week-content" '+(S.calendarCollapsed?'hidden':'')+'><header class="week-toolbar"><div><p class="week-range" aria-live="polite">'+fmt(days[0])+' – '+fmt(days[6])+' · '+esc(tzLabel(tz))+'</p></div><div class="week-nav"><button type="button" data-plan-week="-1" aria-label="Предыдущая неделя">‹</button><button type="button" data-plan-week="0">Сегодня</button><button type="button" data-plan-week="1" aria-label="Следующая неделя">›</button></div></header><ul class="week-legend"><li><i class="week-key-regular"></i> Занятие</li><li><i class="week-key-opening"></i> Свободное окно</li><li><i class="week-key-moved"></i> Домашняя карточка</li></ul><div class="week-day-tabs">'+days.map((d,i)=>'<button data-plan-pick="'+i+'" aria-pressed="'+(i===selected)+'">'+labels[i]+'<br>'+d.getUTCDate()+'</button>').join('')+'</div><div class="week-grid" tabindex="0" role="region" aria-label="Расписание ученика"><table><colgroup><col class="week-clock"></colgroup><thead><tr><th>Время</th>'+days.map((d,i)=>'<th scope="col" '+attr(i)+(keys[i]===today?' aria-current="date"':'')+'><span>'+labels[i]+'</span>'+d.getUTCDate()+'</th>').join('')+'</tr></thead><tbody><tr><th scope="row">ДЗ</th>'+cells(tasks,'week-cell-off')+'</tr>'+rows.join('')+'</tbody></table></div></div></section>';
+ return '<section class="teacher-week" id="pupil-calendar"><div class="calendar-heading"><h1>Мой календарь</h1><button class="chip" data-plan-toggle type="button" aria-expanded="'+(!S.calendarCollapsed)+'" aria-controls="pupil-week-content">'+(S.calendarCollapsed?'Показать календарь':'Скрыть календарь')+'</button></div>'+makeupSummary(tz)+'<div id="pupil-week-content" '+(S.calendarCollapsed?'hidden':'')+'><header class="week-toolbar"><div><p class="week-range" aria-live="polite">'+fmt(days[0])+' – '+fmt(days[6])+' · '+esc(tzLabel(tz))+'</p></div><div class="week-nav"><button type="button" data-plan-week="-1" aria-label="Предыдущая неделя">‹</button><button type="button" data-plan-week="0">Сегодня</button><button type="button" data-plan-week="1" aria-label="Следующая неделя">›</button></div></header><ul class="week-legend"><li><i class="week-key-regular"></i> Занятие</li><li><i class="week-key-opening"></i> Свободное окно</li><li><i class="week-key-moved"></i> Домашняя карточка</li></ul><div class="week-day-tabs">'+days.map((d,i)=>'<button data-plan-pick="'+i+'" aria-pressed="'+(i===selected)+'">'+labels[i]+'<br>'+d.getUTCDate()+'</button>').join('')+'</div><div class="week-grid" tabindex="0" role="region" aria-label="Расписание ученика"><table><colgroup><col class="week-clock"></colgroup><thead><tr><th>Время</th>'+days.map((d,i)=>'<th scope="col" '+attr(i)+(keys[i]===today?' aria-current="date"':'')+'><span>'+labels[i]+'</span>'+d.getUTCDate()+'</th>').join('')+'</tr></thead><tbody><tr><th scope="row">ДЗ</th>'+cells(tasks,'week-cell-off')+'</tr>'+rows.join('')+'</tbody></table></div></div></section>';
 }
+function makeupSummary(tz){
+ const items=(D.lessonStates||[]).filter(x=>x.makeup).sort((a,b)=>a.start-b.start);
+ if(!items.length)return '';
+ const count=items.filter(x=>x.makeupRequest?.status!=='pending').length;
+ return '<section class="makeup-alert" aria-live="polite"><strong>Отработки: '+items.length+' · выбрать время: '+count+'</strong>'+items.map(x=>{
+   const pending=x.makeupRequest?.status==='pending';
+   const base=x.deadlineBase||x.start, deadline=lrDayClient(base)+15*86400000;
+   const until=new Date(deadline-86400000).toLocaleDateString('ru-RU',{timeZone:'Europe/Samara'});
+   return '<p>Занятие '+esc(fmtWhen(new Date(x.start),tz))+' · до '+until+' включительно. '+(pending?'Ждём подтверждения: '+esc(fmtWhen(new Date(x.makeupRequest.to),tz)):Date.now()>=deadline?'Срок прошёл. Напиши преподавателю.':'<button class="btn" type="button" data-makeup="'+x.start+'">Выбрать время</button>')+'</p>';
+ }).join('')+'</section>';
+}
+function lrDayClient(time){return Math.floor((time+4*3600000)/86400000)*86400000-4*3600000}
 function bindPupilCalendar(){
  const box=document.getElementById('pupil-calendar');if(!box)return;
  function repaint(selector){box.outerHTML=pupilCalendar();bindPupilCalendar();if(selector)document.querySelector('#pupil-calendar '+selector)?.focus({preventScroll:true})}
@@ -1788,6 +1802,7 @@ function bindPupilCalendar(){
    toggle.textContent=S.calendarCollapsed?'Показать календарь':'Скрыть календарь';
    return;
   }
+  const makeup=e.target.closest('[data-makeup]');if(makeup){openPupilLessonRequest({source:Number(makeup.dataset.makeup),makeup:true});return}
   const action=e.target.closest('[data-plan-move],[data-plan-extra]');
   if(action){openPupilLessonRequest(action.hasAttribute('data-plan-extra')?{extra:true,preferred:Number(action.dataset.planExtra)}:{source:Number(action.dataset.planMove)});return}
   const b=e.target.closest('[data-plan-week],[data-plan-pick]');if(!b)return;
@@ -1924,7 +1939,7 @@ function nextAdminRequest(){
 }
 function adm(op,x,options={}){
  const payload=Object.assign({admin:PASS,op,t:CODE},x||{}),body=JSON.stringify(payload);
- const readOnly=['ping','list','get','boardLibraryGet','quizList','quizGet','lessonDefaultsGet','lessonWindows'].includes(op);
+ const readOnly=['ping','list','get','boardLibraryGet','quizList','quizGet','lessonDefaultsGet','lessonWindows','billingGet'].includes(op);
  if(readOnly&&adminReads.has(body)){
   const job=adminReads.get(body);if(!options.background)job.background=false;
   return job.promise;
@@ -2148,17 +2163,18 @@ function openWeekStatus(event){
  const options=[
   ...(canMark?[['done','Проведено']]:[]),
   ['cancelled','Отменить занятие'],
+  ...(student.makeupEnabled?[['makeup','Отменить, нужна отработка']]:[]),
   ...(status?[['','Снять отметку']]:[])
  ];
  const dlg=settingsDialog('Отметка занятия',`<p><b>${esc(name)}</b> · ${esc(fmtWhen(new Date(start),'Europe/Samara'))} по Самаре</p>
-  <label class="fld"><span>Что отметить</span><select name="lesson-status">${options.map(([value,label])=>`<option value="${value}" ${value===status?'selected':''}>${label}</option>`).join('')}</select></label>
+  <label class="fld"><span>Что отметить</span><select name="lesson-status">${options.map(([value,label])=>`<option value="${value}" ${value===(student.lessonStates?.some(x=>x.from===from&&x.start===start&&x.makeup)?'makeup':status)?'selected':''}>${label}</option>`).join('')}</select></label>
   <p class="note">Отмена относится к выбранной дате. Ученик увидит её в своём кабинете.</p>`);
  bindSettingsSave(dlg,async form=>{
   const next=form.elements['lesson-status'].value;
-  if(next===status)return;
-  const {d}=await adm('lessonStatus',{t:student.code,from,start,status:next,expected:status});
+  if(next===status && !student.lessonStates?.some(x=>x.from===from&&x.start===start&&x.makeup))return;
+  const {d}=await adm('lessonStatus',{t:student.code,from,start,status:next==='makeup'?'cancelled':next,makeup:next==='makeup',expected:status});
   updateWeekStudent(d);
-  toast(next==='done'?'Занятие отмечено как проведённое':next==='cancelled'?'Занятие отменено':'Отметка снята');
+  toast(next==='makeup'?'Ученику предложена отработка':next==='done'?'Занятие отмечено как проведённое':next==='cancelled'?'Занятие отменено':'Отметка снята');
  });
 }
 function openWeekBlock(time,original,closed=false){
@@ -2234,7 +2250,7 @@ function weekCard(L){
  paint(null);adm('routeEdits',{}).then(j=>paint(j&&j.mats||{})).catch(()=>{});
 }
 /* ===== Версия сервера, устаревший календарь, результаты старых страниц ===== */
-const REQ_SERVER='8.9';
+const REQ_SERVER='9.0';
 function srvVersion(){const el=document.getElementById('srv-ver');if(!el)return;
  adm('ping').then(j=>{const v=j&&j.ver;el.innerHTML=v===REQ_SERVER?'<span class="note">Сервер кабинета '+REQ_SERVER+': актуален.</span>':'<span style="color:var(--amber);font-size:14px">Сервер кабинета: '+(v?esc(v):'старый, без номера')+', на сайте нужен '+REQ_SERVER+'. Скопируй код со страницы kabinet-code.html и вставь в Apps Script.</span>'}).catch(()=>{})}
 /* ===== Чего не хватает впереди: ближайшие квадратики всех учеников без теории/работ, по главам ===== */
@@ -2301,7 +2317,7 @@ function tListRender(){const L=LIST||[];const act=L.filter(s=>s.active);
  <div id="diag-card"></div>
  ${L.some(s=>s.lessonRequestPending)?`<section class="card"><h2>Запросы на занятия</h2><div class="stus">${L.filter(s=>s.lessonRequestPending).map(s=>`<a class="stu" href="#lilia-${esc(s.code)}">${esc([s.name,s.fname].filter(Boolean).join(' '))}</a>`).join('')}</div></section>`:''}
  <div id="tfeed"></div>
- <h2 id="teacher-students">Ученики</h2>
+ <h2 id="teacher-students">Ученики</h2>${L.some(s=>s.makeupEnabled)?'<button class="btn ghost" type="button" id="payment-import">Разнести поступления из выписки</button>':''}
  ${L.length?`<div class="stus">${[...act,...L.filter(s=>!s.active)].map(s=>{const PG=PROGS[s.prog]||PROGS.oge9;return `<a class="stu ${s.active?'':'off'}" href="#lilia-${esc(s.code)}">
   <div class="stuh"><b>${esc(s.name)}${s.fname?' '+esc(s.fname):''}${s.nick?' <span class="sub">(«'+esc(s.nick)+'»)</span>':''}</b><span class="kchip new">${esc(bindLabel(s,PG))}</span>${s.active?'':'<span class="kchip new">в архиве</span>'}</div>
   <div class="stum"><span>${esc(PG.name)}</span><span>${esc(schedShort(s.days,s.time))}</span>
@@ -2449,15 +2465,47 @@ function openJournalTileHomework(tile){
  };
 }
 function bindJournalCard(){LiliTeaching.bindJournal(document,D.code||CODE,D,{teacherURL:myBoardURL,finish:openLessonFinish,loadTiles:loadJournalTiles,sendTileHomework:openJournalTileHomework,refresh:id=>{journalRequested=id;const el=document.getElementById('teaching-journal');if(el){el.outerHTML=journalCard();bindJournalCard()}journalSync(false)},notify:toast})}
+async function openBilling(button){
+ button.disabled=true;
+ try{
+  const {book}=await adm('billingGet');
+  const money=n=>(n/100).toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2})+' ₽';
+  const p=book.profile;
+  const dialog=settingsDialog('Оплаты и занятия',`<p class="bill-total">${book.balance<0?'Предоплата':'К оплате'}: ${money(Math.abs(book.balance))}</p>
+   <p class="note">Сумма появляется после отметки «Проведено» в календаре. Поступления распределяются по занятиям в хронологическом порядке.</p>
+   <div class="bill-lessons">${book.lessons.length?book.lessons.map(l=>`<p>${esc(fmtWhen(new Date(l.start),'Europe/Samara'))} · ${l.amount?l.paid===l.amount?'Оплачено':l.paid?'Осталось '+money(l.amount-l.paid):'К оплате '+money(l.amount):'Укажи стоимость занятия'}</p>`).join(''):'Проведённых занятий пока нет.'}</div>
+   <label class="fld"><span>Стоимость занятия, ₽</span><input name="rate" type="number" min="0" step="0.01" value="${p.rate/100}" required></label>
+   <label class="fld"><span>Имена плательщиков в выписке, по одному в строке</span><textarea name="payers" rows="2">${esc((p.payers||[]).join('\n'))}</textarea></label>
+   <label class="fld"><span>Долг на начало учёта, ₽ (предоплата со знаком минус)</span><input name="opening" type="number" step="0.01" value="${p.opening/100}" required></label>
+   <details><summary>Поступления · ${book.payments.length}</summary>${book.payments.map(x=>`<p>${esc(x.date)} · ${esc(x.payer)} · ${money(x.amount)}</p>`).join('')||'<p>Пока нет поступлений.</p>'}</details>`);
+  bindSettingsSave(dialog,async form=>{
+   await adm('billingProfile',{rate:Math.round(Number(form.elements.rate.value)*100),opening:Math.round(Number(form.elements.opening.value)*100),payers:form.elements.payers.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)});
+   toast('Учёт оплат обновлён');
+  });
+ }catch(err){toast(errText(err))}finally{button.disabled=false}
+}
+async function openPaymentImport(){
+ const dialog=settingsDialog('Разнести поступления',`<p class="note">Сначала укажи плательщиков в карточках учеников. Вставь строки из отчёта: номер операции, дата ГГГГ-ММ-ДД, плательщик, сумма в рублях. Столбцы разделены табуляцией. Операции без однозначного ученика не записываются.</p>
+ <label class="fld"><span>Выписка из банка</span><textarea name="report" rows="8" required placeholder="Номер операции\t2026-12-04\tИмя плательщика\t1500"></textarea></label>`);
+ bindSettingsSave(dialog,async form=>{
+  const payments=form.elements.report.value.trim().split(/\r?\n/).map(line=>{
+   const parts=line.split('\t').map(x=>x.trim());
+   if(parts.length!==4||!/^\d{4}-\d{2}-\d{2}$/.test(parts[1])||!/^\d+(?:[.,]\d{1,2})?$/.test(parts[3]))throw new Error('Проверь четыре столбца, дату и сумму каждой операции.');
+   return {id:parts[0],date:parts[1],payer:parts[2],amount:Math.round(Number(parts[3].replace(',','.'))*100)};
+  });
+  const result=await adm('billingImport',{payments});toast('Добавлено поступлений: '+result.added);
+ });
+}
+
 function tRender(keep){setTimeout(()=>journalSync(false),800);LiliTeaching.preserveDraft(document,D.code||CODE);const y=scrollY,dr=keep===false?{}:drafts(),foc=document.activeElement&&document.activeElement.id;
  const kid=S.mode==='kid',bday=isBday()?bdayCard():'';
  app.innerHTML=tTop()+`<div class="cab enter"><section class="card"><div class="sh"><h1>${esc(fullName()||D.name)}</h1><span class="sub">${D.active?'':'В архиве'}</span></div>
- <div class="boardrow"><button class="btn ghost" id="lnkc" type="button">Скопировать ссылку ученика</button><button class="btn" type="button" id="assign-shortcut">Назначить задание</button>${routeActive()?'<button class="btn" id="lesson-route" type="button">Календарь и квадратики</button>':''}<button class="btn ghost" id="open-settings" type="button">Настройки</button></div></section>
+ <div class="boardrow"><button class="btn ghost" id="lnkc" type="button">Скопировать ссылку ученика</button><button class="btn" type="button" id="assign-shortcut">Назначить задание</button>${routeActive()?'<button class="btn" id="lesson-route" type="button">Календарь и квадратики</button>':''}${D.makeupEnabled?'<button class="btn ghost" id="billing-open" type="button">Оплаты и занятия</button>':''}<button class="btn ghost" id="open-settings" type="button">Настройки</button></div></section>
  ${lessonCard(true)}${lessonRequestCard(true)}${memorizeCard(true)}${prepCard()}${routeHistoryCard()}`+(kid
   ? quizCabinetCard(D)+tHwCard()+journalCard()+tMatCard()+`<div class="two">${chartCard()}${probCard()}</div>`+tGradesCard()+tLettersCard()+bday
   : heroPar()+quizCabinetCard(D)+`<div class="two">${chartCard()}${workCard()}</div>`+tGradesCard()+tLettersCard())+adminCard()+foot()+`</div>`;
  Object.keys(dr).forEach(id=>{const i=document.getElementById(id);if(!i)return;if(i.type==='checkbox')i.checked=dr[id];else i.value=dr[id]});
- tBind();const routeButton=document.getElementById('lesson-route');if(routeButton)routeButton.onclick=openLessonRoute;bindJournalCard();scrollTo({top:y});if(foc){const f=document.getElementById(foc);if(f&&f.focus)f.focus({preventScroll:true})}if(bday)bdayFX()}
+ tBind();const billing=document.getElementById('billing-open');if(billing)billing.onclick=()=>openBilling(billing);const routeButton=document.getElementById('lesson-route');if(routeButton)routeButton.onclick=openLessonRoute;bindJournalCard();scrollTo({top:y});if(foc){const f=document.getElementById(foc);if(f&&f.focus)f.focus({preventScroll:true})}if(bday)bdayFX()}
 
 /* ---------- редактор расписания ---------- */
 let SL=[],STZ='',STC='';
@@ -2579,29 +2627,29 @@ function bindSettingsSave(dlg,saveSettings){
   try{await saveSettings(form);dlg.close()}catch(err){error.textContent=errText(err);button.disabled=false}
  };
 }
-function lessonRequestCard(teach){
- const r=D.lessonRequest;
+function lessonRequestCard(teach){return [D.lessonRequest,...(teach?(D.lessonStates||[]).map(x=>x.makeupRequest):[])].map(r=>singleLessonRequestCard(teach,r)).join('')}
+function singleLessonRequestCard(teach,r){
  if(!r||teach&&r.status!=='pending')return '';
  const status={pending:'Ждёт решения',approved:'Подтверждён',rejected:'Отклонён'}[r.status];
  const tz=teach?'Europe/Samara':pupilScheduleTz();
  const when=r.kind==='weekly'?weeklyRequestTime(r.to,tz):fmtWhen(new Date(r.to),tz);
  const extra=r.kind==='extra';
  const from=extra?'':r.kind==='weekly'?weeklyRequestTime(r.from,tz):fmtWhen(new Date(r.expected),tz);
- return `<section class="${teach?'card':'formbox'}"><div class="sh"><h3>${extra?'Запрос на допзанятие':'Запрос на перенос'}</h3><span class="sub">${status}</span></div>
+ return `<section class="${teach?'card':'formbox'}"><div class="sh"><h3>${extra?'Запрос на допзанятие':r.kind==='makeup'?'Запрос на отработку':'Запрос на перенос'}</h3><span class="sub">${status}</span></div>
  <p class="note">${extra?esc(when):`${r.kind==='weekly'?'Каждую неделю':'Разово'} · ${esc(from)} → ${esc(when)}`}${teach?' по Самаре':''}</p>
- ${teach?'<div class="boardrow"><button class="btn" type="button" data-lesson-decision="approve">Подтвердить</button><button class="btn ghost" type="button" data-lesson-decision="reject">Отклонить</button></div>':''}</section>`;
+ ${teach?'<div class="boardrow"><button class="btn" type="button" data-request-id="${esc(r.id)}" data-lesson-decision="approve">Подтвердить</button><button class="btn ghost" type="button" data-request-id="${esc(r.id)}" data-lesson-decision="reject">Отклонить</button></div>':''}</section>`;
 }
 function weeklyRequestTime(time,tz){
  return new Intl.DateTimeFormat('ru-RU',{timeZone:tz,weekday:'long',hour:'2-digit',minute:'2-digit'}).format(time);
 }
-function openPupilLessonRequest({extra=false,preferred=0,source=0}={}){
- const dlg=settingsDialog(extra?'Запросить допзанятие':'Запросить перенос',`<p class="note">Занятие появится в расписании после подтверждения преподавателем.</p>
+function openPupilLessonRequest({extra=false,preferred=0,source=0,makeup=false}={}){
+ const dlg=settingsDialog(makeup?'Выбрать отработку':extra?'Запросить допзанятие':'Запросить перенос',`<p class="note">Занятие появится в расписании после подтверждения преподавателем.</p>
  ${extra||source?'':`<label class="fld"><span>Как перенести</span><select name="kind"><option value="once">Один урок</option><option value="weekly">Каждую неделю</option></select></label>`}
  <p class="note" data-request-status role="status"></p>
  <label class="fld"><span>${pupilSamaraTime?'Свободное время по Самаре':'Свободное время по твоему часовому поясу'}</span><select name="when" required disabled></select></label>`);
  const form=dlg.querySelector('form'), save=form.querySelector('[type=submit]'), select=form.elements.when;
  const kind=form.elements.kind, status=dlg.querySelector('[data-request-status]');
- const requestKind=()=>extra?'extra':(kind?.value||'once');
+ const requestKind=()=>makeup?'makeup':extra?'extra':(kind?.value||'once');
  save.textContent='Отправить запрос';
  let current=null, sequence=0;
  const load=async()=>{
@@ -2612,18 +2660,18 @@ function openPupilLessonRequest({extra=false,preferred=0,source=0}={}){
    const j=await tableRequest(API+'?schedule=options&t='+encodeURIComponent(CODE)+'&kind='+requestKind()+(source?'&source='+source:''),{cache:'no-store'},true);
    if(seq!==sequence||!dlg.open)return;
    if(j.error||!Array.isArray(j.options)||(extra&&(j.from!==null||j.expected!==null)))throw new Error('net');
-   if(source){
+   if(source&&!makeup){
     if(j.expected!==source){status.textContent='Выбранное занятие недоступно для переноса. Обнови календарь.';return}
     const dates=new Intl.DateTimeFormat('sv-SE',{timeZone:tz||'Europe/Samara'});
     const day=Date.parse(dates.format(source)+'T00:00:00Z');
     const monday=day-((new Date(day).getUTCDay()+6)%7)*86400000;
     j.options=j.options.filter(t=>{const d=Date.parse(dates.format(t)+'T00:00:00Z');return d>=monday&&d<monday+7*86400000});
    }
-   D.lessonRequest=j.request;current=j;
+   if(!makeup)D.lessonRequest=j.request;current=j;
    const pending=j.request?.status==='pending';
    const message=pending?'Запрос уже отправлен. Дождись решения преподавателя.':!j.options.length?
     'Подходящих окон пока нет. Можно написать преподавателю.':extra?'':
-    'Переносим: '+(weekly?weeklyRequestTime(j.from,tz)+' · проверены ближайшие пять недель':fmtWhen(new Date(j.expected),tz));
+    (makeup?'Выбери время для отработки отменённого занятия.':'Переносим: '+(weekly?weeklyRequestTime(j.from,tz)+' · проверены ближайшие пять недель':fmtWhen(new Date(j.expected),tz)));
    const missing=preferred&&!weekly&&j.options.length&&!j.options.includes(preferred)&&!pending;
    status.textContent=[message,missing?'Выбранное окно больше недоступно. Выбери другое время.':''].filter(Boolean).join(' ');
    select.append(new Option('Выбери время',''));
@@ -2642,7 +2690,7 @@ function openPupilLessonRequest({extra=false,preferred=0,source=0}={}){
     t:CODE,lessonRequest:{kind:requestKind(),from:current.from,expected:current.expected,to:Number(select.value)}
    })});
    if(j.error)throw new Error(j.error);
-   D.lessonRequest=j.request;render();toast('Запрос отправлен');
+   if(makeup){const item=D.lessonStates.find(x=>x.start===source);if(item)item.makeupRequest=j.request}else D.lessonRequest=j.request;render();toast('Запрос отправлен');
   }finally{if(kind)kind.disabled=false;select.disabled=false}
  });
  load();
@@ -3020,8 +3068,8 @@ function tBind(){
   decisions.forEach(b=>b.disabled=true);
   try{
    const approve=button.dataset.lessonDecision==='approve';
-   const j=await adm('lessonRequestDecision',{id:D.lessonRequest.id,approve});
-   tCacheSet('cab-t-list',null);apply(j);toast(j.d.lessonRequest?.status==='approved'?(j.d.lessonRequest.kind==='extra'?'Допзанятие подтверждено':'Перенос подтверждён'):'Запрос отклонён');
+   const j=await adm('lessonRequestDecision',{id:button.dataset.requestId,approve});
+   tCacheSet('cab-t-list',null);apply(j);toast(approve?'Занятие подтверждено':'Запрос отклонён');
   }catch(err){decisions.forEach(b=>b.disabled=false);toast(errText(err))}
  });
  bindWorkflowButtons();
@@ -3034,6 +3082,7 @@ function tBind(){
  document.getElementById('mKid').onclick=()=>{if(S.mode!=='kid'){S.mode='kid';save();tRender()}};
  document.getElementById('mPar').onclick=()=>{if(S.mode!=='par'){S.mode='par';save();tRender()}};
  const ad=document.getElementById('admc');
+ const paymentImport=document.getElementById('payment-import');if(paymentImport)paymentImport.onclick=openPaymentImport;
  document.getElementById('open-settings').onclick=()=>{ad.open=true;ad.scrollIntoView({block:'start'})};
  document.getElementById('assign-shortcut').onclick=()=>{
   if(S.mode!=='kid'){S.mode='kid';save();tRender()}

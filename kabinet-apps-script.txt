@@ -114,7 +114,7 @@ const C = {bg: '#14211e', bg2: '#1b2b28', fg: '#f3ece2', muted: '#a9b6ad', cobal
 const STUDENT_COLS = {name: 2, dat: 3, goal: 4, days: 5, time: 6, topic: 7, board: 8, work: 9, lessonsPlan: 10, lessonsDone: 11, active: 12, prog: 14,
                       fname: 15, bdate: 16, parent: 17, phone: 18, cls: 19, show: 20, pet: 21, nick: 22, routes: 23, note: 24, noteTill: 25, memo: 26, parts: 27};
 const STUDENT_NCOL = 27;
-const SERVER_VERSION = '8.9'; /* поднимать вместе с REQ_SERVER в kabinet.html, когда меняется серверная часть */
+const SERVER_VERSION = '9.0'; /* поднимать вместе с REQ_SERVER в kabinet.html, когда меняется серверная часть */
 const ROUTE_PROGS = ['5', '6', '7A', '7G', '8A', '8G', '9A', '9G', 'OGE', 'ERR'];
 function routesOf_(r) { return String(r[22] || '').split(',').map(x => x.trim()).filter(x => ROUTE_PROGS.indexOf(x) >= 0); }
 const SHOW_KEYS = ['work', 'grades', 'exams', 'notebook', 'rewards', 'letter', 'library'];
@@ -160,7 +160,7 @@ function sheet_(ss, name) {
    Любая запись (doPost, admin-операции кроме чтения, ручная правка таблицы) меняет «версию данных»,
    и старый кэш перестаёт использоваться. Если кэш недоступен или не влез, скрипт работает как раньше. */
 const CACHE_TTL_ = 120;
-const READ_OPS_ = ['dailyReport', 'ping', 'list', 'get', 'boardLibraryGet', 'quizList', 'quizGet', 'lessonDefaultsGet', 'lessonWindows', 'routeGet', 'routeEdits', 'diagResults'];
+const READ_OPS_ = ['billingGet', 'dailyReport', 'ping', 'list', 'get', 'boardLibraryGet', 'quizList', 'quizGet', 'lessonDefaultsGet', 'lessonWindows', 'routeGet', 'routeEdits', 'diagResults'];
 
 function cacheVer_() {
   const c = CacheService.getScriptCache();
@@ -639,6 +639,9 @@ function adminRun_(b) {
         props.setProperty('LESSON_AVAILABILITY', JSON.stringify(availability));
         return {ok: true, windowNotice: lrWindowNotice_(ss, before, now)};
       }
+      case 'billingGet': need(); return {ok:true,book:billingBook_(ss,code)};
+      case 'billingProfile': need(); return billingProfile_(ss,code,b);
+      case 'billingImport': need(); return billingImport_(ss,code,b);
       case 'lessonStatus': {
         const result = lrSetStatus_(ss, code, need(), b, Date.now());
         return result.error ? result : fresh();
@@ -967,7 +970,7 @@ function listStudents_() {
     return {code: c, name: String(r[1]), fname: String(r[14] || ''), nick: String(r[21] || '').trim(), goal: Number(r[3]) || Math.round(goalMax_(pr) * 0.8),
             days: String(r[4] || ''), time: x.time, active: r[11] !== false, prog: pr, hwLeft: left[c] || 0,
             routes: routesOf_(r), routeDone: routeDone[c] || [], cal: calMap[c] || [], memo: String(r[25] || ''), parts: partsOf_(r[26]), lastNote: notes[c] || null,
-    lessonMoves: lesson.moves, lessonStates: lesson.states || [], lessonRequestPending: lesson.request?.status === 'pending', letters: letters[c] || 0, cls: Number(r[18]) || clsOfProg_(pr)};
+    makeupEnabled:1, lessonMoves: lesson.moves, lessonStates: lesson.states || [], lessonRequestPending: lesson.request?.status === 'pending' || (lesson.states||[]).some(x=>x.makeupRequest?.status==='pending'), letters: letters[c] || 0, cls: Number(r[18]) || clsOfProg_(pr)};
   });
 }
 
@@ -1028,7 +1031,7 @@ function studentData_(code, admin) {
     routes: admin ? routesOf_(r) : [], routeDone: admin ? rj.map(x => String(x.v[1]).split('|')[1]) : [],
     quiz: 1, ogeMocks: 2, quizHistory: quizHistory_(code, admin), workflow: 1, nickEdit: true, name: admin ? String(r[1]) : (nick || String(r[1])), nick: nick, dat: admin ? String(r[2] || r[1]) : (nick || String(r[1])), goal: Number(r[3]) || Math.round(goalMax_(prog) * 0.8),
     windowSubscribed: PropertiesService.getScriptProperties().getProperty('WINDOW_SUB_' + code) === '1',
-    lessonMoves: lesson.moves, lessonStates: admin ? lesson.states || [] : (lesson.states || []).filter(x => x.status === 'cancelled'), lessonRequest: lrPublicRequest_(lesson.request), lessonExtraRequests: 1, days: String(r[4] || ''), time: st.time, topic: String(r[6] || ''), board: String(r[7] || ''),
+    makeupEnabled:1, lessonMoves: lesson.moves, lessonStates: admin ? lesson.states || [] : (lesson.states || []).filter(x => x.status === 'cancelled'), lessonRequest: lrPublicRequest_(lesson.request), lessonExtraRequests: 1, days: String(r[4] || ''), time: st.time, topic: String(r[6] || ''), board: String(r[7] || ''),
     work: String(r[8] || '').split(';').map(s => s.trim()).filter(Boolean),
     lessonsPlan: Number(r[9]) || 0, lessonsDone: Math.max(autoDone, Number(r[10]) || 0), lessonsDoneAuto: autoDone,
     hw: hw,
@@ -2130,11 +2133,21 @@ function lrPublicRequest_(request) {
   return {id, status, kind, from, expected, to};
 }
 function lrRequestKind_(kind) {
-  return ['weekly', 'extra'].includes(kind) ? kind : 'once';
+  return ['weekly', 'extra', 'makeup'].includes(kind) ? kind : 'once';
 }
 function lrPupilOptions_(ss, code, st, kind, now, source = 0) {
   const cfg = lrConfig_(code), day = lrSamaraDay_(now), end = day + LR_TRANSFER_DAYS * 86400000;
   const request = lrPublicRequest_(cfg.request);
+  if (kind === 'makeup') {
+    const item=(cfg.states||[]).find(x=>x.makeup && x.start===source && x.status==='cancelled');
+    if (!item) return {options:[],request:null};
+    const deadline=lrSamaraDay_(item.deadlineBase||item.start)+15*86400000;
+    if (now>=deadline) return {from:item.from,expected:item.start,options:[],request:lrPublicRequest_(item.makeupRequest)};
+    const busy=lrBusy_(ss,day-LR_BREAK_LOOKAROUND_MS,deadline+LR_BREAK_LOOKAROUND_MS);
+    const options=lrWindows_(lrAvailability_(),busy,now,deadline,item.start)
+      .filter(t=>t>=lrSamaraDay_(item.deadlineBase||item.start) && t+LR_LESSON_MS<=deadline);
+    return {from:item.from,expected:item.start,options,request:lrPublicRequest_(item.makeupRequest)};
+  }
   if (kind === 'extra') {
     const busy = lrBusy_(ss, day - LR_BREAK_LOOKAROUND_MS, end + LR_BREAK_LOOKAROUND_MS);
     const options = lrExtraLimit_(cfg, now) ? [] : lrWindows_(lrAvailability_(), busy, now, end, 0)
@@ -2173,18 +2186,21 @@ function lrRequestWindows_(ss, code, st, cfg, kind, from, expected, now, end) {
 }
 function lrRequest_(ss, code, st, body, now) {
   const cfg = lrConfig_(code);
-  if (cfg.request?.status === 'pending') return {error: 'lesson_request_pending'};
   const kind = lrRequestKind_(body.kind);
   const {from, expected, options} = lrPupilOptions_(ss, code, st, kind, now, body.expected);
   if (body.from !== from || body.expected !== expected || !options.includes(body.to)) return {error: 'lesson_request_stale'};
-  cfg.request = {id: Utilities.getUuid(), status: 'pending', kind, from, expected, to: body.to};
-  lrSave_(code, cfg);
-  return {ok: true, request: lrPublicRequest_(cfg.request)};
+  const item=kind==='makeup'?(cfg.states||[]).find(x=>x.makeup && x.start===expected && x.from===from):null;
+  if(kind==='makeup' && !item)return {error:'lesson_request_stale'};
+  const owner=item||cfg, field=item?'makeupRequest':'request';
+  if(owner[field]?.status==='pending')return {error:'lesson_request_pending'};
+  owner[field]={id:Utilities.getUuid(),status:'pending',kind,from,expected,to:body.to};
+  lrSave_(code,cfg);
+  return {ok:true,request:lrPublicRequest_(owner[field])};
 }
 function lrNotifyTeacher_({code, row, request}) {
   const chat = telegramTeacherChat_();
   if (!chat || !telegramAvailable_()) return;
-  const title = request.kind === 'extra' ? 'Дополнительное занятие' : request.kind === 'weekly' ? 'Перенос каждую неделю' : 'Перенос занятия';
+  const title = request.kind === 'makeup' ? 'Отработка' : request.kind === 'extra' ? 'Дополнительное занятие' : request.kind === 'weekly' ? 'Перенос каждую неделю' : 'Перенос занятия';
   const before = request.expected ? lrWhen_(request.expected, 'Europe/Samara') + ' → ' : '';
   const name = [row[1], row[14]].filter(Boolean).join(' ');
   try {
@@ -2203,10 +2219,10 @@ function lrTelegramDecision_(query) {
   let message = 'Запрос уже обработан или заменён.';
   try {
     const properties = PropertiesService.getScriptProperties().getProperties();
-    const key = Object.keys(properties).find(k => k.startsWith('LESSON_') && properties[k].includes(match[2]) && JSON.parse(properties[k]).request?.id === match[2]);
+    const key = Object.keys(properties).find(k => k.startsWith('LESSON_') && properties[k].includes(match[2]) && (JSON.parse(properties[k]).request?.id === match[2] || (JSON.parse(properties[k]).states||[]).some(x=>x.makeupRequest?.id===match[2])));
     if (key) {
       const code = key.slice(7), st = findStudentRow_(code);
-      if (st && lrConfig_(code).request?.status === 'pending') {
+      if (st) {
         const approve = match[1] === 'y';
         const result = lrDecideRequest_(telegramSS_(), code, st, {id:match[2], approve}, Date.now());
         if (!result.error) bumpVer_();
@@ -2218,7 +2234,7 @@ function lrTelegramDecision_(query) {
   telegramApi_('sendMessage', {chat_id:chat, text:message});
 }
 function lrDecideRequest_(ss, code, st, body, now) {
-  const cfg = lrConfig_(code), request = cfg.request;
+  const cfg = lrConfig_(code), item=(cfg.states||[]).find(x=>x.makeupRequest?.id===body.id), request=item?item.makeupRequest:cfg.request;
   if (!request || request.id !== body.id) return {error: 'changed'};
   if (request.status !== 'pending') return {ok: true};
   const applied = request.kind === 'weekly' && request.appliedDays && st.row[4] === request.appliedDays;
@@ -2231,7 +2247,12 @@ function lrDecideRequest_(ss, code, st, body, now) {
     if (st.row[11] === false) return {error: 'inactive'};
     const {kind, from, expected, to} = request;
     const end = lrSamaraDay_(now) + LR_TRANSFER_DAYS * 86400000;
-    if (kind === 'extra') {
+    if (kind === 'makeup') {
+      if (!lrPupilOptions_(ss,code,st,kind,now,expected).options.includes(to))return {error:'lesson_request_stale'};
+      cfg.moves=cfg.moves.filter(x=>x.from!==from);
+      cfg.moves.push({from,to,...(item.extra?{extra:true}:{}),makeupBase:item.deadlineBase||item.start});
+      cfg.states=cfg.states.filter(x=>x!==item);
+    } else if (kind === 'extra') {
       const error = lrExtraError_(ss, cfg, to, now);
       if (error) return {error: error === 'lesson_extra_limit' ? error : 'lesson_request_stale'};
       cfg.moves.push({from: to, to, extra: true});
@@ -2259,8 +2280,8 @@ function lrDecideRequest_(ss, code, st, body, now) {
   }
   request.status = body.approve === true ? 'approved' : 'rejected';
   lrSave_(code, cfg);
-  const label = request.kind === 'extra' ? 'Допзанятие' : request.kind === 'weekly' ? 'Еженедельный перенос' : 'Перенос занятия';
-  try { telegramSend_(code, label + (body.approve === true ? (request.kind === 'extra' ? ' подтверждено' : ' подтверждён') : ': запрос отклонён') + '. ' + lrWhen_(request.to, 'Europe/Samara') + ' по Самаре.'); }
+  const label = request.kind === 'makeup' ? 'Отработка' : request.kind === 'extra' ? 'Допзанятие' : request.kind === 'weekly' ? 'Еженедельный перенос' : 'Перенос занятия';
+  try { telegramSend_(code, label + (body.approve === true ? (request.kind === 'extra' ? ' подтверждено' : request.kind === 'makeup' ? ' подтверждена' : ' подтверждён') : ': запрос отклонён') + '. ' + lrWhen_(request.to, 'Europe/Samara') + ' по Самаре.'); }
   catch (e) { console.warn('Не удалось уведомить ученика о решении'); }
   return {ok: true};
 }
@@ -2300,8 +2321,8 @@ function lrAddExtra_(ss, code, student, start, now) {
 }
 function lrSave_(code, config) {
   const cutoff = Date.now() - 3600000;
-  const recent = config.moves.filter(m => Math.max(m.from, m.to) > cutoff);
-  const pastExtras = config.moves.filter(m => m.extra && Math.max(m.from, m.to) <= cutoff)
+  const recent = config.moves.filter(m => Math.max(m.from,m.to) > cutoff || (m.makeupBase && m.to > cutoff-90*86400000));
+  const pastExtras = config.moves.filter(m => !recent.includes(m) && m.extra && Math.max(m.from, m.to) <= cutoff)
     .sort((a, b) => b.to - a.to);
   config.moves = recent.concat(pastExtras.slice(0, Math.max(0, 25 - recent.length)));
   const props = PropertiesService.getScriptProperties(), key = 'LESSON_' + code;
@@ -2315,7 +2336,7 @@ function lrSetStatus_(ss, code, student, body, now) {
   const {from, start, status, expected} = body;
   if (student.row[11] === false) return {error: 'inactive'};
   if (!Number.isSafeInteger(from) || !Number.isSafeInteger(start) ||
-      !['', 'done', 'cancelled'].includes(status) || (status === 'done' && start > now)) return {error: 'bad_value'};
+      (body.makeup===true && status!=='cancelled') || !['', 'done', 'cancelled'].includes(status) || (status === 'done' && start > now)) return {error: 'bad_value'};
   const cfg = lrConfig_(code);
   const old = lrStatus_(cfg, from, start);
   if (old !== expected) return {error: 'changed'};
@@ -2334,13 +2355,15 @@ function lrSetStatus_(ss, code, student, body, now) {
   }
   const previous = (cfg.states || []).find(item => item.from === from);
   cfg.states = (cfg.states || []).filter(item => item.from !== from);
-  if (status) cfg.states.push(moved?.extra || previous?.extra ? {from, start, status, extra:true} : {from, start, status});
+  if(status)cfg.states.push({from,start,status,...(moved?.extra||previous?.extra?{extra:true}:{}),
+    ...(status==='cancelled' && body.makeup===true?{makeup:true,deadlineBase:moved?.makeupBase||previous?.deadlineBase||start}:{})});
   // Store future cancellations first. Bound past marks to avoid the property size limit.
-  const current = cfg.states.filter(item => Math.max(item.from, item.start) >= now);
-  const history = cfg.states.filter(item => Math.max(item.from, item.start) < now).sort((a, b) => b.start - a.start);
+  const current = cfg.states.filter(item => item.makeup || Math.max(item.from, item.start) >= now);
+  const history = cfg.states.filter(item => !item.makeup && Math.max(item.from, item.start) < now).sort((a, b) => b.start - a.start);
   if (current.length > 100) return {error: 'bad_value'};
   cfg.states = current.concat(history.slice(0, 100 - current.length));
   if (status === 'cancelled' && cfg.request?.status === 'pending' && cfg.request.from === from) cfg.request.status = 'rejected';
+  billingMark_(ss,code,from,start,status);
   lrSave_(code, cfg);
   return {ok: true};
 }
@@ -2925,4 +2948,63 @@ function installDailyCardSummary() {
   if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'sendDailyCardSummary')) {
     ScriptApp.newTrigger('sendDailyCardSummary').timeBased().atHour(20).everyDays(1).inTimezone('Europe/Samara').create();
   }
+}
+/* Teacher-only payment ledger. Each operation is append-only and identified by its bank ID. */
+function billingRows_(ss){
+  const sh=ss.getSheetByName('Учёт оплат');
+  if(!sh||!sh.getName||sh.getName()!=='Учёт оплат'||sh.getLastRow()<2)return [];
+  return sh.getRange(2,1,sh.getLastRow()-1,1).getValues().map(r=>JSON.parse(r[0]));
+}
+function billingAppend_(ss,items){
+  if(!items.length)return;
+  let sh=ss.getSheetByName('Учёт оплат');
+  if(sh&&(!sh.getName||sh.getName()!=='Учёт оплат'))return;
+  if(!sh){sh=ss.insertSheet('Учёт оплат');sh.appendRow(['Операции кабинета']);}
+  sh.getRange(sh.getLastRow()+1,1,items.length,1).setValues(items.map(x=>[JSON.stringify(x)]));
+}
+function billingBook_(ss,code,all){
+  const rows=(all||billingRows_(ss)).filter(x=>x.code===code),profile=rows.filter(x=>x.type==='profile').pop()||{rate:0,opening:0,payers:[]};
+  const lessons=new Map(),payments=[];
+  for(const x of rows){
+    if(x.type==='lesson'){if(x.active)lessons.set(x.from,{...x});else lessons.delete(x.from);}
+    if(x.type==='payment')payments.push(x);
+  }
+  const sorted=[...lessons.values()].sort((a,b)=>a.start-b.start);
+  let credit=payments.reduce((a,x)=>a+x.amount,0)-profile.opening;
+  for(const lesson of sorted){lesson.paid=Math.min(lesson.amount,Math.max(0,credit));credit-=lesson.amount;}
+  return {profile,lessons:sorted,payments,balance:-credit};
+}
+function billingMark_(ss,code,from,start,status){
+  const book=billingBook_(ss,code),old=book.lessons.find(x=>x.from===from);
+  if(status==='done'&&!old)billingAppend_(ss,[{type:'lesson',active:true,code,from,start,amount:book.profile.rate||0}]);
+  if(status!=='done'&&old)billingAppend_(ss,[{type:'lesson',active:false,code,from,start}]);
+}
+function billingProfile_(ss,code,b){
+  const rate=Number(b.rate),opening=Number(b.opening),payers=b.payers;
+  if(!Number.isSafeInteger(rate)||rate<0||rate>100000000||!Number.isSafeInteger(opening)||Math.abs(opening)>1000000000||
+     !Array.isArray(payers)||payers.length>20||payers.some(x=>typeof x!=='string'||x.length>200||/^[=+@-]/.test(x.trim())))return {error:'bad_value'};
+  const rows=billingRows_(ss),old=billingBook_(ss,code,rows);
+  const profile={type:'profile',code,rate,opening,payers:payers.map(x=>x.trim()).filter(Boolean)};
+  // Lessons completed before a price was set receive the first configured price.
+  const updates=old.lessons.filter(x=>!x.amount&&rate).map(x=>({...x,amount:rate}));
+  billingAppend_(ss,[profile,...updates]);
+  return {ok:true,book:billingBook_(ss,code)};
+}
+function billingImport_(ss,code,b){
+  if(!Array.isArray(b.payments)||!b.payments.length||b.payments.length>300)return {error:'bad_value'};
+  const rows=billingRows_(ss),profiles=new Map(),seen=new Map();
+  rows.forEach(x=>{if(x.type==='profile')profiles.set(x.code,x);if(x.type==='payment')seen.set(x.id,x)});
+  const norm=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' '),newRows=[];
+  for(const p of b.payments){
+    if(typeof p.id!=='string'||!p.id.trim()||p.id.length>150||typeof p.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(p.date)||
+       !Number.isSafeInteger(p.amount)||p.amount<=0||p.amount>100000000||typeof p.payer!=='string'||p.payer.length>200)return {error:'bad_value'};
+    const matches=[...profiles.values()].filter(x=>x.payers.some(name=>norm(name)===norm(p.payer)));
+    if(matches.length!==1)return {error:'Уточни плательщика: '+p.payer.slice(0,120)};
+    const item={type:'payment',code:matches[0].code,id:p.id.trim(),date:p.date,amount:p.amount,payer:p.payer.trim()};
+    const prev=seen.get(item.id);
+    if(prev){if(prev.code!==item.code||prev.date!==item.date||prev.amount!==item.amount||norm(prev.payer)!==norm(item.payer))return {error:'Расхождение по операции '+item.id};continue;}
+    seen.set(item.id,item);newRows.push(item);
+  }
+  billingAppend_(ss,newRows);
+  return {ok:true,added:newRows.length,book:billingBook_(ss,code)};
 }
