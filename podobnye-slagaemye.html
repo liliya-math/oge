@@ -1,0 +1,49 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Приведение подобных слагаемых · lili.math</title>
+<style>*{box-sizing:border-box}body{margin:0;background-color:#16231a;background-image:linear-gradient(#eee0c80c 1px,transparent 1px),linear-gradient(90deg,#eee0c80c 1px,transparent 1px);background-size:24px 24px;color:#eee0c8;font:18px/1.5 system-ui}main{max-width:800px;margin:auto;padding:32px 16px}h1{font-size:clamp(30px,6vw,48px);line-height:1.1}small,label{color:#efc375}main>section,main>details{margin:18px 0;background:#233428;border:1px solid #59674f;border-radius:16px;padding:clamp(16px,4vw,30px)}button,select,input{font:inherit;max-width:100%;border-radius:8px;border:1px solid #84927f;padding:9px 12px;margin:4px 0}button,summary{cursor:pointer}button{background:#eee0c8;color:#16231a}.primary{background:#f0aa74}input{width:100%}h2{font-size:1.35em}#problem{font-size:1.35em;color:#ffbd8b;font-weight:700}p{margin:.65em 0}#feedback{color:#ffcf99}pre{white-space:pre-wrap;font:inherit;font-size:.9em}button:focus-visible,input:focus-visible{outline:3px solid #e2b04a}html.new-year main>section,html.new-year main>details{background:#233428ed}</style>
+<script defer src="/assets/new-year-decoration.js"></script></head><body class="holiday-learning-page">
+<main><small>lili.math · Алгебра · 7 класс</small><h1>Приведение подобных слагаемых</h1><label for="day">Карточка недели</label><br><select id="day"></select><section><small id="counter"></small><h2 id="instruction"></h2><p id="problem"></p><form id="form"><label for="answer">Твой ответ</label><input id="answer" autocomplete="off" spellcheck="false" placeholder="Можно писать x² или x^2"><button class="primary">Проверить</button> <button type="button" id="square">Вставить ²</button></form><p id="feedback" role="status"></p><button id="next" hidden>Дальше</button></section><details><summary>Отчёт о прохождении</summary><p>Ответы сохраняются в этом браузере. Скопируй отчёт, чтобы передать учителю.</p><pre id="report"></pre><button id="copy">Скопировать отчёт</button></details><button id="reset">Начать заново</button></main>
+<script>
+const titles=['Сумма и произведение','Коэффициент со знаком','Буквенная часть','Несколько групп','Выражения со скобками','Уравнения и периметр','Самостоятельная проверка'];
+const simple=(prompt,answer,tip,action='Упрости выражение')=>({prompt,answer,tip,action});
+const groupTip='Собери слагаемые с одинаковыми буквами и степенями. Переноси каждое вместе с его знаком.';
+const rows=(pairs,tip)=>pairs.map(([p,a])=>simple(p,a,tip));
+const sumTip='Например, 3a + 2a = (3 + 2)a = 5a. Количество меняется, буквенная часть сохраняется.';
+const mulTip='При умножении перемножь коэффициенты. Два множителя x дают x².';
+const signed='У слагаемого −x коэффициент −1. Например, −x + 4x = (−1 + 4)x = 3x.';
+const brackets='Сначала умножь число перед скобками на каждое слагаемое внутри. Затем собери группы.';
+const linear=(p,a,mid,tip)=>({...simple(p,a,tip,'Реши уравнение. Введи значение переменной'),mid});
+const days=[
+[...rows([['2x + 7x','9x'],['4a + 3a','7a'],['x + x','2x']],sumTip),...rows([['x · x','x²']],mulTip),...rows([['5x + x','6x']],sumTip),...rows([['3x · 2x','6x²']],mulTip),...rows([['3x + 2x','5x'],['2a² + 3a²','5a²']],sumTip)],
+rows([['3x + 5x','8x'],['x + 9x','10x'],['−x + 9x','8x'],['2x − 9x','-7x'],['−2x − 9x','-11x'],['9x − 9x','0'],['−x − x','-2x'],['−7a + 8a','a']],signed),
+rows([['−a + 6a','5a'],['3x + 2','3x+2'],['3x + 2y','3x+2y'],['3x + 2x²','3x+2x²'],['3x² + 2x²','5x²'],['3ab + 2ba','5ab'],['3a + 2a + a²','5a+a²']],groupTip),
+rows([['2x² + x + x²','3x²+x'],['7x + 4 − 2x + 3','5x+7'],['5a − 2b − 3a + b','2a-b'],['4x² − x + 2x − 3x²','x²+x'],['3y − 8 + 5 − 3y','-3']],groupTip),
+rows([['4a − 5 + a + 2','5a-3'],['3(2x + 1) + 4x − 5','10x-2'],['2a + 5 − (a − 3) + 4a','5a+8'],['5y − 2(y + 1) + 3','3y+1']],brackets),
+[simple('2(x + 3) + x','3x+6',brackets),linear('4x + 7 − x = 22','5','3x+7=22','Слева 4x и −x дают 3x. Затем вычти 7 из обеих частей.'),simple('Стороны треугольника равны 2a + 1, 3a и a + 2.','6a+3','Периметр равен сумме трёх сторон. Сложи отдельно слагаемые с a и числа.','Запиши периметр в простейшем виде'),linear('6y − 4 − 2y = 20','6','4y-4=20','Сначала упрости левую часть. Затем прибавь 4 к обеим частям.')],
+[simple('6x² − 2x + 3x − x²','5x²+x',groupTip),simple('4(2a − 1) − 3a + 6','5a+2',brackets),linear('7y + 2 − 3y = 18','4','4y+2=18','Собери слагаемые с y в левой части.')]
+];
+const $=s=>document.getElementById(s), key='lilimath-like-terms-pilot-v1';
+let state;try{state=JSON.parse(localStorage.getItem(key))}catch{};state??={day:0,logs:{}};
+const task=()=>days[state.day][index()], index=()=>days[state.day].findIndex((_,i)=>!state.logs[state.day+'-'+i]?.done);
+const entry=()=>state.logs[state.day+'-'+index()]??={attempts:[],stage:0,practice:0};
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
+function norm(v){return v.toLowerCase().replaceAll('х','x').replaceAll('а','a').replaceAll('у','y').replace(/[−–]/g,'-').replace(/\s+/g,'').replace(/\^2/g,'²').replaceAll('ba','ab')}
+function canonical(v){return norm(v).split('=').map(side=>{const terms=side.match(/[+-]?[^+-]+/g)||[];if(terms.join('')!==side)return side;return terms.map(t=>(/^[+-]/.test(t)?t:'+'+t).replace(/^([+-])1(?=[a-z])/,'$1')).sort().join('')}).join('=')}
+function equal(v,a){return canonical(v)===canonical(a)}
+const steps=[['При x = 3 вычисли x + x.','6','Подставь 3 вместо каждой буквы. Сложи 3 и 3.'],['При x = 3 вычисли x · x.','9','Умножь 3 на 3.'],['Запиши короче 3x + 4x.','7x',sumTip]];
+function exercise(){const t=task(),e=entry();if(e.stage){const s=steps[e.stage-1];return simple(s[0],s[1],s[2],'Разберём по шагам')}if(t.mid&&!e.mid)return simple(t.prompt,t.mid,'Сложи коэффициенты слева. Число слева и правую часть перепиши.','Упрости левую часть и запиши полученное уравнение');if(e.practice){const n=e.practice;return simple((n+2)+'x + '+n+'x',(2*n+2)+'x',sumTip,'Закрепление · реши новый пример')}return t}
+function report(){let lines=[];days.forEach((d,k)=>{const logs=d.map((_,i)=>state.logs[k+'-'+i]);if(!logs.some(x=>x?.attempts.length))return;lines.push('Карточка '+(k+1)+'. '+titles[k]);logs.forEach((l,i)=>{if(l?.attempts.length)lines.push(d[i].prompt+' → '+(l.done?'решено':'в работе')+'\n'+l.attempts.map(x=>'  '+x).join('\n'))})});$('report').textContent=lines.join('\n\n')||'Пока нет ответов.'}
+function draw(msg=''){const i=index(),end=i<0;$('day').value=state.day;$('counter').textContent='Карточка '+(state.day+1)+' из 7 · '+(end?'завершена':'Задание '+(i+1)+' из '+days[state.day].length);$('form').hidden=end;$('next').hidden=true;$('feedback').textContent=msg;$('answer').value='';if(end){$('instruction').textContent='Карточка пройдена';$('problem').textContent=state.day===6?'Результаты можно посмотреть в отчёте.':'К следующей карточке можно перейти в меню недели.'}else{const t=exercise();$('instruction').textContent=t.action;$('problem').textContent=t.prompt}report();save()}
+titles.forEach((t,i)=>$('day').add(new Option((i+1)+'. '+t,i)));$('day').onchange=e=>{state.day=Number(e.target.value);draw()};
+$('form').onsubmit=event=>{event.preventDefault();const raw=$('answer').value.trim();if(!raw)return;const e=entry(),t=exercise(),original=task(),ok=equal(raw,t.answer);e.attempts.push(t.prompt+' → '+raw+(ok?' ✓':' ✗'));let msg='Верно.';if(!ok){if(state.day===0&&index()===0&&!e.stage&&!e.practice){e.stage=1;msg=norm(raw)==='9²'?'Два плюс семь даёт девять. Запись 9² означает 9 · 9. Посмотрим, что означает x.':norm(raw)==='9x²'?'Коэффициент 9 верный. Проверим, что произошло с буквой.':sumTip;draw(msg);return}
+if(state.day===6&&!e.review){e.review=true;msg='Ответ сохранён. Проверь свою запись ещё раз самостоятельно.'}else{msg=t.tip;e.help=true}
+$('feedback').textContent=msg;report();save();$('answer').select();return}
+if(e.stage){e.stage=e.stage===3?0:e.stage+1;if(!e.stage)msg='Теперь вернись к исходному выражению.'}
+else if(original.mid&&!e.mid){e.mid=true;msg='Промежуточная строка верна. Найди значение переменной.'}
+else if(state.day===0&&index()===0&&!e.practice){e.practice=1}
+else if(e.practice===1){e.practice=2}
+else{e.done=true}
+save();report();$('form').hidden=true;$('next').hidden=false;$('feedback').textContent=msg};
+$('next').onclick=()=>draw();$('square').onclick=()=>{const a=$('answer');a.setRangeText('²',a.selectionStart,a.selectionEnd,'end');a.focus()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('report').textContent);$('copy').textContent='Скопировано'}catch{const range=document.createRange();range.selectNodeContents($('report'));getSelection().removeAllRanges();getSelection().addRange(range);$('copy').textContent='Текст выделен. Скопируй его.'}};
+$('reset').onclick=()=>{if(confirm('Удалить ответы за все семь карточек в этом браузере?')){state={day:0,logs:{}};draw()}};draw();
+</script></body></html>
