@@ -2,14 +2,28 @@
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Конструктор числовой прямой · lili.math</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5efdf;color:#16231a;font:17px/1.5 system-ui,sans-serif}header{background:#16231a;color:white;padding:15px max(5vw,16px)}a{color:inherit}main{max-width:1000px;margin:auto;padding:24px 16px}h1{font-size:clamp(28px,5vw,44px);margin:0 0 20px}section,figure{background:#fffdf7;border:1px solid #d8d0ba;border-radius:16px;padding:18px;margin:16px 0}label{display:inline-grid;gap:4px;margin:6px 12px 6px 0}input,select,button{font:inherit;padding:8px;border:1px solid #829182;border-radius:8px;background:white;color:#16231a}input{width:8em}button{background:#16231a;color:white;cursor:pointer}figure{overflow-x:auto;background-color:#fffdf7;background-image:linear-gradient(#dbdfd466 1px,transparent 1px),linear-gradient(90deg,#dbdfd466 1px,transparent 1px);background-size:20px 20px}svg{width:100%;min-width:500px;display:block}output{font-weight:650;font-size:21px;display:block}[hidden]{display:none!important}input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #dd7a3a}
+*{box-sizing:border-box}
+body{margin:0;background:#16231a;color:#eee0c8;font:16px/1.5 system-ui,sans-serif}
+header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:14px 22px;background:#2b3d2b;border-bottom:3px solid #dd7a3a}
+h1{margin:0;font-size:20px}header span,header a{color:#c9ab82}header a{margin-left:auto;font-size:14px}
+main{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,900px);gap:22px;padding:18px 22px;align-items:start}
+aside,.result{padding:16px;background:#2b3d2b;border-radius:14px}
+h2{font-size:16px;margin:0 0 12px;border-left:4px solid #dd7a3a;padding-left:9px}
+label{display:block;min-width:0;margin:12px 0}input,select,button{font:inherit;color:#16231a;border:0;border-radius:8px;padding:8px;background:#eee0c8}
+input,select{display:block;margin-top:7px;width:100%}button{background:#dd7a3a;font-weight:650;cursor:pointer}
+:is(button,input,select,a):focus-visible{outline:3px solid #e2b04a;outline-offset:2px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}aside p{margin:12px 0 0}
+.workspace{min-width:0}.board{margin:0;overflow-x:auto;padding:5px;border-radius:12px;background:#f7eddc}
+svg{width:100%;min-width:500px;height:auto;display:block;border-radius:8px;background-color:#fffaf0;background-image:linear-gradient(#ddd7c9 1px,transparent 1px),linear-gradient(90deg,#ddd7c9 1px,transparent 1px);background-size:20px 20px}
+.result{margin-top:12px}output{font-size:20px;font-weight:650;color:#f6cf7d}[hidden]{display:none!important}
+@media(max-width:720px){main{display:flex;flex-direction:column;padding:12px;gap:12px}aside,.workspace{width:100%}header{padding:12px}header h1{flex-basis:100%}}
 </style>
-<header>lili.math · <a href="kabinet.html#lilia">Кабинет учителя</a></header><main><h1>Конструктор числовой прямой</h1>
-<section><label>Что показать<select id="mode"><option value="steps">Шаги по прямой</option><option value="ranges">Неравенства</option></select></label>
-<div id="steps"><label>Начальная точка<input id="start" value="−3" inputmode="decimal"></label><label>Шаг со знаком<input id="step" value="5" inputmode="decimal"></label></div>
-<div id="ranges" hidden><div><label>Первое условие<select id="op1" aria-label="Знак первого неравенства"></select></label><label>Граница<input id="v1" value="−2" inputmode="decimal"></label></div>
-<label>Второе условие<select id="combine"><option value="single">Не добавлять</option><option value="both">И (пересечение)</option></select></label><div id="second" hidden><label>Знак<select id="op2" aria-label="Знак второго неравенства"></select></label><label>Граница<input id="v2" value="3" inputmode="decimal"></label></div></div><p><button id="reset">Начать заново</button></p></section>
-<figure aria-label="Построение на числовой прямой"><svg viewBox="0 0 860 220" role="img" aria-label="Числовая прямая"></svg></figure><output aria-live="polite"></output></main>
+<script src="assets/new-year-decoration.js?v=20261201-snow-control" defer></script>
+<body class="holiday-learning-page"><header><h1>Конструктор числовой прямой</h1><span>lili.math</span><a href="kabinet.html#lilia">Кабинет учителя</a></header>
+<main><aside><h2>Построение</h2><label>Что показать<select id="mode"><option value="steps">Шаги по прямой</option><option value="ranges">Неравенства</option></select></label>
+<div id="steps" class="pair"><label>Начальная точка<input id="start" value="−3" inputmode="decimal"></label><label>Шаг со знаком<input id="step" value="5" inputmode="decimal"></label></div>
+<div id="ranges" hidden><div class="pair"><label>Первое условие<select id="op1" aria-label="Знак первого неравенства"></select></label><label>Граница<input id="v1" value="−2" inputmode="decimal"></label></div>
+<label>Второе условие<select id="combine"><option value="single">Не добавлять</option><option value="both">И (пересечение)</option></select></label><div id="second" class="pair" hidden><label>Знак<select id="op2" aria-label="Знак второго неравенства"></select></label><label>Граница<input id="v2" value="3" inputmode="decimal"></label></div></div><p><button id="reset">Начать заново</button></p></aside><section class="workspace"><figure class="board" aria-label="Построение на числовой прямой"><svg viewBox="0 0 860 220" role="img" aria-label="Числовая прямая"></svg></figure><div class="result"><output aria-live="polite"></output></div></section></main>
 <script>
 const el=id=>document.getElementById(id), svg=document.querySelector('svg'), out=document.querySelector('output');
 const ink='#16231a',red='#ac4f21',blue='#30677b';
@@ -38,5 +52,5 @@ function draw(){
  if(r.lo>r.hi||(r.lo===r.hi&&!(r.lc&&r.hc))){out.textContent='Общих решений нет. Ответ ∅';return}
  band(r,168,ink);out.textContent='Ответ '+(r.lo===r.hi?'x = '+fmt(r.lo):(r.lc?'[':'(')+(Number.isFinite(r.lo)?fmt(r.lo):'−∞')+'; '+(Number.isFinite(r.hi)?fmt(r.hi):'+∞')+(r.hc?']':')'))
 }
-document.querySelector('section').addEventListener('input',draw);el('reset').onclick=reset;reset()
-</script></html>
+document.querySelector('aside').addEventListener('input',draw);el('reset').onclick=reset;reset()
+</script></body></html>
