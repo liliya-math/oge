@@ -14,7 +14,7 @@ input,select{display:block;margin-top:7px;width:100%}button{background:#dd7a3a;f
 :is(button,input,select,a):focus-visible{outline:3px solid #e2b04a;outline-offset:2px}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}aside p{margin:12px 0 0}
 .workspace{min-width:0}.board{margin:0;overflow-x:auto;padding:5px;border-radius:12px;background:#f7eddc}
-svg{width:100%;min-width:500px;height:auto;display:block;border-radius:8px;background-color:#fffaf0;background-image:linear-gradient(#ddd7c9 1px,transparent 1px),linear-gradient(90deg,#ddd7c9 1px,transparent 1px);background-size:20px 20px}
+svg{width:100%;min-width:0;height:auto;display:block;border-radius:8px;background-color:#fffaf0;background-image:linear-gradient(#ddd7c9 1px,transparent 1px),linear-gradient(90deg,#ddd7c9 1px,transparent 1px);background-size:20px 20px}
 .result{margin-top:12px}output{font-size:20px;font-weight:650;color:#f6cf7d}[hidden]{display:none!important}
 @media(max-width:720px){main{display:flex;flex-direction:column;padding:12px;gap:12px}aside,.workspace{width:100%}header{padding:12px}header h1{flex-basis:100%}}
 </style>
@@ -31,26 +31,49 @@ for(const id of ['op1','op2'])for(const sign of ['>','≥','<','≤'])el(id).add
 function reset(){for(const [id,v] of Object.entries({mode:'steps',start:'−3',step:'5',op1:'>',op2:'≤',v1:'−2',v2:'3',combine:'single'}))el(id).value=v;draw()}
 function num(id){const s=el(id).value.trim().replace('−','-').replace(',','.');return /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)?Number(s):NaN}
 const fmt=n=>String(Number(n.toPrecision(12))).replace('.',',').replace('-','−');
-function shape(tag,attrs,label){const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(label!==undefined)node.textContent=label;svg.append(node)}
+function shape(tag,attrs,label){const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(label!==undefined)node.textContent=label;svg.append(node);return node}
 function line(a,b,c,d,color,w=2){shape('line',{x1:a,y1:b,x2:c,y2:d,stroke:color,'stroke-width':w})}
-function label(x,y,s,color=ink){shape('text',{x,y,fill:color,'text-anchor':'middle','font-size':17},s)}
+function label(x,y,s,color=ink){return shape('text',{x,y,fill:color,'text-anchor':'middle','font-size':17},s)}
 function dot(x,y,color,closed){shape('circle',{cx:x,cy:y,r:6,stroke:color,'stroke-width':3,fill:closed?color:'#fffdf7'})}
 function arrow(x,y,dir,color){shape('path',{d:'M '+(x-dir*8)+' '+(y-5)+' L '+x+' '+y+' L '+(x-dir*8)+' '+(y+5),fill:'none',stroke:color,'stroke-width':3})}
 function interval(op,v){const right=op==='>'||op==='≥';return {lo:right?v:-Infinity,hi:right?Infinity:v,lc:op==='≥',hc:op==='≤'}}
+function scaleLabels(values, ticks, x, width){
+ const rows=[[],[],[]], seen=new Set();
+ function place(value,required){
+  const caption=fmt(value);
+  if(seen.has(caption))return;
+  seen.add(caption);
+  const node=label(x(value),198,caption);
+  const half=node.getComputedTextLength()/2;
+  const center=Math.max(half+4,Math.min(width-half-4,x(value)));
+  const row=rows.findIndex((items,index)=>(required||index===0)&&items.every(item=>center+half+7<item[0]||center-half-7>item[1]));
+  if(row<0){node.remove();return}
+  rows[row].push([center-half,center+half]);
+  node.setAttribute('x',center);node.setAttribute('y',198+row*24);
+  node.setAttribute('paint-order','stroke');node.setAttribute('stroke','#fffaf0');node.setAttribute('stroke-width','4');
+ }
+ values.forEach(v=>place(v,true));ticks.forEach(v=>place(v,false));
+}
 function draw(){
  const steps=el('mode').value==='steps',both=!steps&&el('combine').value==='both';el('steps').hidden=!steps;el('ranges').hidden=steps;el('second').hidden=!both;svg.replaceChildren();
  const a=num(steps?'start':'v1'),d=num(steps?'step':'v2'),b=steps?Number((a+d).toPrecision(12)):both?d:a;
  if(![a,b].every(Number.isFinite)||Math.max(Math.abs(a),Math.abs(b))>1e9){out.textContent='Введи числа от −1 000 000 000 до 1 000 000 000.';return}
  const span=Math.max(1,Math.max(0,a,b)-Math.min(0,a,b)),raw=span/8,pow=10**Math.floor(Math.log10(raw)),tick=[1,2,5,10].find(t=>t*pow>=raw)*pow;
  const left=Math.floor(Math.min(0,a,b)/tick)-1,right=Math.ceil(Math.max(0,a,b)/tick)+1;
- const x=v=>52+748*(v/tick-left)/(right-left);line(27,168,829,168,ink);arrow(829,168,1,ink);
- for(let i=left;i<=right;i++){line(x(i*tick),163,x(i*tick),174,ink);label(x(i*tick),198,fmt(i*tick))}
- if(steps){line(x(a),96,x(a),161,'#95a18f');line(x(b),96,x(b),161,'#95a18f');line(x(a),96,x(b),96,red,4);if(b!==a)arrow(x(b),96,Math.sign(b-a),red);dot(x(a),168,ink,true);dot(x(b),168,red,true);label(x(a),133,fmt(a));if(b!==a)label(x(b),78,fmt(b),red);out.textContent=fmt(a)+(d<0?' − ':' + ')+fmt(Math.abs(d))+' = '+fmt(b);return}
- function band(r,y,color){const l=Number.isFinite(r.lo)?x(r.lo):30,h=Number.isFinite(r.hi)?x(r.hi):826;line(l,y,h,y,color,4);if(Number.isFinite(r.lo))dot(l,y,color,r.lc);else arrow(l,y,-1,color);if(Number.isFinite(r.hi))dot(h,y,color,r.hc);else arrow(h,y,1,color)}
- const first=interval(el('op1').value,a);band(first,52,red);label(x(a),36,fmt(a),red);let r=first;
- if(both){const s=interval(el('op2').value,b);band(s,103,blue);label(x(b),86,fmt(b),blue);const lo=Math.max(r.lo,s.lo),hi=Math.min(r.hi,s.hi);r={lo,hi,lc:(lo!==r.lo||r.lc)&&(lo!==s.lo||s.lc),hc:(hi!==r.hi||r.hc)&&(hi!==s.hi||s.hc)}}
+ const width=Math.max(180,Math.round(svg.getBoundingClientRect().width));
+ svg.setAttribute('viewBox','0 0 '+width+' 257');
+ const x=v=>18+(width-36)*(v/tick-left)/(right-left);
+ line(5,168,width-6,168,ink);arrow(width-6,168,1,ink);
+ const ticks=[];
+ for(let i=left;i<=right;i++){ticks.push(i*tick);line(x(i*tick),163,x(i*tick),174,ink)}
+ scaleLabels([a,b,0],ticks,x,width);
+ if(steps){line(x(a),96,x(a),161,'#95a18f');line(x(b),96,x(b),161,'#95a18f');line(x(a),96,x(b),96,red,4);if(b!==a)arrow(x(b),96,Math.sign(b-a),red);dot(x(a),168,ink,true);dot(x(b),168,red,true);out.textContent=fmt(a)+(d<0?' − ':' + ')+fmt(Math.abs(d))+' = '+fmt(b);return}
+ function band(r,y,color){const l=Number.isFinite(r.lo)?x(r.lo):6,h=Number.isFinite(r.hi)?x(r.hi):width-6;line(l,y,h,y,color,4);if(Number.isFinite(r.lo))dot(l,y,color,r.lc);else arrow(l,y,-1,color);if(Number.isFinite(r.hi))dot(h,y,color,r.hc);else arrow(h,y,1,color)}
+ const first=interval(el('op1').value,a);band(first,52,red);let r=first;
+ if(both){const s=interval(el('op2').value,b);band(s,103,blue);const lo=Math.max(r.lo,s.lo),hi=Math.min(r.hi,s.hi);r={lo,hi,lc:(lo!==r.lo||r.lc)&&(lo!==s.lo||s.lc),hc:(hi!==r.hi||r.hc)&&(hi!==s.hi||s.hc)}}
  if(r.lo>r.hi||(r.lo===r.hi&&!(r.lc&&r.hc))){out.textContent='Общих решений нет. Ответ ∅';return}
  band(r,168,ink);out.textContent='Ответ '+(r.lo===r.hi?'x = '+fmt(r.lo):(r.lc?'[':'(')+(Number.isFinite(r.lo)?fmt(r.lo):'−∞')+'; '+(Number.isFinite(r.hi)?fmt(r.hi):'+∞')+(r.hc?']':')'))
 }
-document.querySelector('aside').addEventListener('input',draw);el('reset').onclick=reset;reset()
+document.querySelector('aside').addEventListener('input',draw);el('reset').onclick=reset;reset();
+let lastWidth=0;new ResizeObserver(([entry])=>{const w=Math.round(entry.contentRect.width);if(w!==lastWidth){lastWidth=w;draw()}}).observe(svg)
 </script></body></html>
