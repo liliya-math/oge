@@ -2169,7 +2169,7 @@ function openWeekStatus(event){
  const options=[
   ...(canMark?[['done','Проведено']]:[]),
   ['cancelled','Отменить занятие'],
-  ...(student.makeupEnabled?[['makeup','Отменить, нужна отработка']]:[]),
+  ['makeup','Отменено — требуется перенос'],
   ...(status?[['','Снять отметку']]:[])
  ];
  const dlg=settingsDialog('Отметка занятия',`<p><b>${esc(name)}</b> · ${esc(fmtWhen(new Date(start),'Europe/Samara'))} по Самаре</p>
@@ -2177,6 +2177,10 @@ function openWeekStatus(event){
   <p class="note">Отмена относится к выбранной дате. Ученик увидит её в своём кабинете.</p>`);
  bindSettingsSave(dlg,async form=>{
   const next=form.elements['lesson-status'].value;
+  if(next==='makeup' && !student.makeupEnabled){
+   const fresh=await adm('get',{t:student.code});
+   if(!fresh.d?.makeupEnabled)throw new Error('Для переноса нужна версия 9.0 скрипта кабинета. Проверь действующее развёртывание.');
+  }
   if(next===status && !student.lessonStates?.some(x=>x.from===from&&x.start===start&&x.makeup))return;
   const {d}=await adm('lessonStatus',{t:student.code,from,start,status:next==='makeup'?'cancelled':next,makeup:next==='makeup',expected:status});
   updateWeekStudent(d);
