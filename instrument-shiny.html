@@ -13,16 +13,30 @@ const fmt=n=>Number(n.toFixed(3)).toLocaleString('ru-RU',{maximumFractionDigits:
 function tyre(id){const match=$(id).value.trim().match(/^(\d{2,3})\s*\/\s*(\d{2,3})\s*[RР]\s*(\d{2})$/i);if(!match)return null;
  const [w,p,r]=match.slice(1).map(Number);if(!w||!p||!r)return null;const h=w*p/100,d=r*25.4;return {w,p,r,h,d,D:d+2*h,name:w+'/'+p+' R'+r}}
 function circle(r,fill,stroke,width=2,dash=''){return '<circle cx="150" cy="145" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>'}
-function dim(x,y,X,Y){const vertical=x===X;return '<g stroke="#16231a" stroke-width="2.5"><path d="M'+x+' '+y+' L'+X+' '+Y+'"/>'+[[x,y],[X,Y]].map(([a,b])=>'<path d="M'+(a-(vertical?5:0))+' '+(b-(vertical?0:5))+' l'+(vertical?10:0)+' '+(vertical?0:10)+'"/>').join('')+'</g>'}
-function wheel(t,s,c,m){const R=t.D*s/2,r=t.d*s/2;return circle(R,c,c)+circle(r,'#eee0c8','#16231a')+circle(3,'#16231a','#16231a',1)+(m==='outer'?dim(150,145-R,150,145+R):m==='rim'?dim(150,145-r,150,145+r):m==='height'?dim(150,145-R,150,145-r):'')}
-function profile(t,s,c,m){const w=t.w*s,h=t.h*s,left=150-w/2,right=150+w/2,top=310-h;
- return '<path d="M'+(left+5)+' 310 Q'+(left-4)+' '+(310-h*.5)+' '+(left+3)+' '+top+' L'+(right-3)+' '+top+' Q'+(right+4)+' '+(310-h*.5)+' '+(right-5)+' 310" fill="none" stroke="'+c+'" stroke-width="6"/><path d="M'+(left+5)+' 310 H'+(right-5)+'" stroke="#16231a" stroke-width="3"/>'+(m==='width'?dim(left,322,right,322):m==='height'?dim(150,top,150,310):'')}
+function dim(x,y,X,Y){const vertical=x===X;return '<g style="filter:drop-shadow(0 0 1px #fff)" stroke="#ed963f" stroke-width="2.5"><path d="M'+x+' '+y+' L'+X+' '+Y+'"/>'+[[x,y],[X,Y]].map(([a,b])=>'<path d="M'+(a-(vertical?5:0))+' '+(b-(vertical?0:5))+' l'+(vertical?10:0)+' '+(vertical?0:10)+'"/>').join('')+'</g>'}
+function wheel(t,s,c,m){
+ const R=t.D*s/2,r=t.d*s/2,id=c.slice(1);
+ const paint=name=>'url(#'+name+id+')';
+ const gradients='<defs><radialGradient id="rubber'+id+'"><stop offset="0.52" stop-color="#191b1d"/><stop offset=".71" stop-color="#343739"/><stop offset=".87" stop-color="#282b2c"/><stop offset=".94" stop-color="#383b3d"/><stop offset="1" stop-color="#171819"/></radialGradient><linearGradient id="alloy'+id+'" x2=".72" y2="1"><stop stop-color="#fafbf8"/><stop offset=".26" stop-color="#aeb4b6"/><stop offset=".43" stop-color="#eaebeb"/><stop offset=".7" stop-color="#80878a"/><stop offset="1" stop-color="#c2c8c9"/></linearGradient></defs>';
+ const ticks=Array.from({length:84},(_,i)=>'<path transform="rotate('+i*360/84+')" d="M -1 -99 l 2.6 3.6" stroke="#101213" stroke-width="1.3"/>').join('');
+ const spokes=Array.from({length:5},(_,i)=>'<g transform="rotate('+i*72+')"><path d="M -13 -16 Q -19 -42 -44 -82 L -33 -87 Q -12 -65 -3 -40 L 13 -92 L 26 -89 Q 9 -42 12 -16 Z" fill="'+paint('alloy')+'" stroke="#666e72" stroke-width="1.2"/><circle cx="0" cy="-15" r="3.7" fill="#34383b" stroke="#ccd1d2" stroke-width="1.2"/></g>').join('');
+ const rubber='<g transform="translate(150 145) scale('+R/100+')"><circle r="100" fill="'+paint('rubber')+'"/>'+ticks+'<circle r="92.5" fill="none" stroke="#4c4e50" stroke-width=".6"/></g>';
+ const metal='<g transform="translate(150 145) scale('+r/100+')"><circle r="100" fill="'+paint('alloy')+'" stroke="#333739" stroke-width="2"/><circle r="93" fill="#222629"/><circle r="71" fill="#5b6062" stroke="#303436" stroke-width="3"/><circle r="61" fill="none" stroke="#757b7c" stroke-width="1.5"/><path d="M 49 -43 Q 69 -40 70 -13 L 62 1 L 48 -3 Z" fill="#373c40"/><circle r="25" fill="'+paint('alloy')+'"/>'+spokes+'<circle r="10" fill="'+paint('alloy')+'" stroke="#707777" stroke-width="1.6"/></g>';
+ const mark=m==='outer'?dim(150,145-R,150,145+R):m==='rim'?dim(150,145-r,150,145+r):m==='height'?dim(150,145-R,150,145-r):'';
+ return gradients+rubber+metal+mark;
+}
+function profile(t,s,c,m){
+ const w=t.w*s,h=t.h*s;
+ const shell='<g transform="translate(150 310) scale('+w/100+' '+h/100+')"><path d="M-36 0 C-45 -12 -50 -37 -50 -61 Q-50 -92 -36 -97 Q0 -103 36 -97 Q50 -92 50 -61 C50 -37 45 -12 36 0 L28 0 L28 -7 Q44 -36 42 -61 Q42 -81 33 -84 Q0 -89 -33 -84 Q-42 -81 -42 -61 Q-44 -36 -28 -7 L-28 0 Z" fill="#303336"/><path d="M-26 -98 l1 9 h4 l1 -10 M-4 -100 l1 11 h5 l1 -11 M20 -99 l1 10 h4 l1 -9" fill="#fff7e8"/><path d="M-37 -2 L-37 3 H37 V-2" fill="none" stroke="#91999d" stroke-width="4"/></g>';
+ return shell+(m==='width'?dim(150-w/2,322,150+w/2,322):m==='height'?dim(150,310-h,150,310):'')
+}
 function box(title,content,full=false){return '<div class="card'+(full?' full':'')+'"><h3>'+title+'</h3>'+content+'</div>'}
 function svg(content,height){return '<svg viewBox="0 0 300 '+height+'" role="img" aria-label="Схема колеса">'+content+'</svg>'}
 function draw(){const ts=[tyre('first'),tyre('second')];$('sheet').replaceChildren();$('result').hidden=true;if(ts.includes(null)){$('error').textContent='Введи обе маркировки в формате 195/65 R15.';return}
  $('error').textContent='';const scale=210/Math.max(...ts.map(t=>Math.max(t.D,t.w))),m=$('measure').value;
+ const profileScale=Math.min(210/Math.max(...ts.map(t=>t.w)),94/Math.max(...ts.map(t=>t.h)));
  const sizes={outer:['Наружный диаметр','D'],rim:['Диаметр диска','d'],width:['Ширина профиля','w'],height:['Высота боковины','h']};
- let view=ts.map((t,i)=>box(t.name,svg(wheel(t,scale,colors[i],m)+profile(t,scale,colors[i],m),336)+(m?'<p>'+sizes[m][0]+($('answer').checked?' · '+fmt(t[sizes[m][1]])+' мм':'')+'</p>':''))).join('');
+ let view=ts.map((t,i)=>box(t.name,svg(wheel(t,scale,colors[i],m),258)+'<p style="margin:4px 0 0;text-align:center">Поперечный разрез шины</p>'+svg(profile(t,profileScale,colors[i],m),336).replace('0 0 300 336','0 208 300 124')+(m?'<p>'+sizes[m][0]+($('answer').checked?' · '+fmt(t[sizes[m][1]])+' мм':'')+'</p>':''))).join('');
  if($('overlay').checked){const rings=ts.map((t,i)=>[t.D,t.d].map(d=>circle(d*scale/2,'none',colors[i],i?2:5,i?'6 4':'')).join('')).join('');view=box('Совмещённые колёса',svg(rings,270)+'<p>Сплошной контур: '+ts[0].name+'. Пунктир: '+ts[1].name+'.</p>',true)+view}
  $('sheet').innerHTML=view;$('result').hidden=!$('answer').checked;
  $('result').innerHTML='<h2>Расчёты</h2>'+ts.map(t=>'<p><b>'+t.name+'</b><br>Высота боковины: '+t.w+' × '+t.p+' / 100 = '+fmt(t.h)+' мм.<br>Диаметр диска: '+t.r+' × 25,4 = '+fmt(t.d)+' мм.<br>Диаметр колеса: '+fmt(t.d)+' + 2 × '+fmt(t.h)+' = '+fmt(t.D)+' мм.</p>').join('')+'<p>Разница наружных диаметров: '+fmt(Math.abs(ts[1].D-ts[0].D))+' мм.</p>'}
