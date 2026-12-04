@@ -145,7 +145,8 @@
       } catch {
         localZone = samara;
       }
-      let samaraTime = localZone === samara || query.get('clock') === 'samara';
+      const pupilView = query.get('source') === 'pupil';
+      let samaraTime = localZone === samara || (!pupilView && query.get('clock') === 'samara');
       const clock = document.getElementById('slot-clock');
       const zone = document.getElementById('slot-zone');
       const formatters = timeZone => {
@@ -163,7 +164,7 @@
       function updateClock() {
         formats = samaraTime ? samaraFormat : formatters(localZone);
         zone.textContent = samaraTime ? 'Самара · UTC+4' : 'Моё местное время';
-        clock.hidden = localZone === samara;
+        clock.hidden = pupilView || localZone === samara;
         clock.setAttribute('aria-pressed', String(samaraTime));
       }
       const days = document.getElementById('slot-days');
