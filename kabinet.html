@@ -2151,8 +2151,19 @@ function openWeekLesson(time,extra){
   toast('Занятие добавлено в расписание');
  });
 }
-function openWeekStatus(event){
- const {student,from,start,status=''}=event;
+async function openWeekStatus(event){
+ let {student,from,start,status=''}=event;
+ try {
+  const {students}=await adm('list');
+  const current=students.find(s=>s.code===student.code);
+  if(current){
+   student=current;
+   const state=(current.lessonStates||[]).find(x=>x.from===from&&x.start===start);
+   status=state?.status||'';
+   LIST=students;
+   tCacheSet('cab-t-list',students);
+  }
+ } catch(e) { toast('Не удалось обновить данные занятия: '+errText(e)); return; }
  const name=[student.name,student.fname].filter(Boolean).join(' ');
  if(!weekServerAvailable()){
   const info=settingsDialog('Отметка занятия',`<p>${weekServerMessage}</p>${weekServerUpdate}`);
