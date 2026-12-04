@@ -2004,6 +2004,7 @@ function updateWeekStudent(student){
  LIST=(LIST||[]).map(s=>s.code===student.code?{...s,days:student.days,time:student.time,lessonMoves:student.lessonMoves||[],...(student.lessonStates?{lessonStates:student.lessonStates}:{})}:s);
  tCacheSet('cab-t-list',LIST);
  renderTeacherWeek();
+ const overview=document.getElementById('makeup-overview');if(overview)overview.outerHTML=teacherMakeupOverview(LIST);
  const today=document.getElementById('teaching-today');
  if(today){
   today.outerHTML=LiliTeaching.todayHTML(LIST,parseSched);
@@ -2312,8 +2313,14 @@ function diagCard(){
    document.getElementById('nsf').scrollIntoView({block:'center'});document.getElementById('ns-d').focus()});
  }).catch(err=>{if(String(err&&err.message)!=='unknown_op'&&box)box.innerHTML=''});
 }
+function teacherMakeupOverview(L){
+ if(!L.some(s=>Array.isArray(s.lessonStates)))return '';
+ const rows=L.filter(s=>s.active).flatMap(s=>(s.lessonStates||[]).filter(x=>x.makeup&&x.makeupRequest?.status!=='pending').map(x=>({s,x}))).sort((a,b)=>a.x.start-b.x.start);
+ return '<section class="card" id="makeup-overview"><div class="sh"><h2>Отработки: ждут выбора времени</h2><span class="sub">'+rows.length+'</span></div>'+(rows.length?'<div class="stus">'+rows.map(({s,x})=>'<a class="stu" href="#lilia-'+esc(s.code)+'"><b>'+esc([s.name,s.fname].filter(Boolean).join(' '))+'</b><span class="stum">Отменённое занятие: '+esc(fmtWhen(new Date(x.start),'Europe/Samara'))+' по Самаре</span></a>').join('')+'</div>':'<p class="note">Сейчас нет занятий, для которых ученик должен выбрать время.</p>')+'</section>';
+}
 function tListRender(){const L=LIST||[];const act=L.filter(s=>s.active);
  app.innerHTML=tTop()+`<div class="cab enter teacher-week-page">
+ ${teacherMakeupOverview(L)}
  <section class="teacher-week" id="teacher-week" aria-labelledby="teacher-week-title"></section>
  <section style="display:grid;gap:8px;padding-block:6px 4px"><span class="eyebrow">Режим учителя</span>
  <h1 class="big1">Рабочий день · <em>${act.length}</em></h1>
