@@ -2281,7 +2281,7 @@ function lrDecideRequest_(ss, code, st, body, now) {
   request.status = body.approve === true ? 'approved' : 'rejected';
   lrSave_(code, cfg);
   const label = request.kind === 'makeup' ? 'Отработка' : request.kind === 'extra' ? 'Допзанятие' : request.kind === 'weekly' ? 'Еженедельный перенос' : 'Перенос занятия';
-  try { telegramSend_(code, label + (body.approve === true ? (request.kind === 'extra' ? ' подтверждено' : ' подтверждён') : ': запрос отклонён') + '. ' + lrWhen_(request.to, 'Europe/Samara') + ' по Самаре.'); }
+  try { telegramSend_(code, label + (body.approve === true ? (request.kind === 'extra' ? ' подтверждено' : request.kind === 'makeup' ? ' подтверждена' : ' подтверждён') : ': запрос отклонён') + '. ' + lrWhen_(request.to, 'Europe/Samara') + ' по Самаре.'); }
   catch (e) { console.warn('Не удалось уведомить ученика о решении'); }
   return {ok: true};
 }
