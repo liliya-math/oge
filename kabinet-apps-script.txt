@@ -1,5 +1,5 @@
 /**
- * Кабинет ученика 25/25 · lili.math — версия 9.3
+ * Кабинет ученика 25/25 · lili.math — версия 9.4
  * (7.28: раздел «Типичные ошибки» на карте, квадратики ERR-NNN; 7.27: список «Учить наизусть» отдаётся и ученику (облачко талисмана в кабинете); 7.26: после срока ДЗ тест из конструктора не открывается и не начинается (expired), ученик видит «Срок прошёл»; отправка принимается ещё сутки; 7.25: routeAssign принимает extra (ДЗ и тест по отмеченным пунктам теории) и partial (тема не до конца: теория в кабинете, квадратик не закрыт); 7.24: фоновые триггеры Telegram и напоминаний больше не держат общую блокировку (ошибка «Тайм-аут блокировки» при сохранении в календаре); 7.23: столбец «Пройденные пункты теории» (parts) в листе «Ученики»: «Закрыть урок» на карте отмечает пункты теории квадратика галочками; 7.22: «Закрыть урок» на карте: routeAssign с skip (квадратик отмечен без ДЗ), lessonNote пишет итог в лист «Итоги занятий», list и кабинет учителя отдают memo и последний итог; 7.21: у квадратика отметка «Проверено мной» (routeSave: checked, routeMats_: c); 7.20: если очередь занята, напоминалка всё равно сохраняется; 7.19: напоминалка от талисмана: учитель пишет текст (и срок показа) в карточке ученика, ученик видит его в облачке талисмана.
  * 7.18: в списке талисманов добавлены Крыса, Крысёнок, Выдра, Акси, Квокка - их выбор теперь сохраняется на сервере.
  * 7.17: doGet ?schedule=public - свободные окна на 14 дней без имён, для календаря на главной.
@@ -114,7 +114,7 @@ const C = {bg: '#14211e', bg2: '#1b2b28', fg: '#f3ece2', muted: '#a9b6ad', cobal
 const STUDENT_COLS = {name: 2, dat: 3, goal: 4, days: 5, time: 6, topic: 7, board: 8, work: 9, lessonsPlan: 10, lessonsDone: 11, active: 12, prog: 14,
                       fname: 15, bdate: 16, parent: 17, phone: 18, cls: 19, show: 20, pet: 21, nick: 22, routes: 23, note: 24, noteTill: 25, memo: 26, parts: 27};
 const STUDENT_NCOL = 27;
-const SERVER_VERSION = '9.3'; /* поднимать вместе с REQ_SERVER в kabinet.html, когда меняется серверная часть */
+const SERVER_VERSION = '9.4'; /* поднимать вместе с REQ_SERVER в kabinet.html, когда меняется серверная часть */
 const ROUTE_PROGS = ['5', '6', '7A', '7G', '8A', '8G', '9A', '9G', 'OGE', 'ERR'];
 function routesOf_(r) { return String(r[22] || '').split(',').map(x => x.trim()).filter(x => ROUTE_PROGS.indexOf(x) >= 0); }
 const SHOW_KEYS = ['work', 'grades', 'exams', 'notebook', 'rewards', 'letter', 'library'];
@@ -1929,7 +1929,6 @@ function boardLibraryPut_(b) {
  * шлёт за сутки и за час через уже работающую telegramSend_. Отметки об отправке — лист «Напоминания». */
 const LR_LESSON_MS = 60 * 60000;
 const LR_TRANSFER_DAYS = 35;
-const LR_MAX_DAILY_MS = 7 * 60 * 60000;
 const LR_BREAK_LOOKAROUND_MS = 6 * LR_LESSON_MS;
 function lrSamaraDay_(time) {
   const offset = LR_SAMARA_OFF * 60000;
@@ -2055,13 +2054,6 @@ function lrMoveError_(time, busy) {
   const next = busy.findIndex(start => start >= time);
   const index = next === -1 ? busy.length : next;
   if (time - busy[index - 1] < LR_LESSON_MS || busy[index] - time < LR_LESSON_MS) return 'lesson_conflict';
-  const day = lrSamaraDay_(time), end = day + 86400000;
-  let daily = LR_LESSON_MS;
-  for (const start of busy) {
-    if (start >= end) break;
-    daily += Math.max(0, Math.min(end, start + LR_LESSON_MS) - Math.max(day, start));
-    if (daily > LR_MAX_DAILY_MS) return 'lesson_day_limit';
-  }
   return '';
 }
 function lrWindows_(availability, busy, now, end, expected) {
