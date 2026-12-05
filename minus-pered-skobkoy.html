@@ -32,14 +32,25 @@ let state;try{state=JSON.parse(localStorage.getItem(key))}catch{};state??={day:a
 const API='https://script.google.com/macros/s/AKfycbwg68-wqapNubGW4BuTEB_ri38yu41uV8hoQPOhluE84y4ZSRfZ9-sFl--uwv7T7AA_xA/exec';
 function todayInZone(){let zone=params.get('error_zone')||Intl.DateTimeFormat().resolvedOptions().timeZone;try{let ps=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());let v=n=>ps.find(p=>p.type===n).value;return v('year')+'-'+v('month')+'-'+v('day')}catch(_){return ''}}
 let sending=false;
-async function sendResult(){if(!assigned||index()!==-1||sending||state.sent)return;sending=true;$('retry-send').hidden=true;$('send-status').textContent='Отправляем результат преподавателю…';try{
- const response=await fetch(API+'?t='+encodeURIComponent(student),{cache:'no-store'}),data=await response.json(),h=(data.hw||[]).find(x=>String(x.id)===homework);if(!h)throw Error('Задание не найдено в кабинете.');
- const taskURL=new URL(h.url,location.href);if(taskURL.origin!==location.origin||!taskURL.pathname.endsWith('/minus-pered-skobkoy.html')||taskURL.searchParams.get('error_date')!==assignedDate||taskURL.searchParams.get('error_card')!==String(assignedCard))throw Error('Назначение изменилось.');
+async function readReportResponse(response){
+ if(!response.ok)throw Error('Сервис вернул HTTP '+response.status+'.');
+ let data;
+ try{data=await response.json()}catch{throw Error('Сервис вернул ответ в неизвестном формате.')}
+ if(!data||typeof data!=='object')throw Error('Сервис вернул пустой ответ.');
+ if(data.error){
+  const reasons={changed:'Запись задания изменилась.',not_found:'Кабинет ученика не найден.',inactive:'Кабинет ученика выключен.',bad_value:'Сервис отклонил данные отчёта.'};
+  throw Error(reasons[data.error]||'Сервис сообщил об ошибке: '+String(data.error).slice(0,160));
+ }
+ return data;
+}
+async function sendResult(){if(!assigned||index()!==-1||sending||state.sent)return;sending=true;$('retry-send').hidden=true;$('send-status').textContent='Отправляем результат преподавателю…';let step='Загрузка задания';try{
+ const response=await fetch(API+'?t='+encodeURIComponent(student),{cache:'no-store'}),data=await readReportResponse(response),h=(data.hw||[]).find(x=>String(x.id)===homework);if(!h)throw Error('Задание не найдено в кабинете.');
+ step='Проверка назначения';const taskURL=new URL(h.url,location.href);if(taskURL.origin!==location.origin||!taskURL.pathname.endsWith('/minus-pered-skobkoy.html')||taskURL.searchParams.get('error_date')!==assignedDate||taskURL.searchParams.get('error_card')!==String(assignedCard))throw Error('Назначение изменилось.');
  if(h.status==='submitted'||h.status==='checked'){state.sent=true;save();$('send-status').textContent='Результат уже отправлен преподавателю.';return}
- const entries=days[assignedCard].map((t,i)=>state.logs[assignedCard+'-'+i]).filter(Boolean),wrong=entries.flatMap(e=>(e.attempts||[]).filter(a=>a.endsWith(' ✗')));
+ step='Подготовка отчёта';const entries=days[assignedCard].map((t,i)=>state.logs[assignedCard+'-'+i]).filter(Boolean),wrong=entries.flatMap(e=>(e.attempts||[]).filter(a=>a.endsWith(' ✗')));
  let report='Карточка '+(assignedCard+1)+'. Выполнено: '+entries.filter(e=>e.done).length+' из '+days[assignedCard].length+'.\n'+(wrong.length?'Ошибки:\n'+wrong.join('\n'):'Ошибок не зафиксировано.');if(report.length>1900)report=report.slice(0,1850)+'\nОстальные ответы не поместились.';
- const saved=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:student,workflow:true,id:h.id,text:h.t,revision:h.revision||'',status:'submitted',note:report})});const result=await saved.json();if(!result.ok)throw Error(result.error||'не удалось отправить');state.sent=true;save();$('send-status').textContent='Результат отправлен преподавателю.';
- }catch(err){$('send-status').textContent='Не удалось отправить результат. Ответы сохранены в этом браузере; проверь связь и повтори отправку.';$('retry-send').hidden=false}finally{sending=false}}
+ step='Сохранение отчёта';const saved=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:student,workflow:true,id:h.id,text:h.t,revision:h.revision||'',status:'submitted',note:report})});const result=await readReportResponse(saved);if(!result.ok)throw Error(result.error||'не удалось отправить');state.sent=true;save();$('send-status').textContent='Результат отправлен преподавателю.';
+ }catch(err){$('send-status').textContent=step+' — '+(err.message||String(err))+' Ответы сохранены в этом браузере.';$('retry-send').hidden=false}finally{sending=false}}
 $('retry-send').onclick=sendResult;
 
 const task=()=>days[state.day][index()], index=()=>days[state.day].findIndex((_,i)=>!state.logs[state.day+'-'+i]?.done);
