@@ -2656,7 +2656,7 @@ function singleLessonRequestCard(teach,r){
  const from=extra?'':r.kind==='weekly'?weeklyRequestTime(r.from,tz):fmtWhen(new Date(r.expected),tz);
  return `<section class="${teach?'card':'formbox'}"><div class="sh"><h3>${extra?'Запрос на допзанятие':r.kind==='makeup'?'Запрос на отработку':'Запрос на перенос'}</h3><span class="sub">${status}</span></div>
  <p class="note">${extra?esc(when):`${r.kind==='weekly'?'Каждую неделю':'Разово'} · ${esc(from)} → ${esc(when)}`}${teach?' по Самаре':''}</p>
- ${teach?'<div class="boardrow"><button class="btn" type="button" data-request-id="${esc(r.id)}" data-lesson-decision="approve">Подтвердить</button><button class="btn ghost" type="button" data-request-id="${esc(r.id)}" data-lesson-decision="reject">Отклонить</button></div>':''}</section>`;
+ ${teach?`<div class="boardrow"><button class="btn" type="button" data-request-id="${esc(r.id)}" data-lesson-decision="approve">Подтвердить</button><button class="btn ghost" type="button" data-request-id="${esc(r.id)}" data-lesson-decision="reject">Отклонить</button></div>`:''}</section>`;
 }
 function weeklyRequestTime(time,tz){
  return new Intl.DateTimeFormat('ru-RU',{timeZone:tz,weekday:'long',hour:'2-digit',minute:'2-digit'}).format(time);
