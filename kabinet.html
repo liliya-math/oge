@@ -2263,7 +2263,7 @@ function weekCard(L){
  paint(null);adm('routeEdits',{}).then(j=>paint(j&&j.mats||{})).catch(()=>{});
 }
 /* ===== Версия сервера, устаревший календарь, результаты старых страниц ===== */
-const REQ_SERVER='9.2';
+const REQ_SERVER='9.3';
 function srvVersion(){const el=document.getElementById('srv-ver');if(!el)return;
  adm('ping').then(j=>{const v=j&&j.ver;el.innerHTML=v===REQ_SERVER?'<span class="note">Сервер кабинета '+REQ_SERVER+': актуален.</span>':'<span style="color:var(--amber);font-size:14px">Сервер кабинета: '+(v?esc(v):'старый, без номера')+', на сайте нужен '+REQ_SERVER+'. Скопируй код со страницы kabinet-code.html и вставь в Apps Script.</span>'}).catch(()=>{})}
 /* ===== Чего не хватает впереди: ближайшие квадратики всех учеников без теории/работ, по главам ===== */
@@ -2720,7 +2720,7 @@ function openLessonMove(options){
  const from=options?.from??(existing?existing.from:expected), target=options?{t:options.code}:{};
  const extra=options?.extra||existing?.extra;
  const dlg=settingsDialog(options?'Перенести занятие':'Перенести ближайший урок',`<p class="note">Сейчас · ${fmtWhen(new Date(expected),'Europe/Samara')} по Самаре</p>
- <p class="note">Свободные окна на 35 дней. Уроки начинаются в ровный час. После трёх уроков подряд нужен перерыв от часа. Не больше семи часов занятий в день.</p>
+ <p class="note">Свободные окна на 35 дней. Уроки начинаются в ровный час. Не больше семи часов занятий в день.</p>
  <label class="fld"><span>Новая дата и время по Самаре</span><select name="when" required disabled></select></label>
  <p class="note" data-windows-status role="status"></p>
  <div class="boardrow"><button class="btn ghost tsm" type="button" data-refresh>Обновить окна</button><button class="btn ghost tsm" type="button" data-hours hidden>Задать рабочие часы</button>
