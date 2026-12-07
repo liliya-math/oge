@@ -114,7 +114,7 @@ const C = {bg: '#14211e', bg2: '#1b2b28', fg: '#f3ece2', muted: '#a9b6ad', cobal
 const STUDENT_COLS = {name: 2, dat: 3, goal: 4, days: 5, time: 6, topic: 7, board: 8, work: 9, lessonsPlan: 10, lessonsDone: 11, active: 12, prog: 14,
                       fname: 15, bdate: 16, parent: 17, phone: 18, cls: 19, show: 20, pet: 21, nick: 22, routes: 23, note: 24, noteTill: 25, memo: 26, parts: 27};
 const STUDENT_NCOL = 27;
-const SERVER_VERSION = '9.4'; /* поднимать вместе с REQ_SERVER в kabinet.html, когда меняется серверная часть */
+const SERVER_VERSION = '9.5'; /* поднимать вместе с REQ_SERVER в kabinet.html, когда меняется серверная часть */
 const ROUTE_PROGS = ['5', '6', '7A', '7G', '8A', '8G', '9A', '9G', 'OGE', 'ERR'];
 function routesOf_(r) { return String(r[22] || '').split(',').map(x => x.trim()).filter(x => ROUTE_PROGS.indexOf(x) >= 0); }
 const SHOW_KEYS = ['work', 'grades', 'exams', 'notebook', 'rewards', 'letter', 'library'];
@@ -642,6 +642,8 @@ function adminRun_(b) {
       case 'billingGet': need(); return {ok:true,book:billingBook_(ss,code)};
       case 'billingProfile': need(); return billingProfile_(ss,code,b);
       case 'billingImport': need(); return billingImport_(ss,code,b);
+      case 'parentNoticeLink': { need(); return parentNoticeLink_(code); }
+      case 'parentNoticeStop': { need(); parentNoticeStop_(code); return fresh(); }
       case 'lessonStatus': {
         const result = lrSetStatus_(ss, code, need(), b, Date.now());
         return result.error ? result : fresh();
@@ -1042,7 +1044,7 @@ function studentData_(code, admin) {
     // Фамилию (и настоящее имя, если ученик выбрал своё) отдаём только учителю.
     fname: admin ? String(r[14] || '') : '', bdate: admin ? day_(r[15]) : maskBdate_(day_(r[15])),
     parent: admin ? String(r[16] || '') : '', phone: admin ? String(r[17] || '') : '',
-    cls: Number(r[18]) || clsOfProg_(prog), grades: has('grades') ? grades : [], telegram: telegramState_(code)
+    cls: Number(r[18]) || clsOfProg_(prog), grades: has('grades') ? grades : [], telegram: telegramState_(code), ...(admin ? {parentLessonNotice: parentNoticeState_(code)} : {})
   };
   if (admin) {
     out.lessonReminders = lesson.minutes;
@@ -1428,6 +1430,7 @@ function telegramHandleUpdate_(update) {
   const m = update && update.message;
   if (!m || !m.chat || m.chat.type !== 'private' || !m.from || m.from.is_bot || !/^\d+$/.test(String(m.chat.id))) return;
   const text = String(m.text || '').trim(), chat = String(m.chat.id);
+  if (parentNoticeTelegram_(text, chat)) return;
   if (/^\/stop(?:@\w+)?(?:\s|$)/i.test(text)) {
     if (chat === telegramTeacherChat_()) {
       PropertiesService.getScriptProperties().deleteProperty('TG_TEACHER_CHAT');
@@ -1479,6 +1482,7 @@ function pollTelegramUpdates() {
       else telegramHandleUpdate_(update);
       props.setProperty('TG_OFFSET', String(update.update_id + 1));
     }
+    parentNoticeDrain_();
   } finally { lock.releaseLock(); }
 }
 function telegramSiteUrl_(value) {
@@ -2345,6 +2349,9 @@ function lrSetStatus_(ss, code, student, body, now) {
   if (status === 'cancelled' && cfg.request?.status === 'pending' && cfg.request.from === from) cfg.request.status = 'rejected';
   billingMark_(ss,code,from,start,status);
   lrSave_(code, cfg);
+  if (status === 'done' && old !== 'done') {
+    try { parentNoticeQueue_(code, from, start, now); } catch (e) { console.warn('parent lesson notice queue failed'); }
+  }
   return {ok: true};
 }
 function lrApplyMoves_(regular, moves, now, states = []) {
@@ -2987,4 +2994,90 @@ function billingImport_(ss,code,b){
   }
   billingAppend_(ss,newRows);
   return {ok:true,added:newRows.length,book:billingBook_(ss,code)};
+}
+
+/* Parent opt-in, independent of student homework Telegram and the private billing ledger. */
+const PN_LINK = 'PN_LINK_', PN_CHAT = 'PN_CHAT_', PN_EVENT = 'PN_EVENT_';
+const PN_HOUR = 3600000;
+function parentNoticeState_(code) {
+  return !!PropertiesService.getScriptProperties().getProperty(PN_CHAT + code);
+}
+function parentNoticeStop_(code) {
+  const p = PropertiesService.getScriptProperties();
+  p.deleteProperty(PN_CHAT + code); p.deleteProperty(PN_LINK + code);
+}
+function parentNoticeLink_(code) {
+  if (!telegramAvailable_()) return {error:'telegram_not_configured'};
+  if (parentNoticeState_(code)) return {error:'parent_notice_already_connected'};
+  const raw = Utilities.getUuid().replace(/-/g,'') + Utilities.getUuid().replace(/-/g,'').slice(0,16);
+  const p = PropertiesService.getScriptProperties();
+  p.setProperty(PN_LINK + code, JSON.stringify({hash:telegramHash_(raw),until:Date.now()+24*PN_HOUR}));
+  return {ok:true,url:'https://t.me/'+p.getProperty('TG_BOT_USERNAME')+'?start=p_'+raw};
+}
+function parentNoticeTelegram_(text, chat) {
+  const start = /^\/start(?:@\w+)?\s+p_([a-f0-9]{48})$/i.exec(text);
+  const stop = /^\/(stop_lessons|stop)(?:@\w+)?(?:\s|$)/i.exec(text);
+  if (!start && !stop) return false;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  let reply = '';
+  try {
+    const p = PropertiesService.getScriptProperties(), all = p.getProperties();
+    if (stop) {
+      let removed = 0;
+      Object.keys(all).filter(k=>k.startsWith(PN_CHAT)).forEach(k=>{
+        if (JSON.parse(all[k]).chat === chat) {parentNoticeStop_(k.slice(PN_CHAT.length)); removed++;}
+      });
+      if (stop[1].toLowerCase() === 'stop') return false; // Continue normal /stop handling.
+      reply = removed ? 'Напоминания о проведённых уроках отключены.' : 'У тебя нет подписки на напоминания о проведённых уроках.';
+    } else {
+      const hash = telegramHash_(start[1]), now = Date.now();
+      const key = Object.keys(all).find(k=>k.startsWith(PN_LINK) && JSON.parse(all[k]).hash === hash);
+      const code = key ? key.slice(PN_LINK.length) : '';
+      if (key && JSON.parse(all[key]).until > now && !all[PN_CHAT+code] && telegramStudent_(code)) {
+        p.setProperty(PN_CHAT+code, JSON.stringify({chat, since: now}));
+        p.deleteProperty(key);
+        reply = 'Подписка включена. Сюда будут приходить напоминания о проведённых уроках. Отключить: /stop_lessons.';
+      } else reply = 'Ссылка недействительна или истекла. Попроси преподавателя прислать новую.';
+    }
+  } finally {lock.releaseLock();}
+  telegramApi_('sendMessage',{chat_id:chat,text:reply});
+  return true;
+}
+function parentNoticeQueue_(code, from, start, now) {
+  const p = PropertiesService.getScriptProperties(), raw = p.getProperty(PN_CHAT+code);
+  if (!raw || now - start > 48*PN_HOUR || start + PN_HOUR <= JSON.parse(raw).since) return;
+  const key = PN_EVENT+telegramHash_(code+':'+from);
+  if (!p.getProperty(key)) p.setProperty(key,JSON.stringify({code,from,start,at:now,state:'pending',binding:raw}));
+}
+function parentNoticeDrain_() {
+  const p = PropertiesService.getScriptProperties(), all = p.getProperties(), now = Date.now();
+  let claims = 0;
+  Object.keys(all).filter(k=>k.startsWith(PN_EVENT)).forEach(key=>{
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(100)) return;
+    let dest = null, msg = '';
+    try {
+      const raw = p.getProperty(key); if (!raw) return;
+      const e = JSON.parse(raw);
+      if (now - e.at > 7*24*PN_HOUR) {p.deleteProperty(key); return;}
+      if (e.state !== 'pending' || claims >= 8 || e.start + PN_HOUR > now) return;
+      const binding = p.getProperty(PN_CHAT+e.code);
+      const stillDone = lrStatus_(lrConfig_(e.code),e.from,e.start) === 'done';
+      if (!binding || binding !== e.binding || !stillDone || !telegramStudent_(e.code) || now-e.at > 24*PN_HOUR) {
+        p.setProperty(key,JSON.stringify({...e,state:'skipped'})); return;
+      }
+      // Claim before transport. An uncertain response must not send a duplicate.
+      p.setProperty(key,JSON.stringify({...e,state:'claimed'}));
+      dest=JSON.parse(binding).chat;
+      const when=Utilities.formatDate(new Date(e.start),'Europe/Samara','dd.MM.yyyy');
+      msg='Напоминание: занятие '+when+' проведено.';
+      claims++;
+    } finally {lock.releaseLock();}
+    if (dest) {
+      const result=telegramApi_('sendMessage',{chat_id:dest,text:msg});
+      const rec=JSON.parse(p.getProperty(key)||'null');
+      if (rec && rec.state==='claimed') p.setProperty(key,JSON.stringify({...rec,state:result.ok?'sent':'failed'}));
+    }
+  });
 }
