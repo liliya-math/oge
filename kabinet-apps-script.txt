@@ -3048,7 +3048,11 @@ function parentNoticeQueue_(code, from, start, now) {
   const p = PropertiesService.getScriptProperties(), raw = p.getProperty(PN_CHAT+code);
   if (!raw || now - start > 48*PN_HOUR || start + PN_HOUR <= JSON.parse(raw).since) return;
   const key = PN_EVENT+telegramHash_(code+':'+from);
-  if (!p.getProperty(key)) p.setProperty(key,JSON.stringify({code,from,start,at:now,state:'pending',binding:raw}));
+  const stored = p.getProperty(key), prev = stored ? JSON.parse(stored) : null;
+  if (!prev || (prev.binding === raw && (prev.state === 'skipped_not_done' ||
+      (prev.state === 'pending' && prev.start !== start)))) {
+    p.setProperty(key,JSON.stringify({code,from,start,at:now,state:'pending',binding:raw}));
+  }
 }
 function parentNoticeDrain_() {
   const p = PropertiesService.getScriptProperties(), all = p.getProperties(), now = Date.now();
@@ -3064,8 +3068,12 @@ function parentNoticeDrain_() {
       if (e.state !== 'pending' || claims >= 8 || e.start + PN_HOUR > now) return;
       const binding = p.getProperty(PN_CHAT+e.code);
       const stillDone = lrStatus_(lrConfig_(e.code),e.from,e.start) === 'done';
-      if (!binding || binding !== e.binding || !stillDone || !telegramStudent_(e.code) || now-e.at > 24*PN_HOUR) {
+      if (!binding || binding !== e.binding || !telegramStudent_(e.code) || now-e.at > 24*PN_HOUR) {
         p.setProperty(key,JSON.stringify({...e,state:'skipped'})); return;
+      }
+      if (!stillDone) {
+        // A corrected status may requeue this never-attempted event for the same subscriber.
+        p.setProperty(key,JSON.stringify({...e,state:'skipped_not_done'})); return;
       }
       // Claim before transport. An uncertain response must not send a duplicate.
       p.setProperty(key,JSON.stringify({...e,state:'claimed'}));
