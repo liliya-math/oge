@@ -1998,13 +1998,17 @@ $('svg').addEventListener('wheel',e=>{
  setSize(c.s+(e.deltaY<0?0.05:-0.05));
 },{passive:false});
 buildTheory();
-const chordDiameterLinks=new Map([['diametr-2',0],['diametr-praktika',1]]);
-const chordDiameterIndex=chordDiameterLinks.get(new URLSearchParams(location.search).get('task'));
-if(chordDiameterIndex!==undefined){
- const fig='chordDiameter';
+const prepLinks=new Map([
+ ['diametr-2',['chordDiameter',0]],
+ ['diametr-praktika',['chordDiameter',1]],
+ ['podobie-5',['rightalt',4]]
+]);
+const linkedTask=prepLinks.get(new URLSearchParams(location.search).get('task'));
+if(linkedTask){
+ const [fig,index]=linkedTask;
  state.fig=fig;
- state.prep[fig]=String(chordDiameterIndex);
- state.vals[fig]={...PREP_TASKS[fig][chordDiameterIndex][1]};
+ state.prep[fig]=String(index);
+ state.vals[fig]={...PREP_TASKS[fig][index][1]};
  state.cons[fig]=prepDefaults(fig);
 }
 buildUI();
