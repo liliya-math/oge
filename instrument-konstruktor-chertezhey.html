@@ -177,7 +177,7 @@ const FIGS={
  rightalt:{name:'Высота к гипотенузе',fields:[['AB','Гипотенуза AB'],['AC','Катет AC'],['BC','Катет BC'],['CD','Высота CD'],['AD','Проекция AD (катет AC)'],['DB','Проекция DB (катет BC)']]},
  chords:{name:'Пересекающиеся хорды',fields:[['PA','Часть PA'],['PB','Часть PB'],['PC','Часть PC'],['PD','Часть PD']]},
  secants:{name:'Две секущие к окружности',fields:[['PA','Внешний отрезок PA'],['AB','Внутренний отрезок AB'],['PB','Весь отрезок PB'],['PC','Внешний отрезок PC'],['CD','Внутренний отрезок CD'],['PD','Весь отрезок PD']]},
- sim:{name:'Подобные треугольники',fields:[['a','Сторона BC'],['b','Сторона AC'],['c','Сторона AB'],['A','Угол A'],['B','Угол B'],['C','Угол C'],['k','Коэффициент k = DE / AB']]},
+ sim:{name:'Подобные треугольники',fields:[['a','Сторона BC'],['b','Сторона AC'],['c','Сторона AB'],['A','Угол A'],['B','Угол B'],['C','Угол C'],['ef','Сторона EF'],['df','Сторона DF'],['de','Сторона DE'],['D','Угол D'],['E','Угол E'],['F','Угол F'],['k','Коэффициент k = DE / AB']]},
  tri:{name:'Треугольник',fields:[['a','Сторона a (BC)'],['b','Сторона b (AC)'],['c','Сторона c (AB)'],['A','Угол A'],['B','Угол B'],['C','Угол C'],['R','Радиус описанной окр. R'],['eA','Внешний угол при A'],['eB','Внешний угол при B'],['eC','Внешний угол при C'],['pA','Точка на продолжении при A'],['pB','Точка на продолжении при B'],['pC','Точка на продолжении при C'],['S','Площадь S'],['P','Периметр P']]},
  par:{name:'Параллелограмм',fields:[['a','Сторона a (AB)'],['b','Сторона b (AD)'],['A','Угол A'],['h','Высота h к стороне a'],['S','Площадь S'],['P','Периметр P']]},
  rho:{name:'Ромб',fields:[['a','Сторона a'],['A','Угол A'],['d1','Диагональ AC'],['d2','Диагональ BD'],['S','Площадь S'],['P','Периметр P']]},
@@ -786,13 +786,23 @@ function parseSimilarityRatio(raw){
  return result;
 }
 function drawSimilar(){
- const k=inp.k.v??2;
+ const pairs=[['a','ef'],['b','df'],['c','de']];
+ const knownPair=pairs.find(([a,b])=>inp[a].v!=null&&inp[b].v!=null);
+ const k=inp.k.v??(knownPair?inp[knownPair[1]].v/inp[knownPair[0]].v:2);
  if(inp.k.text&&inp.k.v==null)return 'Введи положительное число для коэффициента k.';
  const given=Object.fromEntries(['a','b','c','A','B','C'].map(key=>[key,inp[key].v]));
+ for(const [first,second] of [...pairs,['A','D'],['B','E'],['C','F']]){
+  const value=inp[second].v;
+  if(value==null)continue;
+  const equivalent=first===first.toLowerCase()?value/k:value;
+  if(given[first]!=null&&Math.abs(given[first]-equivalent)>1e-6*Math.max(given[first],equivalent))
+   return 'Проверь соответствующие стороны, углы и коэффициент подобия.';
+  given[first]=equivalent;
+ }
  const tri=solveTri({...given,R:null},opt.obt,{t:'any',v:'B'});
  if(tri.err)return tri.err;
  for(const [key,value] of Object.entries(given)){
-  if(value!=null&&Math.abs(tri[key]-value)>1e-6*Math.max(1,value))return 'Проверь длины и углы первого треугольника. Эти данные не согласуются.';
+  if(value!=null&&Math.abs(tri[key]-value)>1e-6*Math.max(1,value))return 'Проверь заданные длины и углы. Эти данные не согласуются.';
  }
  const model=[[0,0],[tri.c,0],[tri.b*Math.cos(tri.A*rad),tri.b*Math.sin(tri.A*rad)]];
  const xs=model.map(p=>p[0]), left=Math.min(...xs), width=Math.max(...xs)-left;
@@ -814,8 +824,10 @@ function drawSimilar(){
     if(Math.abs(angles[i]-90)<.001)rightMark(point,U(point,next),U(point,prev),9);
     else for(let j=0;j<=i;j++)arc(point,U(point,next),U(point,prev),12+j*4,COL.bis,1.4);
    }
+   const angleKey='ABCDEF'[index*3+i];
+   if(inp[angleKey].text)angleLab(point,next,prev,[],T(angleKey,angles[i],null,true),32);
    const side=['AB','BC','AC','DE','EF','DF'][index*3+i];
-   const caption=(state.lf.sim?.['side'+side]||'').trim() || (!index?inp[['c','a','b'][i]].text:'');
+   const caption=(state.lf.sim?.['side'+side]||'').trim() || inp[(index?['de','ef','df']:['c','a','b'])[i]].text;
    const length=String(Number((sides[i]*(index?k:1)).toPrecision(7))).replace('.',',');
    if(caption||cons.sides)sideLab(point,next,caption||length,center);
   });
@@ -1795,9 +1807,15 @@ function buildUI(){
  }
  $('fields').innerHTML='';
  fieldsOf(fig).forEach(f=>{
+  if(fig==='sim'&&['a','ef'].includes(f[0])){
+   const heading=document.createElement('strong');
+   heading.style.gridColumn='1 / -1';
+   heading.textContent=(f[0]==='a'?'Первый треугольник ':'Второй треугольник ')+[...(f[0]==='a'?'ABC':'DEF')].map(mapL).join('');
+   $('fields').appendChild(heading);
+  }
   const d=document.createElement('div');d.className='f';
   d.innerHTML='<label>'+mapLab(f[1])+'</label>';
-  const i=document.createElement('input');i.value=state.vals[vk][f[0]]||'';i.autocomplete='off';i.dataset.k=f[0];if(fig==='sim'&&f[0]==='k')i.placeholder='2';
+  const i=document.createElement('input');i.value=state.vals[vk][f[0]]||'';i.autocomplete='off';i.dataset.k=f[0];if(fig==='sim'&&f[0]==='k')i.placeholder='Авто';
   i.oninput=()=>{state.vals[vk][f[0]]=i.value;render();};
   d.appendChild(i);$('fields').appendChild(d);
  });
