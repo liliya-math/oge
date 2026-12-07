@@ -1390,7 +1390,8 @@ $('vector-task').addEventListener('change',showVectorTask);
 /* ---------- высота к гипотенузе, хорды и секущие ---------- */
 const PREP_TASKS={
  chordDiameter:[
-  ['Задача 2. Хорда и диаметр',{AB:'12',OC:'8'},'AD — диаметр окружности с центром O. Хорда AB = 12. Отрезок OC = 8 перпендикулярен AB. Найди AD.','AC = CB = 12 / 2 = 6. По теореме Пифагора OB² = 8² + 6² = 100, поэтому OB = 10. Диаметр AD = 2 · OB = 20.']
+  ['Задача 2. Хорда и диаметр',{AB:'12',OC:'8'},'AD — диаметр окружности с центром O. Хорда AB = 12. Отрезок OC = 8 перпендикулярен AB. Найди AD.','AC = CB = 12 / 2 = 6. По теореме Пифагора OB² = 8² + 6² = 100, поэтому OB = 10. Диаметр AD = 2 · OB = 20.'],
+  ['Похожая задача. Хорда и диаметр',{AB:'16',OC:'15'},'AD — диаметр окружности с центром O. Хорда AB = 16. Отрезок OC = 15 перпендикулярен AB. Найди AD.','AC = CB = 16 / 2 = 8. По теореме Пифагора OB² = 15² + 8² = 289, поэтому OB = 17. Диаметр AD = 2 · OB = 34.']
  ],
  rightalt:[
   ['Доказать подобие',{},'Докажи, что △ACD ∼ △CBD, и выведи формулу для высоты.','∠CAD = ∠BCD, ∠ACD = ∠CBD и ∠ADC = ∠CDB = 90°. Из подобия AD / CD = CD / DB, поэтому CD² = AD · DB.'],
@@ -1997,11 +1998,13 @@ $('svg').addEventListener('wheel',e=>{
  setSize(c.s+(e.deltaY<0?0.05:-0.05));
 },{passive:false});
 buildTheory();
-if(new URLSearchParams(location.search).get('task')==='diametr-2'){
+const chordDiameterLinks=new Map([['diametr-2',0],['diametr-praktika',1]]);
+const chordDiameterIndex=chordDiameterLinks.get(new URLSearchParams(location.search).get('task'));
+if(chordDiameterIndex!==undefined){
  const fig='chordDiameter';
  state.fig=fig;
- state.prep[fig]='0';
- state.vals[fig]={...PREP_TASKS[fig][0][1]};
+ state.prep[fig]=String(chordDiameterIndex);
+ state.vals[fig]={...PREP_TASKS[fig][chordDiameterIndex][1]};
  state.cons[fig]=prepDefaults(fig);
 }
 buildUI();
