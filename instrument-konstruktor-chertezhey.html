@@ -38,6 +38,19 @@ svg{width:100%;height:auto;display:block}
 svg line[data-field]:hover{stroke:rgba(221,122,58,.45)}
 svg circle[data-field]:hover{fill:rgba(221,122,58,.3)}
 .f input.flash{outline:3px solid #DD7A3A}
+#prep-panel{margin:12px 0 16px}
+#prep-panel h2{margin-top:0}
+#prep-panel select{width:100%;margin:4px 0}
+#prep-jump,#prep-panel a{color:#E2B04A}
+#prep-jump{display:inline-block;margin-top:10px}
+#prep-jump[hidden]{display:none}
+@media(max-width:700px){
+ .wrap{padding:12px;gap:12px}
+ .panel,.main{width:100%;min-width:0}
+}
+#prep-panel p{margin:6px 0}
+#prep-panel details{margin:6px 0}
+#prep-rules{padding-left:24px}
 #msg{margin-top:10px;font-size:14px;min-height:20px;color:#DD7A3A}
 
 #theory{margin-top:26px;max-width:760px}
@@ -91,6 +104,7 @@ svg circle[data-field]:hover{fill:rgba(221,122,58,.3)}
 <div class="wrap">
  <div class="panel">
   <h3>Фигура</h3><div class="figs" id="figs"></div>
+  <a id="prep-jump" href="#stage" hidden>К чертежу и готовым задачам</a>
   <div id="kind"></div>
   <h3>Данные</h3><div id="fields"></div>
   <div class="hint">Можно нажать на сторону, угол, высоту, диагональ или радиус на чертеже, и нужное поле выберется само.</div>
@@ -101,6 +115,16 @@ svg circle[data-field]:hover{fill:rgba(221,122,58,.3)}
  <div class="main">
   <div class="stage" id="stage"><svg id="svg" viewBox="0 0 640 440" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"></svg></div>
   <div id="msg"></div>
+  <section id="prep-panel" class="vector-panel" hidden>
+   <h2>Подготовка к контрольной</h2>
+   <label for="prep-task">Готовая задача</label>
+   <select id="prep-task"></select>
+   <p id="prep-condition"></p>
+   <p id="prep-geometry-note" class="hint"></p>
+   <a href="#fields">К полям данных</a>
+   <details><summary>Формулы для этого чертежа</summary><ul id="prep-rules"></ul></details>
+   <details id="prep-solution" hidden><summary>Показать решение</summary><p id="prep-answer"></p></details>
+  </section>
   <details id="vector-panel" class="vector-panel">
   <summary>Векторы</summary>
   <p>Выбери начало и конец каждого вектора. Порядок точек задаёт направление стрелки.</p>
@@ -149,6 +173,9 @@ svg circle[data-field]:hover{fill:rgba(221,122,58,.3)}
 <script>
 const W=640,H=440,rad=Math.PI/180,deg=180/Math.PI;
 const FIGS={
+ rightalt:{name:'Высота к гипотенузе',fields:[['AB','Гипотенуза AB'],['AC','Катет AC'],['BC','Катет BC'],['CD','Высота CD'],['AD','Проекция AD (катет AC)'],['DB','Проекция DB (катет BC)']]},
+ chords:{name:'Пересекающиеся хорды',fields:[['PA','Часть PA'],['PB','Часть PB'],['PC','Часть PC'],['PD','Часть PD']]},
+ secants:{name:'Две секущие к окружности',fields:[['PA','Внешний отрезок PA'],['AB','Внутренний отрезок AB'],['PB','Весь отрезок PB'],['PC','Внешний отрезок PC'],['CD','Внутренний отрезок CD'],['PD','Весь отрезок PD']]},
  sim:{name:'Подобные треугольники',fields:[['a','Сторона BC'],['b','Сторона AC'],['c','Сторона AB'],['A','Угол A'],['B','Угол B'],['C','Угол C'],['k','Коэффициент k = DE / AB']]},
  tri:{name:'Треугольник',fields:[['a','Сторона a (BC)'],['b','Сторона b (AC)'],['c','Сторона c (AB)'],['A','Угол A'],['B','Угол B'],['C','Угол C'],['R','Радиус описанной окр. R'],['eA','Внешний угол при A'],['eB','Внешний угол при B'],['eC','Внешний угол при C'],['pA','Точка на продолжении при A'],['pB','Точка на продолжении при B'],['pC','Точка на продолжении при C'],['S','Площадь S'],['P','Периметр P']]},
  par:{name:'Параллелограмм',fields:[['a','Сторона a (AB)'],['b','Сторона b (AD)'],['A','Угол A'],['h','Высота h к стороне a'],['S','Площадь S'],['P','Периметр P']]},
@@ -161,6 +188,9 @@ const FIGS={
  trap:{name:'Трапеция',fields:[['a','Нижнее основание a (AB)'],['b','Верхнее основание b (DC)'],['h','Высота h'],['c','Боковая сторона c (AD)'],['d','Боковая сторона d (BC)'],['A','Угол A'],['B','Угол B'],['C','Угол C'],['D','Угол D'],['dA','Угол ∠CAB (диагональ AC и основание AB)'],['dB','Угол ∠DBA (диагональ BD и основание AB)'],['m','Средняя линия m'],['r','Радиус вписанной окружности r'],['S','Площадь S'],['P','Периметр P']]}
 };
 const CONS={
+ rightalt:[['angles','Отметить равные острые углы'],['shade','Выделить два малых треугольника'],['swap','Поменять проекции местами, если заданы только AB и CD']],
+ chords:[['parts','Выделить каждую хорду своим цветом'],['proof','Показать вспомогательные отрезки AC и BD и равные углы']],
+ secants:[['parts','Различать внешние и внутренние отрезки цветом'],['proof','Показать вспомогательные отрезки AC и BD и равные углы']],
  sim:[['sides','Показать длины соответствующих сторон'],['angles','Отметить равные углы']],
  tri:[['medA','Медиана из A'],['medB','Медиана из B'],['medC','Медиана из C'],['altA','Высота из A'],['altB','Высота из B'],['altC','Высота из C'],['bisA','Биссектриса из A'],['bisB','Биссектриса из B'],['bisC','Биссектриса из C'],['midA','Средняя линия ∥ a'],['midB','Средняя линия ∥ b'],['midC','Средняя линия ∥ c'],['circ','Описанная окружность'],['radR','Радиус R описанной окружности'],['inc','Вписанная окружность'],['radr','Радиус r вписанной окружности'],['exAB','Внешний угол при A: продолжить BA, влево'],['exAC','Внешний угол при A: продолжить CA, вниз-влево'],['exBA','Внешний угол при B: продолжить AB, вправо'],['exBC','Внешний угол при B: продолжить CB, вниз-вправо'],['exCA','Внешний угол при C: продолжить AC, вверх-вправо'],['exCB','Внешний угол при C: продолжить BC, вверх-влево']],
  par:[['hA','Высота к стороне a'],['hB','Высота к стороне b'],['diag','Диагонали']],
@@ -171,7 +201,7 @@ const CONS={
  cross:[['bis1','Биссектриса угла 1'],['bis2','Биссектриса угла 2'],['bis3','Биссектриса угла 3'],['bis4','Биссектриса угла 4']],
  psec:[['pts','Подписать точки пересечения P и Q']]
 };
-const state={fig:'tri',kind:{t:'any',v:'B'},pk:{t:'reg',n:0,m:5},cl:{p:'ABCDO',b:''},lt:{},lo:{},lf:{},eq:{},ttl:{},vals:{},cons:{},opt:{cl:true,num:true,hl:true,ls:false,la:false,comp:false,obt:false,board:false}};
+const state={prep:{},fig:'tri',kind:{t:'any',v:'B'},pk:{t:'reg',n:0,m:5},cl:{p:'ABCDO',b:''},lt:{},lo:{},lf:{},eq:{},ttl:{},vals:{},cons:{},opt:{cl:true,num:true,hl:true,ls:false,la:false,comp:false,obt:false,board:false}};
 const $=id=>document.getElementById(id);
 
 /* ---------- равные стороны и равные углы ---------- */
@@ -289,6 +319,7 @@ function titleLate(){
  if(!t){
   if(f==='cross'){const L=crossL();t='Пересекающиеся прямые '+L[0]+L[1]+' и '+L[2]+L[3];}
   else if(f==='psec')t='Параллельные прямые и секущая';
+  else if(PREP_TASKS[f])t=FIGS[f].name;
   else if(f==='poly')t=(state.pk.t==='reg'?'Правильный '+EQV.length+'-угольник ':'Многоугольник ')+nm;
   else t=({tri:'Треугольник',par:'Параллелограмм',rho:'Ромб',rect:'Прямоугольник',sq:'Квадрат',trap:'Трапеция'}[f]||'')+' '+nm;
  }
@@ -343,6 +374,7 @@ function crossL(){
 }
 function mapL(ch){
  const f=state.fig;if(f==='cross'||f==='psec')return ch;
+ if((f==='chords'||f==='secants')&&ch==='E')return (state.lt[vkey(f)]||'').replace(/[^\p{L}]/gu,'')[4]?.toUpperCase()||'P';
  const vk=vkey(f),i='ABCDEFGHIJKL'.indexOf(ch);
  if(f==='sim'){
   const names=(state.lt[vk]||'').match(/\p{L}[0-9₀-₉]*/gu)||[];
@@ -359,7 +391,7 @@ function fl(type,idx,def){
  const o=state.lf[vkey(state.fig)]||{},t=(o[type]||'').replace(/[\s,;]+/g,'');
  return t[idx]||def;
 }
-function mapLab(str){return str.replace(/\b[A-LO]{1,4}\b/g,m=>m.split('').map(mapL).join(''));}
+function mapLab(str){if(PREP_TASKS[state.fig])return prepText(str);return str.replace(/\b[A-LO]{1,4}\b/g,m=>m.split('').map(mapL).join(''));}
 function vkey(fig){return fig==='poly'?'poly'+state.pk.t:fig;}
 
 let cards=[],cardScale=0.8,cardId=0,selId=null;
@@ -1353,11 +1385,263 @@ vectorPanel.addEventListener('toggle',()=>{
 });
 $('vector-task').addEventListener('change',showVectorTask);
 
+/* ---------- высота к гипотенузе, хорды и секущие ---------- */
+const PREP_TASKS={
+ rightalt:[
+  ['Доказать подобие',{},'Докажи, что △ACD ∼ △CBD, и выведи формулу для высоты.','∠CAD = ∠BCD, ∠ACD = ∠CBD и ∠ADC = ∠CDB = 90°. Из подобия AD / CD = CD / DB, поэтому CD² = AD · DB.'],
+  ['Высота по проекциям',{AD:'4',DB:'9',CD:'x'},'Найди высоту CD по отрезкам AD и DB.','CD = √(4 · 9) = 6.'],
+  ['Катеты по проекциям',{AD:'4',DB:'12',AC:'x',BC:'y'},'Найди катеты AC и BC.','AB = 4 + 12 = 16. AC = √(16 · 4) = 8. BC = √(16 · 12) = 8√3.'],
+  ['Проекции по катету и гипотенузе',{AB:'25',AC:'15',AD:'x',DB:'y',CD:'z'},'Найди AD, DB и CD.','AD = 15² / 25 = 9. DB = 25 − 9 = 16. CD = √(9 · 16) = 12.'],
+  ['Отношение площадей',{AC:'6',BC:'8'},'Найди S(△ACD) : S(△ABC).','AB = √(6² + 8²) = 10. Отношение площадей равно (AC / AB)² = (6 / 10)² = 9 : 25.']
+ ],
+ chords:[
+  ['Часть хорды',{PA:'4',PB:'9',PC:'6',PD:'x'},'Найди PD.','4 · 9 = 6 · PD, поэтому PD = 6.'],
+  ['Две части хорды по их разности',{PA:'5',PB:'8',PC:'x',PD:'x + 3'},'Отрезок PD длиннее PC на 3. Найди PC и PD.','x(x + 3) = 40, или (x − 5)(x + 8) = 0. Длина положительна, поэтому PC = 5, PD = 8.']
+ ],
+ secants:[
+  ['Внутренний отрезок',{PA:'4',PB:'12',PC:'6',CD:'x'},'Найди CD.','4 · 12 = 6 · PD, поэтому PD = 8. Тогда CD = 8 − 6 = 2.'],
+  ['Внешний отрезок',{PA:'3',AB:'13',PC:'x',CD:'2'},'Найди PC.','PB = 3 + 13 = 16. x(x + 2) = 48, или (x − 6)(x + 8) = 0. Длина положительна, поэтому PC = 6.'],
+  ['Неизвестное в обеих секущих',{PA:'x',AB:'8',PC:'x + 2',CD:'2'},'Отрезок PC длиннее PA на 2. Найди PA и PC.','x(x + 8) = (x + 2)(x + 4). После раскрытия скобок 2x = 8. Поэтому PA = 4, PC = 6.']
+ ]
+};
+const PREP_RULES={
+ rightalt:['△ABC ∼ △ACD ∼ △CBD','AB = AD + DB','CD² = AD · DB','AC² = AB · AD','BC² = AB · DB','S(△ACD) / S(△ABC) = (AC / AB)²'],
+ chords:['PA · PB = PC · PD','В каждом произведении берём две части одной хорды от точки P.','Для доказательства проводим AC и BD. Углы APC и DPB вертикальные, а вписанные углы PAC и PDB опираются на одну дугу BC.'],
+ secants:['PA · PB = PC · PD','PB = PA + AB, PD = PC + CD','Берём внешний отрезок и весь отрезок от P до дальней точки.','Для доказательства проводим AC и BD. У треугольников PAC и PDB общий угол при P. Угол PAC равен углу PDB, поскольку углы BAC и CDB вписанные и в сумме дают 180°.']
+};
+function prepDefaults(fig){
+ return fig==='rightalt'?{angles:true}:{parts:true};
+}
+function prepValue(raw){
+ const s=(raw||'').trim();
+ if(/^[a-zа-я](?:\s*[+−-]\s*\d+(?:[.,]\d+)?)$/iu.test(s)){
+  return {v:null,text:s.replace(/\s/g,'').replace(/-/g,'−').replace('.',',').replace(/([+−])/g,' $1 ')};
+ }
+ const value=parseVal(raw);
+ return value.v!=null&&!Number.isFinite(value.v)?{err:'Введите конечное число.'}:value;
+}
+const prepInputs=()=>Object.fromEntries(Object.entries(inp).map(([key,value])=>[key,value.v]));
+const prepClose=(a,b)=>Math.abs(a-b)<=1e-8*Math.max(Math.abs(a),Math.abs(b));
+function rightDimensions(g,swap){
+ const {AD:p,DB:q,AB:c,AC:b,BC:a,CD:h}=g;
+ const count=Object.values(g).filter(v=>v!=null).length;
+ let left=p,right=q;
+ if(p&&!q){
+  right=c?c-p:h?h*h/p:b?b*b/p-p:a?2*a*a/(Math.hypot(p,2*a)+p):null;
+ }else if(q&&!p){
+  left=c?c-q:h?h*h/q:a?a*a/q-q:b?2*b*b/(Math.hypot(q,2*b)+q):null;
+ }else if(!p&&!q&&a&&b){
+  const hyp=Math.hypot(a,b);
+  left=b*b/hyp;right=a*a/hyp;
+ }else if(!p&&!q&&c&&(a||b)){
+  const leg=a||b,part=leg*leg/c;
+  left=b?part:c-part;right=a?part:c-part;
+ }else if(!p&&!q&&h&&(a||b)){
+  const leg=a||b,part=Math.sqrt((leg-h)*(leg+h));
+  left=b?part:h*h/part;right=a?part:h*h/part;
+ }else if(!p&&!q&&c&&h){
+  const disc=(c-2*h)*(c+2*h);
+  const short=2*h*h/(c+Math.sqrt(disc)),long=c-short;
+  left=swap?long:short;right=swap?short:long;
+ }
+ if(count<2){
+  const sample={AD:4,DB:7,AB:11,AC:Math.sqrt(44),BC:Math.sqrt(77),CD:Math.sqrt(28)};
+  const known=Object.keys(sample).find(k=>g[k]!=null),scale=known?g[known]/sample[known]:1;
+  left=sample.AD*scale;right=sample.DB*scale;
+ }
+ const hyp=left+right;
+ const dims={AD:left,DB:right,AB:hyp,AC:Math.sqrt(hyp*left),BC:Math.sqrt(hyp*right),CD:Math.sqrt(left*right)};
+ if(!Object.values(dims).every(v=>Number.isFinite(v)&&v>0)||Object.keys(g).some(k=>g[k]!=null&&!prepClose(g[k],dims[k])))return null;
+ return {dims,exact:count>=2};
+}
+function prepPoints(points,center,names){
+ names.forEach(name=>{PT[mapL(name)]=points[name];dot(points[name]);});
+ names.forEach(name=>vertexLab(points[name],center,name));
+}
+function prepLength(p,q,key,value,center){
+ const txt=T(key,value,mapLab(key),false);
+ if(center)sideLab(p,q,txt,center);else segLab(p,q,txt);
+ hit(p,q,key);
+}
+function prepMeasure(p,q,key,value,away){
+ const txt=T(key,value,mapLab(key),false);
+ if(!txt)return;
+ const t=U(p,q),m=mid(p,q);
+ let n=[-t[1],t[0]];
+ if((m[0]-away[0])*n[0]+(m[1]-away[1])*n[1]<0)n=[-n[0],-n[1]];
+ const a=add(p,n,30),b=add(q,n,30);
+ line(a,b,txt[0]===MK?HLC:COL.mid,1.2);
+ [a,b].forEach(s=>line(add(s,n,-4),add(s,n,4),COL.mid,1.2));
+ const cands=[];
+ for(const step of [11,19,27])for(const shift of [0,-15,15,-30,30])cands.push(add(add(mid(a,b),n,step),t,shift));
+ cplace(COL.mid,txt,cands,15);
+ hit2(a,b,key);
+}
+function shadeTriangle(points,color){
+ els.push('<polygon points="'+points.map(p=>p.map(ff).join(',')).join(' ')+'" fill="'+color+'" fill-opacity=".16"/>');
+}
+function markEqualAngle(v,p,q,count,color,radius=20){
+ for(let i=0;i<count;i++)arc(v,U(v,p),U(v,q),radius+5*i,color,1.8);
+}
+function drawRightAltitude(){
+ const solution=rightDimensions(prepInputs(),cons.swap);
+ if(!solution)return 'Проверь длины. Эти данные не задают прямоугольный треугольник с указанной высотой.';
+ const {dims,exact}=solution;
+ const raw={A:[0,0],B:[dims.AB,0],C:[dims.AD,dims.CD],D:[dims.AD,0]};
+ const fitted=fit(Object.values(raw),[]);
+ const [A,B,C,D]=Object.values(raw).map(fitted.P),center=centroid([A,B,C]);
+ if(cons.shade){shadeTriangle([A,C,D],COL.med);shadeTriangle([C,B,D],COL.cir);}
+ line(A,B,COL.ink,2.5);line(A,C,COL.ink,2.5);line(B,C,COL.ink,2.5);
+ line(D,C,COL.alt,2.4);
+ rightMark(C,U(C,A),U(C,B));rightMark(D,U(D,C),U(D,A));
+ if(cons.angles){
+  markEqualAngle(A,B,C,1,COL.med,28);markEqualAngle(C,D,B,1,COL.med,29);
+  markEqualAngle(B,A,C,2,COL.cir,27);markEqualAngle(C,A,D,2,COL.cir,29);
+ }
+ prepPoints({A,B,C,D},center,['A','B','C','D']);
+ for(const [p,q,key] of [[A,C,'AC'],[B,C,'BC'],[A,D,'AD'],[D,B,'DB'],[C,D,'CD']]){
+  prepLength(p,q,key,exact?dims[key]:null,key==='CD'?null:center);
+ }
+ prepMeasure(A,B,'AB',exact?dims.AB:null,center);
+ if(!exact)$('prep-geometry-note').textContent='Чертёж схематичный. Для масштаба задай две числовые длины.';
+ else if(opt.comp)showPrepLengths(dims);
+}
+function readCirclePair(g,near,far,inside){
+ let a=g[near],b=g[far];
+ const c=inside?g[inside]:null;
+ const exact=[a,b,c].filter(v=>v!=null).length>=2;
+ if(c!=null){
+  if(a!=null&&b==null)b=a+c;
+  if(b!=null&&a==null)a=b-c;
+ }
+ if(a!=null&&!(a>0)||inside&&b!=null&&a!=null&&(!(b>a)||c!=null&&!prepClose(b-a,c)))return null;
+ return {a,b,c,exact};
+}
+function completeCirclePair(pair,product,preferred){
+ const {a,b,c}=pair;
+ if(a!=null)return [a,b??product/a];
+ if(b!=null)return [product/b,b];
+ if(c!=null){
+  const near=2*product/(Math.hypot(c,2*Math.sqrt(product))+c);
+  return [near,near+c];
+ }
+ const near=Math.sqrt(product)*preferred;
+ return [near,product/near];
+}
+function circleDimensions(g,external){
+ const keys=external?[['PA','PB','AB'],['PC','PD','CD']]:[['PA','PB'],['PC','PD']];
+ const pairs=keys.map(key=>readCirclePair(g,...key));
+ if(pairs.some(pair=>!pair))return null;
+ const known=pairs.filter(pair=>pair.exact);
+ if(known.length===2&&!prepClose(known[0].a*known[0].b,known[1].a*known[1].b))return null;
+ const lower=external?Math.max(0,...pairs.filter(p=>p.a!=null&&p.b==null).map(p=>p.a**2)):0;
+ const upper=external?Math.min(Infinity,...pairs.filter(p=>p.b!=null&&p.a==null).map(p=>p.b**2)):Infinity;
+ if(lower>=upper)return null;
+ const preferred=pairs.flatMap(p=>[p.a,p.b,p.c]).filter(v=>v!=null);
+ const nominal=preferred.length?Math.max(...preferred)**2:36;
+ const guess=nominal>lower&&nominal<upper?nominal:upper===Infinity?lower*1.8:(lower+upper)/2;
+ const product=known.length?known[0].a*known[0].b:guess;
+ if(!Number.isFinite(product)||product<=lower||product>=upper)return null;
+ const lengths=pairs.map((pair,i)=>completeCirclePair(pair,product,external?(i?.73:.48):(i?.81:1.27)));
+ const exact=known.length>0&&pairs.every(p=>p.a!=null||p.b!=null||p.c!=null);
+ return {lengths,exact};
+}
+function drawCirclePrep(external){
+ const g=prepInputs();
+ const solution=circleDimensions(g,external);
+ if(!solution)return external?'Проверь данные. Дальний конец секущей должен быть дальше ближнего, а произведения отрезков должны совпадать.':'Проверь данные. Произведения частей двух хорд должны совпадать.';
+ const {lengths:[[pa,pb],[pc,pd]],exact}=solution;
+ const angle=(external?34:69)*rad,dir=[Math.cos(angle),Math.sin(angle)];
+ const positions={P:[0,0],A:[external?pa:-pa,0],B:[pb,0],C:add([0,0],dir,external?pc:-pc),D:add([0,0],dir,pd)};
+ const ox=(positions.A[0]+pb)/2;
+ const oy=((external?pc+pd:pd-pc)/2-ox*dir[0])/dir[1];
+ const R=Math.hypot(positions.A[0]-ox,oy);
+ const fitted=fit(Object.values(positions),[[ox,oy,R]]);
+ const [P,A,B,C,D]=Object.values(positions).map(fitted.P),O=fitted.P([ox,oy]);
+ circle(O,R*fitted.sc,COL.cir,2.2);
+ line(external?P:A,B,COL.ink,2.3);line(external?P:C,D,COL.ink,2.3);
+ if(cons.parts&&external){
+  line(P,A,COL.med,3);line(P,C,COL.med,3);
+  line(A,B,COL.alt,3);line(C,D,COL.alt,3);
+ }else if(cons.parts){
+  line(A,B,COL.med,3);line(C,D,COL.alt,3);
+ }
+ if(cons.proof){
+  line(A,C,COL.mid,1.8,'5 3');line(B,D,COL.mid,1.8,'5 3');
+  markEqualAngle(A,P,C,1,COL.med);markEqualAngle(D,P,B,1,COL.med);
+  markEqualAngle(P,A,C,external?1:2,COL.cir,22);
+  if(!external)markEqualAngle(P,D,B,2,COL.cir,22);
+ }
+ prepPoints({A,B,C,D},O,['A','B','C','D']);
+ PT[mapL('E')]=P;dot(P,3.2);
+ const axis=U(P,B),pLab=mapL('E');
+ place(pLab,[add(P,rot(axis,-1.8),22),add(P,rot(axis,1.8),22),add(P,axis,-26),add(P,rot(axis,-1.8),34)],17);
+ const dim=n=>exact?n:null;
+ if(external){
+  for(const [p,q,key,n] of [[P,A,'PA',pa],[P,C,'PC',pc],[A,B,'AB',pb-pa],[C,D,'CD',pd-pc]]){
+   prepLength(p,q,key,dim(n),O);
+  }
+  prepMeasure(P,B,'PB',dim(pb),C);prepMeasure(P,D,'PD',dim(pd),A);
+ }else{
+  for(const [p,q,key,n] of [[P,A,'PA',pa],[P,B,'PB',pb],[P,C,'PC',pc],[P,D,'PD',pd]]){
+   prepLength(p,q,key,dim(n),O);
+  }
+ }
+ if(!exact)$('prep-geometry-note').textContent='Чертёж схематичный. Для масштаба задай три независимые числовые длины.';
+ else if(opt.comp)showPrepLengths(external?{PA:pa,AB:pb-pa,PB:pb,PC:pc,CD:pd-pc,PD:pd}:{PA:pa,PB:pb,PC:pc,PD:pd});
+}
+function showPrepLengths(lengths){
+ const labels=Object.entries(lengths).map(([key,value])=>prepText(key)+(prepClose(value,Number(fmt(value).replace(',','.')))?' = ':' ≈ ')+fmt(value));
+ $('prep-geometry-note').textContent=labels.join(' · ');
+}
+function prepText(text){
+ return state.fig==='rightalt'?text.replace(/\b[ABCD]{1,3}\b/g,term=>Array.from(term,mapL).join('')):text.replace(/\b[ABCDP]{1,4}\b/g,term=>Array.from(term,ch=>mapL(ch==='P'?'E':ch)).join(''));
+}
+function buildPrep(){
+ const fig=state.fig,panel=$('prep-panel');
+ panel.hidden=!PREP_TASKS[fig];
+ $('prep-jump').hidden=panel.hidden;
+ if(panel.hidden)return;
+ const current=state.prep[fig]??'';
+ const select=$('prep-task');
+ select.replaceChildren(new Option('Свой чертёж',''));
+ PREP_TASKS[fig].forEach(([label],idx)=>select.add(new Option(label,idx)));
+ select.value=current;
+ select.onchange=()=>{
+  const idx=select.value;
+  if(idx===''){
+   delete state.prep[fig];
+  }else{
+   state.prep[fig]=idx;
+   state.vals[fig]={...PREP_TASKS[fig][idx][1]};
+   state.cons[fig]=prepDefaults(fig);
+   state.opt.comp=false;
+  }
+  $('prep-solution').open=false;
+  buildUI();
+ };
+ updatePrep();
+}
+function updatePrep(){
+ const fig=state.fig;
+ if(!PREP_TASKS[fig])return;
+ const task=PREP_TASKS[fig][state.prep[fig]];
+ const current=Object.entries(state.vals[fig]||{}).filter(([,v])=>v.trim());
+ const matches=task&&current.length===Object.keys(task[1]).length&&current.every(([k,v])=>v===task[1][k]);
+ if(task&&!matches){delete state.prep[fig];$('prep-task').value='';$('prep-solution').open=false;}
+ $('prep-condition').textContent=matches?prepText(task[2]):'Введи данные или выбери готовую задачу. Для неизвестной длины можно ввести x, y или выражение x + 3.';
+ $('prep-solution').hidden=!matches;
+ $('prep-answer').textContent=matches?prepText(task[3]):'';
+ const rules=PREP_RULES[fig].map(text=>{const li=document.createElement('li');li.textContent=prepText(text);return li;});
+ $('prep-rules').replaceChildren(...rules);
+}
+
 function render(){
  const fig=state.fig;
+ if(PREP_TASKS[fig])$('prep-geometry-note').textContent='';
  inp={};let err=null;
  fieldsOf(fig).forEach(f=>{const raw=(state.vals[vkey(fig)]||{})[f[0]];
-  const p=fig==='sim'&&f[0]==='k'?parseSimilarityRatio(raw):parseVal(raw);inp[f[0]]=p;if(p.err)err=p.err;});
+  const p=fig==='sim'&&f[0]==='k'?parseSimilarityRatio(raw):PREP_TASKS[fig]?prepValue(raw):parseVal(raw);inp[f[0]]=p;if(p.err)err=p.err;});
  cons=Object.assign({},state.cons[vkey(fig)]||{});
  const AUTO={tri:{R:'radR'},par:{h:'hA'},rho:{d1:'diag',d2:'diag'},rect:{d:'diag'},sq:{d:'diag'},trap:{h:'hA',m:'mid',r:'radr',dA:'diag',dB:'diag'},poly:{R:'radR',r:'radr',cA:'cen',eB:'ext'},cross:{h1:'bis1',h2:'bis2',h3:'bis3',h4:'bis4'}}[fig]||{};
  Object.keys(AUTO).forEach(k=>{if(inp[k]&&inp[k].text)cons[AUTO[k]]=true;});
@@ -1365,9 +1649,9 @@ function render(){
               :{ink:'#16231A',med:'#DD7A3A',alt:'#5F7B3F',bis:'#2F5BB5',mid:'#9C6B40',cir:'#2F5BB5',halo:'#ffffff',bg:'#ffffff'};
  els=[];segs=[];circs=[];rects=[];hits=[];hits2=[];hitsA=[];PT={};EQV=[];centerLabels=[];
  if(!err){
-  const fn={tri:drawTri,sim:drawSimilar,par:drawPar,rho:drawRho,rect:()=>drawRect(false),sq:()=>drawRect(true),trap:drawTrap,poly:drawPoly,cross:drawCross,psec:drawPsec}[fig];
+  const fn={rightalt:drawRightAltitude,chords:()=>drawCirclePrep(false),secants:()=>drawCirclePrep(true),tri:drawTri,sim:drawSimilar,par:drawPar,rho:drawRho,rect:()=>drawRect(false),sq:()=>drawRect(true),trap:drawTrap,poly:drawPoly,cross:drawCross,psec:drawPsec}[fig];
   PT0={};
-  if(hasSegs()&&fig!=='cross'&&fig!=='psec'){fn();PT0=PT;els=[];segs=[];circs=[];rects=[];hits=[];hits2=[];hitsA=[];PT={};EQV=[];centerLabels=[];}
+  if(hasSegs()&&fig!=='cross'&&fig!=='psec'&&!PREP_TASKS[fig]){fn();PT0=PT;els=[];segs=[];circs=[];rects=[];hits=[];hits2=[];hitsA=[];PT={};EQV=[];centerLabels=[];}
   err=fn();
  }
  if(!err){eqLate();customLate();titleLate();drawVectors();drawCenterLabels();}
@@ -1377,6 +1661,7 @@ function render(){
  $('svg').innerHTML=(COL.bg?'<rect width="'+W+'" height="'+H+'" fill="'+COL.bg+'"/>':'')+els.join('')+hits.join('')+hits2.join('')+hitsA.join('')+cimg;
  $('stage').className='stage'+(opt.board?' board':'');
  vectorControls();
+ updatePrep();
 }
 
 /* ---------- интерфейс ---------- */
@@ -1387,7 +1672,7 @@ function buildUI(){
   const b=document.createElement('button');b.textContent=FIGS[k].name;b.className=k==fig?'on':'';
   b.onclick=()=>{state.fig=k;buildUI();};$('figs').appendChild(b);
  });
- const vk=vkey(fig);state.vals[vk]=state.vals[vk]||{};state.cons[vk]=state.cons[vk]||{};
+ const vk=vkey(fig);state.vals[vk]=state.vals[vk]||{};state.cons[vk]=state.cons[vk]||(PREP_TASKS[fig]?prepDefaults(fig):{});
  $('kind').innerHTML='';
  if(fig==='tri'){
   const K=state.kind,types=[['any','Произвольный'],['iso','Равнобедренный'],['eq','Равносторонний'],['right','Прямоугольный'],['riso','Прямоугольный равнобедренный']];
@@ -1404,8 +1689,8 @@ function buildUI(){
  }
  if(fig!=='cross'&&fig!=='psec'){
   const h=document.createElement('h3');h.textContent='Буквы точек';h.className='m';$('kind').appendChild(h);
-  const nn={tri:3,sim:6,poly:state.pk.t==='reg'?state.pk.n||5:state.pk.m}[fig]||4;
-  const defs='ABCDEFGHIJKL'.slice(0,nn);
+  const nn={tri:3,sim:6,chords:5,secants:5,poly:state.pk.t==='reg'?state.pk.n||5:state.pk.m}[fig]||4;
+  const defs=fig==='chords'||fig==='secants'?'ABCDP':'ABCDEFGHIJKL'.slice(0,nn);
   const mk=(lbl,key,ph,store)=>{
    const lb=document.createElement('label');lb.textContent=lbl;lb.style.cssText='display:block;font-size:12px;margin:6px 0 2px';
    const i=document.createElement('input');i.value=store[vk]||'';i.placeholder=ph;i.style.cssText='width:100%';i.autocomplete='off';
@@ -1424,12 +1709,12 @@ function buildUI(){
   };
   if(fig==='tri'){mf('Основания медиан из A, B, C (по умолчанию MNK)','med','MNK');mf('Основания высот из A, B, C (по умолчанию HPT)','alt','HPT');mf('Основания биссектрис из A, B, C (по умолчанию LEF)','bis','LEF');}
   if(fig==='par'||fig==='rho'||fig==='trap')mf('Основание высоты (по умолчанию H)','alt','H');
-  if(fig!=='cross'&&fig!=='psec'&&fig!=='sim')mf('Буквы точек пересечения нарисованных отрезков и средней линии (по умолчанию O, P, Q...)','x','O');
+  if(!PREP_TASKS[fig]&&fig!=='cross'&&fig!=='psec'&&fig!=='sim')mf('Буквы точек пересечения нарисованных отрезков и средней линии (по умолчанию O, P, Q...)','x','O');
   if(fig==='trap')mf('Концы средней линии: на AD и на BC (по умолчанию MN)','mid','MN');
   if(fig==='sim'){
    for(const side of ['AB','BC','AC','DE','EF','DF'])mf('Подпись стороны '+mapLab(side),'side'+side,'');
   }
-  if(fig!=='sim'){
+  if(fig!=='sim'&&!PREP_TASKS[fig]){
   const eq=state.eq[vk]=state.eq[vk]||{};
   const h2=document.createElement('h3');h2.textContent='Равные стороны и углы';h2.className='g';$('kind').appendChild(h2);
   [['s','Равные стороны и отрезки: пары букв через =, группы через ; (например AB=CD; AO=OC). O - точка пересечения диагоналей','AB=CD; BC=AD'],['a','Равные углы: например A=C; B=D','A=C; B=D'],['l','Отрезки между точками (рисует только указанные): AC; BD; AO; HM. Буквы - вершины, O, основания высот и медиан','AC; BD'],['c','Длины и углы по буквам: AO=5; OC=x; B=70; ∠AOB=40; AO=OC=5; QR-SM=8 (одна буква - угол при вершине; буквы - вершины, O, основания высот и медиан). Выражения с + - · : выводятся в правом верхнем углу','AO=5; QR-SM=8']].forEach(x=>{
@@ -1480,6 +1765,7 @@ function buildUI(){
  $('opts').innerHTML='';
  let os=[['hl','Подсвечивать искомое (всё, что обозначено буквой x, y)'],['ls','Неизвестные стороны подписывать буквами'],['la','Неизвестные углы подписывать буквами'],['comp','Показывать вычисленные значения']];
  if(fig==='sim')os=[];
+ if(PREP_TASKS[fig])os=[os[0],os[1],os[3]];
  if(fig==='cross'||fig==='psec')os=[os[0],['num','Подписывать углы номерами (если значение не введено)'],os[3]];
  if(fig==='poly')os=state.pk.t==='reg'?[os[0],os[1],os[2],os[3]]:[os[0],os[2],os[3]];
  if(fig==='tri')os.push(['obt','Если угол по синусу неоднозначен: взять тупой']);
@@ -1497,6 +1783,7 @@ function buildUI(){
   ti.oninput=()=>{state.ttl[vk]=ti.value;if(ti.value.trim()&&!opt.ttl){opt.ttl=true;buildUI();return;}render();};
   $('opts').appendChild(ti);
  }
+ buildPrep();
  render();
  if(window.theoryOpen)theoryOpen();
 }
@@ -1548,6 +1835,7 @@ const TH=[
 ['Биссектриса',['Биссектрисой треугольника называется отрезок биссектрисы угла, соединяющий вершину с точкой противоположной стороны.','<b>Теорема.</b> Биссектриса треугольника делит противоположную сторону на части, пропорциональные двум другим сторонам.',{f:F('AL','LB')+' = '+F('AC','BC')+'&nbsp;&nbsp;(CL - биссектриса)'},'Биссектрисы треугольника пересекаются в одной точке - центре вписанной окружности.']],
 ['Высота',['Высотой треугольника называется перпендикуляр, проведённый из вершины к прямой, содержащей противоположную сторону.','Высоты треугольника (или их продолжения) пересекаются в одной точке.','У тупоугольного треугольника высоты, проведённые из вершин острых углов, лежат вне треугольника.']],
 ['Средняя линия треугольника',['Средней линией треугольника называется отрезок, соединяющий середины двух его сторон.','<b>Теорема.</b> Средняя линия треугольника параллельна одной из его сторон и равна половине этой стороны.',{f:'MN ∥ AB,&nbsp;&nbsp;MN = '+F('1','2')+' AB'}]],
+['Высота к гипотенузе и подобные треугольники',['Если ∠C = 90° и CD ⟂ AB, то △ABC ∼ △ACD ∼ △CBD.',{f:Q('CD')+' = AD · DB'},{f:Q('AC')+' = AB · AD'},{f:Q('BC')+' = AB · DB'}]],
 ['Теорема Пифагора',['<b>Теорема.</b> В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов.',{f:Q('a')+' + '+Q('b')+' = '+Q('c')},'Обратная теорема. Если квадрат одной стороны треугольника равен сумме квадратов двух других сторон, то треугольник прямоугольный.','Катет, лежащий против угла 30°, равен половине гипотенузы.','Медиана прямоугольного треугольника, проведённая к гипотенузе, равна половине гипотенузы.']],
 ['Синус, косинус, тангенс острого угла',['В прямоугольном треугольнике:',{f:'sin α = '+F('противолежащий катет','гипотенуза')},{f:'cos α = '+F('прилежащий катет','гипотенуза')},{f:'tg α = '+F('противолежащий катет','прилежащий катет')+' = '+F('sin α','cos α')},'Основное тригонометрическое тождество:',{f:'sin<sup>2</sup>α + cos<sup>2</sup>α = 1'},'Значения для углов 30°, 45°, 60°:',{f:'sin 30° = '+F('1','2')+',&nbsp; sin 45° = '+F(RD('2'),'2')+',&nbsp; sin 60° = '+F(RD('3'),'2')},{f:'cos 30° = '+F(RD('3'),'2')+',&nbsp; cos 45° = '+F(RD('2'),'2')+',&nbsp; cos 60° = '+F('1','2')}]],
 ['Таблица значений sin, cos, tg',[{f:TBL()},'Для тупых углов (формулы приведения):',{f:'sin(180° - α) = sin α,&nbsp;&nbsp; cos(180° - α) = - cos α'},'Поэтому синус тупого угла положителен, а косинус отрицателен. Значение tg α равно отношению sin α к cos α.']],
@@ -1577,6 +1865,8 @@ const TH=[
 ]},
 {g:'Окружность',k:'circ',items:[
 ['Центральный и вписанный углы',['Центральным углом называется угол с вершиной в центре окружности. Он равен дуге, на которую опирается.','Вписанным углом называется угол, вершина которого лежит на окружности, а стороны пересекают окружность.','<b>Теорема.</b> Вписанный угол измеряется половиной дуги, на которую он опирается.','Вписанные углы, опирающиеся на одну и ту же дугу, равны. Вписанный угол, опирающийся на диаметр, - прямой.']],
+['Пересекающиеся хорды',['Хорды AB и CD пересекаются внутри окружности в точке P.',{f:'PA · PB = PC · PD'}]],
+['Две секущие к окружности',['Через внешнюю точку P проведены две секущие. Точки идут в порядке P, A, B и P, C, D.',{f:'PA · PB = PC · PD'},'PA и PC — внешние отрезки. PB и PD отсчитывают от P до дальних точек окружности.']],
 ['Касательная к окружности',['Касательная к окружности перпендикулярна к радиусу, проведённому в точку касания.','Отрезки касательных, проведённых из одной точки к окружности, равны.']],
 ['Вписанный и описанный четырёхугольники',['<b>Теорема.</b> Сумма противоположных углов вписанного четырёхугольника равна 180°.','<b>Теорема.</b> В описанном четырёхугольнике суммы противоположных сторон равны.',{f:'a + c = b + d'},'Около любого треугольника можно описать окружность, и в любой треугольник можно вписать окружность. Центр описанной окружности лежит на пересечении серединных перпендикуляров к сторонам, центр вписанной - на пересечении биссектрис.']],
 ['Длина окружности и площадь круга',[{f:'C = 2πR,&nbsp;&nbsp; S = π'+Q('R')},'Длина дуги в n°:',{f:'l = '+F('πR n','180')},'Площадь сектора в n°:',{f:'S = '+F('π'+Q('R')+' n','360')}]]
@@ -1597,7 +1887,7 @@ function buildTheory(){
  $('theory').innerHTML=h;
 }
 function theoryOpen(){
- const k=state.fig==='tri'||state.fig==='sim'?'tri':((state.fig==='cross'||state.fig==='psec')?'lines':(state.fig==='poly'?'poly':'quad'));
+ const k=state.fig==='chords'||state.fig==='secants'?'circ':state.fig==='rightalt'||state.fig==='tri'||state.fig==='sim'?'tri':((state.fig==='cross'||state.fig==='psec')?'lines':(state.fig==='poly'?'poly':'quad'));
  document.querySelectorAll('#theory .tg').forEach(d=>{d.open=(d.dataset.k===k);});
 }
 
@@ -1671,12 +1961,13 @@ let lib=libLoad();
 function libSave(){try{localStorage.setItem(LIBK,JSON.stringify(lib));return true;}catch(e){$('lmsg').textContent='Браузер не дал сохранить. Скачайте копию файлом.';return false;}}
 function snap(){
  const vk=vkey(state.fig),cp=o=>JSON.parse(JSON.stringify(o===undefined?null:o));
- return {fig:state.fig,pk:cp(state.pk),kind:cp(state.kind),opt:cp(state.opt),cl:cp(state.cl),vals:cp(state.vals[vk]||{}),cons:cp(state.cons[vk]||{}),lt:state.lt[vk]||'',lo:state.lo[vk]||'',lf:cp(state.lf[vk]||{}),eq:cp(state.eq[vk]||{}),ttl:state.ttl[vk]||'',vectors:cp(vectorSelections[vk]||[]),vectorOpen:vectorPanel.open};
+ return {fig:state.fig,prep:state.prep[vk]??null,pk:cp(state.pk),kind:cp(state.kind),opt:cp(state.opt),cl:cp(state.cl),vals:cp(state.vals[vk]||{}),cons:cp(state.cons[vk]||{}),lt:state.lt[vk]||'',lo:state.lo[vk]||'',lf:cp(state.lf[vk]||{}),eq:cp(state.eq[vk]||{}),ttl:state.ttl[vk]||'',vectors:cp(vectorSelections[vk]||[]),vectorOpen:vectorPanel.open};
 }
 function restore(d){
  endVectorTask();
  state.fig=d.fig;state.pk=d.pk||state.pk;state.kind=d.kind||state.kind;Object.assign(state.opt,d.opt||{});state.cl=d.cl||state.cl;
  const vk=vkey(d.fig);
+ if(PREP_TASKS[d.fig]&&d.prep!=null)state.prep[vk]=d.prep;else delete state.prep[vk];
  state.vals[vk]=d.vals||{};state.cons[vk]=d.cons||{};state.lt[vk]=d.lt||'';state.lo[vk]=d.lo||'';state.lf[vk]=d.lf||{};state.eq[vk]=d.eq||{};state.ttl[vk]=d.ttl||'';
  if(Array.isArray(d.vectors)&&d.vectors.length===2&&d.vectors.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(name=>typeof name==='string')))vectorSelections[vk]=d.vectors;
  else delete vectorSelections[vk];
