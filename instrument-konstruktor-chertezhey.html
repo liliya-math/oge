@@ -173,6 +173,7 @@ svg circle[data-field]:hover{fill:rgba(221,122,58,.3)}
 <script>
 const W=640,H=440,rad=Math.PI/180,deg=180/Math.PI;
 const FIGS={
+ chordDiameter:{name:'Хорда и диаметр',fields:[['AB','Хорда AB'],['OC','Перпендикуляр к хорде OC']]},
  rightalt:{name:'Высота к гипотенузе',fields:[['AB','Гипотенуза AB'],['AC','Катет AC'],['BC','Катет BC'],['CD','Высота CD'],['AD','Проекция AD (катет AC)'],['DB','Проекция DB (катет BC)']]},
  chords:{name:'Пересекающиеся хорды',fields:[['PA','Часть PA'],['PB','Часть PB'],['PC','Часть PC'],['PD','Часть PD']]},
  secants:{name:'Две секущие к окружности',fields:[['PA','Внешний отрезок PA'],['AB','Внутренний отрезок AB'],['PB','Весь отрезок PB'],['PC','Внешний отрезок PC'],['CD','Внутренний отрезок CD'],['PD','Весь отрезок PD']]},
@@ -188,6 +189,7 @@ const FIGS={
  trap:{name:'Трапеция',fields:[['a','Нижнее основание a (AB)'],['b','Верхнее основание b (DC)'],['h','Высота h'],['c','Боковая сторона c (AD)'],['d','Боковая сторона d (BC)'],['A','Угол A'],['B','Угол B'],['C','Угол C'],['D','Угол D'],['dA','Угол ∠CAB (диагональ AC и основание AB)'],['dB','Угол ∠DBA (диагональ BD и основание AB)'],['m','Средняя линия m'],['r','Радиус вписанной окружности r'],['S','Площадь S'],['P','Периметр P']]}
 };
 const CONS={
+ chordDiameter:[['radius','Показать радиус OB'],['halves','Отметить равные отрезки AC и CB'],['shade','Выделить треугольник OCB']],
  rightalt:[['angles','Отметить равные острые углы'],['shade','Выделить два малых треугольника'],['swap','Поменять проекции местами, если заданы только AB и CD']],
  chords:[['parts','Выделить каждую хорду своим цветом'],['proof','Показать вспомогательные отрезки AC и BD и равные углы']],
  secants:[['parts','Различать внешние и внутренние отрезки цветом'],['proof','Показать вспомогательные отрезки AC и BD и равные углы']],
@@ -1387,6 +1389,9 @@ $('vector-task').addEventListener('change',showVectorTask);
 
 /* ---------- высота к гипотенузе, хорды и секущие ---------- */
 const PREP_TASKS={
+ chordDiameter:[
+  ['Задача 2. Хорда и диаметр',{AB:'12',OC:'8'},'AD — диаметр окружности с центром O. Хорда AB = 12. Отрезок OC = 8 перпендикулярен AB. Найди AD.','AC = CB = 12 / 2 = 6. По теореме Пифагора OB² = 8² + 6² = 100, поэтому OB = 10. Диаметр AD = 2 · OB = 20.']
+ ],
  rightalt:[
   ['Доказать подобие',{},'Докажи, что △ACD ∼ △CBD, и выведи формулу для высоты.','∠CAD = ∠BCD, ∠ACD = ∠CBD и ∠ADC = ∠CDB = 90°. Из подобия AD / CD = CD / DB, поэтому CD² = AD · DB.'],
   ['Высота по проекциям',{AD:'4',DB:'9',CD:'x'},'Найди высоту CD по отрезкам AD и DB.','CD = √(4 · 9) = 6.'],
@@ -1405,11 +1410,13 @@ const PREP_TASKS={
  ]
 };
 const PREP_RULES={
+ chordDiameter:['Перпендикуляр из центра окружности к хорде делит хорду пополам.','OB² = OC² + CB²','AD = 2 · OB'],
  rightalt:['△ABC ∼ △ACD ∼ △CBD','AB = AD + DB','CD² = AD · DB','AC² = AB · AD','BC² = AB · DB','S(△ACD) / S(△ABC) = (AC / AB)²'],
  chords:['PA · PB = PC · PD','В каждом произведении берём две части одной хорды от точки P.','Для доказательства проводим AC и BD. Углы APC и DPB вертикальные, а вписанные углы PAC и PDB опираются на одну дугу BC.'],
  secants:['PA · PB = PC · PD','PB = PA + AB, PD = PC + CD','Берём внешний отрезок и весь отрезок от P до дальней точки.','Для доказательства проводим AC и BD. У треугольников PAC и PDB общий угол при P. Угол PAC равен углу PDB, поскольку углы BAC и CDB вписанные и в сумме дают 180°.']
 };
 function prepDefaults(fig){
+ if(fig==='chordDiameter')return {radius:true,halves:true,shade:false};
  return fig==='rightalt'?{angles:true}:{parts:true};
 }
 function prepValue(raw){
@@ -1590,11 +1597,49 @@ function drawCirclePrep(external){
  if(!exact)$('prep-geometry-note').textContent='Чертёж схематичный. Для масштаба задай три независимые числовые длины.';
  else if(opt.comp)showPrepLengths(external?{PA:pa,AB:pb-pa,PB:pb,PC:pc,CD:pd-pc,PD:pd}:{PA:pa,PB:pb,PC:pc,PD:pd});
 }
+function drawChordDiameter(){
+ const {AB,OC}=prepInputs();
+ const half=AB!=null?AB/2:OC!=null?OC*.75:6;
+ const distance=OC??half*(4/3);
+ const radius=Math.hypot(half,distance);
+ const diameter=2*radius;
+ if(!Number.isFinite(diameter)||!(half>0&&distance>0))return 'Проверь длину хорды и расстояние до неё.';
+ const exact=AB!=null&&OC!=null;
+ const fitted=fit([],[[0,0,1]]);
+ const h=half/radius,d=distance/radius;
+ const [O,A,B,C,D]=[[0,0],[0,-1],[2*h*d,2*h*h-1],[h*d,h*h-1],[0,1]]
+  .map(point=>fitted.P(rot(point,25*rad)));
+ if(cons.radius&&cons.shade)shadeTriangle([O,C,B],COL.med);
+ circle(O,fitted.sc,COL.cir,2.2);
+ line(A,D,COL.ink,2.2);
+ line(A,B,COL.ink,2.5);
+ line(O,C,COL.alt,2.6);
+ if(cons.radius)line(O,B,COL.med,2.5);
+ const markerSize=Math.min(13,Math.hypot(C[0]-B[0],C[1]-B[1])*.35,Math.hypot(C[0]-O[0],C[1]-O[1])*.35);
+ rightMark(C,U(C,O),U(C,B),markerSize);
+ if(cons.halves){tick(A,C);tick(C,B);}
+ prepPoints({A,B,D},O,['A','B','D']);
+ PT[mapL('O')]=O;
+ PT[mapL('C')]=C;
+ dot(O,3.5);
+ dot(C,3.2);
+ const outside=U(O,C);
+ cplace(COL.cir,mapL('C'),[add(C,outside,18),add(C,outside,28)],17);
+ cplace(COL.cir,mapL('O'),[add(O,outside,-20),add(O,outside,-30)],17);
+ prepLength(A,B,'AB',exact?AB:null,O);
+ prepLength(O,C,'OC',exact?OC:null);
+ const diameterLabel=exact&&opt.comp?fmt(diameter):'?';
+ sideLab(A,D,diameterLabel,B);
+ if(exact&&opt.comp&&cons.radius)segLab(O,B,fmt(radius),COL.med);
+ if(!exact)$('prep-geometry-note').textContent='Чертёж схематичный. Для масштаба задай длины AB и OC.';
+ else if(opt.comp)showPrepLengths({AC:half,CB:half,OB:radius,AD:diameter});
+}
 function showPrepLengths(lengths){
  const labels=Object.entries(lengths).map(([key,value])=>prepText(key)+(prepClose(value,Number(fmt(value).replace(',','.')))?' = ':' ≈ ')+fmt(value));
  $('prep-geometry-note').textContent=labels.join(' · ');
 }
 function prepText(text){
+ if(state.fig==='chordDiameter')return text.replace(/\b[ABCDO]{1,3}\b/g,term=>Array.from(term,mapL).join(''));
  return state.fig==='rightalt'?text.replace(/\b[ABCD]{1,3}\b/g,term=>Array.from(term,mapL).join('')):text.replace(/\b[ABCDP]{1,4}\b/g,term=>Array.from(term,ch=>mapL(ch==='P'?'E':ch)).join(''));
 }
 function buildPrep(){
@@ -1649,7 +1694,7 @@ function render(){
               :{ink:'#16231A',med:'#DD7A3A',alt:'#5F7B3F',bis:'#2F5BB5',mid:'#9C6B40',cir:'#2F5BB5',halo:'#ffffff',bg:'#ffffff'};
  els=[];segs=[];circs=[];rects=[];hits=[];hits2=[];hitsA=[];PT={};EQV=[];centerLabels=[];
  if(!err){
-  const fn={rightalt:drawRightAltitude,chords:()=>drawCirclePrep(false),secants:()=>drawCirclePrep(true),tri:drawTri,sim:drawSimilar,par:drawPar,rho:drawRho,rect:()=>drawRect(false),sq:()=>drawRect(true),trap:drawTrap,poly:drawPoly,cross:drawCross,psec:drawPsec}[fig];
+  const fn={chordDiameter:drawChordDiameter,rightalt:drawRightAltitude,chords:()=>drawCirclePrep(false),secants:()=>drawCirclePrep(true),tri:drawTri,sim:drawSimilar,par:drawPar,rho:drawRho,rect:()=>drawRect(false),sq:()=>drawRect(true),trap:drawTrap,poly:drawPoly,cross:drawCross,psec:drawPsec}[fig];
   PT0={};
   if(hasSegs()&&fig!=='cross'&&fig!=='psec'&&!PREP_TASKS[fig]){fn();PT0=PT;els=[];segs=[];circs=[];rects=[];hits=[];hits2=[];hitsA=[];PT={};EQV=[];centerLabels=[];}
   err=fn();
@@ -1699,7 +1744,7 @@ function buildUI(){
   };
   if(fig==='sim')mk('Вершины по порядку, например A B C A1 B1 C1','lt','A B C A1 B1 C1',state.lt);
   else mk('Вершины по порядку (по умолчанию '+defs+'), например MNKP','lt',defs,state.lt);
-  if(fig==='tri'||(fig==='poly'&&state.pk.t==='reg'))mk('Буква центра (по умолчанию O)','lo','O',state.lo);
+  if(fig==='tri'||fig==='chordDiameter'||(fig==='poly'&&state.pk.t==='reg'))mk('Буква центра (по умолчанию O)','lo','O',state.lo);
   const lf=state.lf[vk]=state.lf[vk]||{};
   const mf=(lbl,type,ph)=>{
    const lb=document.createElement('label');lb.textContent=lbl;lb.style.cssText='display:block;font-size:12px;margin:6px 0 2px';
@@ -1952,6 +1997,13 @@ $('svg').addEventListener('wheel',e=>{
  setSize(c.s+(e.deltaY<0?0.05:-0.05));
 },{passive:false});
 buildTheory();
+if(new URLSearchParams(location.search).get('task')==='diametr-2'){
+ const fig='chordDiameter';
+ state.fig=fig;
+ state.prep[fig]='0';
+ state.vals[fig]={...PREP_TASKS[fig][0][1]};
+ state.cons[fig]=prepDefaults(fig);
+}
 buildUI();
 
 /* ---------- сохранённые чертежи по папкам ---------- */
