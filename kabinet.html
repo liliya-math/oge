@@ -1494,7 +1494,8 @@ function tTelegramCard(){
  if(!t||!t.available)return '';
  return `<section class="card"><div class="sh"><h2>Telegram ученика</h2><span class="sub">${t.connected?(t.paused?'на паузе':'подключён'):'не подключён'}</span></div>
  <p class="klead">${t.connected?'Опубликованные HTML и PDF на сайте проверяются примерно раз в 5 минут. Сообщения приходят только по назначенным и ещё не выполненным заданиям.':'Ученик подключает бота кнопкой в своём кабинете.'}</p>
- ${t.connected?`<p class="sub">Для тихого обновления сначала поставь уведомления на паузу. После редактирования включи их: текущие версии файлов станут исходными.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" type="button" id="tg-pause">${t.paused?'Включить уведомления':'Пауза для тихого обновления'}</button><button class="btn ghost" type="button" id="tg-reset">Отключить Telegram</button></div>`:''}</section>`;
+ ${t.connected?`<p class="sub">Для тихого обновления сначала поставь уведомления на паузу. После редактирования включи их: текущие версии файлов станут исходными.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" type="button" id="tg-pause">${t.paused?'Включить уведомления':'Пауза для тихого обновления'}</button><button class="btn ghost" type="button" id="tg-reset">Отключить Telegram</button></div>`:''}<hr><h3>Напоминания для родителя</h3><p class="sub">Одно сообщение после отметки «Проведено». Без сумм и сообщений о задолженности.</p>
+ ${D.parentLessonNotice?'<button class="btn ghost" type="button" id="parent-notice-stop">Отключить подписку родителя</button>':'<button class="btn ghost" type="button" id="parent-notice-link">Создать ссылку для родителя</button><input id="parent-notice-url" aria-label="Ссылка для родителя" readonly hidden>'}</section>`;
 }
 function notificationText(result){
  if(!result)return '';
@@ -1502,6 +1503,18 @@ function notificationText(result){
  return 'Задание сохранено. '+(ERR[result.error]||'Уведомление не отправлено; попробуй ещё раз кнопкой «Уведомить».');
 }
 function tBindTelegram(){
+ const linkButton=document.getElementById('parent-notice-link');
+ if(linkButton)linkButton.onclick=async()=>{linkButton.disabled=true;try{
+  const j=await adm('parentNoticeLink');const input=document.getElementById('parent-notice-url');
+  if(!input||!j.url)throw Error('bad_response');
+  input.value=j.url;input.hidden=false;input.focus();input.select();
+  try{await navigator.clipboard.writeText(j.url);toast('Ссылка скопирована. Перешли её родителю.');}
+  catch(_){toast('Скопируй ссылку и перешли её родителю.');}
+ }catch(e){toast(errText(e));}finally{linkButton.disabled=false;}};
+ const parentStop=document.getElementById('parent-notice-stop');
+ if(parentStop)parentStop.onclick=async()=>{if(!confirm('Отключить напоминания для родителя?'))return;
+  parentStop.disabled=true;try{apply(await adm('parentNoticeStop'));toast('Подписка родителя отключена');}
+  catch(e){parentStop.disabled=false;toast(errText(e));}};
  const pause=document.getElementById('tg-pause');if(pause)pause.onclick=()=>{pause.disabled=true;adm('telegramPause',{paused:!D.telegram.paused}).then(j=>{apply(j);toast(D.telegram.paused?'Уведомления на паузе':'Уведомления включены')}).catch(e=>{pause.disabled=false;toast(errText(e))});};
  const reset=document.getElementById('tg-reset');if(reset)reset.onclick=()=>{if(!confirm('Отключить Telegram этого ученика? Для подключения понадобится снова нажать «Старт» по ссылке из кабинета.'))return;reset.disabled=true;adm('telegramReset').then(j=>{apply(j);toast('Telegram отключён')}).catch(e=>{reset.disabled=false;toast(errText(e))});};
  document.querySelectorAll('[data-hnotify]').forEach(button=>button.onclick=()=>{const h=D.hw.find(x=>String(x.id)===button.dataset.hnotify);if(!h)return;button.disabled=true;adm('hwNotify',{id:h.id,text:h.t}).then(j=>{apply(j);toast(notificationText(j.notification))}).catch(e=>{button.disabled=false;toast(errText(e))});});
@@ -2263,7 +2276,7 @@ function weekCard(L){
  paint(null);adm('routeEdits',{}).then(j=>paint(j&&j.mats||{})).catch(()=>{});
 }
 /* ===== Версия сервера, устаревший календарь, результаты старых страниц ===== */
-const REQ_SERVER='9.4';
+const REQ_SERVER='9.5';
 function srvVersion(){const el=document.getElementById('srv-ver');if(!el)return;
  adm('ping').then(j=>{const v=j&&j.ver;el.innerHTML=v===REQ_SERVER?'<span class="note">Сервер кабинета '+REQ_SERVER+': актуален.</span>':'<span style="color:var(--amber);font-size:14px">Сервер кабинета: '+(v?esc(v):'старый, без номера')+', на сайте нужен '+REQ_SERVER+'. Скопируй код со страницы kabinet-code.html и вставь в Apps Script.</span>'}).catch(()=>{})}
 /* ===== Чего не хватает впереди: ближайшие квадратики всех учеников без теории/работ, по главам ===== */
