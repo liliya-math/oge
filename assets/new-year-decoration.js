@@ -1,7 +1,7 @@
 (() => {
   // Новогодний сезон 2026–2027, время Самары (UTC+4).
   const endsAt = Date.parse('2027-01-11T00:00:00+04:00');
-  const stylesheetUrl = new URL('new-year-decoration.css?v=20261201-snow-control', document.currentScript.src);
+  const stylesheetUrl = new URL('new-year-decoration.css?v=20261208-film-clips', document.currentScript.src);
   const assetBase = document.currentScript.src;
   // Note attacks measured from this recording, in hundredths of a second.
   const noteAttacks = [
@@ -60,32 +60,6 @@
         5351, 5429, 5469, 5512, 5589, 5635, 5736, 5795, 5881, 5924, 6008, 6050, 6092, 6134, 6170,
         6211, 6250, 6292, 6330, 6373, 6411, 6451, 6492, 6531, 6570, 6609, 6649, 6689, 6729, 6768,
         6809, 6850, 6910, 6937,
-      ],
-    },
-    elka: {
-      title: 'В лесу родилась ёлочка («Морозко»)',
-      file: 'new-year-morozko-elka.mp3',
-      attacks: [
-        10, 36, 63, 89, 115, 142, 168, 194, 221, 247, 273, 299, 326, 352, 431,
-        457, 484, 510, 536, 563, 589, 615, 642, 668, 694, 721, 747, 773, 852, 878,
-        905, 931, 957, 984, 1010, 1036, 1063, 1089, 1115, 1142, 1168, 1194, 1273, 1299, 1326,
-        1352, 1378, 1405, 1431, 1457, 1484, 1510, 1536, 1563, 1589, 1615, 1694, 1721, 1747, 1773,
-        1799, 1826, 1852, 1878, 1905, 1931, 1957, 1984, 2010, 2036, 2115, 2142, 2168, 2194, 2221,
-        2247, 2273, 2299, 2326, 2352, 2378, 2405, 2431, 2457,
-      ],
-    },
-    chinese: {
-      title: 'Китайский танец («Щелкунчик»)',
-      file: 'https://www.fiftysounds.com/music/chinese-dance.mp3',
-      attacks: [
-        23, 98, 167, 215, 263, 311, 372, 408, 457, 501, 551, 599, 649, 695, 768,
-        815, 864, 964, 1014, 1078, 1140, 1176, 1225, 1269, 1319, 1367, 1418, 1463, 1536, 1583,
-        1654, 1725, 1800, 1846, 1904, 1943, 1990, 2039, 2087, 2134, 2183, 2231, 2280, 2353, 2402,
-        2448, 2495, 2543, 2592, 2644, 2694, 2759, 2830, 2903, 2951, 3000, 3048, 3120, 3191, 3263,
-        3311, 3382, 3430, 3480, 3529, 3573, 3623, 3672, 3719, 3768, 3845, 3887, 3936, 3986, 4032,
-        4107, 4150, 4197, 4248, 4296, 4341, 4392, 4440, 4487, 4536, 4609, 4655, 4729, 4775, 4827,
-        4895, 4959, 5037, 5099, 5190, 5239, 5282, 5331, 5371, 5420, 5462, 5511, 5551, 5639, 5688,
-        5726, 5770, 5813, 5859, 5900, 5943, 6025,
       ],
     },
     jingle: {
@@ -163,6 +137,67 @@
     garlandFrame = requestAnimationFrame(updateGarland);
   }
 
+  function addFilmMusic() {
+    const clips = [
+      {id: 'JBiqNVFmuYg', title: 'Мне нравится · Ирония судьбы', source: 'Мосфильм'},
+      {id: 'Scp3d1nGwxA', title: 'Три белых коня · Чародеи', source: 'Гостелерадиофонд'},
+      {id: '5viIzp4rxC0', title: 'Пять минут · Карнавальная ночь', source: 'Мосфильм'},
+    ];
+
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'new-year-film-toggle';
+    open.textContent = 'Песни из фильмов';
+
+    const dialog = document.createElement('dialog');
+    dialog.className = 'new-year-film-dialog';
+    dialog.setAttribute('aria-labelledby', 'new-year-film-heading');
+
+    const heading = document.createElement('h2');
+    heading.id = 'new-year-film-heading';
+    heading.textContent = 'Песни из новогодних фильмов';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = 'Закрыть';
+    close.className = 'new-year-film-close';
+
+    const choose = document.createElement('select');
+    choose.className = 'new-year-track';
+    choose.setAttribute('aria-label', 'Песня из фильма');
+    for (const clip of clips) choose.add(new Option(clip.title, clip.id));
+    const player = document.createElement('div');
+    player.className = 'new-year-film-player';
+    const source = document.createElement('a');
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+
+    function showClip() {
+      const current = clips.find(clip => clip.id === choose.value);
+      const frame = document.createElement('iframe');
+      frame.title = current.title;
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + current.id;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.allow = 'encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      player.replaceChildren(frame);
+      source.textContent = 'Открыть на YouTube · ' + current.source;
+      source.href = 'https://www.youtube.com/watch?v=' + current.id;
+    }
+
+    open.addEventListener('click', () => {
+      music.pause();
+      try { sessionStorage.setItem(musicPreference, 'false'); } catch {}
+      dialog.showModal();
+      showClip();
+    });
+    close.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => player.replaceChildren());
+    choose.addEventListener('change', showClip);
+    dialog.append(heading, close, choose, player, source);
+    document.body.append(dialog);
+    return open;
+  }
+
   function addMusicControl() {
     music = document.createElement('audio');
     music.id = 'new-year-music';
@@ -228,13 +263,7 @@
     const attribution3License = document.createElement('a');
     attribution3License.href = 'https://creativecommons.org/licenses/by/3.0/';
     attribution3License.textContent = 'CC BY 3.0';
-    const chineseSource = document.createElement('a');
-    chineseSource.href = 'https://www.fiftysounds.com/';
-    chineseSource.textContent = 'https://www.fiftysounds.com';
-    const elkaSource = document.createElement('a');
-    elkaSource.href = 'https://music-museum.ru/collections/expomusic/v-lesu-rodilas-yolochka.html';
-    elkaSource.textContent = 'Российский национальный музей музыки';
-    for (const link of [source, jingleSource, license, flowersSource, trepakSource, attribution3License, chineseSource, elkaSource]) {
+    for (const link of [source, jingleSource, license, flowersSource, trepakSource, attribution3License]) {
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
     }
@@ -249,11 +278,10 @@
       document.createElement('br'), document.createElement('br'),
       'П. И. Чайковский, «Трепак» из «Щелкунчика». Дирижёр Филип Милман. Запись ',
       trepakSource, '. Лицензия ', attribution3License, '. Версия MP3 с Wikimedia Commons.');
-    const filmCredit = document.createElement('p');
-    filmCredit.append('Л. К. Бекман, «В лесу родилась ёлочка» («Морозко»). Инструментальная версия lili.math. История мелодии: ',
-      elkaSource, '.', document.createElement('br'), document.createElement('br'),
-      'П. И. Чайковский, «Китайский танец» («Щелкунчик»). Track: Chinese Dance. Music by ', chineseSource, '.');
-    credit.append(creditLabel, creditText, nutcrackerCredit, filmCredit);
+    const credits = document.createElement('div');
+    credits.className = 'new-year-credit-panel';
+    credits.append(creditText, nutcrackerCredit);
+    credit.append(creditLabel, credits);
     musicControls = document.createElement('div');
     musicControls.className = 'new-year-music-controls';
     musicControls.hidden = true;
@@ -285,7 +313,9 @@
     reducedMotion.addEventListener('change', updateSnowMotion);
     updateSnowMotion();
 
-    musicControls.append(musicButton, select, credit, snowButton);
+    musicControls.append(musicButton, select, credit);
+    if (document.body.hasAttribute('data-film-music')) musicControls.append(addFilmMusic());
+    musicControls.append(snowButton);
     document.body.append(music);
     (document.querySelector('[data-new-year-music-slot]') ?? document.body).append(musicControls);
   }
@@ -468,7 +498,10 @@
       const showMusic = active && stylesReady;
       const wasHidden = musicControls.hidden;
       musicControls.hidden = !showMusic;
-      if (!showMusic) music.pause();
+      if (!showMusic) {
+        music.pause();
+        document.querySelector('.new-year-film-dialog[open]')?.close();
+      }
       else if (wasHidden) {
         let enabled;
         try { enabled = sessionStorage.getItem(musicPreference) === 'true'; } catch {}

@@ -84,6 +84,8 @@ p{margin:0 0 10px;line-height:1.45}
 <script defer src="tren/lili-trainer.js?v=2"></script>
 
 <script src="/assets/new-year-decoration.js" defer></script>
+<link rel="stylesheet" href="/assets/quest-snowball.css">
+<script src="/assets/quest-snowball.js?v=20261208-trainer" defer></script>
 </head>
 <body>
 <div id="wrap"><div id="app"></div></div>
@@ -338,6 +340,7 @@ function submit(how){
     }
     sl.classList.add('ok');
     ses.asked++;ses.last=it.key;persistItems();
+    if(!test)document.dispatchEvent(new Event('lilimath:trainer-answer-correct'));
     setTimeout(()=>{ses.asked%6===0&&push(false);next()},test?250:450);
   }else{
     if(how==='idk')ses.idk++;

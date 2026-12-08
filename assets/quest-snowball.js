@@ -7,7 +7,7 @@
   let corner = 'right';
   let effect;
 
-  document.addEventListener('lilimath:quest-answer-correct', () => {
+  document.addEventListener('lilimath:trainer-answer-correct', () => {
     if (reducedMotion.matches || document.hidden || Date.now() >= seasonEnds) return;
     answersUntilSnowball = Math.max(0, answersUntilSnowball - 1);
     const now = performance.now();
