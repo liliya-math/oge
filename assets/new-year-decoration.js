@@ -1,7 +1,7 @@
 (() => {
   // Новогодний сезон 2026–2027, время Самары (UTC+4).
   const endsAt = Date.parse('2027-01-11T00:00:00+04:00');
-  const stylesheetUrl = new URL('new-year-decoration.css?v=20261208-film-clips', document.currentScript.src);
+  const stylesheetUrl = new URL('new-year-decoration.css?v=20261208-unified-music', document.currentScript.src);
   const assetBase = document.currentScript.src;
   // Note attacks measured from this recording, in hundredths of a second.
   const noteAttacks = [
@@ -81,6 +81,11 @@
       ],
     },
   };
+  const filmTracks = {
+    irony: {videoId: 'JBiqNVFmuYg', title: 'Мне нравится · Ирония судьбы', source: 'Мосфильм'},
+    magicians: {videoId: 'Scp3d1nGwxA', title: 'Три белых коня · Чародеи', source: 'Гостелерадиофонд'},
+    carnival: {videoId: '5viIzp4rxC0', title: 'Пять минут · Карнавальная ночь', source: 'Мосфильм'},
+  };
   const trackPreference = 'lilimath-holiday-track';
   let currentTrack = tracks.tchaikovsky;
   const musicPreference = 'lilimath-holiday-music';
@@ -104,7 +109,7 @@
   let stylesReady = false;
 
   function playMusic() {
-    music.play().catch(() => setMusicPlaying(false));
+    if (currentTrack.file) music.play().catch(() => setMusicPlaying(false));
   }
 
   function setMusicPlaying(playing) {
@@ -137,65 +142,44 @@
     garlandFrame = requestAnimationFrame(updateGarland);
   }
 
-  function addFilmMusic() {
-    const clips = [
-      {id: 'JBiqNVFmuYg', title: 'Мне нравится · Ирония судьбы', source: 'Мосфильм'},
-      {id: 'Scp3d1nGwxA', title: 'Три белых коня · Чародеи', source: 'Гостелерадиофонд'},
-      {id: '5viIzp4rxC0', title: 'Пять минут · Карнавальная ночь', source: 'Мосфильм'},
-    ];
-
-    const open = document.createElement('button');
-    open.type = 'button';
-    open.className = 'new-year-film-toggle';
-    open.textContent = 'Песни из фильмов';
-
+  function openFilmTrack(track) {
     const dialog = document.createElement('dialog');
     dialog.className = 'new-year-film-dialog';
     dialog.setAttribute('aria-labelledby', 'new-year-film-heading');
 
     const heading = document.createElement('h2');
     heading.id = 'new-year-film-heading';
-    heading.textContent = 'Песни из новогодних фильмов';
+    heading.textContent = track.title;
     const close = document.createElement('button');
     close.type = 'button';
     close.textContent = 'Закрыть';
     close.className = 'new-year-film-close';
+    close.autofocus = true;
 
-    const choose = document.createElement('select');
-    choose.className = 'new-year-track';
-    choose.setAttribute('aria-label', 'Песня из фильма');
-    for (const clip of clips) choose.add(new Option(clip.title, clip.id));
     const player = document.createElement('div');
     player.className = 'new-year-film-player';
+    const video = document.createElement('iframe');
+    video.title = track.title;
+    video.src = 'https://www.youtube-nocookie.com/embed/' + track.videoId + '?autoplay=1';
+    video.referrerPolicy = 'strict-origin-when-cross-origin';
+    video.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    video.allowFullscreen = true;
+    player.append(video);
+
     const source = document.createElement('a');
     source.target = '_blank';
     source.rel = 'noopener noreferrer';
+    source.textContent = 'Открыть на YouTube · ' + track.source;
+    source.href = 'https://www.youtube.com/watch?v=' + track.videoId;
 
-    function showClip() {
-      const current = clips.find(clip => clip.id === choose.value);
-      const frame = document.createElement('iframe');
-      frame.title = current.title;
-      frame.src = 'https://www.youtube-nocookie.com/embed/' + current.id;
-      frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      frame.allow = 'encrypted-media; picture-in-picture; fullscreen';
-      frame.allowFullscreen = true;
-      player.replaceChildren(frame);
-      source.textContent = 'Открыть на YouTube · ' + current.source;
-      source.href = 'https://www.youtube.com/watch?v=' + current.id;
-    }
-
-    open.addEventListener('click', () => {
-      music.pause();
-      try { sessionStorage.setItem(musicPreference, 'false'); } catch {}
-      dialog.showModal();
-      showClip();
-    });
     close.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => player.replaceChildren());
-    choose.addEventListener('change', showClip);
-    dialog.append(heading, close, choose, player, source);
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      if (!musicControls.hidden) musicButton.focus({preventScroll: true});
+    });
+    dialog.append(heading, close, player, source);
     document.body.append(dialog);
-    return open;
+    dialog.showModal();
   }
 
   function addMusicControl() {
@@ -204,13 +188,14 @@
     const select = document.createElement('select');
     select.className = 'new-year-track';
     select.setAttribute('aria-label', 'Новогодняя мелодия');
-    for (const [id, track] of Object.entries(tracks)) select.add(new Option(track.title, id));
+    const availableTracks = document.body.hasAttribute('data-film-music') ? {...tracks, ...filmTracks} : tracks;
+    for (const [id, track] of Object.entries(availableTracks)) select.add(new Option(track.title, id));
     try {
       const saved = sessionStorage.getItem(trackPreference);
-      if (Object.hasOwn(tracks, saved)) select.value = saved;
+      if (Object.hasOwn(availableTracks, saved)) select.value = saved;
     } catch {}
-    currentTrack = tracks[select.value];
-    music.src = new URL(currentTrack.file, assetBase).href;
+    currentTrack = availableTracks[select.value];
+    if (currentTrack.file) music.src = new URL(currentTrack.file, assetBase).href;
     music.preload = 'none';
     music.loop = true;
     music.volume = .6;
@@ -222,10 +207,14 @@
 
     for (const event of ['playing', 'waiting', 'pause', 'error']) {
       music.addEventListener(event, () => {
-        setMusicPlaying(event === 'playing');
+        setMusicPlaying(event === 'playing' && Boolean(currentTrack.file) && !music.paused);
       });
     }
     musicButton.addEventListener('click', () => {
+      if (currentTrack.videoId) {
+        openFilmTrack(currentTrack);
+        return;
+      }
       const enable = music.paused;
       try { sessionStorage.setItem(musicPreference, String(enable)); } catch {}
       if (enable) playMusic();
@@ -235,10 +224,16 @@
       const resume = !music.paused;
       music.pause();
       setMusicPlaying(false);
-      currentTrack = tracks[select.value];
-      music.src = new URL(currentTrack.file, assetBase).href;
+      currentTrack = availableTracks[select.value];
       try { sessionStorage.setItem(trackPreference, select.value); } catch {}
-      if (resume) playMusic();
+      if (currentTrack.file) {
+        music.src = new URL(currentTrack.file, assetBase).href;
+        if (resume) playMusic();
+      } else {
+        music.removeAttribute('src');
+        music.load();
+        try { sessionStorage.setItem(musicPreference, 'false'); } catch {}
+      }
     });
     const credit = document.createElement('details');
     credit.className = 'new-year-music-credit';
@@ -313,9 +308,7 @@
     reducedMotion.addEventListener('change', updateSnowMotion);
     updateSnowMotion();
 
-    musicControls.append(musicButton, select, credit);
-    if (document.body.hasAttribute('data-film-music')) musicControls.append(addFilmMusic());
-    musicControls.append(snowButton);
+    musicControls.append(musicButton, select, credit, snowButton);
     document.body.append(music);
     (document.querySelector('[data-new-year-music-slot]') ?? document.body).append(musicControls);
   }
