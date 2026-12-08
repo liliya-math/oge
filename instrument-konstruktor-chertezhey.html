@@ -198,7 +198,7 @@ const CONS={
  chords:[['parts','Выделить каждую хорду своим цветом'],['proof','Показать вспомогательные отрезки AC и BD и равные углы']],
  secants:[['parts','Различать внешние и внутренние отрезки цветом'],['proof','Показать вспомогательные отрезки AC и BD и равные углы']],
  sim:[['sides','Показать длины соответствующих сторон'],['angles','Отметить равные углы']],
- tri:[['medA','Медиана из A'],['medB','Медиана из B'],['medC','Медиана из C'],['altA','Высота из A'],['altB','Высота из B'],['altC','Высота из C'],['bisA','Биссектриса из A'],['bisB','Биссектриса из B'],['bisC','Биссектриса из C'],['midA','Средняя линия ∥ a'],['midB','Средняя линия ∥ b'],['midC','Средняя линия ∥ c'],['circ','Описанная окружность'],['radR','Радиус R описанной окружности'],['inc','Вписанная окружность'],['radr','Радиус r вписанной окружности'],['exAB','Внешний угол при A: продолжить BA, влево'],['exAC','Внешний угол при A: продолжить CA, вниз-влево'],['exBA','Внешний угол при B: продолжить AB, вправо'],['exBC','Внешний угол при B: продолжить CB, вниз-вправо'],['exCA','Внешний угол при C: продолжить AC, вверх-вправо'],['exCB','Внешний угол при C: продолжить BC, вверх-влево']],
+ tri:[['medA','Медиана из A'],['medB','Медиана из B'],['medC','Медиана из C'],['altA','Высота из A'],['altB','Высота из B'],['altC','Высота из C'],['bisA','Биссектриса из A'],['bisB','Биссектриса из B'],['bisC','Биссектриса из C'],['midA','Средняя линия ∥ a'],['midB','Средняя линия ∥ b'],['midC','Средняя линия ∥ c'],['circ','Описанная окружность'],['radR','Радиус R описанной окружности'],['inc','Вписанная окружность'],['radr','Радиус r вписанной окружности'],['pbAB','Серединный перпендикуляр к AB'],['pbBC','Серединный перпендикуляр к BC'],['pbCA','Серединный перпендикуляр к CA'],['centerO','Показать центр описанной окружности O'],['centerI','Показать центр вписанной окружности I'],['centerG','Показать точку пересечения медиан G'],['centerH','Показать точку пересечения высот H'],['euler','Прямая Эйлера OH'],['exAB','Внешний угол при A: продолжить BA, влево'],['exAC','Внешний угол при A: продолжить CA, вниз-влево'],['exBA','Внешний угол при B: продолжить AB, вправо'],['exBC','Внешний угол при B: продолжить CB, вниз-вправо'],['exCA','Внешний угол при C: продолжить AC, вверх-вправо'],['exCB','Внешний угол при C: продолжить BC, вверх-влево']],
  par:[['hA','Высота к стороне a'],['hB','Высота к стороне b'],['diag','Диагонали'],['circ','Описанная окружность'],['radR','Радиус R'],['inc','Вписанная окружность'],['radr','Радиус r'],['mid1','Средняя линия 1'],['mid2','Средняя линия 2']],
  rho:[['hA','Высота'],['diag','Диагонали'],['circ','Описанная окружность'],['radR','Радиус R'],['inc','Вписанная окружность'],['radr','Радиус r'],['mid1','Средняя линия 1'],['mid2','Средняя линия 2']],
  rect:[['diag','Диагонали'],['circ','Описанная окружность'],['radR','Радиус R'],['inc','Вписанная окружность'],['radr','Радиус r (только для квадрата)'],['mid1','Средняя линия 1'],['mid2','Средняя линия 2']],
@@ -682,6 +682,13 @@ function solveTri(g,obt,kind){
  if(R!=null)sc=2*R;else{const i=S.findIndex(v=>v!=null);if(i>=0)sc=S[i]/sin(An[i]);}
  return {a:sc*sin(An[0]),b:sc*sin(An[1]),c:sc*sin(An[2]),A:An[0],B:An[1],C:An[2]};
 }
+function drawPerpBisector(P,Q){
+ const M=mid(P,Q),u=U(P,Q),d=[-u[1],u[0]],ts=[];
+ if(Math.abs(d[0])>1e-8){ts.push((12-M[0])/d[0],(628-M[0])/d[0]);}
+ if(Math.abs(d[1])>1e-8){ts.push((12-M[1])/d[1],(428-M[1])/d[1]);}
+ const valid=ts.filter(x=>{const X=M[0]+x*d[0],Y=M[1]+x*d[1];return X>=11.9&&X<=628.1&&Y>=11.9&&Y<=428.1;}).sort((a,b)=>a-b);
+ if(valid.length>=2)line(add(M,d,valid[0]),add(M,d,valid[valid.length-1]),COL.alt,1.7,'6 4');
+}
 function drawTri(){
  for(const k of ['A','B','C'])if(inp['e'+k].v!=null&&inp['e'+k].v>=180)return 'Внешний угол должен быть меньше 180°';
  const ia=k=>inp[k].v!=null?inp[k].v:(inp['e'+k].v!=null?180-inp['e'+k].v:null);
@@ -707,6 +714,14 @@ function drawTri(){
  const f=fit([Am,Bm,Cm].concat(exL.map(e=>e.E)),cl);
  const A=f.P(Am),B=f.P(Bm),C=f.P(Cm),O=f.P([ox,oy]),I=f.P([Ix,Iy]);regEq([A,B,C]);
  const V={A:A,B:B,C:C},opp={A:['B','C'],B:['A','C'],C:['A','B']};
+ const G=centroid([A,B,C]),Hm=f.P([Am[0]+Bm[0]+Cm[0]-2*ox,Am[1]+Bm[1]+Cm[1]-2*oy]);
+ if(cons.pbAB)drawPerpBisector(A,B);if(cons.pbBC)drawPerpBisector(B,C);if(cons.pbCA)drawPerpBisector(C,A);
+ if(cons.euler&&Math.hypot(Hm[0]-O[0],Hm[1]-O[1])>1)line(O,Hm,COL.mid,1.8,'5 4');
+ if(cons.centerO||cons.circ||cons.radR){dot(O,3.2);centerLabels.push({name:mapL('O'),pt:O});}
+ if(cons.centerI||cons.inc||cons.radr){dot(I,3.2);centerLabels.push({name:mapL('I'),pt:I});}
+ if(cons.centerG){dot(G,3.4);centerLabels.push({name:'G',pt:G});}
+ if(cons.centerH){dot(Hm,3.4);centerLabels.push({name:'H',pt:Hm});}
+
  const rays={A:[],B:[],C:[]},feet=[];
  if(circOn){circle(O,Rr*f.sc,COL.cir,1.8);dot(O,2.6);}
  if(incOn){circle(I,rin*f.sc,COL.cir,1.8);}
