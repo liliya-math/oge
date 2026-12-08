@@ -1,7 +1,7 @@
 (() => {
   // Новогодний сезон 2026–2027, время Самары (UTC+4).
   const endsAt = Date.parse('2027-01-11T00:00:00+04:00');
-  const stylesheetUrl = new URL('new-year-decoration.css?v=20261208-film-audio', document.currentScript.src);
+  const stylesheetUrl = new URL('new-year-decoration.css?v=20261208-single-play', document.currentScript.src);
   const assetBase = document.currentScript.src;
   // Note attacks measured from this recording, in hundredths of a second.
   const noteAttacks = [
@@ -82,9 +82,9 @@
     },
   };
   const filmTracks = {
-    ironyLike: {bandcampId: '2691569390', slug: 'i-like-2', title: 'Мне нравится · Ирония судьбы'},
-    ironyAsh: {bandcampId: '4207033148', slug: 'i-asked-the-ash-tree-2', title: 'Я спросил у ясеня · Ирония судьбы'},
-    ironyNewYear: {bandcampId: '129163181', slug: 'expectation-of-the-new-year-2', title: 'Ожидание Нового года · Ирония судьбы'},
+    ironyLike: {bandcampId: '2691569390', title: 'Мне нравится · Ирония судьбы'},
+    ironyAsh: {bandcampId: '4207033148', title: 'Я спросил у ясеня · Ирония судьбы'},
+    ironyNewYear: {bandcampId: '129163181', title: 'Ожидание Нового года · Ирония судьбы'},
   };
   const trackPreference = 'lilimath-holiday-track';
   let currentTrack = tracks.tchaikovsky;
@@ -114,8 +114,7 @@
   }
 
   function setMusicPlaying(playing) {
-    const filmOpen = filmAudio && !filmAudio.hidden;
-    musicButton.textContent = filmOpen ? 'Закрыть аудиоплеер' : playing ? 'Выключить музыку' : 'Включить музыку';
+    musicButton.textContent = playing ? 'Выключить музыку' : 'Включить музыку';
     musicButton.dataset.playing = String(playing);
     if (playing && garlandFrame === undefined) {
       garlandFrame = requestAnimationFrame(updateGarland);
@@ -144,27 +143,23 @@
     garlandFrame = requestAnimationFrame(updateGarland);
   }
 
-  function openFilmAudio(track) {
-    const frame = document.createElement('iframe');
-    frame.title = track.title;
-    frame.src = 'https://bandcamp.com/EmbeddedPlayer/track=' + track.bandcampId +
-      '/size=small/bgcol=16231a/linkcol=f2cb73/transparent=true/';
-    const source = document.createElement('a');
-    source.target = '_blank';
-    source.rel = 'noopener noreferrer';
-    source.textContent = 'Открыть на Bandcamp · Earth Recordings';
-    source.href = 'https://tariverdiev.bandcamp.com/track/' + track.slug;
+  function updateMusicControl() {
+    const filmSelected = Boolean(currentTrack.bandcampId);
+    musicButton.hidden = filmSelected;
+    if (!filmAudio) return;
 
-    filmAudio.replaceChildren(frame, source);
-    filmAudio.hidden = false;
-    setMusicPlaying(false);
+    filmAudio.hidden = !filmSelected;
+    if (filmSelected) {
+      filmAudio.title = currentTrack.title;
+      filmAudio.src = 'https://bandcamp.com/EmbeddedPlayer/track=' + currentTrack.bandcampId +
+        '/size=small/bgcol=16231a/linkcol=f2cb73/transparent=true/';
+    } else {
+      stopFilmAudio();
+    }
   }
 
-  function closeFilmAudio() {
-    if (!filmAudio || filmAudio.hidden) return;
-    filmAudio.hidden = true;
-    filmAudio.replaceChildren();
-    setMusicPlaying(false);
+  function stopFilmAudio() {
+    filmAudio?.removeAttribute('src');
   }
 
   function addMusicControl() {
@@ -196,18 +191,12 @@
       });
     }
     musicButton.addEventListener('click', () => {
-      if (currentTrack.bandcampId) {
-        if (filmAudio.hidden) openFilmAudio(currentTrack);
-        else closeFilmAudio();
-        return;
-      }
       const enable = music.paused;
       try { sessionStorage.setItem(musicPreference, String(enable)); } catch {}
       if (enable) playMusic();
       else music.pause();
     });
     select.addEventListener('change', () => {
-      closeFilmAudio();
       const resume = !music.paused;
       music.pause();
       setMusicPlaying(false);
@@ -221,6 +210,7 @@
         music.load();
         try { sessionStorage.setItem(musicPreference, 'false'); } catch {}
       }
+      updateMusicControl();
     });
     const credit = document.createElement('details');
     credit.className = 'new-year-music-credit';
@@ -295,13 +285,23 @@
     reducedMotion.addEventListener('change', updateSnowMotion);
     updateSnowMotion();
 
-    musicControls.append(musicButton, select, credit, snowButton);
-    if (document.body.hasAttribute('data-film-music')) {
-      filmAudio = document.createElement('div');
+    const filmMusicEnabled = document.body.hasAttribute('data-film-music');
+    musicControls.append(musicButton);
+    if (filmMusicEnabled) {
+      filmAudio = document.createElement('iframe');
       filmAudio.className = 'new-year-film-audio';
       filmAudio.hidden = true;
       musicControls.append(filmAudio);
+      const filmCredit = document.createElement('p');
+      const filmSource = document.createElement('a');
+      filmSource.href = 'https://tariverdiev.bandcamp.com/album/the-irony-of-fate-original-score';
+      filmSource.textContent = 'Earth Recordings на Bandcamp';
+      filmSource.target = '_blank';
+      filmSource.rel = 'noopener noreferrer';
+      filmCredit.append('Микаэл Таривердиев, саундтрек «Иронии судьбы». ', filmSource, '.');
+      credits.append(filmCredit);
     }
+    musicControls.append(select, credit, snowButton);
     document.body.append(music);
     (document.querySelector('[data-new-year-music-slot]') ?? document.body).append(musicControls);
   }
@@ -486,9 +486,9 @@
       musicControls.hidden = !showMusic;
       if (!showMusic) {
         music.pause();
-        closeFilmAudio();
-      }
-      else if (wasHidden) {
+        stopFilmAudio();
+      } else if (wasHidden) {
+        updateMusicControl();
         let enabled;
         try { enabled = sessionStorage.getItem(musicPreference) === 'true'; } catch {}
         if (enabled) playMusic();
