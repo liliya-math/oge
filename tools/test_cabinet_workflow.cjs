@@ -19,7 +19,23 @@ reset();assert.equal(call({note:''}).error,'bad_value');assert.equal(writes.leng
 reset();assert.equal(call({photo:{mime:'text/html',data:'AA=='}}).error,'bad_value');assert.equal(uploads,0);
 reset();assert.equal(call({note:'',photo:{name:'solution.png',mime:'image/png',data:'AA=='}}).ok,true);assert.equal(uploads,1);assert.equal(values[13],'https://drive.google.com/file/test');
 reset('revise');assert.equal(call({status:'submitted',note:'Исправила'}).ok,true);
+reset();values[12]='Сохрани этот комментарий';
+assert.equal(call({status:'opened'}).hw.status,'opened');
+assert.equal(values[12],'Сохрани этот комментарий');assert.equal(values[6],false);
+assert.equal(call({status:'solving',revision:'new-revision'}).hw.status,'solving');
+assert.equal(call({status:'opened',revision:'new-revision'}).hw.status,'solving');
+assert.equal(writes.length,2);
+reset('revise');assert.equal(call({status:'solving'}).hw.status,'revise');assert.equal(writes.length,0);
+ctx.quizAssigned_=()=>({sh:sheet,row:2,values:values.slice()});
+ctx.quizLate_=()=>'';
+reset();assert.equal(ctx.quizActivity_('student-a',{activity:'opened'}).hw.status,'opened');
+assert.equal(ctx.quizActivity_('student-a',{activity:'solving'}).hw.status,'solving');
+assert.equal(ctx.quizActivity_('student-a',{activity:'opened'}).hw.status,'solving');
+assert.equal(writes.length,2);
+reset('checked');assert.equal(ctx.quizActivity_('student-a',{activity:'solving'}).hw.status,'checked');assert.equal(writes.length,0);
+ctx.quizAssigned_=()=>null;
+assert.equal(ctx.quizActivity_('student-a',{activity:'opened'}).error,'not_assigned');
 // Public routing must reach workflow only after the existing student authorization.
 const source=fs.readFileSync('kabinet-apps-script.txt','utf8');assert(source.indexOf('findStudentRow_(body.t)')<source.indexOf('body.workflow === true'));
 assert(source.includes("case 'hwReview': { need();"));
-console.log('16 workflow checks passed: ownership, revisions, transitions, review, validation, photo and API guards.');
+console.log('Workflow checks passed: ownership, revisions, transitions, review, validation, photo and API guards.');

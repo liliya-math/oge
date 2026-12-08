@@ -1,7 +1,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync('kabinet.html','utf8');
 const source=html.slice(html.indexOf('const STUDENT_KEY='),html.lastIndexOf('\nstart();'));
-const memory=new Map(),ctx={LIVE:true,CODE:'pupil-a',BASE:'https://lilimath.ru/',URL,Date,Math,localStorage:{getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)},S:{},D:{hw:[]},TEACH:false,addEventListener:()=>{},save:()=>{},href:u=>/^https?:/.test(u)?u:'https://lilimath.ru/'+u,wfEnabled:()=>true,wfStatus:h=>h.status||'new',esc:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))};
+const memory=new Map(),ctx={boardTaskLink:()=>'',PREVIEW:false,LIVE:true,CODE:'pupil-a',BASE:'https://lilimath.ru/',URL,Date,Math,localStorage:{getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)},S:{},D:{hw:[]},TEACH:false,addEventListener:()=>{},save:()=>{},href:u=>/^https?:/.test(u)?u:'https://lilimath.ru/'+u,wfEnabled:()=>true,wfStatus:h=>h.status||'new',esc:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))};
 vm.createContext(ctx);vm.runInContext(source,ctx);
 const h={id:8,t:'Неравенства',url:'dz.html#part',status:'revise',feedback:'Проверь знак'};ctx.D.hw=[h];
 ctx.syncNotebook();assert.equal(ctx.S.notebook['hw:8'].feedback,'Проверь знак');
@@ -14,5 +14,12 @@ assert.equal(ctx.homeworkURL({url:'https://example.org/file.pdf'}),'https://exam
 memory.set('lili-resume-v1:pupil-a',JSON.stringify({'8':{path:'/other.html',label:'Wrong'}}));assert.equal(ctx.resumeFor(h),null);
 memory.set('lili-resume-v1:pupil-a',JSON.stringify({'8':{path:'/dz.html',label:'Задание 3',done:false}}));assert.equal(ctx.checkpointText(h),'Задание 3');
 ctx.S.notebook['own:1']={id:'own:1',title:'<img onerror=alert(1)>',feedback:'<script>',at:1};const markup=ctx.notebookCard();assert(!markup.includes('<img onerror'));assert(markup.includes('&lt;img'));
+ctx.PREVIEW=true;
+const assigned=new URL(ctx.homeworkURL({id:9,url:'quiz.html?q=work-test&v=2&a=sample-assignment'}));
+assert.equal(assigned.search,'?demo=1&work=work-test&v=2');
+assert.equal(ctx.resumeFor(h),null);
+const previewMaterial=new URL(ctx.homeworkURL({id:10,url:'dz.html?lili_student=pupil-a&lili_hw=8&lili_resume=1#part'}));
+assert.equal(previewMaterial.href,'https://lilimath.ru/dz.html#part');
+ctx.PREVIEW=false;
 ctx.D.hw=[];assert.equal(ctx.notebookState(ctx.S.notebook['hw:8'])[0],'open');
 console.log('Cabinet checks passed: submission/review counts, correction lifecycle, original feedback, safe links, checkpoint matching and escaped notebook content.');

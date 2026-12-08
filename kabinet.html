@@ -1024,9 +1024,10 @@ function openBoardTab(url){return LiliBoardWindows.open(document,url).then(resul
 const RAW=location.hash.slice(1)||'';
 const TM=/^lilia(?:-([a-z0-9]+))?$/i.exec(RAW)||(RAW==='teacher-students'?['','']:null);
 const GOSTU=RAW==='teacher-students';
-const TEACH=!!TM;
-const CODE=TEACH?(TM[1]||''):RAW.replace(/[^a-z0-9]/gi,'');
-const LIVE=!TEACH&&!!CODE&&CODE!=='demo';
+const PREVIEW=!!TM?.[1]&&new URLSearchParams(location.search).get('preview')==='1';
+const TEACH=!!TM&&!PREVIEW;
+const CODE=TM?(TM[1]||''):RAW.replace(/[^a-z0-9]/gi,'');
+const LIVE=!TEACH&&!PREVIEW&&!!CODE&&CODE!=='demo';
 const lessonRequestRoute=new URLSearchParams(location.search);
 const lessonRequestKind=lessonRequestRoute.get('lessonRequest');
 const lessonRequestLink=['once','extra'].includes(lessonRequestKind);
@@ -1035,8 +1036,8 @@ const pupilSessionKey='lili-cabinet-this-tab';
 const KEY='cab-v1-'+(TEACH?'teacher':LIVE?CODE:'demo');
 
 let S={sound:true,tal:'capy',streak:0,hw:{},stk:LIVE?[]:[3,7,14],mode:'kid',sel:0,allDone:'',picked:false};
-try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v==='object')S=Object.assign(S,v)}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+try{if(!PREVIEW){const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v==='object')S=Object.assign(S,v)}}catch(e){}
+function save(){if(PREVIEW)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const tal=()=>TALS.find(x=>x.id===S.tal)||TALS[4];
 let D=null;            // данные ученика
 let syncedAt=0;        // когда данные пришли с сервера
@@ -1297,16 +1298,17 @@ function lessonCard(teach){const t=nextLesson();if(!t)return `<div class="card">
  <div class="tzn">${teach?'В кабинете ученика можно выбрать часовой пояс.':pupilSamaraTime?'Время по Самаре.':`Время по твоему часовому поясу${tz?' ('+esc(P.tz?tzLabel(tz):tz)+')':''}.`}${diff?` Сейчас твоё устройство в другом поясе: там это ${t.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}.`:''}</div></div>`}
 const isSite=u=>!!u&&(!/^https?:/.test(u)||u.indexOf(BASE)===0);
 function boardTaskLink(h){
- const material=homeworkURL(h),boardSource=boardContextURL(TEACH?myBoardURL():pupilBoardURL(),TEACH);if(!material||!boardSource)return '';
+ if(PREVIEW)return '';
+ const material=TEACH?homeworkPreviewURL(homeworkURL(h,false)):homeworkURL(h),boardSource=boardContextURL(TEACH?myBoardURL():pupilBoardURL(),TEACH);if(!material||!boardSource)return '';
  try{const board=new URL(boardSource);if(board.protocol!=='https:'||board.hostname!=='liliya-math.github.io'||!board.pathname.startsWith('/excalidraw/'))return '';
  const source=new URL(material);if(source.protocol!=='https:'||!['lilimath.ru','www.lilimath.ru','liliya-math.github.io'].includes(source.hostname)||(source.hostname==='liliya-math.github.io'&&!source.pathname.startsWith('/oge/')))return '';
  board.searchParams.set('material',material);board.searchParams.set('materialTitle',h.t||'Задание из кабинета');
  return `<a class="btn ghost" href="${esc(board.href)}" target="_blank" rel="noopener noreferrer">На доску</a>`;}catch{return ''}
 }
 function hwLinks(h){let o='';
- if(h.url)o+=`<a href="${esc(href(h.url))}" target="_blank" rel="noopener">${esc(h.label||(isSite(h.url)?'Пройти интерактив':'Открыть'))}</a>`;
- if(h.file)o+=`<a href="${esc(h.file)}" target="_blank" rel="noopener">PDF с заданиями</a>`;
- (h.files||[]).forEach(f=>{o+=`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name||'PDF для печати')}</a>`});
+ if(h.url)o+=`<a href="${esc(TEACH||PREVIEW?homeworkPreviewURL(h.url):href(h.url))}" target="_blank" rel="noopener" data-material-view>${esc(TEACH&&homeworkQuizURL(h.url)?'Предпросмотр теста':h.label||(isSite(h.url)?'Пройти интерактив':'Открыть'))}</a>`;
+ if(h.file)o+=`<a href="${esc(h.file)}" target="_blank" rel="noopener" data-material-view>PDF с заданиями</a>`;
+ (h.files||[]).forEach(f=>{o+=`<a href="${esc(f.url)}" target="_blank" rel="noopener" data-material-view>${esc(f.name||'PDF для печати')}</a>`});
  return o+boardTaskLink(h)}
 function hwRow(h){const d=isDone(h),k=daysTo(h.due);return `<li class="hwi ${d?'done':''}" id="hw-${h.id}">
   <button class="chk" data-hw="${h.id}" aria-pressed="${d}" aria-label="Отметить: ${esc(h.t)}">${I.ok}</button>
@@ -1517,10 +1519,11 @@ function render(){
  filterFutureErrorCards();
  syncNotebook();
  const kid=S.mode==='kid',bday=isBday()?bdayCard():'';
- app.innerHTML=topbar()+`<div class="cab${firstPaint?' enter':''}">`+(kid
+ app.innerHTML=topbar()+`<div class="cab${firstPaint?' enter':''}">`+(PREVIEW?`<aside class="card" aria-label="Предпросмотр преподавателя"><b>Предпросмотр преподавателя</b><p class="klead">Здесь можно посмотреть задания. Статусы и ответы ученика не меняются.</p><a class="btn ghost" data-preview-exit href="kabinet.html#lilia-${esc(CODE)}">Вернуться к редактированию</a></aside>`:'')+(kid
   ? kidWorkspace(bday)
   : bday+parentBody())+foot()+`</div>`;
  firstPaint=false;
+ if(PREVIEW){bindWorkspace();restrictPreview();return;}
  bind();if(kid)bindWorkspace();if(bday)bdayFX();
 }
 function screen(title,text,btn){app.innerHTML=topbar()+`<div class="cab enter"><section class="khero">
@@ -1603,7 +1606,7 @@ function openNameDialog(){const d=document.createElement('dialog');d.className='
 function choosePet(id){if(!TALS.some(t=>t.id===id))return;S.tal=id;S.picked=true;save();render();react('neu','','Теперь я с тобой. Погнали.');
  if(LIVE&&API)fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,pet:id})}).catch(()=>{})}
 /* Uses the current cabinet data and feature-detects Apps Script 7.6. */
-const WF_LABEL={new:'Не начато',solving:'Решаю',submitted:'На проверке',checked:'Проверено',revise:'Нужно исправить',help:'Нужна помощь',done:'Выполнено'};
+const WF_LABEL={new:'Не начато',opened:'Открыто',solving:'Решаю',submitted:'На проверке',checked:'Проверено',revise:'Нужно исправить',help:'Нужна помощь',done:'Выполнено'};
 function CAB_TABS(){const t=[['homework','Домашка']];t.push(['materials','Библиотека']);
  if(D.quiz===1||SHOW('exams')||SHOW('grades'))t.push(['progress','Прогресс']);
  if(clsOf()===9||(D.quizHistory||[]).some(LiliOgeProgress.isMock))t.push(['mocks','Пробники ОГЭ']);
@@ -1640,10 +1643,10 @@ function mpKey(){const n=mpNote();return n?'n'+[...n].reduce((h,c)=>(h*31+c.char
 function mascotPeek(){const note=mpNote(),st=mascotState();if(!st&&!note)return '';const key=mpKey();try{if(sessionStorage.getItem('mpeek-'+key))return ''}catch(e){}const txt=note?(/^Учим наизусть/.test(note)?note:'📌 '+note):pick(mascotLines(st)),x=`<button class="mpx" type="button" aria-label="Закрыть" onclick="try{sessionStorage.setItem('mpeek-${key}','1')}catch(e){}this.parentNode.remove()">×</button>`;if(!st)return `<div class="mpeek mini" id="mpeek">${pet(S.tal,'idle',84)}<div class="say">${sayHtml(txt,!!note)}</div>${x}</div>`;const im=`img/mascots/${S.tal}-${mascotImg(st)}.jpg`,im2=`img/mascots/${S.tal}-note.jpg`;return `<div class="mpeek" id="mpeek" data-st="${st}"><div class="say">${sayHtml(txt,!!note)}</div><img src="${note?im2:im}" alt="" draggable="false" onerror="if(this.dataset.f||!${!!note}){document.getElementById('mpeek')?.remove()}else{this.dataset.f=1;this.src='${im}'}">${x}</div>`}
 function welcomeKid(){return `<section class="welcome"><div class="hwrap"><div class="hpet" id="hpet" role="button" tabindex="0" aria-label="Твой талисман ${esc(tal().n)}">${petSVG(tal().id,'idle')}</div><button class="petswap" type="button" id="petlink" aria-label="Сменить талисмана"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 0 1 2-2h16"/><path d="M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></svg>Сменить</button></div><div class="wtext"><span class="eyebrow">Твой кабинет · lili.math</span><h1 class="big1">${esc(kidName())}, <em>привет!</em></h1>${mascotState()?'':`<div class="say" id="say"><b>${tal().n}:</b> ${esc(sayList()[0])}</div>`}${TEACH||!(D.demo||D.nickEdit)?'':'<button type="button" class="chip" id="namelink">Как к тебе обращаться</button>'}</div></section>`}
 function splitWork(t){const m=String(t||'').match(/^(.*?) · \d+ класс(?: · (.+))?$/);return m?{name:m[1],kind:m[2]||''}:{name:String(t||''),kind:''}}
-function focusWork(){const list=hwSorted(D.hw.filter(h=>!h.old&&wfGroup(h)==='todo')),h=list.find(h=>wfStatus(h)==='revise')||list.filter(h=>resumeFor(h)&&!resumeFor(h).done).sort((a,b)=>resumeFor(b).at-resumeFor(a).at)[0]||list[0],waiting=D.hw.filter(h=>!h.old&&wfGroup(h)==='review').length;
+function focusWork(){const list=hwSorted(D.hw.filter(h=>!h.old&&wfGroup(h)==='todo')),h=list.find(h=>wfStatus(h)==='revise')||list.filter(h=>resumeFor(h)&&!resumeFor(h).done).sort((a,b)=>resumeFor(b).at-resumeFor(a).at)[0]||list.find(h=>wfStatus(h)==='solving')||list[0],waiting=D.hw.filter(h=>!h.old&&wfGroup(h)==='review').length;
  if(!h)return `<div class="card focuswork alldone"><span class="eyebrow">На сегодня</span><h2>${waiting?'Работа отправлена на проверку':'Все назначенные задания выполнены'}</h2><p class="klead">${waiting?'Пока работа на проверке, можно повторить материал по теме.':'Можно повторить трудную тему или отдохнуть до следующего занятия.'}</p><div class="focus-actions">${LIB()?'<button class="btn" data-go="materials">Открыть материалы</button><button class="btn ghost" data-go="homework">Мои работы</button>':'<button class="btn" data-go="homework">Мои работы</button>'}</div></div>`;
  const started=['solving','revise','help'].includes(wfStatus(h)),url=homeworkURL(h);
- return `<div class="card focuswork"><span class="eyebrow">${wfStatus(h)==='revise'?'Вернись к исправлениям':'Сейчас делаем'}${splitWork(h.t).kind?' · '+esc(splitWork(h.t).kind):''}</span><h2>${esc(splitWork(h.t).name)}</h2><p class="klead">${esc(dueText(h.due))}${checkpointText(h)?' · '+esc(checkpointText(h)):''}</p>${h.feedback?`<p class="feedback">Комментарий: ${esc(h.feedback)}</p>`:''}<div class="focus-actions">${url?`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener" data-hwopen="${esc(h.id)}">${checkpointText(h)?'Продолжить с места остановки':started?'Продолжить':'Открыть задание'}</a>`:'<button class="btn" data-go="homework">Посмотреть задание</button>'}<button class="btn ghost" data-go="homework">Вся домашка · ${list.length}</button></div></div>`}
+ return `<div class="card focuswork"><span class="eyebrow">${wfStatus(h)==='revise'?'Вернись к исправлениям':started?'Сейчас делаем':'Следующее задание'}${splitWork(h.t).kind?' · '+esc(splitWork(h.t).kind):''}</span><h2>${esc(splitWork(h.t).name)}</h2><p class="klead">${esc(dueText(h.due))}${checkpointText(h)?' · '+esc(checkpointText(h)):''}</p>${h.feedback?`<p class="feedback">Комментарий: ${esc(h.feedback)}</p>`:''}<div class="focus-actions">${url?`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener" data-hwopen="${esc(h.id)}">${checkpointText(h)?'Продолжить с места остановки':started?'Продолжить':'Открыть задание'}</a>`:'<button class="btn" data-go="homework">Посмотреть задание</button>'}<button class="btn ghost" data-go="homework">Вся домашка · ${list.length}</button></div></div>`}
 function wfExtra(h,teacher){const s=wfStatus(h);return `<div class="hwextra"><div><span class="hwstate ${s}">${WF_LABEL[s]}</span></div>${h.studentNote?`<p><b>Ученик:</b> ${esc(h.studentNote)}</p>`:''}${h.solutionUrl?`<a href="${esc(href(h.solutionUrl))}" target="_blank" rel="noopener">Фото решения / файл →</a>`:''}${h.feedback?`<p class="feedback"><b>Комментарий преподавателя:</b> ${esc(h.feedback)}</p>`:''}${wfEnabled()?`<div class="focus-actions">${teacher?`<button class="chip" type="button" data-wfreview="${h.id}">Проверить / написать комментарий</button>`:`${!['checked','submitted'].includes(s)?`<button class="chip" type="button" data-wfsubmit="${h.id}">${s==='revise'?'Отправить исправления':'Отправить на проверку'}</button><button class="chip" type="button" data-wfhelp="${h.id}">Нужна помощь</button>`:''}`}</div>`:!teacher?`<a href="https://t.me/ohh_my_lily" target="_blank" rel="noopener">Нужна помощь? Напиши преподавателю в Telegram →</a>`:''}</div>`}
 function newHwRow(h){const d=wfGroup(h)==='done',checkpoint=checkpointText(h);return `<li class="hwi assignment-card ${d?'done':''}" id="hw-${esc(h.id)}" data-hwrow="${esc(h.id)}">${wfEnabled()?'':`<button class="chk" data-hw="${esc(h.id)}" aria-pressed="${d}" aria-label="Отметить: ${esc(h.t)}">${I.ok}</button>`}<div style="min-width:0;width:100%"><div class="hwt">${esc(splitWork(h.t).name)}${splitWork(h.t).kind?` <span class="kchip">${esc(splitWork(h.t).kind)}</span>`:''}</div>${assignmentMeta(h)}${checkpoint?`<p class="resume-note">Место сохранено: ${esc(checkpoint)}</p>`:''}<div class="focus-actions">${hwAction(h)}</div><div class="hwm">${secondaryFiles(h)}</div>${wfExtra(h,false)}</div></li>`}
 function hwProgText(active,c){const n=active.length;if(!n)return '';const k=active.filter(h=>!['todo','debt'].includes(wfGroup(h))).length;return k+' из '+n+' сдано'}
@@ -1820,9 +1823,51 @@ function kidWorkspace(bday){const prog=quizCabinetCard(D)+(SHOW('exams')?chartCa
   +cabPanel('materials',memorizeCard(false)+(LIB()?routeHistoryCard()+materialsFolders()+((D.mats&&D.mats.length)||!D.matsAll?matCard():''):''))
   +(prog?cabPanel('progress',prog):'')+(CAB_TABS().some(x=>x[0]==='mocks')?cabPanel('mocks',LiliOgeProgress.html(D.quizHistory||[],T_OGE)):'')+(SHOW('rewards')?cabPanel('rewards',stkCard()):'')}
 function bindHomeworkRows(){document.querySelectorAll('[data-hwrow] .hwm a').forEach(a=>a.dataset.hwopen=a.closest('[data-hwrow]').dataset.hwrow);document.querySelectorAll('#hw-results .chk').forEach(b=>b.onclick=()=>toggleHW(b.dataset.hw,b));bindWorkflowButtons()}
-function bindWorkspace(){bindPupilCalendar();const pl=document.getElementById('petlink');if(pl)pl.onclick=openPetPicker;const nl=document.getElementById('namelink');if(nl)nl.onclick=openNameDialog;bindNotebook();document.querySelectorAll('[data-cabtab]').forEach(b=>b.onclick=()=>switchCabTab(b.dataset.cabtab));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>switchCabTab(b.dataset.go));document.querySelectorAll('[data-hwfilter]').forEach(b=>b.onclick=()=>{S.hwFilter=b.dataset.hwfilter;save();document.querySelectorAll('[data-hwfilter]').forEach(x=>x.setAttribute('aria-pressed',x===b));paintHwList()});const search=document.getElementById('hw-search');if(search)search.oninput=()=>{S.hwQuery=search.value;save();paintHwList()};paintHwList();bindWorkflowButtons()}
-function bindWorkflowButtons(){document.querySelectorAll('[data-hwopen]').forEach(a=>{const h=D.hw.find(h=>String(h.id)===String(a.dataset.hwopen));if(h){const original=new URL(a.href,BASE);if(original.origin===new URL(BASE).origin&&original.pathname.endsWith('.html')){original.searchParams.set('lili_student',STUDENT_KEY);original.searchParams.set('lili_hw',String(h.id));original.searchParams.set('lili_resume','1');a.href=original.href}}});document.querySelectorAll('[data-wfsubmit],[data-wfhelp],[data-wfreview]').forEach(b=>b.onclick=()=>{const id=b.dataset.wfsubmit||b.dataset.wfhelp||b.dataset.wfreview;const h=D.hw.find(h=>String(h.id)===String(id));if(h)openWorkflow(h,b.dataset.wfreview?'review':b.dataset.wfhelp?'help':'submit')});document.querySelectorAll('[data-hwopen]').forEach(a=>a.onclick=()=>{const h=D.hw.find(h=>String(h.id)===String(a.dataset.hwopen));if(h&&wfEnabled()&&wfStatus(h)==='new')workflowSave(h,{status:'solving'}).then(()=>{const y=scrollY;render();scrollTo({top:y})}).catch(()=>toast('Задание открыто. Отметка «Решаю» не сохранилась — проверь связь.'))})}
-async function workflowSave(h,fields){syncNotebook();if(D.demo){Object.assign(h,fields,{studentNote:fields.note===undefined?h.studentNote:fields.note,revision:Date.now()});h.done=['submitted','checked','done'].includes(h.status);return}const body={t:CODE,id:h.id,text:h.t,revision:h.revision||'',...fields};let j;if(TEACH)j=await adm('hwReview',body);else{const response=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,workflow:true})});j=await response.json();if(j.error||!j.ok)throw new Error(j.error||'net')}if(TEACH)D=j.d;else if(j.hw){Object.assign(h,j.hw);cacheSave()}else throw new Error('net')}
+function bindWorkspace(){
+ if(!PREVIEW){bindPupilCalendar();const pl=document.getElementById('petlink');if(pl)pl.onclick=openPetPicker;const nl=document.getElementById('namelink');if(nl)nl.onclick=openNameDialog;bindNotebook();}
+ document.querySelectorAll('[data-cabtab]').forEach(b=>b.onclick=()=>switchCabTab(b.dataset.cabtab));
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>switchCabTab(b.dataset.go));
+ document.querySelectorAll('[data-hwfilter]').forEach(b=>b.onclick=()=>{S.hwFilter=b.dataset.hwfilter;save();document.querySelectorAll('[data-hwfilter]').forEach(x=>x.setAttribute('aria-pressed',x===b));paintHwList()});
+ const search=document.getElementById('hw-search');if(search)search.oninput=()=>{S.hwQuery=search.value;save();paintHwList()};
+ paintHwList();bindWorkflowButtons();
+}
+function restrictPreview(root=app){
+ const allowed='[data-cabtab],[data-go],[data-hwfilter],#hw-search';
+ root.querySelectorAll('button,input,textarea,select').forEach(el=>{if(!el.matches(allowed))el.disabled=true;});
+ root.querySelectorAll('a[href]:not([data-preview-exit])').forEach(a=>{
+  const url=a.matches('[data-hwopen],[data-material-view]')?homeworkPreviewURL(a.href):'';
+  if(url){a.href=url;a.rel='noopener noreferrer';}else a.removeAttribute('href');
+ });
+}
+function bindWorkflowButtons(){
+ if(PREVIEW){restrictPreview();return;}
+ document.querySelectorAll('.hwm a[data-hwopen]').forEach(a=>{
+  const u=new URL(a.href,BASE);
+  if(u.origin!==new URL(BASE).origin||!u.pathname.endsWith('.html'))return;
+  u.searchParams.set('lili_student',STUDENT_KEY);
+  u.searchParams.set('lili_hw',a.dataset.hwopen);
+  u.searchParams.set('lili_resume','1');
+  a.href=u.href;
+ });
+ document.querySelectorAll('[data-wfsubmit],[data-wfhelp],[data-wfreview]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.wfsubmit||b.dataset.wfhelp||b.dataset.wfreview;
+  const h=D.hw.find(item=>String(item.id)===String(id));
+  if(h)openWorkflow(h,b.dataset.wfreview?'review':b.dataset.wfhelp?'help':'submit');
+ });
+ document.querySelectorAll('[data-hwopen]').forEach(a=>a.onclick=()=>{
+  const h=D.hw.find(item=>String(item.id)===String(a.dataset.hwopen));
+  if(!h||!wfEnabled()||homeworkQuizURL(h.url)||wfStatus(h)!=='new'||!(D.homeworkActivity||D.demo))return;
+  workflowSave(h,{status:'opened'}).then(()=>{const y=scrollY;render();scrollTo({top:y})}).catch(()=>{});
+ });
+ document.querySelectorAll('[data-hwstart]').forEach(b=>b.onclick=async()=>{
+  const h=D.hw.find(item=>String(item.id)===String(b.dataset.hwstart));
+  if(!h)return;
+  b.disabled=true;
+  try{await workflowSave(h,{status:'solving'});paintHW(h);}
+  catch(e){b.disabled=false;toast(errText(e));}
+ });
+}
+async function workflowSave(h,fields){if(PREVIEW)return;syncNotebook();if(D.demo){Object.assign(h,fields,{studentNote:fields.note===undefined?h.studentNote:fields.note,revision:Date.now()});h.done=['submitted','checked','done'].includes(h.status);return}const body={t:CODE,id:h.id,text:h.t,revision:h.revision||'',...fields};let j;if(TEACH)j=await adm('hwReview',body);else{const response=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,workflow:true})});j=await response.json();if(j.error||!j.ok)throw new Error(j.error||'net')}if(TEACH)D=j.d;else if(j.hw){Object.assign(h,j.hw);cacheSave()}else throw new Error('net')}
 function openWorkflow(h,mode){const review=mode==='review',help=mode==='help',dlg=document.createElement('dialog');dlg.className='workflow-dialog';dlg.setAttribute('aria-labelledby','wf-title');const current=wfStatus(h);dlg.innerHTML=`<form><h2 id="wf-title">${review?'Проверка работы':help?'Нужна помощь':'Отправить на проверку'}</h2><p class="note">${esc(h.t)}</p>${review?`<label>Результат проверки<select name="status"><option value="checked" ${current==='checked'?'selected':''}>Проверено</option><option value="revise" ${current==='revise'?'selected':''}>Нужно исправить</option></select></label>`:help?`<label>Где возникла трудность<select name="reason"><option>Не понимаю условие</option><option>Не знаю, с чего начать</option><option>Ответ не сходится</option></select></label>`:''}<label>${review?'Комментарий ученику':help?'Что уже попробовал сделать':'Ход мысли или вопрос (необязательно)'}<textarea name="note" maxlength="2000">${esc(review?h.feedback||'':h.studentNote||'')}</textarea></label>${review?(h.solutionUrl?`<a href="${esc(href(h.solutionUrl))}" target="_blank" rel="noopener">Открыть решение ученика →</a>`:''):`<label>Фото решения или PDF (до 5 МБ)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></label><p class="note">Можно прикрепить фото тетради или написать ход решения выше.</p>`}<p class="ferr" role="alert"></p><div class="focus-actions"><button type="button" class="btn ghost" data-close>Отмена</button><button type="submit" class="btn">${review?'Сохранить':help?'Отправить вопрос':'Отправить работу'}</button></div></form>`;document.body.appendChild(dlg);dlg.onclose=()=>dlg.remove();dlg.querySelector('[data-close]').onclick=()=>dlg.close();dlg.addEventListener('cancel',e=>{if(dlg.dataset.busy)e.preventDefault()});dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,error=dlg.querySelector('.ferr'),submit=f.querySelector('[type=submit]');error.textContent='';const note=f.elements.note.value.trim(),photo=f.elements.photo?.files[0];if(photo&&photo.size>5*1024*1024){error.textContent='Файл больше 5 МБ. Пришли фото меньшего размера.';return}if(!review&&!help&&!note&&!photo&&!h.solutionUrl){error.textContent='Добавь фото решения или напиши ход решения.';return}if(review&&f.elements.status.value==='revise'&&!note){error.textContent='Напиши, что нужно исправить.';return}submit.disabled=true;dlg.dataset.busy='1';f.querySelector('[data-close]').disabled=true;try{const fields=review?{status:f.elements.status.value,feedback:note}:{status:help?'help':'submitted',note:help?f.elements.reason.value+(note?'\n'+note:''):note};if(photo)fields.photo={name:photo.name,mime:photo.type,data:await readB64(photo)};await workflowSave(h,fields);dlg.close();if(TEACH)tRender();else render();toast(D.demo?'Демо: изменение показано только в этом примере.':review?'Проверка сохранена':help?'Вопрос сохранён — Преподаватель увидит его в кабинете':'Работа отправлена на проверку')}catch(err){error.textContent=errText(err);submit.disabled=false;delete dlg.dataset.busy;f.querySelector('[data-close]').disabled=false}};dlg.showModal()}
 
 /* ---------- загрузка ---------- */
@@ -1845,7 +1890,20 @@ function load(){
   else screen('Не получилось открыть кабинет','Таблица пока не ответила. Попробуй ещё раз через несколько секунд.','Ещё раз')}).finally(()=>{studentLoad=null});
  return studentLoad;
 }
+async function loadTeacherPreview(){
+ const back=`<a href="kabinet.html#lilia-${esc(CODE)}">В кабинет преподавателя</a>`;
+ screen('Предпросмотр преподавателя','Загружаю кабинет…','load');
+ try{
+  if(!PASS)throw new Error('Войди как преподаватель.');
+  await adm('get');
+  const data=await tableRequest(API+'?t='+encodeURIComponent(CODE),{cache:'no-store'},true);
+  if(data.error)throw new Error('Кабинет ученика недоступен.');
+  D=data;if(data.pet&&TALS.some(t=>t.id===data.pet))S.tal=data.pet;
+  render();
+ }catch(e){screen('Предпросмотр не открылся',esc(errText(e))+' '+back);}
+}
 function start(){
+ if(PREVIEW){loadGrades().then(loadTeacherPreview);return;}
  loadGrades().then(()=>{
   if(D){const y=scrollY;TEACH?tRender():render();scrollTo({top:y})}
  });
@@ -2263,7 +2321,7 @@ function weekCard(L){
  paint(null);adm('routeEdits',{}).then(j=>paint(j&&j.mats||{})).catch(()=>{});
 }
 /* ===== Версия сервера, устаревший календарь, результаты старых страниц ===== */
-const REQ_SERVER='9.4';
+const REQ_SERVER='9.5';
 function srvVersion(){const el=document.getElementById('srv-ver');if(!el)return;
  adm('ping').then(j=>{const v=j&&j.ver;el.innerHTML=v===REQ_SERVER?'<span class="note">Сервер кабинета '+REQ_SERVER+': актуален.</span>':'<span style="color:var(--amber);font-size:14px">Сервер кабинета: '+(v?esc(v):'старый, без номера')+', на сайте нужен '+REQ_SERVER+'. Скопируй код со страницы kabinet-code.html и вставь в Apps Script.</span>'}).catch(()=>{})}
 /* ===== Чего не хватает впереди: ближайшие квадратики всех учеников без теории/работ, по главам ===== */
@@ -2916,7 +2974,7 @@ function adminCard(){const url=BASE+'kabinet.html#'+D.code;const W=(D.work||[]).
  <div class="fld"><span>Что видит ученик и родитель. Выключенное не уходит на страницу вообще.</span><div class="showgrid">${SHOW_KEYS.map(([k,t])=>`<label class="chkrow"><input type="checkbox" class="f-show" data-k="${k}" ${(Array.isArray(D.show)?D.show:['work']).includes(k)?'checked':''}> ${t}</label>`).join('')}</div></div>
  </details>
  <details class="formbox"><summary>Другие действия</summary><div class="boardrow">
- <a class="btn ghost tsm" href="${esc(url)}" target="_blank" rel="noopener">Открыть как ученик</a>
+ <a class="btn ghost tsm" href="kabinet.html?preview=1#lilia-${esc(D.code)}" target="_blank" rel="noopener">Посмотреть глазами ученика</a>
  <button class="btn ghost tsm" id="lnkn" type="button">Сменить ссылку кабинета</button>
  <button class="btn ghost tsm" id="archive-cabinet" type="button">${D.active?'Архивировать кабинет':'Восстановить кабинет'}</button></div></details>
  <div class="ferr" id="f-err"></div>
@@ -3220,12 +3278,40 @@ function tRoute(){LiliBoardCloud.bind(document,{password:()=>PASS,request:adm,li
 
 /* Homework workspace: readable cards, local checkpoints, correction notebook. */
 const STUDENT_KEY=LIVE?CODE:'demo';
-function resumeFor(h){try{const v=JSON.parse(localStorage.getItem('lili-resume-v1:'+STUDENT_KEY))||{};const item=v[String(h.id)];if(!item)return null;const url=homeworkURL(h,false);return url&&new URL(url,BASE).pathname===item.path?item:null}catch(e){return null}}
-function homeworkURL(h,withContext=true){const raw=h.url||h.file||(h.files||[])[0]?.url;if(!raw)return '';try{const u=new URL(href(raw),BASE);if(!['http:','https:'].includes(u.protocol))return '';if(withContext&&u.origin===new URL(BASE).origin&&u.pathname.endsWith('.html')){u.searchParams.set('lili_student',STUDENT_KEY);u.searchParams.set('lili_hw',String(h.id));u.searchParams.set('lili_resume','1')}return u.href}catch(e){return ''}}
+function resumeFor(h){if(PREVIEW)return null;try{const v=JSON.parse(localStorage.getItem('lili-resume-v1:'+STUDENT_KEY))||{};const item=v[String(h.id)];if(!item)return null;const url=homeworkURL(h,false);return url&&new URL(url,BASE).pathname===item.path?item:null}catch(e){return null}}
+function homeworkQuizURL(raw){
+ try{
+  const u=new URL(raw||'',BASE);
+  return u.origin===new URL(BASE).origin&&u.pathname==='/quiz.html'&&u.searchParams.get('q')?u:null;
+ }catch(e){return null;}
+}
+function homeworkPreviewURL(raw){
+ try{
+  const quiz=homeworkQuizURL(raw);
+  if(quiz){
+   const u=new URL('/quiz.html',BASE);
+   u.searchParams.set('demo','1');
+   u.searchParams.set('work',quiz.searchParams.get('q'));
+   u.searchParams.set('v',quiz.searchParams.get('v')||'');
+   return u.href;
+  }
+  const u=new URL(raw,BASE);
+  if(!['http:','https:'].includes(u.protocol))return '';
+  if(u.origin===new URL(BASE).origin&&u.pathname==='/kabinet.html')return '';
+  ['lili_student','lili_hw','lili_resume'].forEach(k=>u.searchParams.delete(k));
+  return u.href;
+ }catch(e){return '';}
+}
+function homeworkURL(h,withContext=true){const raw=h.url||h.file||(h.files||[])[0]?.url;if(!raw)return '';try{const u=new URL(href(raw),BASE);if(!['http:','https:'].includes(u.protocol))return '';if(PREVIEW)return homeworkPreviewURL(u.href);if(withContext&&u.origin===new URL(BASE).origin&&u.pathname.endsWith('.html')){u.searchParams.set('lili_student',STUDENT_KEY);u.searchParams.set('lili_hw',String(h.id));u.searchParams.set('lili_resume','1')}return u.href}catch(e){return ''}}
 function checkpointText(h){const p=resumeFor(h);return p&&!p.done?p.label:''}
-function hwAction(h){const u=homeworkURL(h),p=resumeFor(h);return u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener" data-hwopen="${esc(h.id)}">${p&&!p.done?'Продолжить с места остановки':p?.done?'Открыть работу снова':'Открыть задание'}</a>${boardTaskLink(h)}`:''}
+function hwAction(h){
+ const u=homeworkURL(h),p=resumeFor(h);
+ const start=!PREVIEW&&wfEnabled()&&!homeworkQuizURL(h.url)&&['new','opened'].includes(wfStatus(h));
+ return (u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener" data-hwopen="${esc(h.id)}">${p&&!p.done?'Продолжить с места остановки':p?.done?'Открыть работу снова':'Открыть задание'}</a>${boardTaskLink(h)}`:'')
+  +(start?`<button class="btn ghost" type="button" data-hwstart="${esc(h.id)}">Начать работу</button>`:'');
+}
 function assignmentMeta(h){const time=Number(h.minutes||h.estimateMinutes),P=PROG(),nums=String(h.n||'').match(/\d+/g)||[],topics=nums.map(n=>P.topic[+n]).filter(Boolean);return `<div class="assignment-meta">${h.sec&&HWSEC[h.sec]?`<span>${esc(HWSEC[h.sec])}</span>`:''}${topics.length?`<span>${esc([...new Set(topics)].join(' · '))}</span>`:''}${time>0&&time<=240?`<span>Около ${time} мин</span>`:''}<span>${esc(dueText(h.due))}</span></div>`}
-function secondaryFiles(h){const first=h.url||h.file||(h.files||[])[0]?.url;return [h.file?{name:'PDF с заданиями',url:h.file}:null,...(h.files||[])].filter(f=>f&&f.url!==first).map(f=>`<a href="${esc(href(f.url))}" target="_blank" rel="noopener">${esc(f.name||'Дополнительный файл')}</a>`).join('')}
+function secondaryFiles(h){const first=h.url||h.file||(h.files||[])[0]?.url;return [h.file?{name:'PDF с заданиями',url:h.file}:null,...(h.files||[])].filter(f=>f&&f.url!==first).map(f=>`<a href="${esc(href(f.url))}" target="_blank" rel="noopener" data-material-view>${esc(f.name||'Дополнительный файл')}</a>`).join('')}
 function homeworkCounts(active){const c={submitted:0,checked:0,revise:0,done:0};active.forEach(h=>{const st=wfStatus(h);if(st in c)c[st]++});return wfEnabled()?`${c.submitted} на проверке · ${c.checked} проверено${c.revise?' · '+c.revise+' исправить':''}${c.done?' · '+c.done+' отмечено выполненными':''}`:`${c.done} из ${active.length} отмечено выполненными`}
 function syncNotebook(){if(TEACH||!D)return;S.notebook=S.notebook&&typeof S.notebook==='object'&&!Array.isArray(S.notebook)?S.notebook:{};let changed=false;(D.hw||[]).forEach(h=>{const key='hw:'+h.id,old=S.notebook[key],status=wfStatus(h);if(status==='revise'&&h.feedback){if(!old){S.notebook[key]={id:key,hw:String(h.id),title:h.t,feedback:h.feedback,rule:'',correction:'',practice:'',at:Date.now()};changed=true}else if(old.feedback!==h.feedback){old.feedback=h.feedback;old.at=Date.now();changed=true}}});if(changed)save()}
 function notebookState(e){const h=e.hw&&(D.hw||[]).find(h=>String(h.id)===e.hw);if(h){const st=wfStatus(h);if(st==='checked')return ['fixed','Исправление проверено'];if(st==='submitted')return ['waiting','Исправление на проверке'];if(st==='revise')return ['open','Нужно исправить']}return e.selfChecked?['self','Проверил себя']:['open','Разбираю']}

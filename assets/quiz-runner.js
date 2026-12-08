@@ -5,8 +5,27 @@ const back=code?'kabinet.html#'+encodeURIComponent(code):'kabinet.html';$('back'
 let d,history=[],state={answers:{},start:0,submission:'',pending:null,hints:{},idk:{}},submitting=false,deadline=0,ticker=0;
 const lim=()=>LiliQuiz.limited(d.kind),full=()=>history.length>=LiliQuiz.tries(d.kind);
 const key='lili-quiz:'+code+':'+assignment+':'+work+':'+version;
+let activitySupported=false, activityRequest=Promise.resolve(), lastActivity='';
+function markActivity(status){
+ if(demo||status===lastActivity||lastActivity==='solving'||status==='opened'&&!activitySupported)return;
+ lastActivity=status;
+ activityRequest=activityRequest.then(async()=>{
+  if(activitySupported){
+   await U.request({t:code,quiz:{work,version,assignment,row,activity:status}});
+   return;
+  }
+  // Existing deployments already accept a pupil's explicit start through the homework workflow.
+  const data=await U.request(null,{t:code});
+  const h=data.hw?.find(item=>Number(item.id)===row);
+  if(!h?.url||h.done||!['','new','opened'].includes(h.status||''))return;
+  const url=new URL(h.url,location.origin);
+  if(url.origin!==location.origin||url.searchParams.get('q')!==work||
+     Number(url.searchParams.get('v'))!==version||url.searchParams.get('a')!==assignment)return;
+  await U.request({t:code,workflow:true,id:row,text:h.t,revision:h.revision||'',status:'solving'});
+ }).catch(()=>{if(lastActivity===status)lastActivity='';});
+}
 function uuid(){return crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('');}
-function save(){try{localStorage.setItem(key,JSON.stringify(state));return true;}catch(_){return false;}}
+function save(){if(demo)return true;try{localStorage.setItem(key,JSON.stringify(state));return true;}catch(_){return false;}}
 function nameKind(d){const m=String(d.title||'').match(/^(.*?) · \d+ класс(?: · (.+))?$/),k={hw:'ДЗ',self:'Самостоятельная',exam:'Контрольная'};return m?{name:m[1],kind:' · '+(m[2]||k[d.kind]||'Тест')}:{name:String(d.title||''),kind:k[d.kind]?' · '+k[d.kind]:''};}
 function notice(title,text){$('app').innerHTML='<h1>'+U.esc(title)+'</h1><p class="muted">'+U.esc(text)+'</p><a class="qbtn secondary" href="'+U.esc(back)+'">В кабинет</a>';}
 function count(){return d.tasks.filter(q=>String(state.answers[q.n]||'').trim()||state.idk[q.n]).length;}
@@ -15,9 +34,9 @@ function update(){const n=count();$('count').textContent='Заполнено '+n
 function show(){
 $('app').innerHTML='<div class="run-head"><span class="eyebrow">'+U.esc(d.section+nameKind(d).kind)+'</span><h1>'+U.esc(nameKind(d).name)+'</h1>'+(lim()?'<p class="muted">Одна попытка, подсказок нет. После отправки ты увидишь только балл.</p>':'<p class="muted">Решай в тетради и вводи ответы здесь. Каждая завершённая попытка сохранится в кабинете.</p>')+(demo?'<div class="notice">Демонстрация. Результат не отправляется в кабинет.</div>':'')+'<div class="between"><span class="tag">Заданий: '+d.tasks.length+' · баллов: '+d.tasks.reduce((s,q)=>s+q.points,0)+'</span>'+(lim()?'':'<span class="note">'+(history.length?'Попытка '+(history.length+1):'Первая попытка')+'</span>')+'</div><progress id="progress" max="'+d.tasks.length+'" value="0" aria-label="Заполнено ответов"></progress></div><div id="questions">'+d.tasks.map(q=>U.taskHTML(q,false,state.answers[q.n],{idk:d.kind==='hw'})).join('')+'</div><p class="error" id="error" role="alert"></p><div class="quiz-footer"><span class="note" id="count"></span><button id="submit">Завершить</button></div>'+(history.length?U.historyHTML(history):'');
 U.math($('app'));update();document.querySelectorAll('.qfig').forEach(i=>{i.title='Нажми, чтобы увеличить';i.onclick=()=>U.zoom(i.src);i.insertAdjacentHTML('afterend','<p class="muted" style="margin:-6px 0 10px;font-size:13px">Нажми на рисунок, чтобы увеличить</p>');});
-document.querySelectorAll('[data-answer]').forEach(el=>{el.oninput=()=>{if(!state.start)state.start=Date.now();state.answers[el.dataset.answer]=el.value;if(state.idk[el.dataset.answer]){state.idk[el.dataset.answer]=false;markIdk(el.dataset.answer);}if(!save())$('error').textContent='Черновик не сохранился в браузере. Не закрывай страницу до отправки.';update();};});
+document.querySelectorAll('[data-answer]').forEach(el=>{el.oninput=()=>{if(String(el.value).trim())markActivity('solving');if(!state.start)state.start=Date.now();state.answers[el.dataset.answer]=el.value;if(state.idk[el.dataset.answer]){state.idk[el.dataset.answer]=false;markIdk(el.dataset.answer);}if(!save())$('error').textContent='Черновик не сохранился в браузере. Не закрывай страницу до отправки.';update();};});
 document.querySelectorAll('details[data-hint]').forEach(el=>{el.ontoggle=()=>{if(el.open&&!state.hints[el.dataset.hint]){state.hints[el.dataset.hint]=1;save();}};});
-document.querySelectorAll('[data-idk]').forEach(b=>{markIdk(b.dataset.idk);b.onclick=()=>{const n=b.dataset.idk;state.idk[n]=!state.idk[n];if(state.idk[n]){state.answers[n]='';document.querySelectorAll('[data-answer="'+n+'"]').forEach(e=>{if(e.type==='radio')e.checked=false;else e.value='';});}if(!state.start)state.start=Date.now();save();markIdk(n);update();};});
+document.querySelectorAll('[data-idk]').forEach(b=>{markIdk(b.dataset.idk);b.onclick=()=>{const n=b.dataset.idk;state.idk[n]=!state.idk[n];if(state.idk[n]){markActivity('solving');state.answers[n]='';document.querySelectorAll('[data-answer="'+n+'"]').forEach(e=>{if(e.type==='radio')e.checked=false;else e.value='';});}if(!state.start)state.start=Date.now();save();markIdk(n);update();};});
 $('submit').onclick=()=>submit();
 if(state.pending){document.querySelectorAll('[data-answer],[data-idk]').forEach(e=>e.disabled=true);$('error').textContent='Предыдущая отправка ещё не подтверждена. Нажми «Повторить отправку» - повторная запись не создастся.';$('submit').textContent='Повторить отправку';}
 }
@@ -51,7 +70,7 @@ function startScreen(){
 $('app').innerHTML='<div class="run-head"><span class="eyebrow">'+U.esc(d.section+nameKind(d).kind)+'</span><h1>'+U.esc(nameKind(d).name)+'</h1><p class="muted">Время на работу: <b>'+d.time+' мин</b>. Таймер запустится, когда нажмёшь «Начать»; остановить его нельзя. Когда время выйдет, то, что успеешь ввести, отправится само.</p>'+(lim()?'<p class="muted">Одна попытка, подсказок нет. После отправки ты увидишь только балл.</p>':'')+(demo?'<div class="notice">Демонстрация. Результат не отправляется в кабинет.</div>':'')+'<p class="muted">Заданий: '+(d.tasks.length||d.count)+' · баллов: '+(d.tasks.length?d.tasks.reduce((s,q)=>s+q.points,0):d.max)+'</p></div><p class="error" id="error" role="alert"></p><button id="begin">Начать</button>';
 theoryHint();
 $('begin').onclick=async()=>{const b=$('begin');b.disabled=true;$('error').textContent='';
-try{await fetchStart();state.started=true;if(!state.start)state.start=Date.now();save();show();clock();window.scrollTo(0,0);}catch(e){$('error').textContent=e.message;b.disabled=false;}};
+try{await fetchStart();markActivity('solving');state.started=true;if(!state.start)state.start=Date.now();save();show();clock();window.scrollTo(0,0);}catch(e){$('error').textContent=e.message;b.disabled=false;}};
 }
 function pendingPage(){
 $('app').innerHTML='<h1>'+U.esc(d.title)+'</h1><p class="muted">Предыдущая отправка ещё не подтверждена. Нажми «Повторить отправку» - повторная запись не создастся.</p><p class="error" id="error" role="alert"></p><button id="submit">Повторить отправку</button>';
@@ -75,13 +94,14 @@ state.completed=j.result;state.pending=null;save();result(j.result,j.homeworkSyn
 }catch(e){$('error').textContent=e.message+' Ответы сохранены, повторная отправка не создаст вторую попытку.';$('submit').disabled=false;$('submit').textContent='Повторить отправку';}finally{submitting=false;}
 }
 try{
-if(demo){const dw=(p.get('work')||'').replace(/[^\w-]/g,'');if(dw){let pw='';try{pw=localStorage.getItem('cab-admin')||''}catch(_){}if(!pw)return notice('Нужен вход преподавателя','Открой конструктор тестов, войди как преподаватель и вернись сюда.');const g=await U.request({admin:pw,op:'quizGet',work:dw});if(!g.work)throw new Error('Работа не найдена.');d=g.work;}else d=Object.assign(LiliQuiz.parse(LiliQuiz.sample),{id:'demo',version:1});const dt=Number(p.get('t'));if(Number.isInteger(dt)&&dt>=1&&dt<=180)d.time=dt;}
+if(demo){const dw=(p.get('work')||'').replace(/[^\w-]/g,'');if(dw){let pw='';try{pw=localStorage.getItem('cab-admin')||''}catch(_){}if(!pw)return notice('Нужен вход преподавателя','Открой конструктор тестов, войди как преподаватель и вернись сюда.');const g=await U.request({admin:pw,op:'quizGet',work:dw,version:Number(p.get('v'))||0});if(!g.work)throw new Error('Работа не найдена.');d=g.work;}else d=Object.assign(LiliQuiz.parse(LiliQuiz.sample),{id:'demo',version:1});const dt=Number(p.get('t'));if(Number.isInteger(dt)&&dt>=1&&dt<=180)d.time=dt;}
 else{if(!code||!work||!assignment||!Number.isInteger(row)||row<2||!Number.isInteger(version)||version<1)return notice('Открой тест из кабинета','Для сохранения результата нужна личная ссылка назначенной работы.');
-const j=await U.request(null,{quiz:'load',t:code,q:work,v:version,a:assignment,row});if(j.quiz!==1)throw new Error('Сервер тестов ещё не подключён. Сообщи преподавателю.');d=j.work;history=j.history;}
+const j=await U.request(null,{quiz:'load',t:code,q:work,v:version,a:assignment,row});if(j.quiz!==1)throw new Error('Сервер тестов ещё не подключён. Сообщи преподавателю.');d=j.work;history=j.history;activitySupported=j.activity===1;}
 if(!demo)try{const v=JSON.parse(localStorage.getItem(key));if(v&&v.answers&&typeof v.answers==='object')state=v;}catch(_){}
 if(!demo&&d.expired&&!state.pending){document.title=d.title+' · lili.math';const [y,mo,da]=String(d.expired).split('-');return notice('Срок прошёл','Срок сдачи «'+nameKind(d).name+'» был до '+da+'.'+mo+'.'+y+'. Чтобы продлить срок, напиши преподавателю.');}
 state.hints=state.hints||{};state.idk=state.idk||{};
 if(full()&&history.length&&!state.pending){const h=history[history.length-1];document.title=d.title+' · lili.math';return result({score:h.score,max:h.max,submission:h.submission,at:h.at,hints:[],idk:[],tasks:[]},true);}
+markActivity('opened');
 if(!state.submission)state.submission=uuid();document.title=d.title+' · lili.math';
 if(state.completed&&history.some(r=>r.submission===state.completed.submission&&r.score===state.completed.score&&r.max===state.completed.max))result(state.completed,true);else{state.completed=null;await enter();}
 }catch(e){notice('Не удалось открыть работу',e.message);}
