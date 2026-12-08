@@ -32,7 +32,6 @@ html.new-year body { isolation: isolate; }
 }
 
 .new-year-music-toggle,
-.new-year-film-close,
 .new-year-snow-toggle,
 .new-year-track,
 .new-year-music-credit summary {
@@ -75,31 +74,25 @@ html.new-year body { isolation: isolate; }
 .new-year-credit-panel p { margin: 0; }
 .new-year-credit-panel p + p { margin-top: 12px; }
 .new-year-music-credit a,
-.new-year-film-dialog a { color: #f2cb73; }
+.new-year-film-audio a { color: #f2cb73; }
 
-.new-year-film-dialog {
+.new-year-film-audio {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: calc(100% + 6px);
+  z-index: 1;
   box-sizing: border-box;
-  width: min(680px, calc(100vw - 24px));
-  max-height: calc(100dvh - 24px);
-  padding: clamp(14px, 3vw, 24px);
+  width: min(390px, calc(100vw - 24px));
+  padding: 10px 12px;
   border: 1px solid #e2b04a66;
-  border-radius: 20px;
+  border-radius: 14px;
   background: #16231a;
   color: #eee0c8;
-  font: 15px/1.45 system-ui, sans-serif;
+  font: 13px/1.45 system-ui, sans-serif;
 }
-.new-year-film-dialog::backdrop { background: #08130dbd; }
-.new-year-film-dialog h2 { margin: 0 84px 12px 0; font-size: clamp(18px, 4vw, 25px); }
-.new-year-film-close { position: absolute; top: 10px; right: 10px; }
-.new-year-film-player {
-  margin: 12px 0;
-  aspect-ratio: 16 / 9;
-  background: #080f0a;
-  border-radius: 12px;
-  overflow: hidden;
-}
-.new-year-film-player iframe { display: block; width: 100%; height: 100%; border: 0; }
-.new-year-film-dialog :focus-visible { outline: 2px solid #f2cb73; outline-offset: 3px; }
+.new-year-film-audio[hidden] { display: none; }
+.new-year-film-audio iframe { display: block; width: 100%; height: 42px; margin-bottom: 5px; border: 0; }
+.new-year-film-audio :focus-visible { outline: 2px solid #f2cb73; outline-offset: 3px; }
 
 .new-year-snow-mask { position: fixed; width: 0; height: 0; pointer-events: none; }
 

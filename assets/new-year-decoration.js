@@ -1,7 +1,7 @@
 (() => {
   // Новогодний сезон 2026–2027, время Самары (UTC+4).
   const endsAt = Date.parse('2027-01-11T00:00:00+04:00');
-  const stylesheetUrl = new URL('new-year-decoration.css?v=20261208-unified-music', document.currentScript.src);
+  const stylesheetUrl = new URL('new-year-decoration.css?v=20261208-film-audio', document.currentScript.src);
   const assetBase = document.currentScript.src;
   // Note attacks measured from this recording, in hundredths of a second.
   const noteAttacks = [
@@ -82,9 +82,9 @@
     },
   };
   const filmTracks = {
-    irony: {videoId: 'JBiqNVFmuYg', title: 'Мне нравится · Ирония судьбы', source: 'Мосфильм'},
-    magicians: {videoId: 'Scp3d1nGwxA', title: 'Три белых коня · Чародеи', source: 'Гостелерадиофонд'},
-    carnival: {videoId: '5viIzp4rxC0', title: 'Пять минут · Карнавальная ночь', source: 'Мосфильм'},
+    ironyLike: {bandcampId: '2691569390', slug: 'i-like-2', title: 'Мне нравится · Ирония судьбы'},
+    ironyAsh: {bandcampId: '4207033148', slug: 'i-asked-the-ash-tree-2', title: 'Я спросил у ясеня · Ирония судьбы'},
+    ironyNewYear: {bandcampId: '129163181', slug: 'expectation-of-the-new-year-2', title: 'Ожидание Нового года · Ирония судьбы'},
   };
   const trackPreference = 'lilimath-holiday-track';
   let currentTrack = tracks.tchaikovsky;
@@ -104,6 +104,7 @@
   let music;
   let musicButton;
   let musicControls;
+  let filmAudio;
   let garland;
   let garlandFrame;
   let stylesReady = false;
@@ -113,7 +114,8 @@
   }
 
   function setMusicPlaying(playing) {
-    musicButton.textContent = playing ? 'Выключить музыку' : 'Включить музыку';
+    const filmOpen = filmAudio && !filmAudio.hidden;
+    musicButton.textContent = filmOpen ? 'Закрыть аудиоплеер' : playing ? 'Выключить музыку' : 'Включить музыку';
     musicButton.dataset.playing = String(playing);
     if (playing && garlandFrame === undefined) {
       garlandFrame = requestAnimationFrame(updateGarland);
@@ -142,44 +144,27 @@
     garlandFrame = requestAnimationFrame(updateGarland);
   }
 
-  function openFilmTrack(track) {
-    const dialog = document.createElement('dialog');
-    dialog.className = 'new-year-film-dialog';
-    dialog.setAttribute('aria-labelledby', 'new-year-film-heading');
-
-    const heading = document.createElement('h2');
-    heading.id = 'new-year-film-heading';
-    heading.textContent = track.title;
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.textContent = 'Закрыть';
-    close.className = 'new-year-film-close';
-    close.autofocus = true;
-
-    const player = document.createElement('div');
-    player.className = 'new-year-film-player';
-    const video = document.createElement('iframe');
-    video.title = track.title;
-    video.src = 'https://www.youtube-nocookie.com/embed/' + track.videoId + '?autoplay=1';
-    video.referrerPolicy = 'strict-origin-when-cross-origin';
-    video.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    video.allowFullscreen = true;
-    player.append(video);
-
+  function openFilmAudio(track) {
+    const frame = document.createElement('iframe');
+    frame.title = track.title;
+    frame.src = 'https://bandcamp.com/EmbeddedPlayer/track=' + track.bandcampId +
+      '/size=small/bgcol=16231a/linkcol=f2cb73/transparent=true/';
     const source = document.createElement('a');
     source.target = '_blank';
     source.rel = 'noopener noreferrer';
-    source.textContent = 'Открыть на YouTube · ' + track.source;
-    source.href = 'https://www.youtube.com/watch?v=' + track.videoId;
+    source.textContent = 'Открыть на Bandcamp · Earth Recordings';
+    source.href = 'https://tariverdiev.bandcamp.com/track/' + track.slug;
 
-    close.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => {
-      dialog.remove();
-      if (!musicControls.hidden) musicButton.focus({preventScroll: true});
-    });
-    dialog.append(heading, close, player, source);
-    document.body.append(dialog);
-    dialog.showModal();
+    filmAudio.replaceChildren(frame, source);
+    filmAudio.hidden = false;
+    setMusicPlaying(false);
+  }
+
+  function closeFilmAudio() {
+    if (!filmAudio || filmAudio.hidden) return;
+    filmAudio.hidden = true;
+    filmAudio.replaceChildren();
+    setMusicPlaying(false);
   }
 
   function addMusicControl() {
@@ -211,8 +196,9 @@
       });
     }
     musicButton.addEventListener('click', () => {
-      if (currentTrack.videoId) {
-        openFilmTrack(currentTrack);
+      if (currentTrack.bandcampId) {
+        if (filmAudio.hidden) openFilmAudio(currentTrack);
+        else closeFilmAudio();
         return;
       }
       const enable = music.paused;
@@ -221,6 +207,7 @@
       else music.pause();
     });
     select.addEventListener('change', () => {
+      closeFilmAudio();
       const resume = !music.paused;
       music.pause();
       setMusicPlaying(false);
@@ -309,6 +296,12 @@
     updateSnowMotion();
 
     musicControls.append(musicButton, select, credit, snowButton);
+    if (document.body.hasAttribute('data-film-music')) {
+      filmAudio = document.createElement('div');
+      filmAudio.className = 'new-year-film-audio';
+      filmAudio.hidden = true;
+      musicControls.append(filmAudio);
+    }
     document.body.append(music);
     (document.querySelector('[data-new-year-music-slot]') ?? document.body).append(musicControls);
   }
@@ -493,7 +486,7 @@
       musicControls.hidden = !showMusic;
       if (!showMusic) {
         music.pause();
-        document.querySelector('.new-year-film-dialog[open]')?.close();
+        closeFilmAudio();
       }
       else if (wasHidden) {
         let enabled;
