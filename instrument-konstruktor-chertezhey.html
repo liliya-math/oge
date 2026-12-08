@@ -1860,7 +1860,9 @@ function drawChordDiameter(){
 }
 
 function drawControlTask(){
- const task=PREP_TASKS.kr[state.prep.kr??0];
+ const index=state.prep.kr;
+ if(index==null)return;
+ const task=PREP_TASKS.kr[index];
  if(!task)return;
  const meta=task[4],shape=meta.shape,ctr=[320,220],c=ctr,options=cons;
  const point=(p,name,center=c)=>{
