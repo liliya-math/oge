@@ -62,6 +62,32 @@
         6809, 6850, 6910, 6937,
       ],
     },
+    elka: {
+      title: 'В лесу родилась ёлочка («Морозко»)',
+      file: 'new-year-morozko-elka.mp3',
+      attacks: [
+        10, 36, 63, 89, 115, 142, 168, 194, 221, 247, 273, 299, 326, 352, 431,
+        457, 484, 510, 536, 563, 589, 615, 642, 668, 694, 721, 747, 773, 852, 878,
+        905, 931, 957, 984, 1010, 1036, 1063, 1089, 1115, 1142, 1168, 1194, 1273, 1299, 1326,
+        1352, 1378, 1405, 1431, 1457, 1484, 1510, 1536, 1563, 1589, 1615, 1694, 1721, 1747, 1773,
+        1799, 1826, 1852, 1878, 1905, 1931, 1957, 1984, 2010, 2036, 2115, 2142, 2168, 2194, 2221,
+        2247, 2273, 2299, 2326, 2352, 2378, 2405, 2431, 2457,
+      ],
+    },
+    chinese: {
+      title: 'Китайский танец («Щелкунчик»)',
+      file: 'https://www.fiftysounds.com/music/chinese-dance.mp3',
+      attacks: [
+        23, 98, 167, 215, 263, 311, 372, 408, 457, 501, 551, 599, 649, 695, 768,
+        815, 864, 964, 1014, 1078, 1140, 1176, 1225, 1269, 1319, 1367, 1418, 1463, 1536, 1583,
+        1654, 1725, 1800, 1846, 1904, 1943, 1990, 2039, 2087, 2134, 2183, 2231, 2280, 2353, 2402,
+        2448, 2495, 2543, 2592, 2644, 2694, 2759, 2830, 2903, 2951, 3000, 3048, 3120, 3191, 3263,
+        3311, 3382, 3430, 3480, 3529, 3573, 3623, 3672, 3719, 3768, 3845, 3887, 3936, 3986, 4032,
+        4107, 4150, 4197, 4248, 4296, 4341, 4392, 4440, 4487, 4536, 4609, 4655, 4729, 4775, 4827,
+        4895, 4959, 5037, 5099, 5190, 5239, 5282, 5331, 5371, 5420, 5462, 5511, 5551, 5639, 5688,
+        5726, 5770, 5813, 5859, 5900, 5943, 6025,
+      ],
+    },
     jingle: {
       title: 'Jingle Bells',
       file: 'https://upload.wikimedia.org/wikipedia/commons/4/4d/Jingle_Bells_%28ISRC_USUAN1100187%29.mp3',
@@ -202,7 +228,13 @@
     const attribution3License = document.createElement('a');
     attribution3License.href = 'https://creativecommons.org/licenses/by/3.0/';
     attribution3License.textContent = 'CC BY 3.0';
-    for (const link of [source, jingleSource, license, flowersSource, trepakSource, attribution3License]) {
+    const chineseSource = document.createElement('a');
+    chineseSource.href = 'https://www.fiftysounds.com/';
+    chineseSource.textContent = 'https://www.fiftysounds.com';
+    const elkaSource = document.createElement('a');
+    elkaSource.href = 'https://music-museum.ru/collections/expomusic/v-lesu-rodilas-yolochka.html';
+    elkaSource.textContent = 'Российский национальный музей музыки';
+    for (const link of [source, jingleSource, license, flowersSource, trepakSource, attribution3License, chineseSource, elkaSource]) {
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
     }
@@ -217,7 +249,11 @@
       document.createElement('br'), document.createElement('br'),
       'П. И. Чайковский, «Трепак» из «Щелкунчика». Дирижёр Филип Милман. Запись ',
       trepakSource, '. Лицензия ', attribution3License, '. Версия MP3 с Wikimedia Commons.');
-    credit.append(creditLabel, creditText, nutcrackerCredit);
+    const filmCredit = document.createElement('p');
+    filmCredit.append('Л. К. Бекман, «В лесу родилась ёлочка» («Морозко»). Инструментальная версия lili.math. История мелодии: ',
+      elkaSource, '.', document.createElement('br'), document.createElement('br'),
+      'П. И. Чайковский, «Китайский танец» («Щелкунчик»). Track: Chinese Dance. Music by ', chineseSource, '.');
+    credit.append(creditLabel, creditText, nutcrackerCredit, filmCredit);
     musicControls = document.createElement('div');
     musicControls.className = 'new-year-music-controls';
     musicControls.hidden = true;
