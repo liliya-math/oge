@@ -186,7 +186,8 @@ const FIGS={
  cross:{name:'Пересекающиеся прямые',fields:[['a1','Угол 1 (AOC)'],['a2','Угол 2 (COB)'],['a3','Угол 3 (BOD)'],['a4','Угол 4 (DOA)']]},
  psec:{name:'Параллельные и секущая',fields:[['a1','Угол 1'],['a2','Угол 2'],['a3','Угол 3'],['a4','Угол 4'],['a5','Угол 5'],['a6','Угол 6'],['a7','Угол 7'],['a8','Угол 8']]},
  poly:{name:'Многоугольник',fields:[]},
- trap:{name:'Трапеция',fields:[['a','Нижнее основание a (AB)'],['b','Верхнее основание b (DC)'],['h','Высота h'],['c','Боковая сторона c (AD)'],['d','Боковая сторона d (BC)'],['A','Угол A'],['B','Угол B'],['C','Угол C'],['D','Угол D'],['dA','Угол ∠CAB (диагональ AC и основание AB)'],['dB','Угол ∠DBA (диагональ BD и основание AB)'],['m','Средняя линия m'],['r','Радиус вписанной окружности r'],['S','Площадь S'],['P','Периметр P']]}
+ trap:{name:'Трапеция',fields:[['a','Нижнее основание a (AB)'],['b','Верхнее основание b (DC)'],['h','Высота h'],['c','Боковая сторона c (AD)'],['d','Боковая сторона d (BC)'],['A','Угол A'],['B','Угол B'],['C','Угол C'],['D','Угол D'],['dA','Угол ∠CAB (диагональ AC и основание AB)'],['dB','Угол ∠DBA (диагональ BD и основание AB)'],['m','Средняя линия m'],['r','Радиус вписанной окружности r'],['S','Площадь S'],['P','Периметр P']]},
+ kr:{name:'Контрольная по окружности и четырёхугольникам',fields:[]}
 };
 const CONS={
  chordDiameter:[['radius','Показать радиус OB'],['halves','Отметить равные отрезки AC и CB'],['shade','Выделить треугольник OCB']],
@@ -201,7 +202,8 @@ const CONS={
  sq:[['diag','Диагонали']],
  trap:[['hA','Высота'],['diag','Диагонали'],['mid','Средняя линия'],['inc','Вписанная окружность'],['radr','Радиус r вписанной окружности']],
  cross:[['bis1','Биссектриса угла 1'],['bis2','Биссектриса угла 2'],['bis3','Биссектриса угла 3'],['bis4','Биссектриса угла 4']],
- psec:[['pts','Подписать точки пересечения P и Q']]
+ psec:[['pts','Подписать точки пересечения P и Q']],
+ kr:[['diagonals','Провести диагонали'],['circle','Добавить окружность'],['radius','Провести радиус'],['incircle','Построить вписанную окружность'],['perp','Добавить перпендикуляр'],['angleMarks','Отметить углы']]
 };
 const state={prep:{},fig:'tri',kind:{t:'any',v:'B'},pk:{t:'reg',n:0,m:5},cl:{p:'ABCDO',b:''},lt:{},lo:{},lf:{},eq:{},ttl:{},vals:{},cons:{},opt:{cl:true,num:true,hl:true,ls:false,la:false,comp:false,obt:false,board:false}};
 const $=id=>document.getElementById(id);
@@ -1401,6 +1403,211 @@ $('vector-task').addEventListener('change',showVectorTask);
 
 /* ---------- высота к гипотенузе, хорды и секущие ---------- */
 const PREP_TASKS={
+ kr:[
+  [
+    "Вариант 1 · № 1. Квадрат и окружность",
+    {
+      "AB": ""
+    },
+    "Точка O — середина стороны CD квадрата ABCD. Окружность с центром O проходит через вершину A, её радиус равен 0,5. Найдите площадь квадрата ABCD.",
+    "OA² = (a/2)² + a² = 5a²/4. Поэтому a² = 4R²/5 = 4 · 0,5² / 5 = 0,2.",
+    {
+      "shape": "square",
+      "labels": [
+        "R = 0,5"
+      ]
+    }
+  ],
+  [
+    "Вариант 1 · № 2. Ромб и вписанная окружность",
+    {},
+    "Диагональ AC ромба ABCD равна 24, tg ∠BCA = 0,75. Найдите радиус окружности, вписанной в ромб.",
+    "Диагонали ромба перпендикулярны и делятся пополам. BD/2 = 12 · 0,75 = 9, значит BD = 18. Сторона ромба равна √(12² + 9²) = 15. Площадь равна 24 · 18 / 2 = 216, полупериметр равен 30. Радиус r = 216/30 = 7,2.",
+    {
+      "shape": "rhombus",
+      "labels": [
+        "AC = 24",
+        "tg ∠BCA = 0,75"
+      ]
+    }
+  ],
+  [
+    "Вариант 1 · № 3. Вписанный четырёхугольник",
+    {},
+    "Четырёхугольник ABCD вписан в окружность. ∠ABC = 120°, ∠CAD = 74°. Найдите ∠ABD.",
+    "Вписанные углы CAD и CBD опираются на одну дугу CD, поэтому ∠CBD = 74°. Луч BD делит угол ABC на углы ABD и DBC. Значит, ∠ABD = 120° − 74° = 46°.",
+    {
+      "shape": "cyclic",
+      "labels": [
+        "∠ABC = 120°",
+        "∠CAD = 74°"
+      ]
+    }
+  ],
+  [
+    "Вариант 1 · № 4. Два диаметра",
+    {},
+    "В окружности с центром O отрезки AC и BD — диаметры. ∠AOD = 108°. Найдите ∠ACB.",
+    "OB и OD — противоположные лучи, поэтому ∠AOB = 180° − 108° = 72°. Вписанный угол ACB опирается на ту же дугу AB и равен половине центрального: 36°.",
+    {
+      "shape": "diameters",
+      "labels": [
+        "∠AOD = 108°"
+      ]
+    }
+  ],
+  [
+    "Вариант 1 · № 5. Трапеция, описанная около окружности",
+    {},
+    "Трапеция ABCD с основаниями AD и BC описана около окружности. AB = 10, BC = 16, CD = 12. Найдите AD.",
+    "У четырёхугольника, описанного около окружности, суммы противоположных сторон равны: AB + CD = AD + BC. Поэтому AD = 10 + 12 − 16 = 6.",
+    {
+      "shape": "tangentTrap",
+      "labels": [
+        "AB = 10",
+        "BC = 16",
+        "CD = 12"
+      ]
+    }
+  ],
+  [
+    "Вариант 1 · № 6. Описанная окружность треугольника",
+    {},
+    "В треугольнике ABC угол C равен 120°, AB = 18√3. Найдите радиус окружности, описанной около треугольника.",
+    "Сторона AB лежит напротив угла C. По формуле AB = 2R sin C: 18√3 = 2R · √3/2, откуда R = 18.",
+    {
+      "shape": "circumTriangle",
+      "labels": [
+        "∠C = 120°",
+        "AB = 18√3"
+      ]
+    }
+  ],
+  [
+    "Вариант 1 · № 7. Углы вписанного четырёхугольника",
+    {},
+    "Угол A четырёхугольника ABCD, вписанного в окружность, равен 56°. Найдите угол C.",
+    "Противоположные углы вписанного четырёхугольника в сумме дают 180°. Поэтому ∠C = 180° − 56° = 124°.",
+    {
+      "shape": "cyclic",
+      "labels": [
+        "∠A = 56°"
+      ]
+    }
+  ],
+  [
+    "Вариант 1 · № 8. Равносторонний треугольник",
+    {},
+    "Радиус окружности, вписанной в равносторонний треугольник, равен 5√3. Найдите длину стороны треугольника.",
+    "Для равностороннего треугольника r = a√3/6. Тогда a = 6r/√3 = 2√3 · 5√3 = 30.",
+    {
+      "shape": "equilateral",
+      "labels": [
+        "r = 5√3"
+      ]
+    }
+  ],
+  [
+    "Вариант 2 · № 1. Квадрат и окружность",
+    {},
+    "Точка O — середина стороны CD квадрата ABCD. Окружность с центром O проходит через вершину A, её радиус равен 1,5. Найдите площадь квадрата ABCD.",
+    "OA² = (a/2)² + a² = 5a²/4. Поэтому a² = 4R²/5 = 4 · 1,5² / 5 = 1,8.",
+    {
+      "shape": "square",
+      "labels": [
+        "R = 1,5"
+      ]
+    }
+  ],
+  [
+    "Вариант 2 · № 2. Углы вписанного четырёхугольника",
+    {},
+    "Четырёхугольник ABCD вписан в окружность. ∠ABD = 51°, ∠CAD = 42°. Найдите ∠ABC.",
+    "Углы ABD и ACD опираются на одну дугу AD, поэтому ∠ACD = 51°. Углы CAD и CBD опираются на одну дугу CD, поэтому ∠CBD = 42°. Следовательно, ∠ABC = ∠ABD + ∠DBC = 51° + 42° = 93°.",
+    {
+      "shape": "cyclic",
+      "labels": [
+        "∠ABD = 51°",
+        "∠CAD = 42°"
+      ]
+    }
+  ],
+  [
+    "Вариант 2 · № 3. Трапеция, описанная около окружности",
+    {},
+    "Трапеция ABCD с основаниями AD и BC описана около окружности. AB = 13, BC = 14, CD = 11. Найдите AD.",
+    "Суммы противоположных сторон описанного четырёхугольника равны: AB + CD = AD + BC. Поэтому AD = 13 + 11 − 14 = 10.",
+    {
+      "shape": "tangentTrap",
+      "labels": [
+        "AB = 13",
+        "BC = 14",
+        "CD = 11"
+      ]
+    }
+  ],
+  [
+    "Вариант 2 · № 4. Ромб и вписанная окружность",
+    {},
+    "Диагональ AC ромба ABCD равна 32, tg ∠BCA = 0,75. Найдите радиус окружности, вписанной в ромб.",
+    "Половина AC равна 16. Из tg ∠BCA = (BD/2)/16 = 0,75 получаем BD/2 = 12 и BD = 24. Сторона ромба равна √(16² + 12²) = 20. Площадь равна 32 · 24 / 2 = 384, полупериметр равен 40. Поэтому r = 384/40 = 9,6.",
+    {
+      "shape": "rhombus",
+      "labels": [
+        "AC = 32",
+        "tg ∠BCA = 0,75"
+      ]
+    }
+  ],
+  [
+    "Вариант 2 · № 5. Равносторонний треугольник",
+    {},
+    "Сторона равностороннего треугольника равна 6√3. Найдите радиус окружности, вписанной в этот треугольник.",
+    "Для равностороннего треугольника r = a√3/6. Подставляем a = 6√3: r = 6√3 · √3 / 6 = 3.",
+    {
+      "shape": "equilateral",
+      "labels": [
+        "a = 6√3"
+      ]
+    }
+  ],
+  [
+    "Вариант 2 · № 6. Вписанный четырёхугольник",
+    {},
+    "Угол A четырёхугольника ABCD, вписанного в окружность, равен 71°. Найдите угол C.",
+    "Противоположные углы вписанного четырёхугольника в сумме дают 180°. Поэтому ∠C = 180° − 71° = 109°.",
+    {
+      "shape": "cyclic",
+      "labels": [
+        "∠A = 71°"
+      ]
+    }
+  ],
+  [
+    "Вариант 2 · № 7. Два диаметра",
+    {},
+    "В окружности с центром O отрезки AC и BD — диаметры. ∠AOD = 146°. Найдите ∠ACB.",
+    "OB и OD — противоположные лучи, поэтому ∠AOB = 180° − 146° = 34°. Вписанный угол ACB опирается на дугу AB, значит ∠ACB = 34°/2 = 17°.",
+    {
+      "shape": "diameters",
+      "labels": [
+        "∠AOD = 146°"
+      ]
+    }
+  ],
+  [
+    "Вариант 2 · № 8. Равносторонний треугольник",
+    {},
+    "В равносторонний треугольник вписана окружность радиуса 5√3. Найдите длину стороны треугольника.",
+    "Для равностороннего треугольника r = a√3/6, поэтому a = 2√3r = 2√3 · 5√3 = 30.",
+    {
+      "shape": "equilateral",
+      "labels": [
+        "r = 5√3"
+      ]
+    }
+  ]
+]
  chordDiameter:[
   ['Задача 2. Хорда и диаметр',{AB:'12',OC:'8'},'AD — диаметр окружности с центром O. Хорда AB = 12. Отрезок OC = 8 перпендикулярен AB. Найди AD.','AC = CB = 12 / 2 = 6. По теореме Пифагора OB² = 8² + 6² = 100, поэтому OB = 10. Диаметр AD = 2 · OB = 20.'],
   ['Похожая задача. Хорда и диаметр',{AB:'16',OC:'15'},'AD — диаметр окружности с центром O. Хорда AB = 16. Отрезок OC = 15 перпендикулярен AB. Найди AD.','AC = CB = 16 / 2 = 8. По теореме Пифагора OB² = 15² + 8² = 289, поэтому OB = 17. Диаметр AD = 2 · OB = 34.']
@@ -1423,12 +1630,14 @@ const PREP_TASKS={
  ]
 };
 const PREP_RULES={
+ kr:['Вписанные углы, опирающиеся на одну дугу, равны.','Противоположные углы вписанного четырёхугольника в сумме дают 180°.','В описанном четырёхугольнике суммы противоположных сторон равны.','Для равностороннего треугольника r = a√3/6.','Для описанной окружности треугольника сторона, лежащая напротив угла C, равна 2R sin C.'],
  chordDiameter:['Перпендикуляр из центра окружности к хорде делит хорду пополам.','OB² = OC² + CB²','AD = 2 · OB'],
  rightalt:['△ABC ∼ △ACD ∼ △CBD','AB = AD + DB','CD² = AD · DB','AC² = AB · AD','BC² = AB · DB','S(△ACD) / S(△ABC) = (AC / AB)²'],
  chords:['PA · PB = PC · PD','В каждом произведении берём две части одной хорды от точки P.','Для доказательства проводим AC и BD. Углы APC и DPB вертикальные, а вписанные углы PAC и PDB опираются на одну дугу BC.'],
  secants:['PA · PB = PC · PD','PB = PA + AB, PD = PC + CD','Берём внешний отрезок и весь отрезок от P до дальней точки.','Для доказательства проводим AC и BD. У треугольников PAC и PDB общий угол при P. Угол PAC равен углу PDB, поскольку углы BAC и CDB вписанные и в сумме дают 180°.']
 };
 function prepDefaults(fig){
+ if(fig==='kr')return {diagonals:true,circle:true,radius:false,incircle:true,perp:false,angleMarks:true};
  if(fig==='chordDiameter')return {radius:true,halves:true,shade:false};
  return fig==='rightalt'?{angles:true}:{parts:true};
 }
@@ -1647,6 +1856,81 @@ function drawChordDiameter(){
  if(!exact)$('prep-geometry-note').textContent='Чертёж схематичный. Для масштаба задай длины AB и OC.';
  else if(opt.comp)showPrepLengths({AC:half,CB:half,OB:radius,AD:diameter});
 }
+
+function drawControlTask(){
+ const task=PREP_TASKS.kr[state.prep.kr??0];
+ if(!task)return;
+ const meta=task[4],shape=meta.shape,ctr=[320,220],c=ctr,options=cons;
+ const point=(p,name,center=c)=>{
+  PT[name]=p;dot(p,3);
+  const u=U(center,p);
+  cplace(COL.cir,mapL(name),[add(p,u,20),add(p,u,29),add(p,rot(u,.6),23),add(p,rot(u,-.6),23)],17);
+ };
+ const join=(P)=>P.forEach((p,i)=>line(p,P[(i+1)%P.length],COL.ink,2.4));
+ const label=(txt,p)=>place(txt,[add(p,[0,-1],18),add(p,[0,1],22),add(p,[1,0],25),add(p,[-1,0],25)],15);
+ const addCircle=(O,r,col=COL.cir)=>circle(O,r,col,2);
+ const addRadius=(O,P)=>{line(O,P,COL.alt,2.2);dot(O,3.2);};
+ if(shape==='square'){
+  const A=[170,340],B=[470,340],C=[470,100],D=[170,100],O=[320,100],P=[A,B,C,D];
+  addCircle(O,Math.hypot(A[0]-O[0],A[1]-O[1]));
+  join(P);line(C,D,COL.ink,2.4);point(A,'A');point(B,'B');point(C,'C');point(D,'D');
+  dot(O,3.2);cplace(COL.cir,'O',[add(O,[-1,-1],20),add(O,[1,-1],22),add(O,[0,1],24)],17);
+  if(options.radius)addRadius(O,A);
+  if(options.perp){line(O,[320,340],COL.alt,1.8,'5 4');rightMark(O,[1,0],[0,1],10);}
+  label(meta.labels[0],[320,225]);
+ }else if(shape==='cyclic'){
+  const O=[320,220],R=145;
+  const ang={A:158,B:72,C:-18,D:-108},P={};
+  Object.keys(ang).forEach(n=>P[n]=[O[0]+R*Math.cos(ang[n]*rad),O[1]-R*Math.sin(ang[n]*rad)]);
+  addCircle(O,R);['A','B','C','D'].forEach(n=>point(P[n],n,O));join(['A','B','C','D'].map(n=>P[n]));
+  if(options.diagonals){line(P.A,P.C,COL.med,2);line(P.B,P.D,COL.alt,2);}
+  dot(O,3.2);cplace(COL.cir,'O',[add(O,[0,-1],17),add(O,[1,0],18)],16);
+  if(options.radius)addRadius(O,P.A);
+  if(options.angleMarks){markEqualAngle(P.A,P.B,P.C,1,COL.med,21);markEqualAngle(P.C,P.A,P.D,1,COL.alt,22);}
+  meta.labels.forEach((t,i)=>label(t,[320,405+i*18]));
+ }else if(shape==='diameters'){
+  const O=[320,220],R=145,A=[225,111],B=[209,350],C=[415,329],D=[431,90];
+  addCircle(O,R);line(A,C,COL.ink,2.5);line(B,D,COL.ink,2.5);
+  ['A','B','C','D'].forEach((n,i)=>point([A,B,C,D][i],n,O));dot(O,3.4);cplace(COL.cir,'O',[add(O,[0,-1],18),add(O,[1,0],18)],17);
+  if(options.radius)addRadius(O,A);
+  if(options.angleMarks){markEqualAngle(O,A,D,1,COL.med,24);markEqualAngle(C,A,B,1,COL.alt,24);}
+  meta.labels.forEach((t,i)=>label(t,[320,405+i*18]));
+ }else if(shape==='tangentTrap'){
+  const A=[145,330],B=[495,330],C=[420,110],D=[220,110],P=[A,B,C,D],O=[320,220];
+  join(P);point(A,'A');point(B,'B');point(C,'C');point(D,'D');
+  if(options.incircle)addCircle(O,100,COL.alt);
+  dot(O,3.2);cplace(COL.cir,'O',[add(O,[0,-1],18),add(O,[1,0],18)],16);
+  if(options.diagonals){line(A,C,COL.med,2);line(B,D,COL.med,2);}
+  if(options.radius)addRadius(O,[320,120]);
+  if(options.perp){line([320,220],[320,330],COL.mid,1.8,'5 4');rightMark([320,330],[1,0],[0,-1],10);}
+  meta.labels.forEach((t,i)=>label(t,[320,385+i*17]));
+ }else if(shape==='rhombus'){
+  const O=[320,220],A=[145,220],B=[320,90],C=[495,220],D=[320,350],P=[A,B,C,D],r=77;
+  join(P);point(A,'A');point(B,'B');point(C,'C');point(D,'D');dot(O,3.2);cplace(COL.cir,'O',[add(O,[0,-1],17),add(O,[1,0],18)],16);
+  if(options.incircle)addCircle(O,r,COL.alt);
+  if(options.diagonals){line(A,C,COL.med,2);line(B,D,COL.med,2);}
+  if(options.radius)addRadius(O,[320,220-r]);
+  if(options.perp){line([320,220-r],[320,220],COL.mid,1.8,'5 4');rightMark([320,220-r],[1,0],[0,1],9);}
+  if(options.angleMarks)markEqualAngle(C,B,A,1,COL.med,24);
+  meta.labels.forEach((t,i)=>label(t,[320,385+i*17]));
+ }else if(shape==='equilateral'){
+  const A=[160,330],B=[480,330],C=[320,52],O=[320,237],P=[A,B,C],r=91;
+  join(P);point(A,'A');point(B,'B');point(C,'C');dot(O,3.2);cplace(COL.cir,'O',[add(O,[0,-1],18),add(O,[1,0],18)],16);
+  if(options.incircle)addCircle(O,r,COL.alt);
+  if(options.circle)addCircle(O,185,COL.cir);
+  if(options.radius)addRadius(O,[320,330]);
+  if(options.perp){line(O,[320,330],COL.mid,1.8,'5 4');rightMark([320,330],[-1,0],[0,-1],9);}
+  meta.labels.forEach((t,i)=>label(t,[320,405+i*18]));
+ }else if(shape==='circumTriangle'){
+  const O=[320,220],R=145,angle=Number(meta.angle||120),half=(180-angle)/2;
+  const C=[O[0]+R,O[1]],A=[O[0]+R*Math.cos(half*rad),O[1]-R*Math.sin(half*rad)],B=[O[0]+R*Math.cos(half*rad),O[1]+R*Math.sin(half*rad)];
+  addCircle(O,R);line(A,B,COL.ink,2.5);line(A,C,COL.ink,2.5);line(B,C,COL.ink,2.5);
+  point(A,'A',O);point(B,'B',O);point(C,'C',O);dot(O,3.2);cplace(COL.cir,'O',[add(O,[0,-1],17),add(O,[1,0],17)],16);
+  if(options.radius)addRadius(O,A);
+  if(options.angleMarks)markEqualAngle(C,A,B,1,COL.med,24);
+  meta.labels.forEach((t,i)=>label(t,[320,405+i*18]));
+ }
+}
 function showPrepLengths(lengths){
  const labels=Object.entries(lengths).map(([key,value])=>prepText(key)+(prepClose(value,Number(fmt(value).replace(',','.')))?' = ':' ≈ ')+fmt(value));
  $('prep-geometry-note').textContent=labels.join(' · ');
@@ -1707,7 +1991,7 @@ function render(){
               :{ink:'#16231A',med:'#DD7A3A',alt:'#5F7B3F',bis:'#2F5BB5',mid:'#9C6B40',cir:'#2F5BB5',halo:'#ffffff',bg:'#ffffff'};
  els=[];segs=[];circs=[];rects=[];hits=[];hits2=[];hitsA=[];PT={};EQV=[];centerLabels=[];
  if(!err){
-  const fn={chordDiameter:drawChordDiameter,rightalt:drawRightAltitude,chords:()=>drawCirclePrep(false),secants:()=>drawCirclePrep(true),tri:drawTri,sim:drawSimilar,par:drawPar,rho:drawRho,rect:()=>drawRect(false),sq:()=>drawRect(true),trap:drawTrap,poly:drawPoly,cross:drawCross,psec:drawPsec}[fig];
+  const fn={chordDiameter:drawChordDiameter,rightalt:drawRightAltitude,chords:()=>drawCirclePrep(false),secants:()=>drawCirclePrep(true),kr:drawControlTask,tri:drawTri,sim:drawSimilar,par:drawPar,rho:drawRho,rect:()=>drawRect(false),sq:()=>drawRect(true),trap:drawTrap,poly:drawPoly,cross:drawCross,psec:drawPsec}[fig];
   PT0={};
   if(hasSegs()&&fig!=='cross'&&fig!=='psec'&&!PREP_TASKS[fig]){fn();PT0=PT;els=[];segs=[];circs=[];rects=[];hits=[];hits2=[];hitsA=[];PT={};EQV=[];centerLabels=[];}
   err=fn();
