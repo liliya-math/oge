@@ -199,10 +199,10 @@ const CONS={
  secants:[['parts','Различать внешние и внутренние отрезки цветом'],['proof','Показать вспомогательные отрезки AC и BD и равные углы']],
  sim:[['sides','Показать длины соответствующих сторон'],['angles','Отметить равные углы']],
  tri:[['medA','Медиана из A'],['medB','Медиана из B'],['medC','Медиана из C'],['altA','Высота из A'],['altB','Высота из B'],['altC','Высота из C'],['bisA','Биссектриса из A'],['bisB','Биссектриса из B'],['bisC','Биссектриса из C'],['midA','Средняя линия ∥ a'],['midB','Средняя линия ∥ b'],['midC','Средняя линия ∥ c'],['circ','Описанная окружность'],['radR','Радиус R описанной окружности'],['inc','Вписанная окружность'],['radr','Радиус r вписанной окружности'],['exAB','Внешний угол при A: продолжить BA, влево'],['exAC','Внешний угол при A: продолжить CA, вниз-влево'],['exBA','Внешний угол при B: продолжить AB, вправо'],['exBC','Внешний угол при B: продолжить CB, вниз-вправо'],['exCA','Внешний угол при C: продолжить AC, вверх-вправо'],['exCB','Внешний угол при C: продолжить BC, вверх-влево']],
- par:[['hA','Высота к стороне a'],['hB','Высота к стороне b'],['diag','Диагонали']],
- rho:[['hA','Высота'],['diag','Диагонали']],
- rect:[['diag','Диагонали']],
- sq:[['diag','Диагонали']],
+ par:[['hA','Высота к стороне a'],['hB','Высота к стороне b'],['diag','Диагонали'],['circ','Описанная окружность'],['radR','Радиус R'],['inc','Вписанная окружность'],['radr','Радиус r'],['mid1','Средняя линия 1'],['mid2','Средняя линия 2']],
+ rho:[['hA','Высота'],['diag','Диагонали'],['circ','Описанная окружность'],['radR','Радиус R'],['inc','Вписанная окружность'],['radr','Радиус r'],['mid1','Средняя линия 1'],['mid2','Средняя линия 2']],
+ rect:[['diag','Диагонали'],['circ','Описанная окружность'],['radR','Радиус R'],['inc','Вписанная окружность'],['radr','Радиус r (только для квадрата)'],['mid1','Средняя линия 1'],['mid2','Средняя линия 2']],
+ sq:[['diag','Диагонали'],['circ','Описанная окружность'],['radR','Радиус R'],['inc','Вписанная окружность'],['radr','Радиус r'],['mid1','Средняя линия 1'],['mid2','Средняя линия 2']],
  trap:[['hA','Высота'],['diag','Диагонали'],['mid','Средняя линия'],['inc','Вписанная окружность'],['radr','Радиус r вписанной окружности']],
  cross:[['bis1','Биссектриса угла 1'],['bis2','Биссектриса угла 2'],['bis3','Биссектриса угла 3'],['bis4','Биссектриса угла 4']],
  psec:[['pts','Подписать точки пересечения P и Q']],
@@ -840,6 +840,22 @@ function drawSimilar(){
  place('△'+EQV.slice(0,3).join('')+' ∼ △'+EQV.slice(3).join('')+'    k = '+String(k).replace('.',','),[[W/2,23]],17);
  return null;
 }
+function drawQuadExtras(P,opts,scale){
+ const O=mid(P[0],P[2]),circ=cons.circ||cons.radR,inc=cons.inc||cons.radr;
+ if(circ&&!opts.circ)return 'Описанную окружность можно построить только если диагонали пересекаются в центре окружности и все вершины равноудалены. Для параллелограмма это прямоугольник; для ромба — квадрат.';
+ if(inc&&!opts.inc)return 'Вписанная окружность возможна только когда расстояния от центра до всех сторон равны. Для параллелограмма это ромб; для прямоугольника — квадрат.';
+ const mids=[[mid(P[0],P[1]),mid(P[2],P[3])],[mid(P[1],P[2]),mid(P[3],P[0])]];
+ if(cons.mid1){line(mids[0][0],mids[0][1],COL.mid,2);dot(mids[0][0]);dot(mids[0][1]);}
+ if(cons.mid2){line(mids[1][0],mids[1][1],COL.mid,2);dot(mids[1][0]);dot(mids[1][1]);}
+ if(circ){const R=Math.hypot(P[0][0]-O[0],P[0][1]-O[1]);circle(O,R,COL.cir,1.8);dot(O,2.6);
+  if(cons.radR){line(O,P[0],COL.cir,2);hit2(O,P[0],'R');}
+ }
+ if(inc){let area=0,per=0;for(let i=0;i<4;i++){const A=P[i],B=P[(i+1)%4];area+=A[0]*B[1]-B[0]*A[1];per+=Math.hypot(B[0]-A[0],B[1]-A[1]);}
+  const r=Math.abs(area)/(2*per/2);circle(O,r,COL.cir,1.8);dot(O,2.6);
+  if(cons.radr){const A=P[0],B=P[1],dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy),foot=[(A[0]+B[0])/2,(A[1]+B[1])/2];line(O,foot,COL.alt,2);rightMark(foot,U(foot,O),U(foot,B),9);hit2(O,foot,'r');}
+ }
+ return null;
+}
 function drawPar(){
  let a=inp.a.v,b=inp.b.v,A=inp.A.v,h=inp.h.v;
  if(A!=null&&A>=180)return 'Угол должен быть меньше 180°';
@@ -851,6 +867,7 @@ function drawPar(){
  const pm={A:[0,0],B:[a,0],C:[a+b*Math.cos(A*rad),hh],D:[b*Math.cos(A*rad),hh]};
  const f=fit([pm.A,pm.B,pm.C,pm.D],[]);
  const P=[pm.A,pm.B,pm.C,pm.D].map(f.P),pA=P[0],pB=P[1],pC=P[2],pD=P[3];regEq(P);
+ const extraErr=drawQuadExtras(P,{circ:Math.abs(A-90)<1e-7,inc:Math.abs(a-b)<0.01*Math.max(a,b)},f.sc);if(extraErr)return extraErr;
  const rays={A:[]},feet=[],segsL=[];
  if(cons.diag){centerO(mid(pA,pC));const vectorsVisible=vectorPanel.open&&(vectorSelections.par||[]).some(pair=>pair.every(name=>PT[name]));const diagonalColor=vectorsVisible?(opt.board?'#A1AD9D':'#67776B'):COL.med;const dash=vectorsVisible?'6 4':null;line(pA,pC,diagonalColor,1.8,dash);line(pB,pD,diagonalColor,1.8,dash);rays.A.push(U(pA,pC));segsL.push([pA,pC,T('d1',Math.hypot(pm.C[0],pm.C[1]),'d₁')],[pB,pD,T('d2',Math.hypot(pm.D[0]-a,pm.D[1]),'d₂')]);}
  let h1=null,h2=null;
@@ -881,6 +898,8 @@ function drawRho(){
   pm={A:[0,0],B:[a,0],C:[a+a*Math.cos(A*rad),a*Math.sin(A*rad)],D:[a*Math.cos(A*rad),a*Math.sin(A*rad)]};
  }
  const arr=[pm.A,pm.B,pm.C,pm.D],f=fit(arr,[]),P=arr.map(f.P);regEq(P);
+ const e1=Math.hypot(pm.B[0]-pm.A[0],pm.B[1]-pm.A[1]),e2=Math.hypot(pm.C[0]-pm.B[0],pm.C[1]-pm.B[1]);
+ const extraErr=drawQuadExtras(P,{circ:Math.abs(e1-e2)<0.01*Math.max(e1,e2),inc:true},f.sc);if(extraErr)return extraErr;
  const rays=[],feet=[],sl=[];
  if(cons.diag){centerO(mid(P[0],P[2]));hit2(P[0],P[2],'d1');hit2(P[1],P[3],'d2');line(P[0],P[2],COL.med,1.8);line(P[1],P[3],COL.med,1.8);rays.push(U(P[0],P[2]));
   const O=mid(P[0],P[2]);rightMark(O,U(O,P[2]),U(O,P[3]),9);
@@ -910,6 +929,7 @@ function drawRect(sq){
   }else{if(a==null&&b==null){a=6;b=4;}else if(a==null)a=b*1.5;else if(b==null)b=a*0.65;}
  }
  const arr=[[0,0],[a,0],[a,b],[0,b]],f=fit(arr,[]),P=arr.map(f.P);regEq(P);
+ const extraErr=drawQuadExtras(P,{circ:true,inc:sq||Math.abs(a-b)<0.01*Math.max(a,b)},f.sc);if(extraErr)return extraErr;
  const dg=Math.hypot(a,b),sl=[];
  if(cons.diag){centerO(mid(P[0],P[2]));hit2(P[0],P[2],'d');hit2(P[1],P[3],'d');line(P[0],P[2],COL.med,1.8);line(P[1],P[3],COL.med,1.8);sl.push([P[0],P[2],T('d',dg,'d')]);}
  polyLines(P);hitPoly(P,sq?['a','a','a','a']:['a','b','a','b'],[]);
