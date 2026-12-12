@@ -65,6 +65,14 @@ h1{margin:4px 0 6px;font-size:clamp(24px,6vw,34px);line-height:1.15;letter-spaci
 .lesson-form{display:grid;gap:12px;min-width:0}.lesson-form .pickrow{display:flex;gap:8px;align-items:center}.lesson-form label{display:grid;gap:5px;min-width:0}.mywrap>*{min-width:0}
 .lesson-form input,.lesson-form select,.lesson-form button{width:100%;min-width:0;box-sizing:border-box;text-overflow:ellipsis;font:inherit;color:var(--fg);background:#16231a;border:1px solid var(--line);border-radius:10px;padding:9px}
 .lesson-form button{cursor:pointer}.lesson-form button:disabled{opacity:.5;cursor:default}
+fieldset.daily-plan{display:grid;gap:10px;background:rgba(127,149,137,.07)}
+.daily-plan [data-days]:not([hidden]){display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(78px,.45fr)}
+.daily-plan [data-days]>:nth-child(n+3){grid-column:1/-1}
+.daily-plan label{display:grid;gap:5px;min-width:0;font-size:14px}
+.daily-plan label:first-child:has([data-series]){display:flex;align-items:center;gap:9px;font-weight:600}
+.daily-plan input[data-series]{width:17px;height:17px;margin:0;flex:none;accent-color:#67977e}
+.daily-plan [data-days] :is(input,textarea){box-sizing:border-box;width:100%;min-width:0;padding:9px;border:1px solid #879e9180;background:transparent;color:inherit;font:inherit;border-radius:8px;line-height:1.45}
+.daily-plan [data-plan]{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.8;font-variant-numeric:tabular-nums}
 </style>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
@@ -102,12 +110,12 @@ const getId=()=>decodeURIComponent(location.hash.slice(1)||'').toUpperCase().rep
 const SUBJ={A:'Алгебра',G:'Геометрия'};
 function fail(t,x){app.innerHTML=`<div class="bar"><span></span><span class="brand"><img src="/img/logo/lilimath-na-temnom.png" alt="lili.math" width="821" height="184"></span></div><h1>${esc(t)}</h1><p class="lead">${esc(x)}</p>`}
 function seriesControls(){
- return `<fieldset style="min-width:0;border:1px solid #bbc8bc;border-radius:12px;padding:12px">
- <label><input type="checkbox" data-series> По одной карточке в день вместо обычного ДЗ</label>
+ return `<fieldset class="daily-plan" style="min-width:0;border:1px solid #bbc8bc;border-radius:12px;padding:12px">
+ <label><input type="checkbox" data-series> Серия вместо обычного ДЗ</label>
  <div data-days hidden>
  <label>Первый день <input type="date" data-first value="${isoD(new Date(Date.now()+86400000))}"></label>
  <label>Дней <input type="number" min="2" max="14" value="6" data-count></label>
- <label class="cl-f">Одна строка на день. Ссылку можно добавить после |<textarea data-lines rows="6" maxlength="5000" style="width:100%"></textarea></label>
+ <label class="cl-f">Одна строка на день. Формат строки — задание | ссылка (по желанию)<textarea data-lines rows="6" maxlength="5000" style="width:100%"></textarea></label>
  <label class="cl-f">Наизусть в каждой карточке<input data-repeat maxlength="500"></label>
  <p data-plan aria-live="polite"></p></div></fieldset>`;
 }
@@ -121,7 +129,7 @@ function seriesEditor(form){
   q('days').hidden=!active();
   (q('due')||q('day-due')).disabled=active();
   if(!active())return;
-  try{q('plan').textContent=LiliLessonFlow.dailyCards(read()).map(x=>x.text.split('\n')[0]).join(' • ')}
+  try{q('plan').textContent=LiliLessonFlow.dailyCards(read()).map(x=>x.due.split('-').reverse().join('.')+'  ·  '+x.text.split('\n')[0].split(' · ').slice(1).join(' · ')).join('\n')}
   catch(e){q('plan').textContent=e.message}
  }
  q('series').closest('fieldset').addEventListener('input',preview);
