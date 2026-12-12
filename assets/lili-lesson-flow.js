@@ -192,6 +192,6 @@ function bindQueue(doc,students,{getStudent,saveReview}){
   }finally{button.disabled=false;}
  };
 }
-const api={values,matching,prepare,complete,skipUnconfirmed,showFinish,reviewDialog,bindQueue};
+const api={dailyCards,values,matching,prepare,complete,skipUnconfirmed,showFinish,reviewDialog,bindQueue};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LiliLessonFlow=api;
 })(typeof window==='undefined'?globalThis:window);
