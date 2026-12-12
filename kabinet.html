@@ -1817,8 +1817,12 @@ function bindPupilCalendar(){
   }).catch(()=>{});
  }
 }
+function dailySeriesHint(){
+ if(Number(clsOf())!==8)return '';
+ return '<aside style="margin:0 0 14px;padding:12px 16px;border-inline-start:3px solid var(--apricot);font-size:15px;line-height:1.5;overflow-wrap:anywhere"><strong>Домашка по дням</strong><br>Если в календаре появилось сразу несколько карточек серии, открой карточку на сегодня. Остальные выполняй по одной в указанные дни.</aside>';
+}
 function kidWorkspace(bday){const prog=quizCabinetCard(D)+(SHOW('exams')?chartCard():'')+(SHOW('grades')?gradesCard():'');
- return welcomeKid()+mascotPeek()+bday+`<div class="lessonstrip">${lessonCard()}</div>`+focusWork()+pupilCalendar()+cabNav()
+ return welcomeKid()+mascotPeek()+bday+`<div class="lessonstrip">${lessonCard()}</div>`+focusWork()+dailySeriesHint()+pupilCalendar()+cabNav()
   +cabPanel('homework',newHwCard()+(SHOW('notebook')?notebookCard():'')+telegramCard()+(SHOW('letter')?letterCard():'')+contactLine())
   +cabPanel('materials',memorizeCard(false)+(LIB()?routeHistoryCard()+materialsFolders()+((D.mats&&D.mats.length)||!D.matsAll?matCard():''):''))
   +(prog?cabPanel('progress',prog):'')+(CAB_TABS().some(x=>x[0]==='mocks')?cabPanel('mocks',LiliOgeProgress.html(D.quizHistory||[],T_OGE)):'')+(SHOW('rewards')?cabPanel('rewards',stkCard()):'')}
