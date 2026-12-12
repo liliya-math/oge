@@ -8,16 +8,40 @@ function values(raw){
  if(v.publishHW&&!v.text)throw Error('Напиши, что нужно выполнить дома.');
  if(v.updateTopic&&!v.nextTopic)throw Error('Укажи тему следующего занятия.');
  if(v.due&&(!/^\d{4}-\d{2}-\d{2}$/.test(v.due)||!Number.isFinite(Date.parse(v.due+'T00:00Z'))||new Date(v.due+'T00:00Z').toISOString().slice(0,10)!==v.due))throw Error('Проверь срок домашнего задания.');
+ if(v.publishHW&&raw.daily){
+  Object.assign(v,{daily:true,count:Number(raw.count),theory:String(raw.theory||'').trim().slice(0,500),alertStudent:!!raw.alertStudent,cursor:Number(raw.cursor)||0});
+  dailyCards(v);
+ }
  return v;
+}
+function dailyCards(v){
+ const lines=v.text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(!v.due)throw Error('Выбери дату первой карточки.');
+ if(!Number.isInteger(v.count)||v.count<2||v.count>14||lines.length!==v.count)throw Error('Нужно по одной строке на день. Сейчас строк: '+lines.length+' из '+v.count+'.');
+ return lines.map((line,i)=>{
+  const due=new Date(Date.parse(v.due+'T00:00Z')+i*86400000).toISOString().slice(0,10);
+  const parts=line.split('|');
+  if(parts.length>2||!parts[0].trim())throw Error('Проверь строку '+(i+1));
+  const text='[На '+due.split('-').reverse().join('.')+'] День '+(i+1)+' из '+v.count+' · '+parts[0].trim()+(v.theory?'\nНаизусть: '+v.theory:'');
+  const url=normalizeURL(parts[1]||v.url);
+  if(text.length>5000||url.length>2000)throw Error('Сократи текст или ссылку в строке '+(i+1));
+  return {due,text,url};
+ });
+}
+function assignedDay(h){
+ const m=/^\[На (\d\d)\.(\d\d)\.(\d{4})\] /.exec(h.t||'');
+ return m?m[3]+'-'+m[2]+'-'+m[1]:h.due;
 }
 function matching(hw,v){try{return String(hw.t||'').trim()===v.text&&normalizeURL(hw.url||'')===v.url&&String(hw.due||'')===v.due;}catch(_){return false;}}
 function readCard(storage,code,id){const c=T.cards(storage,code).find(c=>c.id===id);if(!c)throw Error('Карточка занятия не найдена в этом браузере. Восстанови журнал из копии.');return c;}
 function prepare(storage,code,id,raw){
  const c=readCard(storage,code,id);if(c.closedAt)return c;
  if(c.close&&(['pending','unknown'].includes(c.close.hwState)||c.close.topicState==='pending'))throw Error('Выдача уже отправлялась. Сначала проверь её сохранение.');
- if(c.close&&(c.close.hwState==='done'||c.close.uncertainHomework))throw Error('Домашка уже выдана. Продолжи завершение без повторной выдачи.');
+ if(c.close&&(c.close.cursor||c.close.hwState==='done'||c.close.uncertainHomework))throw Error('Домашка уже выдана. Продолжи завершение без повторной выдачи.');
  const v=values(raw);
- return T.saveCard(storage,code,{...c,summary:v.summary,close:{...v,phase:'ready',hwState:v.publishHW?'new':'skipped',topicState:v.updateTopic?'new':'skipped',beforeIds:[],hwId:'',error:''}});
+ const saved=T.saveCard(storage,code,{...c,summary:v.summary,close:{...v,phase:'ready',hwState:v.publishHW?'new':'skipped',topicState:v.updateTopic?'new':'skipped',beforeIds:[],hwId:'',error:''}});
+ if(v.daily&&!saved.close.daily)throw Error('Обнови страницу кабинета перед выдачей серии.');
+ return saved;
 }
 async function completeUnlocked({storage,code,id,getStudent,assignHomework,setTopic,onProgress=()=>{}}){
  let card=readCard(storage,code,id);
@@ -26,7 +50,25 @@ async function completeUnlocked({storage,code,id,getStudent,assignHomework,setTo
  let op={...card.close};const v=values({...op,summary:card.summary});
  const checkpoint=patch=>{op={...op,...patch};card=T.saveCard(storage,code,{...card,summary:v.summary,close:op});onProgress(op);};
  let fresh=v.publishHW&&op.hwState!=='done'?await getStudent(code):null;
- if(v.publishHW&&op.hwState!=='done'){
+ if(v.daily&&op.hwState!=='done'){
+  const rows=dailyCards(v);
+  for(let i=op.cursor;i<rows.length;i++){
+   const row=rows[i], pending=['pending','unknown'].includes(op.hwState);
+   const latest=readCard(storage,code,id).close;
+   if(latest.cursor!==i||latest.hwState!==op.hwState)throw Error('Обнови карточку занятия.');
+   if(!pending){
+    const conflict=rows.slice(i).find(r=>fresh.hw?.some(h=>!h.old&&assignedDay(h)===r.due));
+    if(conflict)throw Error('На '+conflict.due+' уже есть задание. Сохранено '+i+' из '+rows.length+'.');
+    checkpoint({phase:'working',hwState:'pending',beforeIds:(fresh.hw||[]).map(h=>String(h.id))});
+    try{
+     fresh=await assignHomework(code,{...row,label:'Домашнее задание',n:'',sec:'',file:'',files:[],notify:v.alertStudent&&i===rows.length-1});
+    }catch(e){checkpoint({hwState:'unknown'});throw Error('Проверь сохранение дня '+(i+1)+'. Повторно не отправляем.');}
+   }
+   const found=fresh.hw?.filter(h=>!h.old&&!op.beforeIds.includes(String(h.id))&&matching(h,row));
+   if(found?.length!==1)throw Error('День '+(i+1)+' не подтверждён. Проверь сохранение.');
+   checkpoint({cursor:i+1,hwState:i+1===rows.length?'done':'new',hwId:String(found[0].id),error:''});
+  }
+ }else if(v.publishHW&&op.hwState!=='done'){
   if(['pending','unknown'].includes(op.hwState)){
    const candidates=(fresh.hw||[]).filter(h=>!op.beforeIds.includes(String(h.id))&&matching(h,v));
    if(candidates.length!==1)throw Error('Подтверждения выдачи пока нет. Повторно домашку не отправляем. Проверь список заданий в кабинете и нажми «Проверить сохранение» позже.');
@@ -75,24 +117,31 @@ function showFinish(doc,{code,card,student,storage,getStudent,assignHomework,set
  const win=doc.defaultView,dialog=doc.createElement('dialog');dialog.className='workflow-dialog lesson-close-dialog';dialog.setAttribute('aria-labelledby','close-title');
  let busy=false,edited=false,prepared=card.close||null;
  const old=card.close||{};
- dialog.innerHTML=`<form><h2 id="close-title">Завершить урок</h2><p class="note">${esc(student.name)} · ${esc(card.date)} · ${esc(card.topic)}</p><div data-edit><label>Итог только для тебя<textarea name="summary" maxlength="5000">${esc(card.summary||'')}</textarea></label><label class="close-check"><input type="checkbox" name="publishHW" ${old.publishHW?'checked':''}> Выдать домашку в кабинет ученика</label><div data-homework><label>Что нужно выполнить<textarea name="text" maxlength="5000" placeholder="Номера заданий и короткая инструкция">${esc(old.text||'')}</textarea></label><label>Материал с сайта или ссылка https://<input name="url" list="sitepages" value="${esc(old.url||'')}" placeholder="https://lilimath.ru/…"></label><label>Срок<input type="date" name="due" value="${esc(old.due||'')}"></label></div><label class="close-check"><input type="checkbox" name="updateTopic" ${old.updateTopic?'checked':''}> Записать тему следующего занятия</label><label data-next>Следующая тема<input name="nextTopic" maxlength="300" value="${esc(old.nextTopic||student.topic||'')}"></label></div><div data-preview hidden></div><p class="ferr" role="status" data-status></p><div class="focus-actions"><button class="btn ghost" type="button" data-cancel>Закрыть</button><button class="btn ghost" type="button" data-back hidden>Изменить</button><button class="btn" type="submit" data-preview-button>Посмотреть итог</button><button class="btn ghost" type="button" data-skip-unknown hidden>Продолжить без повторной выдачи</button><button class="btn" type="button" data-commit hidden>Завершить и сохранить</button></div></form>`;
+ dialog.innerHTML=`<form><h2 id="close-title">Завершить урок</h2><p class="note">${esc(student.name)} · ${esc(card.date)} · ${esc(card.topic)}</p><div data-edit><label>Итог только для тебя<textarea name="summary" maxlength="5000">${esc(card.summary||'')}</textarea></label><label class="close-check"><input type="checkbox" name="publishHW" ${old.publishHW?'checked':''}> Выдать домашку в кабинет ученика</label><div data-homework><label class="close-check"><input type="checkbox" name="daily" ${old.daily?"checked":""}> По одной карточке в день</label><div data-series><label>Дней<input type="number" min="2" max="14" name="count" value="${old.count||6}"></label><label>Наизусть каждый день<input name="theory" maxlength="500" value="${esc(old.theory)}"></label><label><input type="checkbox" name="alertStudent" ${old.alertStudent?"checked":""}> Уведомить при выдаче последней карточки</label><p>Одна строка на день. Можно добавить ссылку через | после задания. Общая ссылка применяется к строкам без ссылки.</p></div><label>Что нужно выполнить<textarea name="text" maxlength="5000" placeholder="Номера заданий и короткая инструкция">${esc(old.text||'')}</textarea></label><label>Материал с сайта или ссылка https://<input name="url" list="sitepages" value="${esc(old.url||'')}" placeholder="https://lilimath.ru/…"></label><label><span data-date-label>Срок</span><input type="date" name="due" value="${esc(old.due||'')}"></label></div><label class="close-check"><input type="checkbox" name="updateTopic" ${old.updateTopic?'checked':''}> Записать тему следующего занятия</label><label data-next>Следующая тема<input name="nextTopic" maxlength="300" value="${esc(old.nextTopic||student.topic||'')}"></label></div><div data-preview hidden></div><p class="ferr" role="status" data-status></p><div class="focus-actions"><button class="btn ghost" type="button" data-cancel>Закрыть</button><button class="btn ghost" type="button" data-back hidden>Изменить</button><button class="btn" type="submit" data-preview-button>Посмотреть итог</button><button class="btn ghost" type="button" data-skip-unknown hidden>Продолжить без повторной выдачи</button><button class="btn" type="button" data-commit hidden>Завершить и сохранить</button></div></form>`;
  doc.body.append(dialog);const form=dialog.querySelector('form'),status=dialog.querySelector('[data-status]'),edit=dialog.querySelector('[data-edit]'),preview=dialog.querySelector('[data-preview]'),commit=dialog.querySelector('[data-commit]'),back=dialog.querySelector('[data-back]'),previewButton=dialog.querySelector('[data-preview-button]');
  form.oninput=()=>{edited=true;};
- const toggle=()=>{dialog.querySelector('[data-homework]').hidden=!form.elements.publishHW.checked;dialog.querySelector('[data-next]').hidden=!form.elements.updateTopic.checked;};toggle();form.onchange=toggle;
+ const toggle=()=>{
+ const daily=form.elements.daily.checked;
+ dialog.querySelector('[data-series]').hidden=!daily;
+ form.elements.count.disabled=!daily||!form.elements.publishHW.checked;
+ dialog.querySelector('[data-date-label]').textContent=daily?'Первый день (срок каждой карточки — её дата)':'Срок';
+ dialog.querySelector('[data-homework]').hidden=!form.elements.publishHW.checked;dialog.querySelector('[data-next]').hidden=!form.elements.updateTopic.checked;};toggle();form.onchange=toggle;
  const progress=op=>{const labels={new:'ожидает',pending:'проверяем подтверждение',unknown:'нужно проверить сохранение',done:'сохранено',skipped:'не выбрано'};status.textContent=`Домашка: ${labels[op.hwState]||'ожидает'}. Следующая тема: ${labels[op.topicState]||'ожидает'}.`;};
  const showPreview=op=>{
-  prepared=op;edit.hidden=true;preview.hidden=false;previewButton.hidden=true;commit.hidden=false;back.hidden=op.uncertainHomework||['pending','unknown','done'].includes(op.hwState)||op.topicState==='pending';dialog.querySelector('[data-skip-unknown]').hidden=!['pending','unknown'].includes(op.hwState);
-  preview.innerHTML=`${op.uncertainHomework?'<p class="ferr">Выдача домашки не подтверждена. Проверь задания в кабинете ученика; повторная выдача не выполняется.</p>':''}<h3>Только в твоём журнале</h3><p class="close-text">${esc(op.summary||'Без заметки')}</p><h3>Ученик увидит в кабинете</h3>${op.publishHW?`<p class="close-text">${esc(op.text)}</p><p>${esc(op.due?'Срок: '+op.due:'Без срока')}</p>${safeLink(op.url,'Открыть материал')}`:'<p>Новая домашка не выбрана.</p>'}${op.updateTopic?`<p><b>Следующая тема:</b> ${esc(op.nextTopic)}</p>`:''}`;
+  prepared=op;edit.hidden=true;preview.hidden=false;previewButton.hidden=true;commit.hidden=false;back.hidden=!!op.cursor||op.uncertainHomework||['pending','unknown','done'].includes(op.hwState)||op.topicState==='pending';dialog.querySelector('[data-skip-unknown]').hidden=!['pending','unknown'].includes(op.hwState);
+  preview.innerHTML=`${op.uncertainHomework?'<p class="ferr">Выдача домашки не подтверждена. Проверь задания в кабинете ученика; повторная выдача не выполняется.</p>':''}<h3>Только в твоём журнале</h3><p class="close-text">${esc(op.summary||'Без заметки')}</p><h3>Ученик увидит в кабинете</h3>${op.publishHW&&op.daily?dailyCards(op).map(r=>`<p class="close-text">${esc(r.text)}</p>${safeLink(r.url,"Материал")}`).join(""):op.publishHW?`<p class="close-text">${esc(op.text)}</p><p>${esc(op.due?'Срок: '+op.due:'Без срока')}</p>${safeLink(op.url,'Открыть материал')}`:'<p>Новая домашка не выбрана.</p>'}${op.updateTopic?`<p><b>Следующая тема:</b> ${esc(op.nextTopic)}</p>`:''}`;
   commit.textContent=['pending','unknown'].includes(op.hwState)||op.topicState==='pending'?'Проверить сохранение':'Завершить и сохранить';progress(op);
  };
  if(card.closedAt){showPreview({...old,summary:card.summary});commit.hidden=true;back.hidden=true;dialog.querySelector('[data-skip-unknown]').hidden=true;status.textContent='Это занятие уже завершено. Повторная домашка не создаётся.';}
  else if(old.phase==='working'||['pending','unknown','done'].includes(old.hwState)||old.topicState==='pending')showPreview(old);
- form.onsubmit=e=>{e.preventDefault();try{const raw={};for(const k of ['summary','text','url','due','nextTopic'])raw[k]=form.elements[k].value;raw.publishHW=form.elements.publishHW.checked;raw.updateTopic=form.elements.updateTopic.checked;card=prepare(storage,code,card.id,raw);edited=false;showPreview(card.close);}catch(e){status.textContent=e.message;}};
+ form.onsubmit=e=>{e.preventDefault();try{const raw={};for(const k of ['summary','text','url','due','nextTopic'])raw[k]=form.elements[k].value;for(const k of ['count','theory'])raw[k]=form.elements[k].value;
+ raw.daily=form.elements.daily.checked;raw.alertStudent=form.elements.alertStudent.checked;
+ raw.publishHW=form.elements.publishHW.checked;raw.updateTopic=form.elements.updateTopic.checked;card=prepare(storage,code,card.id,raw);edited=false;showPreview(card.close);}catch(e){status.textContent=e.message;}};
  back.onclick=()=>{edit.hidden=false;preview.hidden=true;previewButton.hidden=false;commit.hidden=true;back.hidden=true;status.textContent='Изменения ещё не выданы ученику.';};
  commit.onclick=async()=>{
   if(busy)return;busy=true;commit.disabled=true;back.disabled=true;dialog.querySelector('[data-cancel]').disabled=true;
   try{card=await complete({storage,code,id:card.id,getStudent,assignHomework,setTopic,onProgress:progress});status.textContent='Урок завершён. '+(card.close.publishHW?'Домашка выдана в кабинет. ':'')+(card.close.updateTopic?'Следующая тема сохранена. ':'')+(card.close.uncertainHomework?'Выдача домашки не подтверждена: проверь её в кабинете ученика. ':'')+'Итог сохранён в личном журнале.';commit.hidden=true;back.hidden=true;dialog.querySelector('[data-skip-unknown]').hidden=true;onSaved(card);notify('Урок завершён.');}
-  catch(e){status.textContent=e.message;const latest=readCard(storage,code,card.id);prepared=latest.close;commit.textContent=['pending','unknown'].includes(prepared.hwState)||prepared.topicState==='pending'?'Проверить сохранение':'Продолжить сохранение';back.hidden=prepared.uncertainHomework||['pending','unknown','done'].includes(prepared.hwState)||prepared.topicState==='pending';dialog.querySelector('[data-skip-unknown]').hidden=!['pending','unknown'].includes(prepared.hwState);}
+  catch(e){status.textContent=e.message;const latest=readCard(storage,code,card.id);prepared=latest.close;commit.textContent=['pending','unknown'].includes(prepared.hwState)||prepared.topicState==='pending'?'Проверить сохранение':'Продолжить сохранение';back.hidden=!!prepared.cursor||prepared.uncertainHomework||['pending','unknown','done'].includes(prepared.hwState)||prepared.topicState==='pending';dialog.querySelector('[data-skip-unknown]').hidden=!['pending','unknown'].includes(prepared.hwState);}
   finally{busy=false;commit.disabled=false;back.disabled=false;dialog.querySelector('[data-cancel]').disabled=false;}
  };
  dialog.querySelector('[data-skip-unknown]').onclick=async()=>{
@@ -143,6 +192,6 @@ function bindQueue(doc,students,{getStudent,saveReview}){
   }finally{button.disabled=false;}
  };
 }
-const api={values,matching,prepare,complete,skipUnconfirmed,showFinish,reviewDialog,bindQueue};
+const api={dailyCards,values,matching,prepare,complete,skipUnconfirmed,showFinish,reviewDialog,bindQueue};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LiliLessonFlow=api;
 })(typeof window==='undefined'?globalThis:window);
