@@ -447,7 +447,7 @@ body.emb .sidebar{display:none}body.emb .main-shell{width:100%;margin:0}body.emb
     <div class="main-shell">
       <header class="topbar"><span class="breadcrumb">Математика · Обыкновенные дроби</span><span class="grade-tag">6 класс</span></header>
       <main id="main-content">
-        <section class="page-heading"><div><h1>Нахождение дроби от числа</h1><p><span id="mode"></span></p></div><figure class="mascot-hero"><img src="https://lilimath.ru/img/cat-think.jpg" width="132" height="132" alt="Кот, маскот тренажёра" decoding="async"></figure></section>
+        <section class="page-heading"><div><h1>Нахождение дроби от числа</h1><p><span id="mode"></span></p><div id="levels" hidden role="group" aria-label="Уровень сложности" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px"></div></div><figure class="mascot-hero"><img src="https://lilimath.ru/img/cat-think.jpg" width="132" height="132" alt="Кот, маскот тренажёра" decoding="async"></figure></section>
         <section class="route-progress" aria-label="Общий прогресс"><div><span class="identity-label"><img src="data:image/webp;base64,UklGRtQEAABXRUJQVlA4IMgEAABQGwCdASpwAHAAPj0Yi0OiIaEW2q1IIAPEswbdD8AqQLmsHH8r2XniOo/kX0b+/3eXpNUS9On8r+i+4D0GeYB+hn6Vf1nsMfyf0Afbd70voz9AD+Z9RN6AHloft38GX7h/tp7RzlMdgMoHgBpApj37B+az8j/d33A+iN+5HsPIfpvVvNgIA9NkdXws0/bBiKRCKOAnxjAfuydv5XrZRIWKF5wiaKtlyArYiUTd4XU927pWVYHLGu50Y3yoJ1Sco1YcuLGFrrsEFderwTL8cTZmMgrTR5EZVNx5fXmsQroRhGsiQAD+88hY0+PibOaW9LkZuwTN5bSPZ2cNEJeQh7Hhlw1Qa3+EBUJxh9x9e/92L3S3sKDPdJLv8qdmYLGNpLR+UB28CHsvArUycMNmA9mq0nIh0mGdeutp1iO26WYDL6p1p//LbCJwvVUoZFvZLpNEAweQi2A0LWRlge0a9wAmzXRnj0lxuGqP1ZpD1JU9zY8Nqk8pNwNmrxJ0ETAzuj7W/xP3av+JV4rBcLThhlPWRw1qpYeRi6w9cJqGWqdXjEsIBjuuXXdwKi/KQz2EyEJYQYp1VJO0RhZCBmKzg5q40knVTAS3i4i42ELJNNio8N4OujCMM2+PAvNDrrq6BfwKoOt3TRiPCkLHEtBbPgvnONOMiORR1Qxwa4oiXB029h09+9UnlJqqcPIvmTnMUaM/QTZrpbmOU6NJSZX+uKHVr1P73lbsXA9NAn2e3ICdr68PTEQBVkwG3h392OoP9BL+hvd6IICjUwJxr6lSaGVITM91KGBzmXwRRFoVxVlvQXUm9h5KqM/oo78WfxvBNUev/5V4dNbjUpHGRvOmZDL2rthDXJ4HsKWH/P/Br1dkyS7n+NMkE61TKaTpQtLxtldJFeKiJw1ZmKBn4c+wimray0FKJY7SizpscRY7mGRm1eLu4/wH1wAYSfaiGfVUcyYS202nkGSozf+s+Iz14fggFcZYx0amrbm8Riz8gxnAlL3Wndq1PRnF95VQDPkMTDK6cvqdKBj+p1feCTKxQ53X/L4zWsVAkzhLva1H5pYDtBgrlksuUw911XYArcWo1CACxvzZs1hUCzDdnuFDlNn7PsTn6Pn7wql9OouWhxqhihYfp6uIgP4VfcvTbfLrEe/wBxZQI6sYJdk7eEuMmEvb1qPqoBe9cPDTXfeuHhpsJLYdHGHkmA7Oh7kwHZ0VCLDxehobk2LeAuHnSak4KftCzEPyEU+su4AfmMWAZYi3BaDYbPwSiV1ckPoyGajRDB0QjM01oRatR995DkcNb4fxFf9ANbe7pfzE/tsJ6Qj+P+WBIT68y+Vezex0P+bcaI46GaYWAh+UmztbCbGTHNETtx1UmNE5qPX4N/y/tn9qHecl9nYpoVZ/g/654x0V1T/atcTTA5Aht3OMJXykbqyBklpq1Z1lHzJZ6ZsTopWaKmqD6Ax6/zpBJSePrgb+laIK/7msMhEfhImpcaxJ8osI9B5+31BqHJr+tlhLCwiI/exC9hqDxHCDq9DC+ml+X9flL2b5IBKN7/CF8d2LM1jfuwXwxdeCqWi/3oXRvyDUu4P/gCXGgmFkeHagfPh3hk1yQhGNdj1GOG6Pkyvueed7n0gRgfMAAAA=" class="identity-mark identity-progress" width="32" height="32" alt=""><span id="progress-caption">Загрузка заданий</span></span><span id="progress-percent">0%</span></div><div class="progress-track"><div id="progress-fill"></div></div></section>
         <div id="sync" role="status"></div><section class="lesson-card"><div id="workspace" class="answer-area"></div></section></main></div></div>
 <script>
@@ -471,19 +471,83 @@ const practice=[
 [['В саду 120 деревьев. Из них 5/12 — яблони. Сколько яблонь?',50,'Найди одну двенадцатую и умножь на пять.'],['Турист прошёл 5/8 пути длиной 48 км. Сколько километров осталось?',18,'Осталось три восьмых пути.'],['Петя потратил 3/7 от 350 рублей. Сколько рублей осталось?',200,'Вычти потраченное из 350.'],['В книге 150 страниц. Прочитали 2/5 всей книги в первый день и 1/3 всей книги во второй. Сколько страниц прочитали за два дня?',110,'Обе части найди от 150 и сложи.'],['Из 60 карандашей 1/4 красные, 2/5 синие, остальные зелёные. Сколько зелёных?',21,'Вычти из 60 количество красных и синих.']],
 [...examples([[3,8,64],[7,12,144],[13,18,270],[17,25,450]]),['Из 720 школьников 5/12 учатся в начальной школе. Сколько учатся в остальных классах?',420,'Найди оставшиеся 7/12.'],['Из 96 км турист прошёл 3/8 всего пути в первый день и 1/4 всего пути во второй. Сколько километров осталось?',36,'Вычти оба пройденных расстояния из 96.']]];
 const main=document.querySelector('#workspace'),nav=document.querySelector('nav'),fmt=s=>s.replace(/(\d+)\/(\d+)/g,'<b class="fraction"><span>$1</span><span>$2</span></b>');
-function show(d,session){
+const levels=['Базовый','Средний','Углублённый'];
+const levelCodes=['basic','medium','advanced'];
+const requestedLevel=levelCodes.indexOf(new URLSearchParams(location.search).get('level'));
+function fractionSet(d,l){
+ const b=[4,7,12][l]+d, a=d===0?1:[2,4,7][l], u=[5,9,16][l]+d, n=b*u, f=a+'/'+b;
+ const part=a*u;
+ const test=[];
+ function ask(q,h,right,...wrong){
+  const pos=(d+l+[1,0,2,2,0][test.length])%3;
+  wrong.splice(pos,0,right);test.push([q,pos,h,wrong]);
+ }
+ ask('Нужно найти '+f+' от '+n+'. Что означает '+n+' : '+b+'?', 'Знаменатель задаёт число равных долей.','Размер одной доли','Число взятых долей','Размер всего целого');
+ if(l===0)ask('Ленту разделили на '+b+' неравных кусков. Можно взять любые '+a+' из них и гарантированно получить '+f+' длины?', 'Сравни самый длинный кусок с самым коротким.','Нет, нужны равные доли','Да, важен только счёт','Да, если брать подряд');
+ if(l===1)ask('Для '+f+' от '+n+' сначала умножили '+n+' на '+a+', потом разделили на '+b+'. Почему это допустимо?', 'Представь деление как умножение на обратное число.','Множители можно переставить','Делитель можно заменить числителем','Умножение всегда выполняют первым');
+ if(l===2)ask('От '+n+' взяли '+f+', затем ещё половину остатка. Что выражает ('+n+' − '+part+') : 2?', 'Вторую долю берут от новой величины.','Вторую взятую часть','Первую взятую часть','Половину исходного числа');
+ if(d===0||d===1)ask('От каждой ленты отрезали '+f+' её длины. Вторая лента вдвое длиннее первой. Каков второй отрезанный кусок по сравнению с первым?', 'Число долей одинаково, размер долей различается.','Вдвое больше','Такая же','Вдвое меньше');
+ else ask('Прочитали '+f+' книги. Почему осталось '+(b-a)+'/'+b+'?', 'Сколько долей в целой книге?', 'Из '+b+' долей убрали '+a,'Знаменатель уменьшили на '+a,'Числитель и знаменатель поменяли местами');
+ ask('Петя нашёл '+f+' от '+n+' и получил '+(n+u)+'. Как проверить без точного расчёта?', 'Сравни дробь с единицей.','Правильная дробь от положительного числа меньше него','Умножение всегда увеличивает число','Достаточно получить целое число');
+ if(d===0)ask('Одну и ту же ленту разделили сначала на '+b+', затем на '+(2*b)+' равных частей. Что стало с одной долей?', 'Длина ленты прежняя.','Уменьшилась вдвое','Увеличилась вдвое','Не изменилась');
+ else if(d===1||d===3)ask('Для '+f+' от '+n+' записали только '+n+' : '+b+' = '+u+'. Чего не хватает?', 'Получили одну долю из нескольких.','Взять '+a+' таких долей','Разделить ещё на '+a,'Прибавить '+a);
+ else if(l===0)ask('В коробке '+n+' шаров. Красных '+part+'. Как найти остальные?', 'Все шары делятся на красные и остальные.',n+' − '+part,n+' + '+part,n+' : '+part);
+ else ask('Сначала использовали '+f+' запаса, потом треть оставшегося. Почему нельзя просто сложить '+f+' и 1/3?', 'Определи целое для каждого шага.','Доли от разных величин','Разные знаменатели нельзя приводить к общему','Обе дроби меньше единицы');
+ const base=[
+ [['Найди 1/2 от 18',9,'Раздели 18 пополам.'],['Четверть часа — сколько минут?',15,'В часе 60 минут.'],['В 1/3 от 27 получили 81. Исправь ответ.',9,'Раздели на 3.'],['1/5 от 40 на сколько больше 1/5 от 25?',3,'Сравни две пятые доли разных чисел.'],['Из 24 яблок съели 1/6. Сколько осталось?',20,'Вычти съеденную часть.']],
+ [['Найди 2/3 от 24',16,'Удвой треть.'],['Одна пятая равна 6. Чему равны 3/5 этого числа?',18,'Возьми три доли.'],['Для 3/4 от 32 записали 8. Исправь.',24,'Восемь — это четверть.'],['Сколько минут в 2/5 часа?',24,'Раздели 60 на 5.'],['Из 30 тетрадей раздали 2/5. Сколько осталось?',18,'Остались три пятых.']],
+ [['Найди 3/5 от 45',27,'Найди одну пятую.'],['Из 40 м отрезали 3/8. Сколько метров осталось?',25,'Найди пять восьмых.'],['Закрась 2/3 из 12 клеток. Сколько клеток осталось белыми?',4,'Одна треть белая.'],['Из 28 вычли 1/4 числа и получили 7. Исправь результат.',21,'Семь — то, что вычли.'],['На сколько 3/4 от 20 больше 1/4 от 20?',10,'Сравни число долей.']],
+ [['Исправь ответ 2/5 от 30 = 6.',12,'Нужны две доли.'],['1/4 часа приняли за 25 минут. Сколько минут верно?',15,'В часе 60 минут.'],['От 36 взяли 2/3. Заполни 36 : □ × 2.',3,'Посмотри на знаменатель.'],['Из 18 м потратили 1/3. В ответе про остаток записали 6. Исправь.',12,'Найди две трети.'],['На сколько ошиблись, записав 16 вместо 3/8 от 32?',4,'Вычти верный ответ из 16.']],
+ [['В классе 25 детей, 2/5 поют. Сколько поют?',10,'Найди две пятых.'],['Из 60 страниц прочитали 1/3 и ещё 5. Сколько осталось?',35,'Вычти обе части.'],['Купили 3/4 кг сыра. Сколько это граммов?',750,'В килограмме 1000 г.'],['В двух пачках по 12 листов. Использовали 1/3 всех листов. Сколько использовали?',8,'Сначала сложи листы.'],['В саду 30 деревьев. Половина — яблони, треть всех — груши. Сколько других?',5,'Вычти яблони и груши.']],
+ [['Найди 5/6 от 42',35,'Умножь шестую часть на 5.'],['В 2/3 часа сколько минут?',40,'В часе 60 минут.'],['Исправь 3/7 от 49 = 7.',21,'Взяли только одну долю.'],['На сколько половина 48 больше его трети?',8,'Сравни 24 и треть числа.'],['Из 80 рублей потратили 3/8 и ещё 10 рублей. Сколько осталось?',40,'Вычти обе траты.']]
+ ];
+ const middle=[
+ [['Найди 1/12 от 156',13,'Раздели на 12.'],['Сколько минут в 1/8 двух часов?',15,'Переведи всё время в минуты.'],['1/7 от 98 приняли за 7. На сколько занизили ответ?',7,'Сравни с частным.'],['Найди сумму 1/4 от 84 и 1/6 от 54.',30,'Найди доли отдельно.'],['От 144 м отрезали 1/9, остаток поделили пополам. Сколько метров в каждой части?',64,'Сначала вычти одну девятую.']],
+ [['Найди 7/12 от 96',56,'Сократи 96 и 12.'],['3/8 суток — сколько часов?',9,'В сутках 24 часа.'],['Заполни □/9 от 63 = 35.',5,'Сколько долей по 7?'],['На сколько 5/6 от 72 больше 3/4 от 64?',12,'Вычти вторую часть из первой.'],['На склад привезли 5 ящиков по 24 кг. Продали 7/10 груза. Сколько кг продали?',84,'Сначала найди общую массу.']],
+ [['Найди 11/16 от 144.',99,'Найди одну шестнадцатую.'],['Пройдено 5/8 от 96 км. Сколько км осталось?',36,'Осталось три восьмых.'],['От 200 отняли 3/10 и 1/4 исходного числа. Что осталось?',90,'Обе части найди от 200.'],['Сколько минут осталось от двух часов после 7/12 этого времени?',50,'Найди пять двенадцатых.'],['Из 90 книг 2/5 выдали. Остальные стоят поровну на 6 полках. Сколько на одной?',9,'Раздели остаток на 6.']],
+ [['Исправь 5/12 от 156 = 13.',65,'Пять долей вместо одной.'],['3/7 от 84 нашли как 84 : 3 × 7. Введи верный ответ.',36,'Начни с деления на 7.'],['Вместо остатка после расхода 2/9 от 135 указали 30. Введи остаток.',105,'Осталось семь долей.'],['4/5 часа приняли за 40 минут. На сколько минут ошиблись?',8,'Сравни с 48 минутами.'],['Из 80 взяли половину и четверть остатка. Ошибочно взяли 60. Сколько взяли на самом деле?',50,'Четверть бери от 40.']],
+ [['В 6 пачках по 18 листов. Исписали 5/9. Сколько листов осталось?',48,'Найди четыре девятых всех листов.'],['Из 350 рублей потратили 3/7 и ещё 45. Сколько осталось?',155,'Вычти две траты.'],['В книге 150 страниц. Прочитали 2/5 и 1/3 всей книги. Сколько прочитано?',110,'Доли от одного целого.'],['Из 60 карандашей 1/4 красные, 2/5 синие. Сколько остальных?',21,'Вычти оба цвета.'],['Прошли 3/8 от 48 км, затем половину оставшегося. Сколько км осталось?',15,'Раздели первый остаток пополам.']],
+ [['Найди 13/18 от 270.',195,'Найди одну долю.'],['Сколько граммов в 7/8 от 2 кг?',1750,'Переведи в граммы.'],['Заполни □/15 от 225 = 120.',8,'Найди размер одной доли.'],['На сколько 3/5 от 150 меньше 7/8 от 120?',15,'Сравни два произведения.'],['Из 720 школьников 5/12 в младших классах. Из остальных 2/7 поют. Сколько поют из остальных?',120,'Вторую долю бери от остатка.']]
+ ];
+ const high=[
+ [['Найди 1/16 от 3,2.',0.2,'Переведи число в десятые.'],['Сколько секунд в 1/12 от полутора часов?',450,'Сначала вырази время в секундах.'],['На сколько 1/7 от 4,2 больше 1/8 от 3,2?',0.2,'Сравни две десятичные дроби.'],['Найди 1/5 от суммы 1/3 от 120 и 1/4 от 80.',12,'Сначала найди сумму долей.'],['От 240 м отрезали 1/6, потом 1/5 остатка. Сколько метров осталось?',160,'Новая длина после первого шага меньше 240.']],
+ [['Найди 7/12 от 5,4.',3.15,'Можно сначала умножить на 7.'],['Сколько минут в 7/15 от 2 часов 30 минут?',70,'Вырази всё время в минутах.'],['Заполни □/16 от 6,4 = 4,4.',11,'Раздели 4,4 на одну долю.'],['Во сколько раз 5/8 от 96 больше 3/7 от 70?',2,'Найди отношение частей.'],['Из 144 листов 5/12 цветные. Из цветных 7/10 синие. Сколько цветных не синие?',18,'Примени оставшуюся долю к цветным.']],
+ [['От 7,5 отняли 2/5 этого числа. Найди остаток.',4.5,'Умножь на оставшуюся долю.'],['Из 360 кг продали 1/3, затем 3/8 остатка. Сколько кг осталось?',150,'Второе целое — непроданный товар.'],['От 480 вычли 1/4, затем 1/3 остатка. На сколько результат больше, чем если бы обе доли брали от 480?',40,'Сравни вторые вычитаемые.'],['Потратили 3/10 от 2400 рублей и 5/12 оставшихся. Сколько потратили всего?',1420,'Сложи обе траты.'],['Бак на 84 л полон на 5/7. Из него вылили 1/4 воды. Сколько литров нужно долить до полного?',39,'Вычти оставшуюся воду из вместимости.']],
+ [['3/8 от 2,4 приняли за 9. Введи верное число.',0.9,'Ответ меньше 2,4.'],['5/6 от 1 ч 48 мин приняли за 80 мин. На сколько минут ошиблись?',10,'Переведи 1 ч 48 мин в минуты.'],['От 120 взяли 1/3 и 1/4 остатка. Получили 70. Сколько взяли верно?',60,'Четверть вычисли от 80.'],['Цену 800 рублей снизили на 1/4, потом подняли на 1/4 новой цены. Считали, что вернулись к 800. Найди конечную цену.',750,'Прибавка меньше скидки.'],['Вычли 2/5 от 150 и 1/3 остатка. На сколько занизили остаток, взяв обе доли от 150?',20,'Сравни треть от 150 и треть от 90.']],
+ [['В походе прошли 3/8 из 96 км, затем 2/5 остатка. Сколько км осталось?',36,'Найди три пятых первого остатка.'],['Из 420 книг 2/7 выдали, 3/10 остальных отправили в ремонт. Сколько книг доступно?',210,'Вычти ремонт из невыданных.'],['На покупку ушло 5/12 от 1440 рублей, на доставку — 1/8 цены покупки. Сколько денег осталось?',765,'Доставку считай от покупки.'],['Из 3,6 кг смеси 5/9 составляет песок. Использовали 3/8 этого песка. Сколько граммов песка осталось?',1250,'Осталось пять восьмых песка.'],['Из 240 мест заняли 3/5. Затем освободили 1/6 занятых и заняли половину всех свободных. Сколько теперь занято?',180,'Пересчитай свободные места после ухода.']],
+ [['Найди 17/25 от 12,5.',8.5,'Сократи перед умножением.'],['Заполни □/24 от 7,2 = 5,1.',17,'Найди размер одной доли.'],['На сколько секунд 3/5 часа длиннее 7/12 часа?',60,'Найди разность долей часа.'],['Из 560 рублей взяли 3/7, потом 3/8 остатка. На сколько больше взяли бы, считая обе доли от 560?',90,'Разница зависит только от второй траты.'],['От 900 вычли 2/5 числа, затем 1/3 остатка. К результату прибавили 1/4 этого результата. Что получилось?',450,'На каждом шаге записывай новое целое.']]
+ ];
+ return [...test,...[base,middle,high][l][d]];
+}
+
+function show(d,session,l=requestedLevel){
+ const preview=window===top||!new URLSearchParams(location.search).has('embed');
+ if(preview&&l<0&&!new URLSearchParams(location.search).has('day'))l=0;
+ const picker=document.getElementById('levels');
+ picker.hidden=!preview;
+ if(preview){
+  picker.replaceChildren(...levels.map((name,j)=>{
+    const b=document.createElement('button');b.type='button';b.textContent=name;
+    b.className=j===l?'primary':'secondary';b.setAttribute('aria-pressed',j===l);
+    b.onclick=()=>show(d,null,j);return b;
+  }));
+  if(l>=0){const url=new URL(location.href);url.searchParams.set('level',levelCodes[l]);url.searchParams.set('day',d+1);history.replaceState(null,'',url.href)}
+ }
+ const theoryCount=l<0?2:5;
+ const label=l<0?'':levels[l]+' · ';
+
  document.body.classList.toggle('emb',!!session);
  const $=id=>document.getElementById(id);
  const sync=$('sync');
- const tasks=[theory[d],theory[(d+2)%6],...practice[d]];
+ const tasks=l>=0?fractionSet(d,l):[theory[d],theory[(d+2)%6],...practice[d]];
  const state=tasks.map(()=>({tries:0,ok:false}));
  if(session)try{const old=JSON.parse(localStorage.getItem(session.key));if(old?.length===tasks.length)state.forEach((v,i)=>Object.assign(v,old[i]))}catch{}
  const remote=String(session?.note||'').split('\n')[0];
  const parts=remote.startsWith('Автопроверка · День '+(d+1)+' · ')?remote.split('Попытки по заданиям — ')[1]?.split(', '):null;
- if(parts?.length===tasks.length)parts.forEach((p,i)=>{
+ if((l<0||remote.startsWith('Автопроверка · День '+(d+1)+' · '+label))&&parts?.length===tasks.length)parts.forEach((p,i)=>{
  const m=/^(\d{1,8})(✓|–)(?:\s*\((?:вариант )?(-?\d+(?:[.,]\d+)?)\))?$/.exec(p);
  if(!m||!+m[1])return;
- const v=state[i],ok=m[2]==='✓',value=ok?String(tasks[i][1]):m[3]?(tasks[i][3]?String(+m[3]-1):m[3]):'';
+ const v=state[i],ok=m[2]==='✓',value=ok?(tasks[i][3]?String(tasks[i][1]):m[3]||String(tasks[i][1])):m[3]?(tasks[i][3]?String(+m[3]-1):m[3]):'';
  if(!v.ok&&(ok||+m[1]>=v.tries))Object.assign(v,{ok,value,tries:+m[1]});
  });
  let running=false,pending=false,final=false,timer,report='';
@@ -503,14 +567,14 @@ function show(d,session){
  }
  function queue(submit=false){clearTimeout(timer);timer=null;pending=true;final=submit;send.disabled=submit;flush()}
  if(session)window.addEventListener('online',()=>{if(pending)queue(final)});
- document.querySelector('#mode').textContent=(session?'Задание':'Предпросмотр без отправки')+' · День '+(d+1)+' из 6';
+ document.querySelector('#mode').textContent=(session?'Задание':'Предпросмотр без отправки')+' · '+label+'День '+(d+1)+' из 6';
  nav.innerHTML=session?'':titles.map((t,i)=>`<button class="stage-link ${i===d?'active':''}" aria-label="День ${i+1} · ${t}" aria-current="${i===d}"><span class="stage-index">0${i+1}</span><span class="stage-name">${t}</span></button>`).join('');
- [...nav.children].forEach((b,i)=>b.onclick=()=>show(i));
- main.innerHTML='<h2>'+titles[d]+'</h2><details class="worked-example" open><summary>Наизусть · вспомни правило</summary>'+rule+'<p>'+fmt('Пример. 3/5 от 40 = 40 ÷ 5 × 3 = 24.')+'</p></details><h2>Проверка правила</h2>';
+ [...nav.children].forEach((b,i)=>b.onclick=()=>show(i,null,l));
+ main.innerHTML='<h2>'+titles[d]+'</h2><details class="worked-example" '+(l<=0?'open':'')+'><summary>Наизусть · вспомни правило</summary>'+rule+'<p>'+fmt('Пример. 3/5 от 40 = 40 ÷ 5 × 3 = 24.')+'</p></details><h2>Проверка правила</h2>';
  tasks.forEach(([q,a,h,opts],i)=>{
- if(i===2)main.insertAdjacentHTML('beforeend','<h2>Практика</h2>Введи ответы числами без единиц измерения.');
+ if(i===theoryCount)main.insertAdjacentHTML('beforeend','<h2>Практика</h2>Введи ответы числами без единиц измерения.');
  const f=document.createElement('form'),v=state[i];
- f.innerHTML='<label for="q'+i+'">'+(i+1)+'. '+fmt(q)+'</label>'+(opts?'<select required><option value="">Выбери ответ</option>'+opts.map((t,j)=>'<option value="'+j+'">'+t+'</option>').join('')+'</select>':'<input required inputmode="decimal" maxlength="14" placeholder="Ответ">')+'<button class="primary">Проверить</button><output aria-live="polite"></output>';
+ f.innerHTML='<label for="q'+i+'">'+(i+1-(i>=theoryCount?theoryCount:0))+'. '+fmt(q)+'</label>'+(opts?'<select required><option value="">Выбери ответ</option>'+opts.map((t,j)=>'<option value="'+j+'">'+t+'</option>').join('')+'</select>':'<input required inputmode="decimal" maxlength="14" placeholder="Ответ">')+'<button class="primary">Проверить</button><output aria-live="polite"></output>';
  main.append(f);
  const el=f.elements[0],out=f.querySelector('output');el.id='q'+i;
  function paint(){if(v.ok){f.className='ok';el.disabled=f.querySelector('button').disabled=true;out.textContent='Верно!'}else if(v.tries)out.textContent='Попробуй ещё раз. '+h}
@@ -523,13 +587,13 @@ function show(d,session){
  const send=main.querySelector('#send'),notice=main.querySelector('#notice');
  function update(changed=false){
  const done=state.filter(v=>v.ok).length,n=tasks.length,t=state.reduce((s,v)=>s+v.tries,0),first=state.filter(v=>v.ok&&v.tries===1).length;
- const summary='Выполнено '+Math.round(done*100/n)+'% ('+done+' из '+n+') · Попыток '+t+' · Ошибок '+(t-done)+' · Сразу верно '+first+' из '+n+' · Наизусть '+state.slice(0,2).filter(v=>v.ok).length+' из 2';
+ const summary='Выполнено '+Math.round(done*100/n)+'% ('+done+' из '+n+') · Попыток '+t+' · Ошибок '+(t-done)+' · Сразу верно '+first+' из '+n+' · Наизусть '+state.slice(0,theoryCount).filter(v=>v.ok).length+' из '+theoryCount;
  $('progress-caption').textContent='Решено '+done+' из '+n;
  $('progress-percent').textContent=$('progress-fill').style.width=Math.round(done*100/n)+'%';
  main.querySelector('#result').textContent=summary;
  if(!session)return;
  try{localStorage.setItem(session.key,JSON.stringify(state))}catch{notice.textContent='Браузер не сохраняет ответы. Не закрывай окно.'}
- report='Автопроверка · День '+(d+1)+' · '+summary+' · Попытки по заданиям — '+state.map((v,i)=>v.tries+(v.ok?'✓':'–')+(v.tries&&v.value?' ('+(tasks[i][3]?'вариант '+(Number(v.value)+1):v.value.trim())+')':'')).join(', ');
+ report='Автопроверка · День '+(d+1)+' · '+label+summary+' · Попытки по заданиям — '+state.map((v,i)=>v.tries+(v.ok?'✓':'–')+(v.tries&&v.value?' ('+(tasks[i][3]?'вариант '+(Number(v.value)+1):v.value.trim())+')':'')).join(', ');
  send.hidden=!t;send.textContent=done===n?'Сдать работу':'Передать прогресс учителю';
  send.onclick=()=>queue(done===n);
  if(changed||(t&&session.note!==undefined&&report!==remote))queue();
