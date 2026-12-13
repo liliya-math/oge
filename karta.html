@@ -75,6 +75,10 @@ fieldset.daily-plan{display:grid;gap:10px;background:rgba(127,149,137,.07)}
 .daily-plan input[data-series]{width:17px;height:17px;margin:0;flex:none;accent-color:#67977e}
 .daily-plan [data-days] :is(input,textarea){box-sizing:border-box;width:100%;min-width:0;padding:9px;border:1px solid #879e9180;background:transparent;color:inherit;font:inherit;border-radius:8px;line-height:1.45}
 .daily-plan [data-plan]{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.8;font-variant-numeric:tabular-nums}
+.lesson-grid .tile.depth,.depth-key{background:#dcc8ff!important;color:#30204c!important;border:2px solid #8362b3;border-radius:14px}
+.depth-key{display:inline-block;padding:3px 10px}
+.lesson-grid .depth small{opacity:1}
+.lesson-grid .tile[hidden]{display:none}
 </style>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
@@ -530,6 +534,13 @@ const homeworkBank={
  ]
 };
 function homeworkDraft(lesson,level,focus){
+ if(lesson.id==='6-115'){
+ const focusText=focus.trim().replace(/[|\r\n]/g,' ');
+ const mode=['Сначала повтори правило.','Реши задания.','Обоснуй выбор действия в тетради.'][level];
+ const lines=['Одна доля','Несколько долей','Вычисления и остаток','Исправь ошибки','Текстовые задачи','Мини-зачёт'].map((t,i)=>
+ 'Нахождение дроби от числа · '+t+'. '+mode+(focusText?' Обрати внимание на '+focusText+'.':'')+' Открой карточку в кабинете и сдай работу. | https://lilimath.ru/drob-6.html?day='+(i+1));
+ return {lines:lines.join('\n'),rule:'Чтобы найти дробь от числа, умножь число на эту дробь. Можно разделить число на знаменатель и умножить результат на числитель.'};
+ }
  const clean=t=>t.toLowerCase().replace(/^([§\d.\s]+)/,'').replace(/ё/g,'е').trim();
  const item=Object.values(homeworkBank).find(([name])=>clean(name)===clean(lesson.title));
  if(!item)return null;
@@ -664,15 +675,16 @@ function home(){
     const [grade,subject]=label(id).split(' · ');
     tiles.push(`<a class="tile" href="#${id}"><small>${grade}</small> <b>${subject}</b></a>`);
   }
-  app.innerHTML=`<div class="bar"><span class="id">Карта · только для учителя</span><span class="brand"><img src="/img/logo/lilimath-na-temnom.png" alt="lili.math" width="821" height="184" loading="lazy"></span></div><h1>Карта материалов</h1><p class="lead">Выбери класс или открой <a href="pdf-teoriya/">каталог PDF-теории</a>.</p><div class="grid subjects">${tiles.join('')}<a class="tile" href="#OGE"><b>ОГЭ, часть 1</b><small>задания 1-19</small></a><a class="tile" href="#ERR"><b>Типичные ошибки</b><small>для любого класса</small></a></div>`;
+  app.innerHTML=`<div class="bar"><span class="id">Карта · только для учителя</span><span class="brand"><img src="/img/logo/lilimath-na-temnom.png" alt="lili.math" width="821" height="184" loading="lazy"></span></div><h1>Карта материалов</h1><p class="lead">Вероятность и статистика — отдельная глава в алгебре 7–9 классов. Выбери класс или открой <a href="pdf-teoriya/">каталог PDF-теории</a>.</p><div class="grid subjects">${tiles.join('')}<a class="tile" href="#OGE"><b>ОГЭ, часть 1</b><small>задания 1-19</small></a><a class="tile" href="#ERR"><b>Типичные ошибки</b><small>для любого класса</small></a></div>`;
 }
 let editMode=false;
 function routeCard(){
   const canEdit=!!(route&&route.key&&!myMode);
   return '<section class="card" id="route-section"><h2>Занятия по программе</h2><p class="lead">Открой квадратик, чтобы прикрепить материалы или отметить занятие.</p>'
     +(canEdit?`<p><button type="button" data-edit-toggle class="rbtn">${editMode?'Готово':'Редактировать порядок, добавить, удалить'}</button></p>${editMode?'<p class="lead">Перетащи квадратик на другой квадратик, чтобы поставить перед ним. Перетащи на заголовок главы, чтобы перенести в её конец. Изменения сохраняются сразу.</p>':''}`:'')
-    +(canEdit?'<p><label>Показать: <select data-mfilter><option value="">все квадратики</option><option value="incomplete">комплект неполный</option><option value="theory">нет теории</option><option value="test">нет теста</option><option value="hw">нет ДЗ</option><option value="kr">нет контрольной</option><option value="unchecked">не проверено мной</option></select></label> <span class="lead" data-mcount></span></p>':'')
-    +route.chapters.map((name,i)=>`<h3 data-chapter="${i+1}">${esc(name)}</h3>${editMode?`<p><button type="button" class="rbtn" data-add="${i+1}">+ Новый квадратик</button></p>`:''}<div class="grid lesson-grid" data-grid="${i+1}">${route.lessons.filter(x=>x.chapter===i+1).map(x=>`<button class="tile${/^✓/.test(x.mark||'')?' done':/^→/.test(x.mark||'')?' next':''}" style="--c:${x.col||'#E2B04A'};--ink:${INK[x.col]||'#16231A'}" type="button" ${myMode?'draggable="true" ':''}data-lesson="${x.id}" aria-controls="route-detail" aria-pressed="false"><small>${tileLabel(x)}</small><br>${x.mark||''}${esc(tileTitle(x))}${matBadge(x)}${calBadge(x)}${editMode?`<span class="tdel" data-del="${x.id}" title="Удалить квадратик">✕</span>`:''}</button>`).join('')}</div>`).join('')
+    +(route.lessons.some(l=>l.deep)?'<p class="lead"><span class="depth-key">◆ Углубление</span> Дополнительные и опережающие темы · ↻ Повторение</p>':'')
+    +(canEdit?'<p><label>Показать: <select data-mfilter><option value="">все квадратики</option><option value="core">без углубления</option><option value="depth">только углубление</option><option value="review">повторение</option><option value="incomplete">комплект неполный</option><option value="theory">нет теории</option><option value="test">нет теста</option><option value="hw">нет ДЗ</option><option value="kr">нет контрольной</option><option value="unchecked">не проверено мной</option></select></label> <span class="lead" data-mcount></span></p>':'')
+    +route.chapters.map((name,i)=>`<h3 data-chapter="${i+1}">${esc(name)}</h3>${editMode?`<p><button type="button" class="rbtn" data-add="${i+1}">+ Новый квадратик</button></p>`:''}<div class="grid lesson-grid" data-grid="${i+1}">${route.lessons.filter(x=>x.chapter===i+1).map(x=>`<button class="tile${x.deep?' depth':''}${/^✓/.test(x.mark||'')?' done':/^→/.test(x.mark||'')?' next':''}" style="--c:${x.col||'#E2B04A'};--ink:${INK[x.col]||'#16231A'}" type="button" ${myMode?'draggable="true" ':''}data-lesson="${x.id}" aria-controls="route-detail" aria-pressed="false"><small>${tileLabel(x)}</small><br>${x.mark||''}${esc(tileTitle(x))}${matBadge(x)}${calBadge(x)}${editMode?`<span class="tdel" data-del="${x.id}" title="Удалить квадратик">✕</span>`:''}</button>`).join('')}</div>`).join('')
     +'<div id="route-detail" hidden></div></section>';
 }
 function bindRoute(){
@@ -696,7 +708,7 @@ function matMissing(l){const h=l.has||{},blind=h.qh===undefined&&h.q>0;if(l.tag=
 function applyMatFilter(){
   if(!route)return;let shown=0;
   route.lessons.forEach(l=>{const b=app.querySelector('[data-lesson="'+l.id+'"]');if(!b)return;const m=matMissing(l);
-    const ok=!matFilter||(matFilter==='incomplete'?m.length>0:matFilter==='unchecked'?!(l.has&&l.has.c):m.includes(matFilter));b.hidden=!ok;if(ok)shown++});
+    const ok=!matFilter||(matFilter==='depth'?l.deep:matFilter==='core'?!l.deep:matFilter==='review'?l.review:matFilter==='incomplete'?m.length>0:matFilter==='unchecked'?!(l.has&&l.has.c):m.includes(matFilter));b.hidden=!ok;if(ok)shown++});
   app.querySelectorAll('h3[data-chapter]').forEach(h=>{const g=app.querySelector('[data-grid="'+h.dataset.chapter+'"]');const any=g&&[...g.children].some(x=>!x.hidden);h.hidden=!any&&!!matFilter;if(g)g.hidden=!any&&!!matFilter});
   const c=app.querySelector('[data-mcount]');if(c)c.textContent=matFilter?'Найдено: '+shown:''}
 function rerenderRoute(){
@@ -741,6 +753,7 @@ async function selectLesson(id){
   panel.hidden=false;
   panel.innerHTML=`<h2 tabindex="-1">${esc(lesson.title)}</h2>`
     +(lesson.extra?`<p>${esc(lesson.extra)}</p>`:'');
+  if(id==='6-115')panel.insertAdjacentHTML('beforeend','<p><a class="rbtn" target="_blank" rel="noopener" href="drob-6.html">Автопроверка · посмотреть все 6 дней</a></p>');
   const entryMaterials=window.LiliOgeEntryMaterials?.(id)||[];
   if(entryMaterials.length)panel.insertAdjacentHTML('beforeend',`<section aria-label="Входная диагностика ОГЭ"><ul>${entryMaterials.map(({n,u})=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul></section>`);
   const theoryPdfs=(window.LiliRouteTheoryPdfs?.(id)||[]).filter(([,u])=>!entryMaterials.some(item=>item.u===u));
@@ -856,7 +869,7 @@ function calSet(id,d){
 function matBadge(l){const h=l.has||{};const a=[];if(h.c)a.push('✓ проверено');if(h.t)a.push('Теория');if(h.h||h.qh)a.push('ДЗ'+(h.qh>1?' '+h.qh:''));if(h.qs)a.push('Тест'+(h.qs>1?' '+h.qs:''));if(h.qe)a.push('Контрольная'+(h.qe>1?' '+h.qe:''));if(h.q&&h.qh===undefined)a.push('Тесты'+(h.q>1?' '+h.q:''));return a.length?'<span class="mbadges">'+a.map(x=>'<span>'+x+'</span>').join('')+'</span>':''}
 function calBadge(l){if(!l.cal)return '';const d=new Date(l.cal+'T00:00:00');return '<span class="cbadge">в календаре · '+WD[d.getDay()]+' '+esc(shortD(l.cal))+'</span>'}
 const NUMRE=/^\s*(§\s*\d+(?:\.\d+)*|\d+(?:\.\d+)+)\.?\s+(.*)$/;
-function tileLabel(x){if(/^ERR-/.test(x.id||''))return 'Типичные ошибки';if(x.tag)return esc(x.tag);if(x.school)return 'Школьные № '+esc(x.school);const o=/^OGE-(\d+)-(\d+)$/.exec(x.id||'');if(o&&o[1]!=='90'){const n=+o[1],k=(route&&route.lessons||[]).filter(y=>String(y.id).indexOf('OGE-'+o[1]+'-')===0).length;return 'Задание '+n+(k>1?' · п. '+(+o[2]):'')}const m=NUMRE.exec(x.title||'');if(m)return esc(m[1].replace(/^§\s*/,'').split('.').map((v,i)=>['§ ','п. ','пп. '][i]+v).join(' · '));return 'Дополнительно'}
+function tileLabel(x){if(x.deep)return '◆ Углубление';if(x.review)return '↻ Повторение';if(x.id==='6-115')return '11.2 · Автопроверка';if(/^ERR-/.test(x.id||''))return 'Типичные ошибки';if(x.tag)return esc(x.tag);if(x.school)return 'Школьные № '+esc(x.school);const o=/^OGE-(\d+)-(\d+)$/.exec(x.id||'');if(o&&o[1]!=='90'){const n=+o[1],k=(route&&route.lessons||[]).filter(y=>String(y.id).indexOf('OGE-'+o[1]+'-')===0).length;return 'Задание '+n+(k>1?' · п. '+(+o[2]):'')}const m=NUMRE.exec(x.title||'');if(m)return esc(m[1].replace(/^§\s*/,'').split('.').map((v,i)=>['§ ','п. ','пп. '][i]+v).join(' · '));return 'Дополнительно'}
 function tileTitle(x){if(x.tag||x.school)return x.title;const m=NUMRE.exec(x.title||'');return m?m[2]:x.title}
 function refreshTile(l){const b=app.querySelector('[data-lesson="'+l.id+'"]');if(b){b.classList.toggle('done',/^✓/.test(l.mark||''));b.classList.toggle('next',/^→/.test(l.mark||''))}if(b)b.innerHTML='<small>'+tileLabel(l)+'</small><br>'+(l.mark||'')+esc(tileTitle(l))+matBadge(l)+calBadge(l)+(editMode?'<span class="tdel" data-del="'+l.id+'" title="Удалить квадратик">✕</span>':'');const x=b&&b.querySelector('[data-del]');if(x)x.onclick=e=>{e.stopPropagation();delLesson(l.id)};if(matFilter)applyMatFilter()}
 let dayDue='',dayNotify=true;
@@ -1042,12 +1055,14 @@ async function myPage(){
   const nm=[st.name,st.fname].filter(Boolean).join(' ');
   if(!progs.length){app.innerHTML=`<div class="bar"><span class="id">Ученик</span><span class="brand"><img src="/img/logo/lilimath-na-temnom.png" alt="lili.math" width="821" height="184" loading="lazy"></span></div><div class="crumbs"><a href="#">Карта</a></div><h1>${esc(nm)}</h1><p class="empty">Программа не выбрана. В кабинете ученика: настройки, «Программа по квадратикам».</p>`;return}
   const seq=k=>(ROUTES[k]?ROUTES[k].lessons:[]).map(x=>({...x,tag:NAMES[k]}));
-  const A=progs.filter(k=>k!=='OGE'&&k.slice(-1)!=='G').flatMap(seq),G=progs.filter(k=>k.slice(-1)==='G').flatMap(seq),O=progs.includes('OGE')?seq('OGE'):[];
+  const optional=progs.flatMap(seq).filter(x=>x.deep),core=k=>seq(k).filter(x=>!x.deep);
+  const A=progs.filter(k=>k!=='OGE'&&k.slice(-1)!=='G').flatMap(core),G=progs.filter(k=>k.slice(-1)==='G').flatMap(core),O=progs.includes('OGE')?seq('OGE'):[];
   const school=[];let ai=0,gi=0,n=0;const pat=['A','A','G'];
   while(ai<A.length||gi<G.length){let k=pat[n++%3];if(k==='A'&&ai>=A.length)k='G';if(k==='G'&&gi>=G.length)k='A';school.push(k==='A'?A[ai++]:G[gi++])}
   const chapters=[],lessons=[];
   const add=(name,list,free)=>{if(!list.length)return;chapters.push(name);let next=!free;list.forEach((x,i)=>{const d=done.has(x.id);lessons.push({...x,free:!!free,chapter:chapters.length,mark:d?'✓ ':(next?'→ ':'')});if(!d)next=false})};
   add(A.length&&G.length&&!progs.some(k=>/^[56]/.test(k))?'Школьная программа по порядку (алгебра, алгебра, геометрия)':'Школьная программа по порядку',school);
+  add('Углубление · по выбору',optional,true);
   add('ОГЭ, часть 1',O);
   add('Типичные ошибки (вне программы, ставь на любой день)',seq('ERR'),true);
   route={chapters,lessons};myMode={code,st,lessons};selectedStudent=code;st.cal=st.cal||[];lessons.forEach(x=>{const c=st.cal.find(y=>y.id===x.id);if(c)x.cal=c.d});
@@ -1071,6 +1086,96 @@ function node(id){
 }
 
 const programTopics={"5A":[["5-101","5-500",1,"Таблицы и чтение числовых данных"],["5-102","5-501",1,"Ломаная и многоугольник"],["5-105","5-502",1,"Округление натуральных чисел"],["5-105","5-503",1,"Столбчатые и линейные диаграммы"],["5-107","5-504",1,"Числовые и буквенные выражения"],["5-111","5-505",1,"Задачи на части"],["5-111","5-506",1,"Два числа по сумме и разности"],["5-111","5-507",1,"Два числа по сумме и частному"],["5-111","5-508",1,"Два числа по разности и частному"],["5-114","5-509",1,"Делители и кратные. Признаки делимости на 2, 3, 4, 5, 9 и 10"],["5-114","5-510",1,"Простые и составные числа. Разложение на простые множители"],["5-115","5-511",1,"Математические модели задач"],["5-115","5-512",1,"Встречное движение"],["5-115","5-513",1,"Движение в противоположных направлениях"],["5-115","5-514",1,"Движение в одном направлении"],["5-115","5-515",1,"Движение по течению и против течения"],["5-116","5-516",1,"Периметр и площадь квадрата и прямоугольника. Единицы площади"],["5-116","5-517",1,"Площадь прямоугольного треугольника и составных фигур"],["5-117","5-518",1,"Объём куба. Единицы объёма"],["5-118","5-519",2,"Шар и цилиндр"],["5-119","5-520",2,"Дроби на координатном луче"],["5-125","5-521",2,"Основное свойство дроби"],["5-125","5-522",2,"Сокращение дробей"],["5-125","5-523",2,"Приведение дробей к общему знаменателю"],["5-125","5-524",2,"Сравнение, сложение и вычитание дробей с разными знаменателями"],["5-125","5-525",2,"Умножение дробей"],["5-125","5-526",2,"Нахождение части целого"],["5-125","5-527",2,"Деление дробей"],["5-125","5-528",2,"Нахождение целого по его части"],["5-125","5-529",2,"Умножение и деление смешанных чисел"],["5-126","5-530",2,"Перевод обыкновенных дробей в десятичные и обратно"],["5-129","5-531",2,"Прикидка результата вычислений"],["5-129","5-532",2,"Умножение и деление на 10, 100 и 1000"],["5-137","5-533",2,"Биссектриса угла"],["5-137","5-534",2,"Перпендикулярные и параллельные прямые"]],"6A":[["6-101","6-500",1,"Множества, элементы и способы задания"],["6-101","6-501",1,"Подмножества. Пересечение и объединение множеств"],["6-102","6-502",1,"Признак делимости на 4"],["6-110","6-503",1,"Наименьший общий знаменатель"],["6-118","6-504",1,"Распределительное свойство умножения смешанных чисел"],["6-120","6-505",1,"Деление смешанных чисел"],["6-123","6-506",1,"Выражения с обыкновенными и десятичными дробями"],["6-123","6-507",1,"Основные задачи на проценты. Процентное изменение"],["6-125","6-508",1,"Нахождение неизвестного члена пропорции"],["6-125","6-509",1,"Решение задач с помощью пропорций"],["6-125","6-510",1,"Пропорциональное деление"],["6-127","6-511",1,"Виды треугольников"],["6-127","6-512",1,"Осевая и центральная симметрия"],["6-129","6-513",1,"Многогранники и тела вращения"],["6-132","6-514",2,"Простейшие уравнения с модулем"],["6-133","6-515",2,"Изменение величин"],["6-140","6-516",2,"Свойства действий с рациональными числами"],["6-147","6-517",2,"Графики реальных процессов и равномерного движения"],["6-147","6-518",2,"Графики прямой и обратной пропорциональности"]],"7A":[["7A-105","7A-500",1,"Тождества и тождественные преобразования выражений"],["7A-119","7A-501",5,"Разложение многочлена на множители по формуле квадрата суммы или разности"],["7A-125","7A-502",9,"Числовые промежутки"],["7A-125","7A-503",9,"Числовые неравенства и их свойства"],["7A-125","7A-504",9,"Сложение и умножение неравенств"],["7A-125","7A-505",9,"Линейные неравенства с одной переменной"],["7A-127","7A-506",7,"Геометрический смысл коэффициентов k и b"],["7A-127","7A-507",7,"Взаимное расположение графиков линейных функций"],["7A-127","7A-508",8,"Линейное уравнение с двумя переменными и его график"],["7A-127","7A-509",8,"Система двух линейных уравнений"]],"8A":[["8A-105","8A-500",1,"Совместные действия с рациональными дробями"],["8A-120","8A-501",3,"Уравнения, сводящиеся к квадратным заменой переменной"],["8A-131","8A-502",3,"Алгебраические способы решения систем уравнений"],["8A-136","8A-503",4,"Доказательство неравенств"],["8A-140","8A-504",4,"Двойные неравенства и совокупности неравенств"],["8A-143","8A-505",5,"Графики функций y = x³ и y = |x|"]],"9A":[["9A-105","9A-500",1,"Действия с приближёнными значениями"],["9A-118","9A-501",2,"Промежутки монотонности и знакопостоянства квадратичной функции"],["9A-122","9A-502",3,"Квадратные неравенства при разных знаках a и D"],["9A-122","9A-503",3,"Системы и совокупности квадратных неравенств"],["9A-130","9A-504",5,"Числовые последовательности и способы их задания"]],"7G":[["7G-101","7G-500",1,"Геометрические фигуры на плоскости и в пространстве"],["7G-102","7G-501",1,"Ломаная и её длина"],["7G-109","7G-502",1,"Перпендикулярные прямые"],["7G-110","7G-503",2,"Треугольник. Медиана, биссектриса и высота"],["7G-112","7G-504",2,"Серединный перпендикуляр к отрезку"],["7G-113","7G-505",2,"Круг и его элементы"],["7G-121","7G-506",4,"Внешний угол треугольника"],["7G-121","7G-507",4,"Соотношение между сторонами и углами треугольника"],["7G-122","7G-508",4,"Катет, лежащий против угла 30°"],["7G-124","7G-509",4,"Свойство точек биссектрисы угла"],["7G-124","7G-510",4,"Расстояние между параллельными прямыми"],["7G-124","7G-511",5,"Построение треугольника по трём сторонам"],["7G-124","7G-512",5,"Построение угла, равного данному"],["7G-124","7G-513",5,"Построение биссектрисы угла"],["7G-124","7G-514",5,"Построение середины отрезка"],["7G-124","7G-515",5,"Построение перпендикуляра"],["7G-124","7G-516",5,"Построение треугольника по стороне и двум прилежащим углам"],["7G-124","7G-517",5,"Построение параллельной прямой через точку"],["7G-124","7G-518",5,"Построение прямоугольного треугольника по гипотенузе и катету"],["7G-124","7G-519",5,"Геометрическое место точек"]],"8G":[["8G-104","8G-500",1,"Теорема Фалеса"],["8G-105","8G-501",1,"Средняя линия трапеции"],["8G-108","8G-502",2,"Площадь прямоугольного треугольника и ромба"],["8G-111","8G-503",3,"Обобщённая теорема Фалеса"],["8G-111","8G-504",3,"Отношение площадей подобных треугольников"],["8G-112","8G-505",3,"Свойство биссектрисы треугольника"],["8G-121","8G-506",4,"Центральный и вписанный углы"],["8G-121","8G-507",4,"Углы между хордами, секущими и касательными"],["8G-122","8G-508",4,"Произведение отрезков хорд. Касательная и секущая"]]};
+// ФРП 2025, базовый уровень, разделы «Содержание обучения».
+// «Углубление» включает также опережающие занятия репетитора.
+const extraUnits={
+'5A':[
+[1,'Ноль и натуральный ряд. Римская и десятичная запись чисел'],
+[1,'Разложение натурального числа на простые множители'],
+[1,'Свойства действий и проверка вычислений'],
+[1,'Перебор вариантов и логические задачи'],
+[1,'Цена, количество и стоимость. Единицы величин'],
+[1,'Развёртки куба и прямоугольного параллелепипеда'],
+[1,'Равные фигуры и составные площади на клетчатой бумаге'],
+[2,'Взаимно обратные числа'],
+[2,'Задачи на дроби с изменяющимся остатком',1],
+[1,'Поиск закономерностей в остатках',1]],
+'6A':[
+[1,'Делимость суммы и произведения'],
+[1,'Десятичные дроби и метрические меры. Округление'],
+[1,'Процент от числа и процентное отношение величин'],
+[1,'Цена, стоимость и производительность. Задачи на работу'],
+[1,'Столбчатые и круговые диаграммы'],
+[2,'Числовые промежутки на координатной прямой'],
+[2,'Построения на сетке. Расстояния и оценка площади'],
+[2,'Периметр, площадь и объём. Подстановка в формулы'],
+[2,'Развёртки цилиндра и конуса. Зеркальная симметрия'],
+[2,'Логические задачи и систематический перебор'],
+[1,'Последовательные изменения величины в процентах',1],
+[1,'Задачи на дроби с несколькими остатками',1]],
+'7A':[
+[1,'Рациональные числа. Переход между видами дробей'],
+[1,'Делимость и разложение чисел на множители'],
+[1,'Задачи на части, дроби и проценты'],
+[1,'Допустимые значения переменных. Вычисления по формулам'],
+[2,'Равносильность и число корней линейного уравнения'],
+[7,'Координаты и расстояния. Чтение графиков зависимостей'],
+[7,'Прямая и обратная пропорциональность в задачах'],
+[7,'Понятие функции и её свойства. График y = |x|'],
+[1,'Арифметика остатков',1],[3,'Деление многочлена на многочлен',1]],
+'7G':[
+[1,'Осевая симметрия и её свойства'],[2,'Равносторонний треугольник. Признаки равнобедренного треугольника'],
+[4,'Неравенство треугольника и длина ломаной'],[4,'Медиана к гипотенузе'],
+[4,'Перпендикуляр и наклонная'],[5,'Хорда, диаметр и секущая. Окружность в угле'],
+[5,'Вписанная и описанная окружности треугольника'],
+[3,'Сумма внутренних и внешних углов выпуклого многоугольника',1],
+[2,'Доказательство от противного в задачах на равенство',1]],
+'8A':[
+[2,'Действительные числа. Приближения иррациональных чисел'],
+[5,'График функции y = x²'],[5,'Множество значений и чтение графиков реальных процессов'],
+[3,'Остатки степеней и уравнения в целых числах',1],
+[3,'Число корней квадратного уравнения с параметром',1]],
+'8G':[
+[1,'Виды трапеций и признаки равнобокой трапеции'],[1,'Центральная симметрия'],
+[1,'Метод удвоения медианы'],[2,'Площади на клетчатой бумаге. Практические задачи'],
+[3,'Подобие при измерении высот и расстояний'],[4,'Вписанные и описанные четырёхугольники'],
+[4,'Касание окружностей и их общие касательные'],
+[1,'Теорема Вариньона',1],[2,'Площади в задачах с дополнительными построениями',1]],
+'9A':[
+[1,'Оценка порядка величины и точности приближений'],
+[3,'Биквадратные уравнения'],[3,'Уравнения третьей и четвёртой степени. Разложение на множители'],
+[5,'Рекуррентные формулы и графики последовательностей'],
+[5,'Линейный и экспоненциальный рост. Сложные проценты'],
+[5,'Метод математической индукции',1],[3,'Рациональные неравенства методом интервалов',1]],
+'9G':[
+[1,'Длина, направления и коллинеарность векторов'],[2,'Пересечения прямых и окружностей в координатах'],
+[3,'Подобие и соответствующие элементы фигур'],[3,'Произведения отрезков хорд и секущих. Квадрат касательной'],
+[3,'Практические задачи на теоремы синусов и косинусов'],
+[4,'Радианная мера угла и длина дуги'],[4,'Площадь сектора и сегмента'],
+[4,'Движения плоскости. Параллельный перенос, поворот и симметрии'],
+[3,'Теорема Чевы',1],[3,'Теорема Менелая',1],[2,'Расстояние от точки до прямой в координатах',1],[3,'Гомотетия',1]]
+};
+const statistics={
+'7A':['Таблицы, диаграммы и графики реальных данных','Среднее, медиана, размах и изменчивость','Случайные опыты, события, частота и вероятность','Графы. Степень вершины, связность, пути и циклы','Эйлеров путь и ориентированные графы'],
+'8A':['Множества и операции над ними. Диаграммы Эйлера','Дисперсия, стандартное отклонение и диаграмма рассеивания','Элементарные исходы и равновозможные события','Деревья и правило умножения','Противоположные и несовместные события. Сложение вероятностей','Условная вероятность, независимость и дерево опыта'],
+'9A':['Интерпретация данных и диаграмм','Перестановки и факториал','Сочетания и треугольник Паскаля','Геометрическая вероятность','Испытания до первого успеха. Схема Бернулли','Распределение случайной величины, ожидание и дисперсия','Закон больших чисел и оценка вероятностей']};
+const ahead=new Set('5-134 5-135 5-138 5-517 5-519 5-533 5-534 6-500 6-501 6-514 6-518 7A-115 7A-120 7A-122 7A-123 7A-124 7A-125 7A-503 7A-504 7A-505 7G-115 7G-116 7G-117 8A-137 8A-141 8A-503 8G-122 8G-508 9A-102 9A-502'.split(' '));
+const reviewIds=new Set('6-101 6-102 6-103 6-104 6-105 6-108 6-109 6-110 6-114 6-119 6-120 7G-118 8A-106 8A-143 9G-107'.split(' '));
+function enrich(r,k){
+ if(!extraUnits[k])return;
+ const rows=extraUnits[k].slice();
+ if(statistics[k]){
+ const ch=r.chapters.push('Вероятность и статистика');
+ statistics[k].forEach((t,i)=>rows.push([ch,t,0,800+i]));
+ }
+ rows.forEach(([chapter,title,deep,num],i)=>{
+ const id=k.replace(/^([56])A$/,'$1')+'-'+(num??700+i);
+ if(!r.lessons.some(x=>x.id===id||x.title===title))r.lessons.push({id,title,chapter,school:'',prog:k,col:PROGCOL[k]||'#E2B04A'});
+ if(deep)ahead.add(id);
+ });
+ r.lessons.forEach(l=>{l.deep=ahead.has(l.id);l.review=reviewIds.has(l.id)});
+}
+
 function completeProgram(route,k){
  if(!programTopics[k])return;
  if(k==='7G')route.chapters.push('Построения циркулем и линейкой. Геометрическое место точек');
@@ -1092,8 +1197,9 @@ function draw(){const id=getId();if(!id)home();else node(programKey(id))}
 function go(){
   Promise.all([Promise.all(Object.keys(ROUTE_FILES).map(k=>fetch(ROUTE_FILES[k],{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>null))),(function(){let done=false;try{done=localStorage.getItem('karta-dedupe-1')==='1'}catch(_){}return(done?Promise.resolve():admin('routeDedupe').then(()=>{try{localStorage.setItem('karta-dedupe-1','1')}catch(_){}},()=>{})).then(()=>admin('routeEdits')).then(j=>j||{},()=>({}))})()])
   .then(([rs,edAll])=>{const ed=edAll.edits||{},lay=edAll.layouts||{};Object.keys(ROUTE_FILES).forEach((k,i)=>{if(rs[i]&&rs[i].lessons){rs[i].key=k;rs[i].lessons.forEach(l=>{l.prog=k;l.col=PROGCOL[k]||'#E2B04A'});
+    completeProgram(rs[i],k);enrich(rs[i],k);
     const L=lay[k];if(L&&Array.isArray(L.lessons)){const by=Object.fromEntries(rs[i].lessons.map(x=>[x.id,x]));Object.keys(L.added||{}).forEach(id=>{const a=L.added[id];if(a.school)return;by[id]={id,chapter:a.ch,school:a.school||'',title:a.title,prog:k,col:PROGCOL[k]||'#E2B04A',added:true}});const seen=new Set(),ord=L.lessons.filter(x=>by[x.id]).map(x=>{const l=by[x.id];l.chapter=x.ch;seen.add(x.id);return l});rs[i].lessons=ord.concat(rs[i].lessons.filter(x=>!seen.has(x.id)))}
-    completeProgram(rs[i],k);
+
     const mats=edAll.mats||{};rs[i].lessons.forEach(l=>{if(mats[l.id])l.has=mats[l.id];const e=ed[l.id];if(e){if(e.title)l.title=e.title;if(e.school)l.school=e.school}});ROUTES[k]=rs[i]}});READY=true;draw()})
   .catch(()=>fail('Не получилось открыть','Похоже, пропал интернет. Обнови страницу.'));
 }
