@@ -1647,7 +1647,7 @@ function focusWork(){const list=hwSorted(D.hw.filter(h=>!h.old&&wfGroup(h)==='to
  if(!h)return `<div class="card focuswork alldone"><span class="eyebrow">На сегодня</span><h2>${waiting?'Работа отправлена на проверку':'Все назначенные задания выполнены'}</h2><p class="klead">${waiting?'Пока работа на проверке, можно повторить материал по теме.':'Можно повторить трудную тему или отдохнуть до следующего занятия.'}</p><div class="focus-actions">${LIB()?'<button class="btn" data-go="materials">Открыть материалы</button><button class="btn ghost" data-go="homework">Мои работы</button>':'<button class="btn" data-go="homework">Мои работы</button>'}</div></div>`;
  const started=['solving','revise','help'].includes(wfStatus(h)),url=homeworkURL(h);
  return `<div class="card focuswork"><span class="eyebrow">${wfStatus(h)==='revise'?'Вернись к исправлениям':started?'Сейчас делаем':'Следующее задание'}${splitWork(h.t).kind?' · '+esc(splitWork(h.t).kind):''}</span><h2>${esc(splitWork(h.t).name)}</h2><p class="klead">${esc(dueText(h.due))}${checkpointText(h)?' · '+esc(checkpointText(h)):''}</p>${h.feedback?`<p class="feedback">Комментарий: ${esc(h.feedback)}</p>`:''}<div class="focus-actions">${url?`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener" data-hwopen="${esc(h.id)}">${checkpointText(h)?'Продолжить с места остановки':started?'Продолжить':'Открыть задание'}</a>`:'<button class="btn" data-go="homework">Посмотреть задание</button>'}<button class="btn ghost" data-go="homework">Вся домашка · ${list.length}</button></div></div>`}
-function wfExtra(h,teacher){const s=wfStatus(h);return `<div class="hwextra"><div><span class="hwstate ${s}">${WF_LABEL[s]}</span></div>${h.studentNote?`<p><b>Ученик:</b> ${esc(h.studentNote)}</p>`:''}${h.solutionUrl?`<a href="${esc(href(h.solutionUrl))}" target="_blank" rel="noopener">Фото решения / файл →</a>`:''}${h.feedback?`<p class="feedback"><b>Комментарий преподавателя:</b> ${esc(h.feedback)}</p>`:''}${wfEnabled()?`<div class="focus-actions">${teacher?`<button class="chip" type="button" data-wfreview="${h.id}">Проверить / написать комментарий</button>`:`${!['checked','submitted'].includes(s)?`<button class="chip" type="button" data-wfsubmit="${h.id}">${s==='revise'?'Отправить исправления':'Отправить на проверку'}</button><button class="chip" type="button" data-wfhelp="${h.id}">Нужна помощь</button>`:''}`}</div>`:!teacher?`<a href="https://t.me/ohh_my_lily" target="_blank" rel="noopener">Нужна помощь? Напиши преподавателю в Telegram →</a>`:''}</div>`}
+function wfExtra(h,teacher){const s=wfStatus(h);return `<div class="hwextra"><div><span class="hwstate ${s}">${WF_LABEL[s]}</span></div>${h.studentNote?`<p><b>${fractionDay(h)&&h.studentNote.startsWith('Автопроверка')?'Результат за день':'Ученик'}:</b> ${esc(h.studentNote)}</p>`:''}${h.solutionUrl?`<a href="${esc(href(h.solutionUrl))}" target="_blank" rel="noopener">Фото решения / файл →</a>`:''}${h.feedback?`<p class="feedback"><b>Комментарий преподавателя:</b> ${esc(h.feedback)}</p>`:''}${wfEnabled()?`<div class="focus-actions">${teacher?`<button class="chip" type="button" data-wfreview="${h.id}">Проверить / написать комментарий</button>`:`${!['checked','submitted'].includes(s)?`${fractionDay(h)?'':`<button class="chip" type="button" data-wfsubmit="${h.id}">${s==='revise'?'Отправить исправления':'Отправить на проверку'}</button>`}<button class="chip" type="button" data-wfhelp="${h.id}">Нужна помощь</button>`:''}`}</div>`:!teacher?`<a href="https://t.me/ohh_my_lily" target="_blank" rel="noopener">Нужна помощь? Напиши преподавателю в Telegram →</a>`:''}</div>`}
 function newHwRow(h){const d=wfGroup(h)==='done',checkpoint=checkpointText(h);return `<li class="hwi assignment-card ${d?'done':''}" id="hw-${esc(h.id)}" data-hwrow="${esc(h.id)}">${wfEnabled()?'':`<button class="chk" data-hw="${esc(h.id)}" aria-pressed="${d}" aria-label="Отметить: ${esc(h.t)}">${I.ok}</button>`}<div style="min-width:0;width:100%"><div class="hwt">${esc(splitWork(h.t).name)}${splitWork(h.t).kind?` <span class="kchip">${esc(splitWork(h.t).kind)}</span>`:''}</div>${assignmentMeta(h)}${checkpoint?`<p class="resume-note">Место сохранено: ${esc(checkpoint)}</p>`:''}<div class="focus-actions">${hwAction(h)}</div><div class="hwm">${secondaryFiles(h)}</div>${wfExtra(h,false)}</div></li>`}
 function hwProgText(active,c){const n=active.length;if(!n)return '';const k=active.filter(h=>!['todo','debt'].includes(wfGroup(h))).length;return k+' из '+n+' сдано'}
 function hwProgBar(active){const n=active.length;if(!n)return '';const k=active.filter(h=>!['todo','debt'].includes(wfGroup(h))).length;return `<div class="hwbar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${k}" aria-label="Сдано заданий"><i style="width:${Math.round(k/n*100)}%"></i></div>`}
@@ -3308,6 +3308,40 @@ function homeworkPreviewURL(raw){
 }
 function homeworkURL(h,withContext=true){const raw=h.url||h.file||(h.files||[])[0]?.url;if(!raw)return '';try{const u=new URL(href(raw),BASE);if(!['http:','https:'].includes(u.protocol))return '';if(PREVIEW)return homeworkPreviewURL(u.href);if(withContext&&u.origin===new URL(BASE).origin&&u.pathname.endsWith('.html')){u.searchParams.set('lili_student',STUDENT_KEY);u.searchParams.set('lili_hw',String(h.id));u.searchParams.set('lili_resume','1')}return u.href}catch(e){return ''}}
 function checkpointText(h){const p=resumeFor(h);return p&&!p.done?p.label:''}
+function fractionDay(h){
+ try{const u=new URL(h.url,BASE),d=u.searchParams.get('day');
+ return u.origin===new URL(BASE).origin&&u.pathname==='/drob-6.html'&&/^[1-6]$/.test(d)?Number(d):0}catch{return 0}
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[data-hwopen]');if(!a||PREVIEW||TEACH||!D||S.mode==='par')return;
+ const h=(D.hw||[]).find(x=>String(x.id)===a.dataset.hwopen),day=h&&fractionDay(h);
+ if(!day)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const box=document.createElement('dialog'),frame=document.createElement('iframe'),close=document.createElement('button');
+ box.style.cssText='width:min(780px,96vw);height:94dvh;padding:8px;border:0;border-radius:20px;background:#faf5eb';
+ frame.style.cssText='border:0;width:100%;height:calc(100% - 52px)';
+ frame.title='Нахождение дроби от числа';close.textContent='Закрыть';close.className='btn';close.onclick=()=>box.close();
+ box.append(close,frame);document.body.append(box);box.onclose=()=>box.remove();box.showModal();
+ const active=wfEnabled()&&!['submitted','checked','done'].includes(wfStatus(h));
+ let busy=false;
+ frame.onload=()=>{
+ const start=frame.contentWindow.startFractionCard;
+ if(!start)return;
+ start(day-1,active?{key:'fraction-v1:'+STUDENT_KEY+':'+h.id+':'+day,save:async(note,done)=>{
+ if(busy||!D.hw.includes(h)||['submitted','checked','done'].includes(wfStatus(h)))throw Error();
+ busy=true;close.disabled=true;
+ try{
+ const prev=String(h.studentNote||'').replace(/Автопроверка · День [^\n]*/g,'').trim();
+ await workflowSave(h,{status:done?'submitted':'solving',note:note+(prev?'\n'+prev:'')});
+ if(!String(h.studentNote||'').includes(note))throw Error();
+ if(done){box.close();paintHW(h);toast(D.demo?'Демо · результат сохранён в примере':'Результат отправлен учителю')}
+ }finally{busy=false;close.disabled=false}
+ }}:null);
+ };
+ box.oncancel=e=>{if(busy)e.preventDefault()};
+ frame.src='drob-6.html?embed=1&day='+day;
+},true);
+
 function hwAction(h){
  const u=homeworkURL(h),p=resumeFor(h);
  const start=!PREVIEW&&wfEnabled()&&!homeworkQuizURL(h.url)&&['new','opened'].includes(wfStatus(h));
