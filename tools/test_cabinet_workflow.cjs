@@ -39,3 +39,26 @@ assert.equal(ctx.quizActivity_('student-a',{activity:'opened'}).error,'not_assig
 const source=fs.readFileSync('kabinet-apps-script.txt','utf8');assert(source.indexOf('findStudentRow_(body.t)')<source.indexOf('body.workflow === true'));
 assert(source.includes("case 'hwReview': { need();"));
 console.log('Workflow checks passed: ownership, revisions, transitions, review, validation, photo and API guards.');
+
+const snapshot = n => 'Автопроверка · День 1 · Базовый · Выполнено '+n+'% · Попытки по заданиям — 1✓ (вариант 2), 0–';
+const save = n => call({status:'solving',note:snapshot(n),revision:values[15]});
+ctx.Utilities.getUuid=()=> 'rev-'+writes.length;
+reset();
+values[11]='Вопрос';values[12]='Подсказка';values[13]='photo';
+for(const percent of [10,50,100]){
+ const res=save(percent);
+ assert.equal(res.hw.status,'solving');
+ assert.equal(res.hw.studentNote,snapshot(percent)+'\nВопрос');
+ assert.equal(res.hw.studentNote,values[11]);
+ assert.equal(res.hw.revision,values[15]);
+ assert.equal(values[6],false);assert.equal(values[7],'');
+ assert.equal(values[12],'Подсказка');assert.equal(values[13],'photo');
+}
+assert.equal(writes.length,3);save(100);assert.equal(writes.length,3);
+assert.equal(call({status:'solving',note:snapshot(10)}).error,'changed');
+call({status:'opened',revision:values[15]});assert.equal(values[11],snapshot(100)+'\nВопрос');
+assert.equal(call({note:values[11],revision:values[15]}).hw.done,true);
+assert.equal(save(10).error,'changed');
+for(const st of ['help','revise']){reset(st);assert.equal(save(10).hw.status,st)}
+for(const st of ['checked','done','submitted']){reset(st);assert.equal(save(10).error,'changed');assert.equal(writes.length,0)}
+console.log('Draft save, repeated progress, refresh, explicit submission and review protections passed.');
