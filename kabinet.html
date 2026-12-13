@@ -3308,29 +3308,34 @@ function homeworkPreviewURL(raw){
 }
 function homeworkURL(h,withContext=true){const raw=h.url||h.file||(h.files||[])[0]?.url;if(!raw)return '';try{const u=new URL(href(raw),BASE);if(!['http:','https:'].includes(u.protocol))return '';if(PREVIEW)return homeworkPreviewURL(u.href);if(withContext&&u.origin===new URL(BASE).origin&&u.pathname.endsWith('.html')){u.searchParams.set('lili_student',STUDENT_KEY);u.searchParams.set('lili_hw',String(h.id));u.searchParams.set('lili_resume','1')}return u.href}catch(e){return ''}}
 function checkpointText(h){const p=resumeFor(h);return p&&!p.done?p.label:''}
+function algebraTopic(u){
+ const t=u.searchParams.get('topic');
+ return u.pathname==='/algebra-8.html'&&/^(119|12[3-9]|13[0-9]|14[123567])$/.test(t)?t:'';
+}
 function autoCardDay(h){
  try{const u=new URL(h.url,BASE),d=u.searchParams.get('day');
- return u.origin===new URL(BASE).origin&&['/drob-6.html','/kvadrat-8.html'].includes(u.pathname)&&/^[1-6]$/.test(d)?Number(d):0}catch{return 0}
+ return u.origin===new URL(BASE).origin&&(algebraTopic(u)||['/drob-6.html','/kvadrat-8.html'].includes(u.pathname))&&/^[1-6]$/.test(d)?Number(d):0}catch{return 0}
 }
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[data-hwopen]');if(!a||PREVIEW||TEACH||!D||S.mode==='par')return;
  const h=(D.hw||[]).find(x=>String(x.id)===a.dataset.hwopen),day=h&&autoCardDay(h);
  if(!day)return;
  e.preventDefault();e.stopImmediatePropagation();
+ const topic8=algebraTopic(new URL(h.url,BASE));
  const quadratic=new URL(h.url,BASE).pathname==='/kvadrat-8.html';
  const code=new URL(h.url,BASE).searchParams.get('level');
  const level=['basic','medium','advanced'].includes(code)?code:'';
  const box=document.createElement('dialog'),frame=document.createElement('iframe'),close=document.createElement('button');
  box.style.cssText='width:min(780px,96vw);height:94dvh;padding:8px;border:0;border-radius:20px;background:#16231a';
  frame.style.cssText='border:0;width:100%;height:calc(100% - 52px)';
- frame.title=quadratic?'Квадратные уравнения':'Нахождение дроби от числа';close.textContent='Закрыть';close.className='btn';close.onclick=()=>box.close();
+ frame.title=topic8?'Алгебра · 8 класс':quadratic?'Квадратные уравнения':'Нахождение дроби от числа';close.textContent='Закрыть';close.className='btn';close.onclick=()=>box.close();
  box.append(close,frame);document.body.append(box);box.onclose=()=>box.remove();box.showModal();
  const active=wfEnabled()&&!['submitted','checked','done'].includes(wfStatus(h));
  let busy=false;
  frame.onload=()=>{
- const start=quadratic?frame.contentWindow.startQuadraticCard:frame.contentWindow.startFractionCard;
+ const start=topic8?frame.contentWindow.startAlgebraCard:quadratic?frame.contentWindow.startQuadraticCard:frame.contentWindow.startFractionCard;
  if(!start)return;
- start(day-1,active?{note:String(h.studentNote||''),demo:!!D.demo,key:(quadratic?'quadratic-v1:'+(level||'basic')+':':level?'fraction-v2:'+level+':':'fraction-v1:')+STUDENT_KEY+':'+h.id+':'+day,save:async(note,done)=>{
+ start(day-1,active?{note:String(h.studentNote||''),demo:!!D.demo,key:(topic8?'algebra8-v1:'+topic8+':'+(level||'basic')+':':quadratic?'quadratic-v1:'+(level||'basic')+':':level?'fraction-v2:'+level+':':'fraction-v1:')+STUDENT_KEY+':'+h.id+':'+day,save:async(note,done)=>{
  if(busy||!D.hw.includes(h)||['submitted','checked','done'].includes(wfStatus(h)))throw Error();
  busy=true;close.disabled=true;
  try{
@@ -3342,7 +3347,7 @@ document.addEventListener('click',e=>{
  }}:null);
  };
  box.oncancel=e=>{if(busy)e.preventDefault()};
- frame.src=(quadratic?'kvadrat-8.html?v=1':'drob-6.html?v=14levels')+'&embed=1&day='+day+(level?'&level='+level:'');
+ frame.src=(topic8?'algebra-8.html?v=1&topic='+topic8:quadratic?'kvadrat-8.html?v=1':'drob-6.html?v=14levels')+'&embed=1&day='+day+(level?'&level='+level:'');
 },true);
 
 function hwAction(h){
