@@ -2320,7 +2320,7 @@ function weekCard(L){
  const items=[...map.values()].sort((a,b)=>a.first<b.first?-1:a.first>b.first?1:a.id<b.id?-1:1);
  if(!items.length){box.innerHTML='';return}
  const paint=mats=>{
-  const miss=m=>{if(!mats)return '';const x=mats[m.id]||{},a=[];if(!x.t)a.push('нет теории');if(!x.h&&!x.q&&!sevenSeries(m.id)&&!(m.id.startsWith("OGE-")&&ogeDailyKeys.has(m.id.slice(4))))a.push('нет работ');return a},bad=mats?items.filter(m=>miss(m).length).length:null;
+  const miss=m=>{if(!mats)return '';const x=mats[m.id]||{},a=[];if(!x.t)a.push('нет теории');if(!x.h&&!x.q&&!sixSeries(m.id)&&!sevenSeries(m.id)&&!(m.id.startsWith("OGE-")&&ogeDailyKeys.has(m.id.slice(4))))a.push('нет работ');return a},bad=mats?items.filter(m=>miss(m).length).length:null;
   box.innerHTML=`<section class="card"><div class="sh"><h2>Что готовить · 14 дней</h2><span class="sub">${items.length} кв.${bad==null?'':bad?' · не хватает у '+bad:' · всё готово'}</span></div><ul class="prep-l">${items.map(m=>{const a=miss(m);return `<li><b>${esc(m.title||m.id)}</b> <span class="note">${esc(m.id)}</span> ${mats?(a.length?`<span class="kchip gap">${a.join(' · ')}</span>`:'<span class="kchip solid">комплект есть</span>'):''}<br><span class="note">${m.who.map(w=>esc(w.name)+' · '+esc(longDate(w.d))).join(', ')}</span></li>`}).join('')}</ul></section>`};
  paint(null);adm('routeEdits',{}).then(j=>paint(j&&j.mats||{})).catch(()=>{});
 }
@@ -2340,7 +2340,7 @@ function gapCard(L){
   act.forEach(s=>keysOf(s).forEach(f=>{const r=R[f];if(!r)return;const done=new Set(s.routeDone||[]);let n=0;
    for(const t of r.lessons){if(n>=AHEAD)break;if(done.has(t.id))continue;n++;
     const m=tiles.get(t.id)||{id:t.id,title:t.title,f,ch:t.chapter,chName:(r.chapters||[])[t.chapter-1]||'',who:[]};m.who.push(s.name);tiles.set(t.id,m)}}));
-  const gaps=[...tiles.values()].map(m=>{const x=mats[m.id]||{},a=[];if(!x.t)a.push('теория');if(!x.h&&!x.q&&!sevenSeries(m.id)&&!(m.id.startsWith("OGE-")&&ogeDailyKeys.has(m.id.slice(4))))a.push('работы');m.miss=a;return m}).filter(m=>m.miss.length);
+  const gaps=[...tiles.values()].map(m=>{const x=mats[m.id]||{},a=[];if(!x.t)a.push('теория');if(!x.h&&!x.q&&!sixSeries(m.id)&&!sevenSeries(m.id)&&!(m.id.startsWith("OGE-")&&ogeDailyKeys.has(m.id.slice(4))))a.push('работы');m.miss=a;return m}).filter(m=>m.miss.length);
   if(!gaps.length){box.innerHTML='<section class="card"><div class="sh"><h2>Не хватает материалов</h2></div><p class="note">На ближайшие '+AHEAD+' квадратика каждого ученика комплекты есть.</p></section>';return}
   const groups=new Map();gaps.forEach(m=>{const key=m.f+'|'+m.ch,g=groups.get(key)||{f:m.f,ch:m.ch,name:m.chName,list:[],kids:new Set()};g.list.push(m);m.who.forEach(w=>g.kids.add(w));groups.set(key,g)});
   const G=[...groups.values()].sort((a,b)=>b.list.reduce((x,m)=>x+m.who.length,0)-a.list.reduce((x,m)=>x+m.who.length,0));
@@ -2510,6 +2510,12 @@ function openJournalTileHomework(tile){
  document.body.append(dialog);
  dialog.showModal();
  adm('routeGet',{id:tile.id}).then(async ({materials})=>{
+  if(sixSeries(tile.id)){
+   const link=tile.id==='6-115'?'https://lilimath.ru/drob-6.html?':'https://lilimath.ru/math-6.html?topic='+tile.id.slice(2)+'&';
+   for(const [j,level] of ['basic','medium','advanced'].entries())for(let d=1;d<=6;d++){
+    choices.push({title:tile.title.replace('Контрольная работа по главе','Подготовка к контрольной ·')+' · '+['Базовый','Средний','Углублённый'][j]+' · День '+d,url:link+'level='+level+'&day='+d});
+   }
+  }
   if(sevenSeries(tile.id)){
    for(const [j,level] of ['basic','medium','advanced'].entries())for(let d=1;d<=6;d++){
     choices.push({title:tile.title.replace('Контрольная работа по главе','Подготовка к контрольной ·')+' · '+['Базовый','Средний','Углублённый'][j]+' · День '+d,url:'https://lilimath.ru/algebra-7.html?topic='+tile.id.slice(3)+'&level='+level+'&day='+d});
@@ -2543,7 +2549,7 @@ function openJournalTileHomework(tile){
   status.textContent='Отправляю…';
   try{
    const result=work.url
-    ?await adm('hwAdd',{t:code,text:'Домашняя работа: '+(sevenSeries(tile.id)&&work.url.includes('/algebra-7.html?')?work.title:tile.title),url:work.url,label:'Открыть домашнюю работу',due,notify})
+    ?await adm('hwAdd',{t:code,text:'Домашняя работа: '+(sixSeries(tile.id)&&/\/(math-6|drob-6)\.html\?/.test(work.url)||sevenSeries(tile.id)&&work.url.includes('/algebra-7.html?')?work.title:tile.title),url:work.url,label:'Открыть домашнюю работу',due,notify})
     :await adm('quizAssign',{t:code,work:work.id,version:work.version,due,notify});
    status.textContent=result.notification?notificationText(result.notification):'Домашняя работа отправлена в кабинет ученика.';
    for(const control of form.querySelectorAll('input'))control.disabled=true;
@@ -3318,6 +3324,8 @@ function homeworkPreviewURL(raw){
 }
 function homeworkURL(h,withContext=true){const raw=h.url||h.file||(h.files||[])[0]?.url;if(!raw)return '';try{const u=new URL(href(raw),BASE);if(!['http:','https:'].includes(u.protocol))return '';if(PREVIEW)return homeworkPreviewURL(u.href);if(withContext&&u.origin===new URL(BASE).origin&&u.pathname.endsWith('.html')){u.searchParams.set('lili_student',STUDENT_KEY);u.searchParams.set('lili_hw',String(h.id));u.searchParams.set('lili_resume','1')}return u.href}catch(e){return ''}}
 function checkpointText(h){const p=resumeFor(h);return p&&!p.done?p.label:''}
+function sixSeries(id){return /^6-(10[1-9]|1[123]\d|14[0-7]|95[12])$/.test(id)}
+function sixTopic(u){const id=u.searchParams.get('topic');return u.pathname==='/math-6.html'&&sixSeries('6-'+id)?id:''}
 function sevenSeries(id){return /^7A-(10[1-9]|1[12]\d|13[01]|95[1-8])$/.test(id)}
 function sevenTopic(u){const id=u.searchParams.get('topic');return u.pathname==='/algebra-7.html'&&sevenSeries('7A-'+id)?id:''}
 const ogeDailyKeys=new Set(["01-1", "02-1", "03-1", "04-1", "05-1", "06-1", "06-2", "06-3", "06-4", "07-1", "07-2", "08-1", "08-2", "08-3", "09-1", "09-2", "09-3", "10-1", "10-2", "11-1", "11-2", "12-1", "13-1", "13-2", "13-3", "13-4", "14-1", "14-2", "15-1", "15-2", "15-3", "15-4", "15-5", "15-6", "15-7", "16-1", "16-2", "17-1", "17-2", "17-3", "17-4", "17-5", "17-6", "17-7", "17-8", "18-1", "18-2", "18-3", "18-4", "18-5", "18-6", "18-7", "18-8", "19-1"]);
@@ -3328,13 +3336,14 @@ function algebraTopic(u){
 }
 function autoCardDay(h){
  try{const u=new URL(h.url,BASE),d=u.searchParams.get('day');
- return u.origin===new URL(BASE).origin&&(sevenTopic(u)||ogeDailyTopic(u)||algebraTopic(u)||['/drob-6.html','/kvadrat-8.html'].includes(u.pathname))&&/^[1-6]$/.test(d)?Number(d):0}catch{return 0}
+ return u.origin===new URL(BASE).origin&&(sixTopic(u)||sevenTopic(u)||ogeDailyTopic(u)||algebraTopic(u)||['/drob-6.html','/kvadrat-8.html'].includes(u.pathname))&&/^[1-6]$/.test(d)?Number(d):0}catch{return 0}
 }
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[data-hwopen]');if(!a||PREVIEW||TEACH||!D||S.mode==='par')return;
  const h=(D.hw||[]).find(x=>String(x.id)===a.dataset.hwopen),day=h&&autoCardDay(h);
  if(!day)return;
  e.preventDefault();e.stopImmediatePropagation();
+ const sixKey=sixTopic(new URL(h.url,BASE));
  const sevenKey=sevenTopic(new URL(h.url,BASE));
  const ogeKey=ogeDailyTopic(new URL(h.url,BASE));
  const topic8=algebraTopic(new URL(h.url,BASE));
@@ -3344,14 +3353,14 @@ document.addEventListener('click',e=>{
  const box=document.createElement('dialog'),frame=document.createElement('iframe'),close=document.createElement('button');
  box.style.cssText='width:min(780px,96vw);height:94dvh;padding:8px;border:0;border-radius:20px;background:#16231a';
  frame.style.cssText='border:0;width:100%;height:calc(100% - 52px)';
- frame.title=sevenKey?'Алгебра · 7 класс':ogeKey?'ОГЭ · '+ogeKey:topic8?'Алгебра · 8 класс':quadratic?'Квадратные уравнения':'Нахождение дроби от числа';close.textContent='Закрыть';close.className='btn';close.onclick=()=>box.close();
+ frame.title=sixKey?'Математика · 6 класс':sevenKey?'Алгебра · 7 класс':ogeKey?'ОГЭ · '+ogeKey:topic8?'Алгебра · 8 класс':quadratic?'Квадратные уравнения':'Нахождение дроби от числа';close.textContent='Закрыть';close.className='btn';close.onclick=()=>box.close();
  box.append(close,frame);document.body.append(box);box.onclose=()=>box.remove();box.showModal();
  const active=wfEnabled()&&!['submitted','checked','done'].includes(wfStatus(h));
  let busy=false;
  frame.onload=()=>{
- const start=sevenKey?frame.contentWindow.startSevenCard:ogeKey?frame.contentWindow.startOgeCard:topic8?frame.contentWindow.startAlgebraCard:quadratic?frame.contentWindow.startQuadraticCard:frame.contentWindow.startFractionCard;
+ const start=sixKey?frame.contentWindow.startSixCard:sevenKey?frame.contentWindow.startSevenCard:ogeKey?frame.contentWindow.startOgeCard:topic8?frame.contentWindow.startAlgebraCard:quadratic?frame.contentWindow.startQuadraticCard:frame.contentWindow.startFractionCard;
  if(!start)return;
- start(day-1,active?{note:String(h.studentNote||''),demo:!!D.demo,key:(sevenKey?'algebra7-v1:'+sevenKey+':'+(level||'basic')+':':ogeKey?'oge-daily-v1:'+ogeKey+':'+(level||'basic')+':':topic8?'algebra8-v1:'+topic8+':'+(level||'basic')+':':quadratic?'quadratic-v1:'+(level||'basic')+':':level?'fraction-v2:'+level+':':'fraction-v1:')+STUDENT_KEY+':'+h.id+':'+day,save:async(note,done)=>{
+ start(day-1,active?{note:String(h.studentNote||''),demo:!!D.demo,key:(sixKey?'math6-v1:'+sixKey+':'+(level||'basic')+':':sevenKey?'algebra7-v1:'+sevenKey+':'+(level||'basic')+':':ogeKey?'oge-daily-v1:'+ogeKey+':'+(level||'basic')+':':topic8?'algebra8-v1:'+topic8+':'+(level||'basic')+':':quadratic?'quadratic-v1:'+(level||'basic')+':':level?'fraction-v2:'+level+':':'fraction-v1:')+STUDENT_KEY+':'+h.id+':'+day,save:async(note,done)=>{
  if(busy||!D.hw.includes(h)||['submitted','checked','done'].includes(wfStatus(h)))throw Error();
  busy=true;close.disabled=true;
  try{
@@ -3364,7 +3373,7 @@ document.addEventListener('click',e=>{
  }}:null);
  };
  box.oncancel=e=>{if(busy)e.preventDefault()};
- frame.src=(sevenKey?'algebra-7.html?v=1&topic='+sevenKey:ogeKey?'oge-daily.html?v=1&topic='+ogeKey:topic8?'algebra-8.html?v=1&topic='+topic8:quadratic?'kvadrat-8.html?v=1':'drob-6.html?v=14levels')+'&embed=1&day='+day+(level?'&level='+level:'');
+ frame.src=(sixKey?'math-6.html?v=1&topic='+sixKey:sevenKey?'algebra-7.html?v=1&topic='+sevenKey:ogeKey?'oge-daily.html?v=1&topic='+ogeKey:topic8?'algebra-8.html?v=1&topic='+topic8:quadratic?'kvadrat-8.html?v=1':'drob-6.html?v=14levels')+'&embed=1&day='+day+(level?'&level='+level:'');
 },true);
 
 function hwAction(h){
