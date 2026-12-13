@@ -3310,7 +3310,7 @@ function homeworkURL(h,withContext=true){const raw=h.url||h.file||(h.files||[])[
 function checkpointText(h){const p=resumeFor(h);return p&&!p.done?p.label:''}
 function algebraTopic(u){
  const t=u.searchParams.get('topic');
- return u.pathname==='/algebra-8.html'&&/^(119|12[3-9]|13[0-9]|14[123567])$/.test(t)?t:'';
+ return u.pathname==='/algebra-8.html'&&/^(119|12[3-9]|13[0-9]|14[0123567])$/.test(t)?t:'';
 }
 function autoCardDay(h){
  try{const u=new URL(h.url,BASE),d=u.searchParams.get('day');
