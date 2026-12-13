@@ -1,0 +1,68 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Нахождение дроби от числа · lili.math</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:740px;background:#faf5eb;color:#193a32;font:17px/1.5 system-ui;padding:18px}header{background:#163e35;color:#fff4db;padding:22px;border-radius:22px}h1{font-size:clamp(23px,5vw,32px);line-height:1.16;margin:9px 0}h2{font-size:21px}nav,form,details,footer{margin:12px 0}form,details,footer{background:white;border:1px solid #dedacc;border-radius:16px;padding:15px}button,input,select{font:inherit;border:1px solid #b4c0bb;border-radius:11px;padding:9px;max-width:100%;margin:4px 3px 4px 0}button,summary{cursor:pointer;font-weight:650}button{background:#245448;color:white}button:disabled{opacity:.65;cursor:default}nav button{background:white;color:#193a32;min-width:42px}nav button[aria-current=true]{background:#ffd183}label,output{display:block;margin-bottom:6px}input{width:125px}output{color:#984009;font-size:16px}.ok{background:#e8f4e9}.ok output{color:#145344}progress{width:100%;accent-color:#28755b}.fraction{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.2;margin:0 3px}.fraction span:first-child{border-bottom:1.5px solid}small{font-size:14px}
+</style>
+<header><small>lili.math　/　6 класс　·　Математика</small><h1>Нахождение дроби от числа</h1><div id="mode"></div></header>
+<nav aria-label="Дни"></nav><main></main>
+<script>
+const titles=['Одна доля','Несколько долей','Вычисления и остаток','Исправь ошибки','Задачи в несколько действий','Мини-зачёт'];
+const rule='Чтобы найти дробь от числа, умножь число на эту дробь. Можно разделить число на знаменатель и умножить результат на числитель.';
+const examples=rows=>rows.map(([a,b,n])=>['Найди '+a+'/'+b+' от '+n,n/b*a,'Раздели '+n+' на '+b+(a===1?'.':' и возьми '+a+' такие доли.')]);
+const theory=[
+['Что показывает знаменатель?',1,'Вспомни, на сколько равных долей разделили целое.',['Сколько долей взяли','На сколько равных долей разделили целое','Сколько осталось']],
+['Что показывает числитель?',0,'Посмотри на число над чертой.',['Сколько долей взяли','На сколько частей разделили целое','Каково целое']],
+['Как найти дробь от числа?',2,'Найти половину можно умножением на 1/2.',['Разделить число на дробь','Вычесть дробь','Умножить число на дробь']],
+['Как найти 3/5 от 40?',1,'Начни с одной пятой.',['40 ÷ 3 × 5','40 ÷ 5 × 3','40 ÷ 5']],
+['Если известна израсходованная часть, как найти остаток?',0,'Вместе обе части составляют целое.',['Вычесть её из целого','Прибавить её к целому','Умножить на целое']],
+['Как найти 7/12 от 48?',2,'Сначала найди одну двенадцатую.',['48 ÷ 7 × 12','48 ÷ 12','48 ÷ 12 × 7']]];
+const practice=[
+[...examples([[1,2,18],[1,3,27],[1,4,36],[1,7,56],[1,9,72]]),['Маша съела 1/4 из 32 конфет. Сколько конфет она съела?',8,'Раздели 32 конфеты поровну на четыре группы.']],
+[...examples([[2,3,24],[3,5,45],[4,7,63],[5,8,72],[7,12,96]]),['Из 30 учеников 3/5 занимаются спортом. Сколько это учеников?',18,'Найди пятую часть класса, затем утрой её.']],
+[...examples([[7,15,120],[11,16,144],[13,25,200],[17,20,340],[9,14,210]]),['Из 180 страниц прочитали 7/12. Сколько осталось?',75,'Не прочитано 5/12 книги.']],
+[['Для 3/5 от 40 записали 40 ÷ 3 × 5. Исправь и введи результат.',24,'Перепутаны числитель и знаменатель.'],
+['Для 4/7 от 56 получили 8. Введи верный ответ.',32,'Нашли только одну седьмую.'],
+['Для 2/9 от 72 получили 144. Исправь ответ.',16,'Пропустили деление на девять.'],...examples([[5,12,156],[8,15,225]]),['Могут ли 3/7 от 84 быть больше 84?',1,'Сравни три доли с семью.',['Да, умножаем на 3','Нет, 3/7 меньше единицы','Да, 84 делится на 7']]],
+[['В саду 120 деревьев. Из них 5/12 — яблони. Сколько яблонь?',50,'Найди одну двенадцатую и умножь на пять.'],['Турист прошёл 5/8 пути длиной 48 км. Сколько километров осталось?',18,'Осталось три восьмых пути.'],['Петя потратил 3/7 от 350 рублей. Сколько рублей осталось?',200,'Вычти потраченное из 350.'],['В книге 150 страниц. Прочитали 2/5 всей книги в первый день и 1/3 всей книги во второй. Сколько страниц прочитали за два дня?',110,'Обе части найди от 150 и сложи.'],['Из 60 карандашей 1/4 красные, 2/5 синие, остальные зелёные. Сколько зелёных?',21,'Вычти из 60 количество красных и синих.']],
+[...examples([[3,8,64],[7,12,144],[13,18,270],[17,25,450]]),['Из 720 школьников 5/12 учатся в начальной школе. Сколько учатся в остальных классах?',420,'Найди оставшиеся 7/12.'],['Из 96 км турист прошёл 3/8 всего пути в первый день и 1/4 всего пути во второй. Сколько километров осталось?',36,'Вычти оба пройденных расстояния из 96.']]];
+const main=document.querySelector('main'),nav=document.querySelector('nav'),fmt=s=>s.replace(/(\d+)\/(\d+)/g,'<b class="fraction"><span>$1</span><span>$2</span></b>');
+function show(d,session){
+ const tasks=[theory[d],theory[(d+2)%6],...practice[d]];
+ const state=tasks.map(()=>({tries:0,ok:false}));
+ if(session)try{const old=JSON.parse(localStorage.getItem(session.key));if(old?.length===tasks.length)state.forEach((v,i)=>Object.assign(v,old[i]))}catch{}
+ document.querySelector('#mode').textContent=(session?'Задание':'Предпросмотр без отправки')+' · День '+(d+1)+' из 6';
+ nav.innerHTML=session?'':titles.map((t,i)=>'<button aria-label="День '+(i+1)+'" aria-current="'+(i===d)+'">'+(i+1)+'</button>').join('');
+ [...nav.children].forEach((b,i)=>b.onclick=()=>show(i));
+ main.innerHTML='<h2>'+titles[d]+'</h2><progress max="'+tasks.length+'"></progress><p id="stat"></p><details><summary>Наизусть · вспомни правило</summary>'+rule+'<p>'+fmt('Пример. 3/5 от 40 = 40 ÷ 5 × 3 = 24.')+'</p></details><h2>Проверка правила</h2>';
+ tasks.forEach(([q,a,h,opts],i)=>{
+ if(i===2)main.insertAdjacentHTML('beforeend','<h2>Практика</h2>Введи ответы числами без единиц измерения.');
+ const f=document.createElement('form'),v=state[i];
+ f.innerHTML='<label for="q'+i+'">'+(i+1)+'. '+fmt(q)+'</label>'+(opts?'<select required><option value="">Выбери ответ</option>'+opts.map((t,j)=>'<option value="'+j+'">'+t+'</option>').join('')+'</select>':'<input required inputmode="decimal" maxlength="14" placeholder="Ответ">')+'<button>Проверить</button><output aria-live="polite"></output>';
+ main.append(f);
+ const el=f.elements[0],out=f.querySelector('output');el.id='q'+i;
+ function paint(){if(v.ok){f.className='ok';el.disabled=f.querySelector('button').disabled=true;out.textContent='Верно!'}else if(v.tries)out.textContent='Попробуй ещё раз. '+h}
+ el.value=v.value||'';paint();
+ f.onsubmit=e=>{e.preventDefault();if(v.ok)return;const s=el.value.trim().replace(',','.');
+ if(!/^-?\d+(\.\d+)?$/.test(s)){out.textContent='Введи число.';return}
+ v.value=el.value;v.tries++;v.ok=Number(s)===a;paint();update();if(!v.ok)el.focus()};
+ });
+ main.insertAdjacentHTML('beforeend','<footer><div id="result"></div><button id="send" hidden>Сдать работу</button><div role="status" id="notice"></div></footer>');
+ const send=main.querySelector('#send'),notice=main.querySelector('#notice');
+ function update(){
+ const done=state.filter(v=>v.ok).length,n=tasks.length,t=state.reduce((s,v)=>s+v.tries,0),first=state.filter(v=>v.ok&&v.tries===1).length;
+ const summary='Выполнено '+Math.round(done*100/n)+'% ('+done+' из '+n+') · Попыток '+t+' · Ошибок '+(t-done)+' · Сразу верно '+first+' из '+n+' · Наизусть '+state.slice(0,2).filter(v=>v.ok).length+' из 2';
+ main.querySelector('progress').value=done;main.querySelector('#stat').textContent=main.querySelector('#result').textContent=summary;
+ if(!session)return;
+ try{localStorage.setItem(session.key,JSON.stringify(state))}catch{notice.textContent='Браузер не сохраняет ответы. Не закрывай окно.'}
+ send.hidden=!t;send.textContent=done===n?'Сдать работу':'Передать прогресс учителю';
+ send.onclick=async()=>{send.disabled=true;notice.textContent='Сохраняю…';try{
+ await session.save('Автопроверка · День '+(d+1)+' · '+summary+' · Попытки по заданиям — '+state.map(v=>v.tries+(v.ok?'✓':'–')).join(', '),done===n);
+ notice.textContent=done===n?'Работа сдана.':'Прогресс передан. Продолжай решение.';
+ }catch{notice.textContent='Не удалось подтвердить сохранение. Проверь связь и повтори отправку.';send.disabled=false}};
+ if(done<n)send.disabled=false;
+ }
+ update();
+}
+const params=new URLSearchParams(location.search);
+if(window===top||!params.has('embed'))show(Math.max(0,titles.findIndex((_,i)=>String(i+1)===params.get('day'))));
+else window.startFractionCard=show;
+</script></html>
