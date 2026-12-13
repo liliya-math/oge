@@ -534,6 +534,13 @@ const homeworkBank={
  ]
 };
 function homeworkDraft(lesson,level,focus){
+ if(lesson.id==='8A-120'){
+ const mode=['Базовый','Средний','Углублённый'][level];
+ const focusText=focus.trim().replace(/[|\r\n]/g,' ');
+ const lines=['Неполные уравнения','Дискриминант','Формула корней','Свойства коэффициентов','Биквадратные уравнения','Мини-зачёт'].map((t,i)=>
+ 'Квадратные уравнения · '+t+'. '+mode+' уровень.'+(focusText?' Обрати внимание на '+focusText+'.':'')+' | https://lilimath.ru/kvadrat-8.html?day='+(i+1)+'&level='+['basic','medium','advanced'][level]);
+ return {lines:lines.join('\n'),rule:'Для ax² + bx + c = 0 при a ≠ 0 дискриминант D = b² − 4ac. При D ≥ 0 корни находят по формуле x = (−b ± √D) : (2a). При D < 0 действительных корней нет.'};
+ }
  if(lesson.id==='6-115'){
  const focusText=focus.trim().replace(/[|\r\n]/g,' ');
  const mode=['Базовый','Средний','Углублённый'][level]+' уровень.';
@@ -580,6 +587,8 @@ function seriesEditor(form,lessons){
  const active=()=>q('series').checked;
  let generated=null,settings='';const optionsKey=()=>JSON.stringify([q('level').value,q('focus').value]);
  function previewLink(){
+  const quadratic=document.querySelector('[data-quadratic-preview]');
+  if(quadratic)quadratic.href='kvadrat-8.html?level='+['basic','medium','advanced'][+q('level').value];
   const link=document.querySelector('[data-fraction-preview]');
   if(link)link.href='drob-6.html?level='+['basic','medium','advanced'][+q('level').value];
  }
@@ -758,6 +767,7 @@ async function selectLesson(id){
   panel.hidden=false;
   panel.innerHTML=`<h2 tabindex="-1">${esc(lesson.title)}</h2>`
     +(lesson.extra?`<p>${esc(lesson.extra)}</p>`:'');
+  if(id==='8A-120')panel.insertAdjacentHTML('beforeend','<p><a class="rbtn" target="_blank" rel="noopener" href="kvadrat-8.html?level=basic" data-quadratic-preview>Автопроверка · посмотреть все 6 дней</a></p>');
   if(id==='6-115')panel.insertAdjacentHTML('beforeend','<p><a class="rbtn" target="_blank" rel="noopener" href="drob-6.html?level=basic" data-fraction-preview>Автопроверка · посмотреть все 6 дней</a></p>');
   const entryMaterials=window.LiliOgeEntryMaterials?.(id)||[];
   if(entryMaterials.length)panel.insertAdjacentHTML('beforeend',`<section aria-label="Входная диагностика ОГЭ"><ul>${entryMaterials.map(({n,u})=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul></section>`);
@@ -874,7 +884,7 @@ function calSet(id,d){
 function matBadge(l){const h=l.has||{};const a=[];if(h.c)a.push('✓ проверено');if(h.t)a.push('Теория');if(h.h||h.qh)a.push('ДЗ'+(h.qh>1?' '+h.qh:''));if(h.qs)a.push('Тест'+(h.qs>1?' '+h.qs:''));if(h.qe)a.push('Контрольная'+(h.qe>1?' '+h.qe:''));if(h.q&&h.qh===undefined)a.push('Тесты'+(h.q>1?' '+h.q:''));return a.length?'<span class="mbadges">'+a.map(x=>'<span>'+x+'</span>').join('')+'</span>':''}
 function calBadge(l){if(!l.cal)return '';const d=new Date(l.cal+'T00:00:00');return '<span class="cbadge">в календаре · '+WD[d.getDay()]+' '+esc(shortD(l.cal))+'</span>'}
 const NUMRE=/^\s*(§\s*\d+(?:\.\d+)*|\d+(?:\.\d+)+)\.?\s+(.*)$/;
-function tileLabel(x){if(x.deep)return '◆ Углубление';if(x.review)return '↻ Повторение';if(x.id==='6-115')return '11.2 · Автопроверка';if(/^ERR-/.test(x.id||''))return 'Типичные ошибки';if(x.tag)return esc(x.tag);if(x.school)return 'Школьные № '+esc(x.school);const o=/^OGE-(\d+)-(\d+)$/.exec(x.id||'');if(o&&o[1]!=='90'){const n=+o[1],k=(route&&route.lessons||[]).filter(y=>String(y.id).indexOf('OGE-'+o[1]+'-')===0).length;return 'Задание '+n+(k>1?' · п. '+(+o[2]):'')}const m=NUMRE.exec(x.title||'');if(m)return esc(m[1].replace(/^§\s*/,'').split('.').map((v,i)=>['§ ','п. ','пп. '][i]+v).join(' · '));return 'Дополнительно'}
+function tileLabel(x){if(x.deep)return '◆ Углубление';if(x.review)return '↻ Повторение';if(x.id==='8A-120')return '10.2–10.4 · Автопроверка';if(x.id==='6-115')return '11.2 · Автопроверка';if(/^ERR-/.test(x.id||''))return 'Типичные ошибки';if(x.tag)return esc(x.tag);if(x.school)return 'Школьные № '+esc(x.school);const o=/^OGE-(\d+)-(\d+)$/.exec(x.id||'');if(o&&o[1]!=='90'){const n=+o[1],k=(route&&route.lessons||[]).filter(y=>String(y.id).indexOf('OGE-'+o[1]+'-')===0).length;return 'Задание '+n+(k>1?' · п. '+(+o[2]):'')}const m=NUMRE.exec(x.title||'');if(m)return esc(m[1].replace(/^§\s*/,'').split('.').map((v,i)=>['§ ','п. ','пп. '][i]+v).join(' · '));return 'Дополнительно'}
 function tileTitle(x){if(x.tag||x.school)return x.title;const m=NUMRE.exec(x.title||'');return m?m[2]:x.title}
 function refreshTile(l){const b=app.querySelector('[data-lesson="'+l.id+'"]');if(b){b.classList.toggle('done',/^✓/.test(l.mark||''));b.classList.toggle('next',/^→/.test(l.mark||''))}if(b)b.innerHTML='<small>'+tileLabel(l)+'</small><br>'+(l.mark||'')+esc(tileTitle(l))+matBadge(l)+calBadge(l)+(editMode?'<span class="tdel" data-del="'+l.id+'" title="Удалить квадратик">✕</span>':'');const x=b&&b.querySelector('[data-del]');if(x)x.onclick=e=>{e.stopPropagation();delLesson(l.id)};if(matFilter)applyMatFilter()}
 let dayDue='',dayNotify=true;
