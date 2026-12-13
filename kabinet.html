@@ -3318,7 +3318,7 @@ document.addEventListener('click',e=>{
  if(!day)return;
  e.preventDefault();e.stopImmediatePropagation();
  const box=document.createElement('dialog'),frame=document.createElement('iframe'),close=document.createElement('button');
- box.style.cssText='width:min(780px,96vw);height:94dvh;padding:8px;border:0;border-radius:20px;background:#faf5eb';
+ box.style.cssText='width:min(780px,96vw);height:94dvh;padding:8px;border:0;border-radius:20px;background:#16231a';
  frame.style.cssText='border:0;width:100%;height:calc(100% - 52px)';
  frame.title='Нахождение дроби от числа';close.textContent='Закрыть';close.className='btn';close.onclick=()=>box.close();
  box.append(close,frame);document.body.append(box);box.onclose=()=>box.remove();box.showModal();
@@ -3327,7 +3327,7 @@ document.addEventListener('click',e=>{
  frame.onload=()=>{
  const start=frame.contentWindow.startFractionCard;
  if(!start)return;
- start(day-1,active?{key:'fraction-v1:'+STUDENT_KEY+':'+h.id+':'+day,save:async(note,done)=>{
+ start(day-1,active?{note:String(h.studentNote||''),demo:!!D.demo,key:'fraction-v1:'+STUDENT_KEY+':'+h.id+':'+day,save:async(note,done)=>{
  if(busy||!D.hw.includes(h)||['submitted','checked','done'].includes(wfStatus(h)))throw Error();
  busy=true;close.disabled=true;
  try{
@@ -3339,7 +3339,7 @@ document.addEventListener('click',e=>{
  }}:null);
  };
  box.oncancel=e=>{if(busy)e.preventDefault()};
- frame.src='drob-6.html?embed=1&day='+day;
+ frame.src='drob-6.html?v=13sync&embed=1&day='+day;
 },true);
 
 function hwAction(h){
