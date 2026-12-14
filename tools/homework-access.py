@@ -32,7 +32,8 @@ for f,t in [('math-5','101'),('geometry-7','109'),('oge-daily','08-2')]:
  assert p.evaluate("""() => [...document.querySelectorAll('#workspace .math-expression')].every(line => {
    const style = getComputedStyle(line);
    const content = line.querySelector('.math-content');
-   return style.display === 'block' && style.whiteSpace === 'nowrap' &&
+   const expectedDisplay = line.classList.contains('math-display') ? 'block' : 'inline-block';
+   return style.display === expectedDisplay && style.whiteSpace === 'nowrap' &&
      style.textAlign === 'center' && content && parseFloat(style.fontSize) >= 1.18 *
        parseFloat(getComputedStyle(line.parentElement).fontSize);
  })""")
@@ -40,6 +41,28 @@ for f,t in [('math-5','101'),('geometry-7','109'),('oge-daily','08-2')]:
  p.locator('form').first.locator('input').first.focus()
  p.keyboard.press('ArrowDown');p.keyboard.press('Tab');p.keyboard.press('Enter')
  assert p.locator('form').first.locator('output').inner_text()
+
+# The reported gap was question 3 of the first basic OGE algebra card.
+load('oge-daily','topic=08-2&level=basic&day=1&edition=3')
+question=p.locator('#workspace form').nth(2)
+assert 'Как исправить запись?' in question.locator('legend').inner_text()
+for width in [320,390,768,1440]:
+ p.set_viewport_size(dict(width=width,height=820))
+ assert question.locator('legend .math-expression').count()==3
+ assert question.locator('.math-display').count()==0
+ assert question.locator('.choice .math-expression').all_text_contents()==['24 + 28','24 · 28']
+ assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+ if width==1440:
+  assert question.locator('.choice').evaluate_all("""choices =>
+    Math.max(...choices.map(choice => choice.getBoundingClientRect().height)) -
+    Math.min(...choices.map(choice => choice.getBoundingClientRect().height)) < 14""")
+assert p.evaluate("Homework.fmt('24 + 28 = 52').includes('math-display')")
+assert p.evaluate("""() => {
+ const node=document.createElement('span');
+ node.innerHTML=Homework.fmt('Замени на «24 + 28».',false);
+ return node.querySelector('.math-expression').textContent==='«24 + 28».' &&
+   !node.querySelector('.math-display');
+}""")
 
 p.unroute_all()
 from urllib.parse import urlparse
@@ -57,6 +80,37 @@ for name in files:
   p.set_viewport_size(dict(width=width,height=820))
   result=p.evaluate("""()=>{const r=document.querySelector('aside[aria-label="Разбор перед работой"]')?.shadowRoot||document;const el=r.querySelector('.example');return [document.documentElement.scrollWidth,el?.textContent.length||0,[...document.querySelectorAll('body *')].find(x=>x.offsetWidth>innerWidth+5)?.className]}""")
   if result[0]>width+1 or result[1]<10:issues.append([name,width,result]);print(issues[-1],flush=True)
+p.goto('https://lilimath.ru/dz-8-kvadratny-koren-1.html')
+p.locator('#name').fill('Локальная проверка')
+p.get_by_role('button',name='Начать',exact=True).click()
+legacy_formula=p.locator('#app .katex').first
+legacy_formula.wait_for()
+assert legacy_formula.evaluate("(e) => getComputedStyle(e).display === 'inline-block'")
+for width in [320,390,768,1440]:
+ p.set_viewport_size(dict(width=width,height=820))
+ assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),width
+
+for name in ['dz-9-drobnye-uravneniya-4-start.html','dz-9-drobnye-uravneniya-naizust.html']:
+ p.goto('https://lilimath.ru/'+name)
+ for width in [320,390,768,1440]:
+  p.set_viewport_size(dict(width=width,height=820))
+  assert p.evaluate("""() => document.documentElement.scrollWidth <= innerWidth+1 &&
+   [...document.querySelectorAll('.formula')].every(node =>
+    getComputedStyle(node).whiteSpace==='nowrap' && getComputedStyle(node).textAlign==='center')"""),(name,width)
+
+p.route('https://script.google.com/**',lambda r:r.fulfill(json={
+ 'title':'Локальная проверка', 'tasks':[{'n':'1','lv':'1','q':
+ '<p>Упрости <span class="frac"><span>24x + 28x</span><span>x</span></span> при x = −2.</p>'
+ '<div class="formula">(24x + 28x) : x = 52</div>'}]
+}))
+p.goto('https://lilimath.ru/dz.html?w=layout-fixture&lili_student=demo')
+p.locator('#app .q .formula').wait_for()
+for width in [320,390,768,1440]:
+ p.set_viewport_size(dict(width=width,height=820))
+ assert p.evaluate("""() => document.documentElement.scrollWidth <= innerWidth+1 &&
+  getComputedStyle(document.querySelector('.q .frac')).display === 'inline-flex' &&
+  getComputedStyle(document.querySelector('.q .formula')).whiteSpace === 'nowrap'"""),width
+
 assert not issues,issues[:3]
 assert not exceptions,exceptions[:3]
 print('Standalone worksheets',len(files))

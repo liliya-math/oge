@@ -17,7 +17,7 @@ if(l>=0&&Number.isInteger(d)&&d>=0&&d<=5&&hwLessons.has(id)){
  const day=writtenDay(id,l,d);
  if(day){
   document.querySelector('h1').textContent=day.name;
-  const list=items=>'<ol>'+items.map(x=>'<li><p>'+Homework.fmt(x)+'</p></li>').join('')+'</ol>';
+  const list=items=>'<ol>'+items.map(x=>'<li><p>'+Homework.fmt(x,false)+'</p></li>').join('')+'</ol>';
   document.querySelector('#workspace').innerHTML=Homework.lesson(id,day.rule,'День '+(d+1)+' из 6',d)+
    '<p>Ответь устно. Возвращайся к примеру, если трудно объяснить шаг.</p>'+list(day.checks)+
    '<h2>Практика</h2><p>'+['Подчеркни данные и запиши правило перед решением.','Подпиши причину каждого перехода.','Реши самостоятельно, затем проверь результат на другом примере.'][l]+'</p>'+list(day.practice)+

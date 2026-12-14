@@ -1,0 +1,36 @@
+/* Shared layout for formulas rendered by older homework pages and handouts. */
+#app .katex-display, #app .katex:not(.katex-display > .katex),
+:is(.homework-formulas, #app .q) .formula {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+#app .katex-display, :is(.homework-formulas, #app .q) .formula {
+  display: block;
+  margin: .35em auto;
+  text-align: center;
+}
+#app .katex:not(.katex-display > .katex) {
+  display: inline-block;
+  vertical-align: middle;
+}
+#app .katex { font-size: 1.22em }
+#app .katex-html { display: inline-block; min-width: max-content }
+:is(.homework-formulas, #app .q) .formula {
+  font: 600 1.22em/1.5 "Cambria Math", "STIX Two Math", Georgia, serif;
+}
+:is(.homework-formulas, #app .q) .frac {
+  display: inline-flex;
+  flex-direction: column;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+#app .q .frac > :first-child { border-bottom: 1px solid }
+@media (max-width: 760px) {
+  #app :is(.ans, .answer-options) { grid-template-columns: minmax(0, 1fr) }
+  #app :is(.irow, .alts, .answer-option) { min-width: 0; max-width: 100% }
+  #app .irow .field { flex-basis: min(200px, 100%) }
+}
