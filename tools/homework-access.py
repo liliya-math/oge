@@ -74,6 +74,37 @@ for name in files:
   p.set_viewport_size(dict(width=width,height=820))
   result=p.evaluate("""()=>{const r=document.querySelector('aside[aria-label="Разбор перед работой"]')?.shadowRoot||document;const el=r.querySelector('.example');return [document.documentElement.scrollWidth,el?.textContent.length||0,[...document.querySelectorAll('body *')].find(x=>x.offsetWidth>innerWidth+5)?.className]}""")
   if result[0]>width+1 or result[1]<10:issues.append([name,width,result]);print(issues[-1],flush=True)
+p.goto('https://lilimath.ru/dz-8-kvadratny-koren-1.html')
+p.locator('#name').fill('Локальная проверка')
+p.get_by_role('button',name='Начать',exact=True).click()
+legacy_formula=p.locator('#app .katex').first
+legacy_formula.wait_for()
+assert legacy_formula.evaluate("(e) => getComputedStyle(e).display === 'inline-block'")
+for width in [320,390,768,1440]:
+ p.set_viewport_size(dict(width=width,height=820))
+ assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),width
+
+for name in ['dz-9-drobnye-uravneniya-4-start.html','dz-9-drobnye-uravneniya-naizust.html']:
+ p.goto('https://lilimath.ru/'+name)
+ for width in [320,390,768,1440]:
+  p.set_viewport_size(dict(width=width,height=820))
+  assert p.evaluate("""() => document.documentElement.scrollWidth <= innerWidth+1 &&
+   [...document.querySelectorAll('.formula')].every(node =>
+    getComputedStyle(node).whiteSpace==='nowrap' && getComputedStyle(node).textAlign==='center')"""),(name,width)
+
+p.route('https://script.google.com/**',lambda r:r.fulfill(json={
+ 'title':'Локальная проверка', 'tasks':[{'n':'1','lv':'1','q':
+ '<p>Упрости <span class="frac"><span>24x + 28x</span><span>x</span></span> при x = −2.</p>'
+ '<div class="formula">(24x + 28x) : x = 52</div>'}]
+}))
+p.goto('https://lilimath.ru/dz.html?w=layout-fixture&lili_student=demo')
+p.locator('#app .q .formula').wait_for()
+for width in [320,390,768,1440]:
+ p.set_viewport_size(dict(width=width,height=820))
+ assert p.evaluate("""() => document.documentElement.scrollWidth <= innerWidth+1 &&
+  getComputedStyle(document.querySelector('.q .frac')).display === 'inline-flex' &&
+  getComputedStyle(document.querySelector('.q .formula')).whiteSpace === 'nowrap'"""),width
+
 assert not issues,issues[:3]
 assert not exceptions,exceptions[:3]
 print('Standalone worksheets',len(files))

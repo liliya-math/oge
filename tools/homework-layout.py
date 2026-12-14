@@ -37,6 +37,7 @@ for f in 'math-5 geometry-7 oge-daily algebra-8 kvadrat-8 algebra-7 math-6 drob-
      }else show(d,null,l);
      main.querySelectorAll('details').forEach(el=>el.open=true);
      if(main.querySelector('legend')?.textContent.includes('<br>'))throw Error(key);
+     if(main.querySelector('legend .math-display,.choice .math-display'))throw Error('Разрыв вопроса или варианта '+key);
      if(document.documentElement.scrollWidth>innerWidth+1||main.scrollWidth>main.clientWidth+1||main.querySelectorAll('form').length!==10){
       let el=[...document.querySelectorAll('body *')].find(x=>x.clientWidth&&x.scrollWidth>x.clientWidth+2&&x.children.length<3);
       issues.push([key,d,l,document.documentElement.scrollWidth,main.scrollWidth,main.clientWidth,el?.outerHTML.slice(0,120)]);
@@ -55,7 +56,7 @@ for width in (320,390,768,1440):
  const day=writtenDay(id,l,d);
  document.querySelector('h1').textContent=day.name;
  document.querySelector('#workspace').innerHTML=Homework.lesson(id,day.rule,'День '+(d+1)+' из 6',d)+listX(day.checks)+listX(day.practice);
- function listX(items){return '<ol>'+items.map(x=>'<li><p>'+Homework.fmt(x)+'</p></li>').join('')+'</ol>'}
+ function listX(items){return '<ol>'+items.map(x=>'<li><p>'+Homework.fmt(x,false)+'</p></li>').join('')+'</ol>'}
  if(document.documentElement.scrollWidth>innerWidth+1)throw Error(id);
  count++}
  return count}"""),flush=True)

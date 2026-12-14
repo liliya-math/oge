@@ -5,20 +5,10 @@
  const lib=path=>new URL(path,script.src).href;
  const mobile=document.createElement('style');
  mobile.textContent='@media screen and (max-width:760px){body .wrap,body #app,body main,body .card,body .hero,body .wrap>*{min-width:0;max-width:100%;overflow-wrap:anywhere}body .wrap :is(h1,h2,.kick,.lead,.way,.pill,.lvc){white-space:normal;min-width:0;overflow-wrap:anywhere}body .wrap :is(button,input){max-width:100%;min-width:0;min-height:44px}body .wrap .stack,body .wrap .hero{grid-template-columns:minmax(0,1fr)}body .wrap .hero>*,body .wrap .stack>*{min-width:0}body .wrap .tals{grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}body .wrap .startrow{flex-wrap:wrap}body .wrap :is(.row,.irow){flex-wrap:wrap}}';
- mobile.textContent+=`
-  #app .katex-display, #app .katex:not(.katex-display > .katex) {
-    max-width: 100%;
-    overflow-x: auto;
-    overflow-wrap: normal;
-    white-space: nowrap;
-    text-align: center;
-  }
-  #app .katex-display { display: block; margin: .35em auto }
-  #app .katex:not(.katex-display > .katex) { display: inline-block; vertical-align: middle }
-  #app .katex { font-size: 1.22em }
-  #app .katex-html { display: inline-block; min-width: max-content }
- `;
- document.head.append(mobile);
+ const formulas=document.createElement('link');
+ formulas.rel='stylesheet';
+ formulas.href=lib('homework-legacy-math.css');
+ document.head.append(formulas,mobile);
  const host=document.createElement('aside');
  host.setAttribute('aria-label','Разбор перед работой');
  host.style.cssText='max-width:760px;margin:12px auto;padding:0 12px;box-sizing:border-box;position:relative';
