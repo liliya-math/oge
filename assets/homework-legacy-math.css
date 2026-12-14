@@ -29,3 +29,8 @@
   overflow-wrap: normal;
 }
 #app .q .frac > :first-child { border-bottom: 1px solid }
+@media (max-width: 760px) {
+  #app :is(.ans, .answer-options) { grid-template-columns: minmax(0, 1fr) }
+  #app :is(.irow, .alts, .answer-option) { min-width: 0; max-width: 100% }
+  #app .irow .field { flex-basis: min(200px, 100%) }
+}
