@@ -150,6 +150,6 @@ ${figure("2")}
  // A leading @ marks a formula that belongs to the sentence.
  return guide.replace(/(@?)\$([^$]+)\$([.,]?)/g,(_,inline,value,end)=>{
   const math=value.replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<span class="frac"><span>$1</span><span>$2</span></span>');
-  return '<span class="math-expression'+(inline?' math-inline':'')+'" tabindex="0"><span class="math-content">'+math+end+'</span></span>';
+  return '<span class="math-expression'+(inline?' math-inline':' math-display')+'" tabindex="0"><span class="math-content">'+math+end+'</span></span>';
  }).replace(/<p>(<b>Шаг .*?)<\/p>/g,'<p><label><input type="checkbox"> $1</label></p>');
 };
