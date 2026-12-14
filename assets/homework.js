@@ -107,8 +107,10 @@ window.Homework=(()=>{
   ];
   prior ||= prerequisites.find(([pattern])=>pattern.test(goal+' '+problem))?.[1]||first.split('. ')[0].replace(/\.$/,'');
   const review=id==='5-101'&&d!==1?'<section class="unit example"><h3>Разряды в практике</h3>'+models[id]+fmt(hwLessons.get(id).slice(2,4).join(' '))+'<p><b>Проверь ноль.</b> '+fmt(hwLessons.get(id)[4])+'</p></section>':'';
+  rule=parts.rule||rule;
   const memo=rule;
-  const model=review?'':models[id]||'';
+  const checklist=parts.checklist?'<details><summary>Чек-лист перед ответом</summary>'+parts.checklist.map((line,i)=>'<p class="step"><b>'+(i+1)+'</b><span>'+fmt(line)+'</span></p>').join('')+'</details>':'';
+  const model=review?'':parts.diagram?sketch(...parts.diagram):models[id]||'';
   return '<header class="theory"><span>Теория · День '+(d+1)+'</span><h2>'+fmt(title)+'</h2><h3>Что ты научишься делать</h3><p>'+fmt(goal[0].toUpperCase()+goal.slice(1)+'.')+'</p>'+
    (rule.startsWith(prior)?'':'<p><b>Вспомни.</b> '+fmt(prior+'.')+'</p>')+'</header>'+
    '<section class="unit law"><h3>Правило</h3><div class="key">'+fmt(rule)+'</div>'+explain(parts)+'</section>'+
@@ -116,7 +118,7 @@ window.Homework=(()=>{
    [first,last].filter(Boolean).flatMap(x=>x.split(/(?<=\.) (?=[А-ЯЁA-Z0-9∠])/)).map((x,i)=>'<p class="step"><b>'+(i+1)+'</b><span>'+fmt(x)+'</span></p>').join('')+'</section>'+
    '<section class="unit error"><h3>Частая ошибка</h3>'+fmt(error)+'</section>'+
    (id.startsWith('OGE-')?'<p>ОГЭ · первая часть. В бланк запиши только ответ. В заданиях 20–25 нужно привести решение с обоснованием.</p>':'')+
-   review+check(parts)+more+'<details><summary>Наизусть</summary>'+fmt(memo)+'</details><h2>Проверка правила</h2>'
+   review+check(parts)+more+checklist+'<details><summary>Наизусть</summary>'+fmt(memo)+'</details><h2>Проверка правила</h2>'
  }
  // Assign each problem model a different reasoning task on every return.
  // Rebuild earlier days deterministically, even when a pupil starts on day 6.
