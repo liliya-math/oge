@@ -1858,6 +1858,7 @@ function bindWorkflowButtons(){
   const h=D.hw.find(item=>String(item.id)===String(id));
   if(h)openWorkflow(h,b.dataset.wfreview?'review':b.dataset.wfhelp?'help':'submit');
  });
+ if(TEACH||S.mode==='par')return;
  document.querySelectorAll('[data-hwopen]').forEach(a=>a.onclick=()=>{
   const h=D.hw.find(item=>String(item.id)===String(a.dataset.hwopen));
   if(!h||!wfEnabled()||homeworkQuizURL(h.url)||wfStatus(h)!=='new'||!(D.homeworkActivity||D.demo))return;
@@ -2511,31 +2512,31 @@ function openJournalTileHomework(tile){
  dialog.showModal();
  adm('routeGet',{id:tile.id}).then(async ({materials})=>{
   if(geoSeries(tile.id)){
-   const link='https://lilimath.ru/geometry-7.html?topic='+tile.id.slice(3)+'&';
+   const link='https://lilimath.ru/geometry-7.html?edition=3&topic='+tile.id.slice(3)+'&';
    for(const [j,level] of ['basic','medium','advanced'].entries())for(let d=1;d<=6;d++){
     choices.push({title:tile.title.replace('Контрольная работа по главе','Подготовка к контрольной ·')+' · '+['Базовый','Средний','Углублённый'][j]+' · День '+d,url:link+'level='+level+'&day='+d});
    }
   }
   if(fiveSeries(tile.id)){
-   const link='https://lilimath.ru/math-5.html?topic='+tile.id.slice(2)+'&';
+   const link='https://lilimath.ru/math-5.html?edition=3&topic='+tile.id.slice(2)+'&';
    for(const [j,level] of ['basic','medium','advanced'].entries())for(let d=1;d<=6;d++){
     choices.push({title:tile.title.replace('Контрольная работа по главе','Подготовка к контрольной ·')+' · '+['Базовый','Средний','Углублённый'][j]+' · День '+d,url:link+'level='+level+'&day='+d});
    }
   }
   if(sixSeries(tile.id)){
-   const link=tile.id==='6-115'?'https://lilimath.ru/drob-6.html?':'https://lilimath.ru/math-6.html?topic='+tile.id.slice(2)+'&';
+   const link=tile.id==='6-115'?'https://lilimath.ru/drob-6.html?edition=3&':'https://lilimath.ru/math-6.html?edition=3&topic='+tile.id.slice(2)+'&';
    for(const [j,level] of ['basic','medium','advanced'].entries())for(let d=1;d<=6;d++){
     choices.push({title:tile.title.replace('Контрольная работа по главе','Подготовка к контрольной ·')+' · '+['Базовый','Средний','Углублённый'][j]+' · День '+d,url:link+'level='+level+'&day='+d});
    }
   }
   if(sevenSeries(tile.id)){
    for(const [j,level] of ['basic','medium','advanced'].entries())for(let d=1;d<=6;d++){
-    choices.push({title:tile.title.replace('Контрольная работа по главе','Подготовка к контрольной ·')+' · '+['Базовый','Средний','Углублённый'][j]+' · День '+d,url:'https://lilimath.ru/algebra-7.html?topic='+tile.id.slice(3)+'&level='+level+'&day='+d});
+    choices.push({title:tile.title.replace('Контрольная работа по главе','Подготовка к контрольной ·')+' · '+['Базовый','Средний','Углублённый'][j]+' · День '+d,url:'https://lilimath.ru/algebra-7.html?edition=3&topic='+tile.id.slice(3)+'&level='+level+'&day='+d});
    }
   }
   if(tile.id.startsWith('OGE-')&&ogeDailyKeys.has(tile.id.slice(4))){
    for(const [j,level] of ['basic','medium','advanced'].entries())for(let d=1;d<=6;d++){
-    choices.push({title:tile.title+' · '+['Базовый','Средний','Углублённый'][j]+' · День '+d,url:'https://lilimath.ru/oge-daily.html?topic='+tile.id.slice(4)+'&level='+level+'&day='+d});
+    choices.push({title:tile.title+' · '+['Базовый','Средний','Углублённый'][j]+' · День '+d,url:'https://lilimath.ru/oge-daily.html?edition=3&topic='+tile.id.slice(4)+'&level='+level+'&day='+d});
    }
   }
   if(materials.homework)choices.push({title:'Домашняя работа по теме',url:materials.homework});
@@ -3391,7 +3392,7 @@ document.addEventListener('click',e=>{
  }}:null);
  };
  box.oncancel=e=>{if(busy)e.preventDefault()};
- frame.src=(geoKey?'geometry-7.html?v=1&topic='+geoKey:fiveKey?'math-5.html?v=2&topic='+fiveKey:sixKey?'math-6.html?v=2&topic='+sixKey:sevenKey?'algebra-7.html?v=1&topic='+sevenKey:ogeKey?'oge-daily.html?v=1&topic='+ogeKey:topic8?'algebra-8.html?v=1&topic='+topic8:quadratic?'kvadrat-8.html?v=1':'drob-6.html?v=14levels')+'&embed=1&day='+day+(level?'&level='+level:'');
+ frame.src=(geoKey?'geometry-7.html?v=1&topic='+geoKey:fiveKey?'math-5.html?v=2&topic='+fiveKey:sixKey?'math-6.html?v=2&topic='+sixKey:sevenKey?'algebra-7.html?v=1&topic='+sevenKey:ogeKey?'oge-daily.html?v=1&topic='+ogeKey:topic8?'algebra-8.html?v=1&topic='+topic8:quadratic?'kvadrat-8.html?v=1':'drob-6.html?v=14levels')+(new URL(h.url,BASE).searchParams.get('edition')==='3'?'&edition=3':'')+'&embed=1&day='+day+(level?'&level='+level:'');
 },true);
 
 function hwAction(h){
