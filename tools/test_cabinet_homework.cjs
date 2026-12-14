@@ -1,7 +1,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync('kabinet.html','utf8');
 const source=html.slice(html.indexOf('const STUDENT_KEY='),html.lastIndexOf('\nstart();'));
-const memory=new Map(),ctx={boardTaskLink:()=>'',PREVIEW:false,LIVE:true,CODE:'pupil-a',BASE:'https://lilimath.ru/',URL,Date,Math,localStorage:{getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)},S:{},D:{hw:[]},TEACH:false,addEventListener:()=>{},save:()=>{},href:u=>/^https?:/.test(u)?u:'https://lilimath.ru/'+u,wfEnabled:()=>true,wfStatus:h=>h.status||'new',esc:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))};
+const memory=new Map(),ctx={document:{addEventListener(){}},boardTaskLink:()=>'',PREVIEW:false,LIVE:true,CODE:'pupil-a',BASE:'https://lilimath.ru/',URL,Date,Math,localStorage:{getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)},S:{},D:{hw:[]},TEACH:false,addEventListener:()=>{},save:()=>{},href:u=>/^https?:/.test(u)?u:'https://lilimath.ru/'+u,wfEnabled:()=>true,wfStatus:h=>h.status||'new',esc:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))};
 vm.createContext(ctx);vm.runInContext(source,ctx);
 const h={id:8,t:'Неравенства',url:'dz.html#part',status:'revise',feedback:'Проверь знак'};ctx.D.hw=[h];
 ctx.syncNotebook();assert.equal(ctx.S.notebook['hw:8'].feedback,'Проверь знак');
@@ -23,3 +23,17 @@ assert.equal(previewMaterial.href,'https://lilimath.ru/dz.html#part');
 ctx.PREVIEW=false;
 ctx.D.hw=[];assert.equal(ctx.notebookState(ctx.S.notebook['hw:8'])[0],'open');
 console.log('Cabinet checks passed: submission/review counts, correction lifecycle, original feedback, safe links, checkpoint matching and escaped notebook content.');
+// Teacher, parent and preview must never generate a student's activity event.
+{
+ vm.runInContext(html.slice(html.indexOf('function bindWorkflowButtons(){'),html.indexOf('async function workflowSave(')),ctx);
+ const link={dataset:{hwopen:'91'}},start={dataset:{hwstart:'91'}};
+ ctx.document.querySelectorAll=sel=>sel==='[data-hwopen]'?[link]:sel==='[data-hwstart]'?[start]:[];
+ ctx.D.hw=[{id:91,status:'new'}];ctx.D.demo=true;
+ ctx.S.mode='kid';ctx.TEACH=true;ctx.bindWorkflowButtons();
+ assert.equal(link.onclick,undefined);assert.equal(start.onclick,undefined);
+ ctx.TEACH=false;ctx.S.mode='par';ctx.bindWorkflowButtons();
+ assert.equal(link.onclick,undefined);assert.equal(start.onclick,undefined);
+ ctx.S.mode='kid';ctx.PREVIEW=true;ctx.restrictPreview=()=>{};ctx.bindWorkflowButtons();
+ assert.equal(link.onclick,undefined);assert.equal(start.onclick,undefined);
+ ctx.PREVIEW=false;ctx.bindWorkflowButtons();assert.equal(typeof link.onclick,'function');
+}

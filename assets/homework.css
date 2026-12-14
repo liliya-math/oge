@@ -1,0 +1,65 @@
+#workspace,.lesson-card,.main-shell,.answer-area,.page-heading,main,form,fieldset{min-width:0;max-width:100%}
+#workspace{font-size:max(16px,1rem);line-height:1.6;overflow-wrap:anywhere;text-align:left}
+#workspace :is(p,label,summary,output,input,button,legend),body #levels button,#mode,#sync,#notice,.page-heading select{font-size:max(16px,1rem)!important;line-height:1.55}
+body .page-heading h1{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.18;overflow-wrap:anywhere}
+#workspace h2{font-size:1.35em;line-height:1.25;margin:1.2em 0 .65em}
+#workspace h3{margin:0 0 .4em;color:#a9d18e;font-size:1.13em}
+#workspace p{margin:.5em 0}
+#workspace .unit{padding:1em;margin:.85em 0;background:#14211e;border-radius:14px;border:1px solid #e2eae427;border-left:4px solid #a9d18e}
+#workspace .example{border-left-color:#9db8ff}
+#workspace .example h3{color:#b6cbe3}
+#workspace .error{border-left-color:#f2905e}
+#workspace .error h3{color:#ffac84}
+#workspace summary{padding:10px 0;cursor:pointer}
+#workspace svg{display:block;max-width:100%;height:auto;margin:.6em auto}
+#workspace table{width:100%;table-layout:fixed;text-align:center;border-collapse:collapse}
+#workspace :is(th,td){border:1px solid #c9ab8266;padding:.25em 0}
+#workspace td{font-size:1.2em}
+#workspace td:nth-child(2){color:#f5dc6a;font-weight:700}
+#workspace .frac{display:inline-flex;flex-flow:column;vertical-align:middle;text-align:center;line-height:1.3;margin:.2em;white-space:nowrap;max-width:100%}
+#workspace .frac span:first-child{border-bottom:1.5px solid}
+#workspace fieldset{margin:0;padding:0;border:0;width:100%;display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+#workspace legend{padding:0 0 .65em;font-weight:600;max-width:100%}
+#workspace label.choice{display:flex;align-items:center;gap:10px;border:1px solid #c9ab8288;border-radius:12px;padding:10px;min-height:46px;font-weight:400;cursor:pointer;background:#16231a;color:#f3ece2}
+#workspace label:has(:checked){border-color:#a9d18e;box-shadow:inset 4px 0 #a9d18e}
+#workspace .choice input{display:block;appearance:auto;width:20px;height:20px;margin:0;flex:none;accent-color:#a9d18e}
+#workspace .choice span{min-width:0}
+#workspace form{display:flex;flex-flow:row wrap;gap:12px;scroll-margin:12px}
+#workspace form.ok{background:#14211e;color:#a9d18e;padding:12px}
+#workspace form output{font-weight:400}
+body :is(button,input,select){min-height:44px;max-width:100%;white-space:normal}
+body :focus-visible,#workspace .choice:has(:focus-visible){outline:3px solid #f2905e;outline-offset:3px}
+#levels{display:flex;flex-wrap:wrap;gap:6px}
+#levels button{margin:0;flex:auto;min-width:0}
+@media(max-width:800px){
+body .app-shell{display:block}
+body .sidebar{position:static;width:auto;height:auto;padding:12px}
+body .main-shell{margin:0;width:100%}
+body #stage-nav{display:flex;gap:4px;flex-wrap:wrap}
+body #stage-nav .stage-link{min-width:0;flex:1;justify-content:center;padding:6px 0}
+body #stage-nav .stage-name{display:none}
+body main,body.emb main,body .lesson-card{padding:12px}
+body .page-heading{padding:8px 0}
+body .route-progress,body .topbar{position:static;flex-wrap:wrap;height:auto;gap:8px}
+#workspace .unit{padding:.75em}
+#workspace button{width:100%}
+}
+#workspace .example svg text{fill:#f3ece2!important}
+body .page-heading>div{min-width:0}
+body .page-heading .mascot-hero{position:static;align-self:center;overflow:hidden}
+body .page-heading .mascot-hero img{position:static;display:block;max-width:100%;height:auto}
+@media(max-width:650px){body .page-heading .mascot-hero{display:none!important}body .page-heading>div{width:100%}body main .lesson-card,#workspace{padding:10px!important}}
+main.wrap h1{overflow-wrap:anywhere;line-height:1.18}
+#workspace :is(legend,label,span,summary){overflow-wrap:anywhere}
+#workspace .choice>input[type=radio]{min-height:20px}
+#workspace .theory{padding:1em 0 0}
+#workspace .theory>span{display:inline-block;color:#f5dc6a;letter-spacing:.07em;text-transform:uppercase;font-weight:600}
+#workspace .theory h2{margin:.35em 0 .75em;font-size:clamp(1.55em,3.2vw,2.1em)}
+#workspace .law{border-color:#f5dc6a80;border-left-color:#f5dc6a;background:#263329}
+#workspace .law h3{color:#f5dc6a}
+#workspace .law .key{color:#fff6d8;font-size:1.2em;line-height:1.5;font-weight:500;padding-bottom:.8em;margin-bottom:.8em;border-bottom:1px solid #f5dc6a4a}
+#workspace .reason h3{color:#a9d18e}
+#workspace .step{display:grid;grid-template-columns:1.65em minmax(0,1fr);gap:.6em;align-items:start;margin:.95em 0}
+#workspace .step>b{display:grid;place-items:center;min-height:1.65em;background:#b6cbe322;color:#c5d8ff;border-radius:50%;font-weight:500}
+#workspace .probe summary{color:#a9d18e;min-height:44px}
+#workspace .probe details{margin:.45em 0 0;padding:0;border-top:1px solid #a9d18e44}

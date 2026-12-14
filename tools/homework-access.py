@@ -1,0 +1,52 @@
+from playwright.sync_api import sync_playwright
+import os
+from pathlib import Path
+w=sync_playwright().start()
+b=w.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox','--allow-file-access-from-files'])
+p=b.new_page(viewport={'width':320,'height':750})
+exceptions=[]
+p.on('pageerror',lambda e:exceptions.append(str(e)))
+p.route('https://**',lambda r:r.abort())
+def load(f,query=''):
+ p.goto(Path(f+'.html').resolve().as_uri()+'?'+query)
+
+
+p.set_default_timeout(2500)
+for f,t in [('math-5','101'),('geometry-7','109'),('oge-daily','08-2')]:
+ load(f,'topic='+t+'&level=advanced')
+ for width in [320,390,768,1440]:
+  p.set_viewport_size(dict(width=width,height=820))
+  for zoom in [100,150,200]:
+   r=p.evaluate("""(zoom)=>{
+    document.documentElement.style.fontSize=zoom+'%';
+    document.querySelectorAll('details').forEach(x=>x.open=true);
+    let issue=[...document.querySelectorAll('#workspace .choice,#workspace .frac,#workspace legend,#workspace button,summary,.page-heading,.route-progress')].filter(e=>e.clientWidth>0&&e.scrollWidth-e.clientWidth>2);
+    return [document.documentElement.scrollWidth,...issue.slice(0,2).map(e=>[e.className,e.textContent.slice(0,25),e.scrollWidth-e.clientWidth])];
+   }""",zoom)
+   assert r[0]<=width+1 and len(r)==1,(f,width,zoom,r)
+ p.evaluate("document.documentElement.style.fontSize='100%'")
+ p.locator('form').first.locator('input').first.focus()
+ p.keyboard.press('ArrowDown');p.keyboard.press('Tab');p.keyboard.press('Enter')
+ assert p.locator('form').first.locator('output').inner_text()
+
+p.unroute_all()
+from urllib.parse import urlparse
+def local(r):
+ u=urlparse(r.request.url)
+ path=Path(u.path[1:])
+ if u.hostname=='lilimath.ru' and path.is_file():r.fulfill(path=path)
+ else:r.abort()
+p.route('**/*',local)
+files=[str(f) for f in [*Path().glob('*dz*.html'),*Path().glob('drobi-5-dz/day*.html'),*Path().glob('domash*.html')] if 'homework-intro.js' in f.read_text()]
+issues=[]
+for name in files:
+ p.goto('https://lilimath.ru/'+name,wait_until='load')
+ for width in [320,390,768,1440]:
+  p.set_viewport_size(dict(width=width,height=820))
+  result=p.evaluate("""()=>{const r=document.querySelector('aside[aria-label="Разбор перед работой"]')?.shadowRoot||document;const el=r.querySelector('.example');return [document.documentElement.scrollWidth,el?.textContent.length||0,[...document.querySelectorAll('body *')].find(x=>x.offsetWidth>innerWidth+5)?.className]}""")
+  if result[0]>width+1 or result[1]<10:issues.append([name,width,result]);print(issues[-1],flush=True)
+assert not issues,issues[:3]
+assert not exceptions,exceptions[:3]
+print('Standalone worksheets',len(files))
+b.close()
+w.stop()
