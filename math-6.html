@@ -436,7 +436,15 @@ form.ok{padding:16px;border-radius:14px;margin:10px 0}form.ok output{color:inher
 body.emb .sidebar{display:none}body.emb .main-shell{width:100%;margin:0}body.emb .topbar{display:none}body.emb main{padding:14px}
 @media(max-width:650px){#stage-nav .stage-name{display:none}#stage-nav .stage-link{flex:1;justify-content:center;padding:7px 0}body h1{overflow-wrap:anywhere}form select{width:100%}}
 select,input{min-width:0;max-width:100%} [hidden]{display:none!important}</style>
-<style>.page-heading>div{min-width:0;width:100%}#workspace label{overflow-wrap:anywhere}#workspace select{width:100%;min-width:0;max-width:100%;white-space:normal;height:auto;min-height:44px}#workspace form:has(select){display:flex;flex-direction:column;align-items:stretch}#workspace form:has(select) button{align-self:flex-start}#workspace svg{color:#152f26}#workspace svg text{fill:#152f26}.emb .sidebar{display:none}</style></head>
+<style>.page-heading>div{min-width:0;width:100%}#workspace label{overflow-wrap:anywhere}#workspace select{width:100%;min-width:0;max-width:100%;white-space:normal;height:auto;min-height:44px}#workspace form:has(select){display:flex;flex-direction:column;align-items:stretch}#workspace form:has(select) button{align-self:flex-start}#workspace svg{color:#152f26}#workspace svg text{fill:#152f26}.emb .sidebar{display:none}</style><style>
+#workspace form select{flex:0 0 auto!important;min-height:44px;height: auto;line-height:1.4;padding:10px 32px 10px 12px}
+#workspace form{min-width:0}
+#workspace .worked-example{overflow-wrap:anywhere;position:relative;isolation:isolate}
+body .page-heading{height:auto;min-height:0;align-items:center}
+body .page-heading .mascot-hero{position:static;align-self:center;overflow:hidden}
+body .page-heading .mascot-hero img{position:static;display:block;max-width:100%;height:auto}
+@media(max-width:650px){body .page-heading .mascot-hero{display:none}}
+</style></head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Маршрут обучения">
@@ -450,7 +458,7 @@ select,input{min-width:0;max-width:100%} [hidden]{display:none!important}</style
         <section class="page-heading"><div><h1>Математика</h1><p><span id="mode"></span></p><div id="levels" hidden role="group" aria-label="Уровень сложности" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px"></div></div><figure class="mascot-hero"><img src="https://lilimath.ru/img/cat-think.jpg" width="132" height="132" alt="Кот, маскот тренажёра" decoding="async"></figure></section>
         <section class="route-progress" aria-label="Общий прогресс"><div><span class="identity-label"><img src="data:image/webp;base64,UklGRtQEAABXRUJQVlA4IMgEAABQGwCdASpwAHAAPj0Yi0OiIaEW2q1IIAPEswbdD8AqQLmsHH8r2XniOo/kX0b+/3eXpNUS9On8r+i+4D0GeYB+hn6Vf1nsMfyf0Afbd70voz9AD+Z9RN6AHloft38GX7h/tp7RzlMdgMoHgBpApj37B+az8j/d33A+iN+5HsPIfpvVvNgIA9NkdXws0/bBiKRCKOAnxjAfuydv5XrZRIWKF5wiaKtlyArYiUTd4XU927pWVYHLGu50Y3yoJ1Sco1YcuLGFrrsEFderwTL8cTZmMgrTR5EZVNx5fXmsQroRhGsiQAD+88hY0+PibOaW9LkZuwTN5bSPZ2cNEJeQh7Hhlw1Qa3+EBUJxh9x9e/92L3S3sKDPdJLv8qdmYLGNpLR+UB28CHsvArUycMNmA9mq0nIh0mGdeutp1iO26WYDL6p1p//LbCJwvVUoZFvZLpNEAweQi2A0LWRlge0a9wAmzXRnj0lxuGqP1ZpD1JU9zY8Nqk8pNwNmrxJ0ETAzuj7W/xP3av+JV4rBcLThhlPWRw1qpYeRi6w9cJqGWqdXjEsIBjuuXXdwKi/KQz2EyEJYQYp1VJO0RhZCBmKzg5q40knVTAS3i4i42ELJNNio8N4OujCMM2+PAvNDrrq6BfwKoOt3TRiPCkLHEtBbPgvnONOMiORR1Qxwa4oiXB029h09+9UnlJqqcPIvmTnMUaM/QTZrpbmOU6NJSZX+uKHVr1P73lbsXA9NAn2e3ICdr68PTEQBVkwG3h392OoP9BL+hvd6IICjUwJxr6lSaGVITM91KGBzmXwRRFoVxVlvQXUm9h5KqM/oo78WfxvBNUev/5V4dNbjUpHGRvOmZDL2rthDXJ4HsKWH/P/Br1dkyS7n+NMkE61TKaTpQtLxtldJFeKiJw1ZmKBn4c+wimray0FKJY7SizpscRY7mGRm1eLu4/wH1wAYSfaiGfVUcyYS202nkGSozf+s+Iz14fggFcZYx0amrbm8Riz8gxnAlL3Wndq1PRnF95VQDPkMTDK6cvqdKBj+p1feCTKxQ53X/L4zWsVAkzhLva1H5pYDtBgrlksuUw911XYArcWo1CACxvzZs1hUCzDdnuFDlNn7PsTn6Pn7wql9OouWhxqhihYfp6uIgP4VfcvTbfLrEe/wBxZQI6sYJdk7eEuMmEvb1qPqoBe9cPDTXfeuHhpsJLYdHGHkmA7Oh7kwHZ0VCLDxehobk2LeAuHnSak4KftCzEPyEU+su4AfmMWAZYi3BaDYbPwSiV1ckPoyGajRDB0QjM01oRatR995DkcNb4fxFf9ANbe7pfzE/tsJ6Qj+P+WBIT68y+Vezex0P+bcaI46GaYWAh+UmztbCbGTHNETtx1UmNE5qPX4N/y/tn9qHecl9nYpoVZ/g/654x0V1T/atcTTA5Aht3OMJXykbqyBklpq1Z1lHzJZ6ZsTopWaKmqD6Ax6/zpBJSePrgb+laIK/7msMhEfhImpcaxJ8osI9B5+31BqHJr+tlhLCwiI/exC9hqDxHCDq9DC+ml+X9flL2b5IBKN7/CF8d2LM1jfuwXwxdeCqWi/3oXRvyDUu4P/gCXGgmFkeHagfPh3hk1yQhGNdj1GOG6Pkyvueed7n0gRgfMAAAA=" class="identity-mark identity-progress" width="32" height="32" alt=""><span id="progress-caption">Загрузка заданий</span></span><span id="progress-percent">0%</span></div><div class="progress-track"><div id="progress-fill"></div></div></section>
         <div id="sync" role="status"></div><section class="lesson-card"><div id="workspace" class="answer-area"></div></section></main></div></div>
-<script src="math6.js?v=1"></script><script>
+<script src="math6.js?v=2"></script><script>
 const names={"101": "9.1. Делители и кратные", "102": "9.2. Признаки делимости на 10, на 5 и на 2", "103": "9.3. Признаки делимости на 9 и на 3", "104": "9.4. Простые и составные числа", "105": "9.5. Разложение на простые множители", "106": "9.6. Наибольший общий делитель (НОД). Взаимно простые числа", "107": "9.7. Наименьшее общее кратное (НОК)", "108": "10.1. Основное свойство дроби", "109": "10.2. Сокращение дробей", "110": "10.3. Приведение дробей к общему знаменателю", "111": "10.4. Сравнение, сложение и вычитание дробей с разными знаменателями", "112": "10.5.1. Сложение смешанных чисел", "113": "10.5.2. Вычитание смешанных чисел", "114": "11.1. Умножение дробей", "115": "11.2. Нахождение дроби от числа", "116": "11.3.1. Умножение смешанного числа на натуральное", "117": "11.3.2. Умножение смешанного числа на обыкновенную дробь", "118": "11.3.3. Умножение двух смешанных чисел", "119": "11.3.4. Взаимно обратные числа", "120": "11.4. Деление дробей", "121": "11.5. Нахождение числа по его дроби", "122": "11.6. Нахождение числа по его процентам", "123": "11.7. Дробные выражения", "124": "12.1. Отношения", "125": "12.2. Пропорции", "126": "12.3. Прямая и обратная пропорциональные зависимости", "127": "12.4. Масштаб", "128": "12.5. Длина окружности и площадь круга", "129": "12.6. Шар", "951": "Подготовка к контрольной · «Обыкновенные дроби»", "130": "13.1. Координаты на прямой", "131": "13.2. Противоположные числа", "132": "13.3. Модуль числа", "133": "13.4. Сравнение чисел", "134": "14.1. Сложение чисел с помощью координатной прямой", "135": "14.2. Сложение отрицательных чисел", "136": "14.3. Сложение чисел с разными знаками", "137": "14.4. Вычитание", "138": "15.1. Умножение", "139": "15.2. Деление", "140": "15.3. Рациональные числа", "141": "16.1. Раскрытие скобок", "142": "16.2. Коэффициент", "143": "16.3. Подобные слагаемые", "144": "16.4. Решение уравнений", "145": "17.1. Перпендикулярные прямые", "146": "17.2. Параллельные прямые", "147": "17.3. Координатная плоскость", "952": "Подготовка к контрольной · «Рациональные числа»"};
 const requested=new URLSearchParams(location.search).get('topic')||'101';
 const topic=Object.hasOwn(names,requested)?requested:'101';
@@ -490,8 +498,13 @@ function show(d,session,l=Math.max(0,requestedLevel)){
  document.body.classList.toggle('emb',!!session);
  const $=id=>document.getElementById(id);
  const sync=$('sync');
- const tasks=card8(d,l);
- const state=tasks.map(()=>({tries:0,ok:false}));
+ let legacy=false;
+ if(session&&topic==='101'){
+ try{legacy=JSON.parse(localStorage.getItem(session.key))?.some(x=>x.tries>0&&!x.quiz2)||false}catch{}
+ if(session.note?.startsWith('Автопроверка · День '+(d+1)+' · '+label))legacy=!session.note.includes(' · Версия 2 · ');
+ }
+ const tasks=sixMath.card(topic,d,l,legacy);
+ const state=tasks.map(()=>({tries:0,ok:false,quiz2:topic==='101'&&!legacy}));
  if(session)try{const old=JSON.parse(localStorage.getItem(session.key));if(old?.length===tasks.length)state.forEach((v,i)=>Object.assign(v,old[i]))}catch{}
  const remote=String(session?.note||'').split('\n')[0];
  const parts=remote.startsWith('Автопроверка · День '+(d+1)+' · ')?remote.split('Попытки по заданиям — ')[1]?.split(', '):null;
@@ -521,7 +534,7 @@ function show(d,session,l=Math.max(0,requestedLevel)){
  document.querySelector('#mode').textContent=(session?'Задание':'Предпросмотр без отправки')+' · '+label+'День '+(d+1)+' из 6';
  nav.innerHTML=session?'':titles.map((t,i)=>`<button class="stage-link ${i===d?'active':''}" aria-label="День ${i+1} · ${t}" aria-current="${i===d}"><span class="stage-index">0${i+1}</span><span class="stage-name">${t}</span></button>`).join('');
  [...nav.children].forEach((b,i)=>b.onclick=()=>show(i,null,l));
- main.innerHTML='<h2>'+titles[d]+'</h2><details class="worked-example" '+(l<=0?'open':'')+'><summary>Наизусть · вспомни правило</summary>'+rule8+'<p>В первом блоке выбери способ решения. Во втором запиши числовой ответ.</p></details><h2>Проверка правила</h2>';
+ main.innerHTML='<h2>'+titles[d]+'</h2><details class="worked-example" '+(l<=0?'open':'')+'><summary>Наизусть · вспомни правило</summary>'+rule8+'<p>В первом блоке выбери верный ответ. Во втором запиши числовой ответ.</p></details><h2>Проверка правила</h2>';
  tasks.forEach(([q,a,h,opts],i)=>{
  if(i===theoryCount)main.insertAdjacentHTML('beforeend','<h2>Практика</h2>Введи ответы числами без единиц измерения. Можно ввести 0,5 или 0.5, обычную дробь 2/3 или смешанное число 1 1/4. Не округляй.');
  const f=document.createElement('form'),v=state[i];
@@ -545,7 +558,7 @@ function show(d,session,l=Math.max(0,requestedLevel)){
  main.querySelector('#result').textContent=summary;
  if(!session)return;
  try{localStorage.setItem(session.key,JSON.stringify(state))}catch{notice.textContent='Браузер не сохраняет ответы. Не закрывай окно.'}
- report='Автопроверка · День '+(d+1)+' · '+label+summary+' · Попытки по заданиям — '+state.map((v,i)=>v.tries+(v.ok?'✓':'–')+(v.tries&&v.value?' ('+(tasks[i][3]?'вариант '+(Number(v.value)+1):v.value.trim())+')':'')).join(', ');
+ report='Автопроверка · День '+(d+1)+' · '+label+(topic==='101'&&!legacy?'Версия 2 · ':'')+summary+' · Попытки по заданиям — '+state.map((v,i)=>v.tries+(v.ok?'✓':'–')+(v.tries&&v.value?' ('+(tasks[i][3]?'вариант '+(Number(v.value)+1):v.value.trim())+')':'')).join(', ');
  send.hidden=!session||!t;send.textContent=done===n?'Сдать работу':'Передать прогресс учителю';
  send.onclick=()=>queue(done===n);
  if(changed||(t&&session.note!==undefined&&report!==remote))queue();
