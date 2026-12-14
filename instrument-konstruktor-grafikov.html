@@ -6,10 +6,17 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#16231a;color:#eee0c8;font:16px/1.5 system-ui,sans-serif}header{padding:14px 22px;background:#2b3d2b;border-bottom:3px solid #dd7a3a}header b{font-size:20px}header span{color:#c9ab82;margin-left:10px}main{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,900px);gap:22px;padding:18px 22px;align-items:start}aside,article,details{background:#2b3d2b;border-radius:14px;padding:16px}h2{font-size:16px;margin:22px 0 12px;border-left:4px solid #dd7a3a;padding-left:9px}h2:first-child{margin-top:0}label{display:block;min-width:0;margin:12px 0}label > :is(select,textarea,input:not([type=checkbox])){display:block;margin-top:7px}label[for="formula"]{margin-bottom:7px}button,input,textarea,select{font:inherit;color:#16231a;border:0;border-radius:8px;padding:8px;background:#eee0c8}input:not([type=checkbox]),textarea,select{width:100%}textarea{resize:vertical}button{cursor:pointer;background:#dd7a3a;font-weight:650}button.secondary{background:#eee0c8}button[aria-pressed=true]{background:#2f5bb5;color:#fff}button:disabled{opacity:.55}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #e2b04a;outline-offset:2px}.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.hint{font-size:.85rem;color:#e4c9a3;line-height:1.45}.workspace{min-width:0}.board{background:#f7eddc;border-radius:12px;padding:5px}canvas{display:block;width:100%;height:auto;touch-action:manipulation;border-radius:8px;cursor:crosshair}.below{margin-top:12px;display:grid;gap:12px}table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:6px;border-bottom:1px solid #627763}.scroll{overflow:auto;max-height:235px}.status{min-height:1.5em;color:#f6cf7d}summary{cursor:pointer;font-weight:700}[hidden]{display:none!important}output{font-weight:650}small{display:block}.controls{margin-bottom:10px}.properties label{margin:4px 0 8px}
 .practice{grid-column:1/-1;padding:20px}
-.second-graph{margin:12px 0}
+#graphList{max-height:42vh;overflow:auto;padding:4px}
+#graphList:empty{display:none}
+.graph-entry{margin-bottom:10px;border-left:5px solid var(--ink);padding-left:9px}
+.graph-entry label{margin:0;flex:1}
+.graph-entry button{padding:4px 10px}
+.graph-entry textarea{margin-top:5px}
+#legend{max-height:9em;overflow:auto;background:#f7eddc;color:#16231a;padding:8px;border-radius:8px}
+#legend span{overflow-wrap:anywhere;min-width:0;max-width:100%}
 .intersection-summary{margin:10px 0 0;padding:10px 14px;background:#2b3d2b;border-radius:8px}
 .graph-key{display:inline-block;width:1.2em;border-top:3px solid #dd7a3a;vertical-align:middle;margin-right:5px}
-.graph-key.second{border-color:#7298ec;border-top-style:dashed}
+
 #intersections{margin:4px 0 0;overflow-wrap:anywhere}
 #pointRemovalStatus{margin:0 0 8px;color:#f6cf7d}
 canvas.removing-point{cursor:pointer}
@@ -54,14 +61,12 @@ canvas.removing-point{cursor:pointer}
 <label>Имя функции<input id="name" value="f" maxlength="12"></label>
 </div>
 <label>Параметры<input id="params" placeholder="a=2; b=-3" spellcheck="false"></label>
-<button id="apply">Применить формулу</button>
-<div id="comparison" class="second-graph">
-<label><input type="checkbox" id="compare"> Добавить второй график</label>
-<section id="secondPanel" hidden>
-<label>Формула второго графика<textarea id="secondFormula" rows="2" spellcheck="false" placeholder="Например, x+2"></textarea></label>
-<button id="buildBoth">Построить оба графика</button>
-</section>
+<div id="comparison">
+<div id="graphList"></div>
+<button class="secondary" id="addGraph">+ Добавить график</button>
+<p class="hint" id="graphHint" hidden>Для каждого графика используй отдельное поле. Переменная и параметры общие. Таблица значений относится к графику 1.</p>
 </div>
+<button id="apply">Применить формулу</button>
 <h2>2. Заполни таблицу значений</h2>
 <label>Значения аргумента<input id="values" value="-3; -2; 0; 2; 3" spellcheck="false"></label>
 <div class="row"><button id="tableButton">Составить таблицу</button><button class="secondary" id="plotValues">Отметить точки</button></div>
@@ -89,7 +94,14 @@ canvas.removing-point{cursor:pointer}
 <label id="levelPanel" hidden>Значение m = <output id="levelValue">0</output><input type="range" id="levelM" min="-6" max="6" step="0.1" value="0"></label></article>
 <div class="board"><canvas id="graph" width="1200" height="720" aria-label="График на координатной плоскости"></canvas></div>
 <div class="intersection-summary" id="intersectionSummary" hidden>
-<div class="row"><span><i class="graph-key" aria-hidden="true"></i>Первый график</span><span><i class="graph-key second" aria-hidden="true"></i>Второй график</span></div>
+<div class="row" id="legend"></div>
+<div id="pairPanel" hidden>
+<h2>Найти точки пересечения</h2>
+<div class="pair">
+<select id="pairA" aria-label="Первый график для пересечения"></select>
+<select id="pairB" aria-label="Второй график для пересечения"></select>
+</div>
+</div>
 <p id="intersections" role="status"></p>
 </div>
 <div class="below">
@@ -218,10 +230,13 @@ function interval(source) {
 const allReal = {lo:-Infinity,hi:Infinity,lc:false,rc:false};
 const includes = (part,x) => (x > part.lo || part.lc && x === part.lo) && (x < part.hi || part.rc && x === part.hi);
 const fmt = value => Number(value.toPrecision(9)).toString().replace('-', '−').replace('.', ',');
-let parts = [], secondParts = [], points = [], paths = [], history = [], activePath = null, rows = [];
+let parts = [], extraGraphs = [], points = [], paths = [], history = [], activePath = null, rows = [];
 let mode = 'formula', tool = 'closed', curve = false, argument = 'x', name = 'f';
 let marks = null;
-const firstColor = '#b34e16', secondColor = '#2f5bb5';
+const firstColor = '#b34e16';
+const graphColors = [firstColor,'#2f5bb5','#008052','#933897','#af263f','#00748f','#786000'];
+const graphColor = i => graphColors[i] || `hsl(${(i*137.508)%360} 70% 34%)`;
+let primarySource='', nextGraphId=1;
 
 function readParts(source, variable, parameters) {
  const result = source.split('\n').filter(line=>line.trim()).map(line=>{
@@ -249,12 +264,21 @@ function apply() {
   parameters[key] = numeric(value);
  }
  const next = readParts(byId('formula').value,variable,parameters);
- let second = [];
- if (byId('compare').checked) {
-  try { second = readParts(byId('secondFormula').value,variable,parameters); }
-  catch (error) { throw Error('Второй график. '+error.message); }
+ const source=byId('formula').value.trim();
+ const graphs=[];
+ for (const [i,row] of (byId('comparison').hidden ? [] : Array.from(byId('graphList').children)).entries()) {
+  const input=row.querySelector('textarea');
+  if (!input.value.trim()) continue;
+  try {
+   graphs.push({id:row.id,index:i+1,source:input.value.trim(),parts:readParts(input.value,variable,parameters)});
+  } catch(error) {
+   input.focus();
+   throw Error('График '+(i+2)+'. '+error.message);
+  }
  }
- parts = next; secondParts = second; argument = variable; name = label;
+ parts=next; primarySource=source; extraGraphs=graphs;
+ refreshComparison();
+ argument = variable; name = label;
  rows = []; updateTable(); draw();
 }
 function updateTable() {
@@ -378,9 +402,30 @@ function findIntersections(first, second, limit) {
 }
 
 let comparisonCache;
+function refreshComparison() {
+ const legend=byId('legend'), a=byId('pairA'), b=byId('pairB');
+ const previous=[a.value,b.value];
+ legend.replaceChildren(); a.replaceChildren(); b.replaceChildren();
+ byId('pairPanel').hidden=extraGraphs.length<2;
+ const graphs=[{id:'formula',index:0,source:primarySource},...extraGraphs];
+ for (const {id,index,source} of graphs) {
+  const label='График '+(index+1);
+  const item=document.createElement('span'), key=document.createElement('i');
+  key.className='graph-key';
+  key.style.borderColor=graphColor(index);
+  if(index%2) key.style.borderTopStyle='dashed';
+  item.append(key,label+' · '+source.replaceAll('\n',' / '));
+  legend.append(item);
+  a.add(new Option(label,id)); b.add(new Option(label,id));
+ }
+ a.value=graphs.some(g=>g.id===previous[0])?previous[0]:'formula';
+ b.value=graphs.find(g=>g.id===previous[1] && g.id!==a.value)?.id || graphs.find(g=>g.id!==a.value)?.id || '';
+}
 function comparisonAtScale(sx) {
- if (comparisonCache?.first!==parts || comparisonCache.second!==secondParts || comparisonCache.sx!==sx) {
-  comparisonCache={first:parts,second:secondParts,sx,...findIntersections(parts,secondParts,sx+.5)};
+ const selected=id=>id==='formula'?parts:extraGraphs.find(g=>g.id===id).parts;
+ const first=selected(byId('pairA').value), second=selected(byId('pairB').value);
+ if (comparisonCache?.first!==first || comparisonCache.second!==second || comparisonCache.sx!==sx) {
+  comparisonCache={first,second,sx,...findIntersections(first,second,sx+.5)};
  }
  return comparisonCache;
 }
@@ -462,9 +507,9 @@ function draw() {
   ctx.save();ctx.beginPath();line(0,py(Number(level.value)),W,py(Number(level.value)));
   ctx.strokeStyle='#2f5bb5';ctx.lineWidth=3;ctx.setLineDash([14,7]);ctx.stroke();ctx.restore();
  }
- const comparing=curve && mode==='formula' && secondParts.length>0;
+ const comparing=curve && mode==='formula' && extraGraphs.length>0;
  if(curve && mode==='formula') drawParts(parts,firstColor);
- if(comparing) drawParts(secondParts,secondColor,true);
+ if(comparing) for(const graph of extraGraphs) drawParts(graph.parts,graphColor(graph.index),graph.index%2);
  ctx.lineJoin='round';ctx.lineCap='round';
  for(const path of paths){
   if(path.length===1){dot(path[0].x,path[0].y,false,'#b34e16');continue;}
@@ -483,7 +528,7 @@ function draw() {
  }
  byId('intersectionSummary').hidden=!comparing;
  const curveButton=byId('checkCurve');
- curveButton.textContent=secondParts.length
+ curveButton.textContent=extraGraphs.length
   ? (curve?'Скрыть графики':'Показать графики')
   : (curve?'Скрыть кривую':'Показать кривую');
  curveButton.setAttribute('aria-pressed',curve);
@@ -585,17 +630,42 @@ function buildCurve() {
  apply();
  setCurveVisible(true);
 }
-byId('apply').onclick=()=>action(buildCurve,'График построен.');
-function updateComparisonControls() {
- const enabled=byId('compare').checked;
- byId('secondPanel').hidden=!enabled;
- if (!enabled) { secondParts=[]; draw(); }
+byId('apply').onclick=()=>action(buildCurve,byId('graphList').childElementCount?'Построение завершено.':'График построен.');
+function updateGraphRows() {
+ const list=byId('graphList');
+ byId('graphHint').hidden=!list.childElementCount;
+ byId('apply').textContent=list.childElementCount && !byId('comparison').hidden?'Построить все графики':'Применить формулу';
+ const built=new Map(extraGraphs.map(g=>[g.id,g]));
+ Array.from(list.children).forEach((row,i)=>{
+  row.style.setProperty('--ink',graphColor(i+1));
+  row.querySelector('label').textContent='График '+(i+2);
+  row.querySelector('button').setAttribute('aria-label','Удалить график '+(i+2));
+  const graph=built.get(row.id);
+  if(graph) graph.index=i+1;
+ });
 }
-byId('compare').onchange=()=>{
- updateComparisonControls();
- if (byId('compare').checked) byId('secondFormula').focus();
+byId('addGraph').onclick=()=>{
+ const row=document.createElement('div');
+ row.className='graph-entry'; row.id='graphRow'+nextGraphId++;
+ row.innerHTML='<div class="row"><label></label><button class="secondary" type="button">×</button></div><textarea rows="2" spellcheck="false" placeholder="Например, x+2"></textarea>';
+ const input=row.querySelector('textarea');
+ input.id=row.id+'Input';
+ row.querySelector('label').htmlFor=input.id;
+ row.querySelector('button').onclick=()=>{
+  row.remove();
+  extraGraphs=extraGraphs.filter(g=>g.id!==row.id);
+  updateGraphRows(); refreshComparison(); draw(); notify('');
+ };
+ byId('graphList').append(row);
+ updateGraphRows(); input.focus();
 };
-byId('buildBoth').onclick=()=>action(buildCurve);
+for(const [id,other] of [['pairA','pairB'],['pairB','pairA']]) {
+ byId(id).onchange=()=>{
+  const select=byId(other);
+  if(select.value===byId(id).value) select.selectedIndex=select.selectedIndex===0?1:0;
+  draw();
+ };
+}
 byId('tableButton').onclick=()=>action(table,'Таблица составлена.');
 byId('plotValues').onclick=()=>action(()=>{
  table(); const valid=rows.filter(point=>Number.isFinite(point.y));
@@ -735,9 +805,9 @@ function resetPractice() {
  for (const id of ['formula','variable','name','params']) byId(id).readOnly=Boolean(exercise);
  byId('example').disabled=Boolean(exercise);
  byId('comparison').hidden=Boolean(exercise);
- if (!exercise) return;
- byId('compare').checked=false;
- updateComparisonControls();
+ updateGraphRows(); if (!exercise) return;
+
+ extraGraphs=[];
  points=[];paths=[];history=[];activePath=null;marks=null;
  byId('highlight').value='';
  byId('highlightStatus').textContent='';
