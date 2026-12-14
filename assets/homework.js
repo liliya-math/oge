@@ -10,7 +10,7 @@ window.Homework=(()=>{
   return escape(value).replace(/&lt;=/g,'≤').replace(/&gt;=/g,'≥').replace(/!=/g,'≠')
    .replace(/\^\{?(-?\d+)\}?/g,'<sup>$1</sup>').replace(/_(\d+)/g,'<sub>$1</sub>')
  }
- function formula(value){
+ function formula(value,inline=false){
   const chunks=[];
   let start=0;
   for(const match of value.matchAll(fraction)){
@@ -20,7 +20,7 @@ window.Homework=(()=>{
   }
   chunks.push(mathGlyphs(value.slice(start)));
   const focus=value.length>=20?' tabindex="0" aria-label="Формула. Если запись шире экрана, её можно прокрутить."':'';
-  return '<span class="math-expression"'+focus+'><span class="math-content">'+chunks.join('')+'</span></span>'
+  return '<span class="math-expression'+(inline?' math-inline':'')+'"'+focus+'><span class="math-content">'+chunks.join('')+'</span></span>'
  }
  function fmt(value){
   return String(value).split(/(<svg[\s\S]*?<\/svg>|<br>)/g).map((segment,i)=>{
@@ -30,9 +30,15 @@ window.Homework=(()=>{
     const raw=match[0], index=match.index;
     if(!/[\dA-Za-zα-ωΑ-Ω∞□]/u.test(raw))continue;
     if(!mathSignal.test(raw)&&!(raw.trim()===segment.trim()&&/\d/.test(raw)))continue;
-    const end=index+raw.length;
-    const punctuation=/^[.,?!](?!\d)/.exec(segment.slice(end))?.[0]||'';
-    html+=escape(segment.slice(start,index))+formula(raw+punctuation);
+    let end=index+raw.length;
+    const before=segment.slice(start,index), after=segment.slice(end);
+    // Keep quotes and their punctuation inside the same unbreakable run.
+    const quoted=before.endsWith('«')&&after.startsWith('»');
+    const left=quoted?before.slice(0,-1):before;
+    if(quoted)end++;
+    const punctuation=/^[.,?!;:…]+(?!\d)/.exec(segment.slice(end))?.[0]||'';
+    const inline=quoted||!!(segment.slice(0,index).trim()||segment.slice(end+punctuation.length).trim());
+    html+=escape(left)+formula((quoted?'«'+raw+'»':raw)+punctuation,inline);
     start=end+punctuation.length;
    }
    return html+escape(segment.slice(start));
@@ -231,13 +237,20 @@ window.Homework=(()=>{
   rows.forEach(([q,a,h,opts],i)=>{
    if(i===count)main.insertAdjacentHTML('beforeend','<h2>Практика</h2><p>Запиши число без единиц измерения. Десятичную дробь можно ввести через точку или запятую.'+(grade?' Обычную дробь вводи так — 2/3.':'')+'</p>');
    const f=document.createElement('form'),v=state[i],n=i+1-(i>=count?count:0);
-   f.innerHTML='<fieldset><legend>'+n+'. '+fmt(q)+'</legend>'+(opts?opts.map((t,j)=>'<label class="choice"><input required type="radio" name="answer" value="'+j+'"><span>'+fmt(t)+'</span></label>').join(''):'<input required name="answer" aria-label="Ответ '+n+'" maxlength="14" placeholder="Ответ">')+'</fieldset><button class="primary">Проверить</button><output aria-live="polite"></output>';
+   // Display numeric corrections as a single expression per option.
+   // Preserve the original rows, indices and saved selections.
+   const correction=opts&&/В тетради выбрали «[^«»]+»\. Как исправить ошибку\?$/.test(q)
+    &&opts.every(t=>t==='Оставить как есть'||/^Заменить на «[^а-яёА-ЯЁ«»]+»$/u.test(t));
+   const question=correction?q.replace(/В тетради выбрали «([^«»]+)»\. Как исправить ошибку\?$/,'Как исправить запись?<br>$1'):q;
+   if(correction)f.classList.add('math-correction');
+   const option=t=>correction?t.replace(/^Заменить на «(.+)»$/,'$1'):t;
+   f.innerHTML='<fieldset><legend>'+n+'. '+fmt(question)+'</legend>'+(opts?opts.map((t,j)=>'<label class="choice"><input required type="radio" name="answer" value="'+j+'"><span>'+fmt(option(t))+'</span></label>').join(''):'<input required name="answer" aria-label="Ответ '+n+'" maxlength="14" placeholder="Ответ">')+'</fieldset><button class="primary">Проверить</button><output aria-live="polite"></output>';
    main.append(f);
    const answer=f.elements.namedItem('answer'),out=f.querySelector('output');
    const promptHint=opts?h:(h.startsWith('Проверь выражение')?rule:h);
    function paint(){
     if(v.ok){
-     f.className='ok';f.querySelector('fieldset').disabled=f.querySelector('button').disabled=true;
+     f.classList.add('ok');f.querySelector('fieldset').disabled=f.querySelector('button').disabled=true;
      out.innerHTML='Верно!'+(opts?'':'<details><summary>Проверить ход</summary>'+fmt(h)+'</details>');
     }else if(v.tries)out.innerHTML='Попробуй ещё раз. '+fmt(promptHint);
    }
