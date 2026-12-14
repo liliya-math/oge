@@ -16,5 +16,11 @@
  const note=script.dataset.exam==='long'?'В работе с развёрнутым ответом запиши все переходы, укажи ограничения и обоснуй вывод.':'';
  const [goal,problem,first,last,error]=hwLessons.get(id);
  shadow.innerHTML='<link rel="stylesheet" href="'+lib('homework.css')+'"><style>:host{display:block;color:#f3ece2;font:16px/1.55 -apple-system,system-ui,sans-serif}*{box-sizing:border-box}details{padding:10px 16px;background:#1b2b28;border-radius:16px}summary{cursor:pointer;font-weight:600;color:#f5dc6a}summary:focus-visible{outline:2px solid #f2905e}@media print{:host{display:none}}</style><details id="workspace" open><summary>Что ты научишься делать · '+Homework.fmt(goal)+'</summary><div class="unit law">'+Homework.explain(hwLessons.get(id))+'</div><section class="unit example"><h3>Пример по шагам</h3><p>'+Homework.fmt(problem)+'</p><p>'+Homework.fmt(first)+'</p><p>'+Homework.fmt(last)+'</p></section><section class="unit error"><h3>Частая ошибка</h3>'+Homework.fmt(error)+'</section>'+Homework.check(hwLessons.get(id))+note+'</details>';
+ if(['8A-120','8A-127','eq1','eq3','8A-501','bi2','bi3'].includes(id)||location.pathname.endsWith('/dz-9-drobnye-uravneniya-4.html')){
+  const guide=document.createElement('script');
+  guide.src=lib('quadratic-guide.js?v=1');
+  guide.onload=()=>shadow.querySelector('summary').insertAdjacentHTML('afterend',window.quadraticGuide(id));
+  document.head.append(guide);
+ }
  document.body.prepend(host);
 })();
