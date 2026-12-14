@@ -109,10 +109,11 @@ window.Homework=(()=>{
   const review=id==='5-101'&&d!==1?'<section class="unit example"><h3>Разряды в практике</h3>'+models[id]+fmt(hwLessons.get(id).slice(2,4).join(' '))+'<p><b>Проверь ноль.</b> '+fmt(hwLessons.get(id)[4])+'</p></section>':'';
   rule=parts.rule||rule;
   const memo=rule;
-  const checklist=parts.checklist?'<details><summary>Чек-лист перед ответом</summary>'+parts.checklist.map((line,i)=>'<p class="step"><b>'+(i+1)+'</b><span>'+fmt(line)+'</span></p>').join('')+'</details>':'';
-  const model=review?'':parts.diagram?sketch(...parts.diagram):models[id]||'';
+  const guide=parts.diagram&&window.oge17Guide?'<details class="area-guide"><summary>📘 Полный гид по заданию 17 ОГЭ по математике «Площади фигур»</summary>'+window.oge17Guide()+'</details>':'';
+  const checklist=!guide&&parts.checklist?'<details><summary>Чек-лист перед ответом</summary>'+parts.checklist.map((line,i)=>'<p class="step"><b>'+(i+1)+'</b><span>'+fmt(line)+'</span></p>').join('')+'</details>':'';
+  const model=review?'':parts.diagram?'<div class="area-sketch">'+sketch(...parts.diagram)+'</div>':models[id]||'';
   return '<header class="theory"><span>Теория · День '+(d+1)+'</span><h2>'+fmt(title)+'</h2><h3>Что ты научишься делать</h3><p>'+fmt(goal[0].toUpperCase()+goal.slice(1)+'.')+'</p>'+
-   (rule.startsWith(prior)?'':'<p><b>Вспомни.</b> '+fmt(prior+'.')+'</p>')+'</header>'+
+   (rule.startsWith(prior)?'':'<p><b>Вспомни.</b> '+fmt(prior+'.')+'</p>')+'</header>'+guide+
    '<section class="unit law"><h3>Правило</h3><div class="key">'+fmt(rule)+'</div>'+explain(parts)+'</section>'+
    '<section class="unit example"><h3>Пример по шагам</h3><p>'+fmt(problem)+'</p>'+model+
    [first,last].filter(Boolean).flatMap(x=>x.split(/(?<=\.) (?=[А-ЯЁA-Z0-9∠])/)).map((x,i)=>'<p class="step"><b>'+(i+1)+'</b><span>'+fmt(x)+'</span></p>').join('')+'</section>'+
