@@ -25,6 +25,7 @@ window.Homework=(()=>{
  function fmt(value){
   return String(value).split(/(<svg[\s\S]*?<\/svg>|<br>)/g).map((segment,i)=>{
    if(i%2)return segment;
+   segment=segment.replace(/« +/g,'«').replace(/ +»/g,'»');
    let html='', start=0;
    for(const match of segment.matchAll(notation)){
     const raw=match[0], index=match.index;
@@ -33,12 +34,12 @@ window.Homework=(()=>{
     let end=index+raw.length;
     const before=segment.slice(start,index), after=segment.slice(end);
     // Keep quotes and their punctuation inside the same unbreakable run.
-    const quoted=before.endsWith('«')&&after.startsWith('»');
-    const left=quoted?before.slice(0,-1):before;
-    if(quoted)end++;
+    const opens=before.endsWith('«'), closes=after.startsWith('»');
+    const left=opens?before.slice(0,-1):before;
+    if(closes)end++;
     const punctuation=/^[.,?!;:…]+(?!\d)/.exec(segment.slice(end))?.[0]||'';
-    const inline=quoted||!!(segment.slice(0,index).trim()||segment.slice(end+punctuation.length).trim());
-    html+=escape(left)+formula((quoted?'«'+raw+'»':raw)+punctuation,inline);
+    const inline=opens||closes||!!(segment.slice(0,index).trim()||segment.slice(end+punctuation.length).trim());
+    html+=escape(left)+formula((opens?'«':'')+raw+(closes?'»':'')+punctuation,inline);
     start=end+punctuation.length;
    }
    return html+escape(segment.slice(start));
