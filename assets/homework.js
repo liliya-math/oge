@@ -1,11 +1,41 @@
 window.Homework=(()=>{
  const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
- function fmt(value){
-  return String(value).split(/(<svg[\s\S]*?<\/svg>|<br>)/g).map((s,i)=>i%2?s:escape(s)
-   .replace(/&lt;=/g,'≤').replace(/&gt;=/g,'≥').replace(/!=/g,'≠')
+ // A run of mathematical notation stays together. Prose, SVG and explicit
+ // line breaks between separate problems keep their existing layout.
+ const notation=/[0-9A-Za-zα-ωΑ-Ω∠√∞≤≥≠=<>+−×·÷±:\/^_{}()[\]|∣□∈∉∪∩π!°²³⁰¹⁴⁵⁶⁷⁸⁹₀-₉-](?:(?:[0-9A-Za-zα-ωΑ-Ω∠√∞≤≥≠=<>+−×·÷±:\/^_{}()[\]|∣□∈∉∪∩π!°²³⁰¹⁴⁵⁶⁷⁸⁹₀-₉-]|(?<=\d)[.,](?=\d)|(?<=\d);(?=\s*[-−\d])|[ \u00a0\u202f])*(?<!\s))?/gu;
+ const mathSignal=/[∠√∞≤≥≠=<>+−×·÷±\/^_∣□∈∉∪∩π!°²³⁰¹⁴⁵⁶⁷⁸⁹₀-₉]|\d\s*[:–-]\s*\d|\d\s*[a-zA-Z](?![a-zA-Z])/u;
+ const operand=String.raw`(?:\([^()]+\)|(?:√[\dA-Za-z]+|\d+(?:[.,]\d+)?|[a-zA-Z])(?:\^\{?-?\d+\}?|_[0-9]+|[²³])?)`;
+ const fraction=new RegExp('('+operand+') */ *('+operand+')','g');
+ function mathGlyphs(value){
+  return escape(value).replace(/&lt;=/g,'≤').replace(/&gt;=/g,'≥').replace(/!=/g,'≠')
    .replace(/\^\{?(-?\d+)\}?/g,'<sup>$1</sup>').replace(/_(\d+)/g,'<sub>$1</sub>')
-   .replace(/(\([^()]{1,22}\)|\d+(?:,\d+)?|\b[a-zA-Z])\/(\([^()]{1,22}\)|\d+(?:,\d+)?|[a-zA-Z]\b)/g,'<span class="frac"><span>$1</span><span>$2</span></span>')
-   .replace(/([+−·])/g,'<wbr>$1')).join('')
+ }
+ function formula(value){
+  const chunks=[];
+  let start=0;
+  for(const match of value.matchAll(fraction)){
+   chunks.push(mathGlyphs(value.slice(start,match.index)));
+   chunks.push('<span class="frac"><span>'+mathGlyphs(match[1])+'</span><span>'+mathGlyphs(match[2])+'</span></span>');
+   start=match.index+match[0].length;
+  }
+  chunks.push(mathGlyphs(value.slice(start)));
+  const focus=value.length>=20?' tabindex="0" aria-label="Формула. Если запись шире экрана, её можно прокрутить."':'';
+  return '<span class="math-expression"'+focus+'><span class="math-content">'+chunks.join('')+'</span></span>'
+ }
+ function fmt(value){
+  return String(value).split(/(<svg[\s\S]*?<\/svg>|<br>)/g).map((segment,i)=>{
+   if(i%2)return segment;
+   let html='', start=0;
+   for(const match of segment.matchAll(notation)){
+    const raw=match[0], index=match.index;
+    if(!mathSignal.test(raw)&&!(raw.trim()===segment.trim()&&/\d/.test(raw)))continue;
+    const end=index+raw.length;
+    const punctuation=/^[.,?!](?!\d)/.exec(segment.slice(end))?.[0]||'';
+    html+=escape(segment.slice(start,index))+formula(raw+punctuation);
+    start=end+punctuation.length;
+   }
+   return html+escape(segment.slice(start));
+  }).join('')
  }
  const models={
   '5-101':'<table aria-label="Разряды числа 5072"><tr><th>Тыс.</th><th>Сот.</th><th>Дес.</th><th>Ед.</th></tr><tr><td>5</td><td>0</td><td>7</td><td>2</td></tr></table>',
@@ -54,7 +84,7 @@ window.Homework=(()=>{
   let prior=({
    '5-101':'Десять единиц составляют один десяток. В записи 14 один десяток и четыре единицы',
    '7G-109':'Развёрнутый угол равен 180°',
-   'OGE-08-2':'Разность квадратов a² − b² равна (a − b)(a + b)',
+   'OGE-08-2':'Формула разности квадратов. a² − b² = (a − b)(a + b)',
    '6-101':'Если 12 : 3 = 4 без остатка, то 12 делится на 3 нацело',
    '7A-114':'Множитель перед скобкой относится к каждому слагаемому. 2(x + 3) = 2x + 6'
   })[id];
@@ -78,8 +108,8 @@ window.Homework=(()=>{
   const review=id==='5-101'&&d!==1?'<section class="unit example"><h3>Разряды в практике</h3>'+models[id]+fmt(hwLessons.get(id).slice(2,4).join(' '))+'<p><b>Проверь ноль.</b> '+fmt(hwLessons.get(id)[4])+'</p></section>':'';
   const memo=rule;
   const model=review?'':models[id]||'';
-  return '<header class="theory"><span>Теория · День '+(d+1)+'</span><h2>'+fmt(title)+'</h2><h3>Что ты научишься делать</h3><p>'+fmt(goal[0].toUpperCase()+goal.slice(1))+'.</p>'+
-   (rule.startsWith(prior)?'':'<p><b>Вспомни.</b> '+fmt(prior)+'.</p>')+'</header>'+
+  return '<header class="theory"><span>Теория · День '+(d+1)+'</span><h2>'+fmt(title)+'</h2><h3>Что ты научишься делать</h3><p>'+fmt(goal[0].toUpperCase()+goal.slice(1)+'.')+'</p>'+
+   (rule.startsWith(prior)?'':'<p><b>Вспомни.</b> '+fmt(prior+'.')+'</p>')+'</header>'+
    '<section class="unit law"><h3>Правило</h3><div class="key">'+fmt(rule)+'</div>'+explain(parts)+'</section>'+
    '<section class="unit example"><h3>Пример по шагам</h3><p>'+fmt(problem)+'</p>'+model+
    [first,last].filter(Boolean).flatMap(x=>x.split(/(?<=\.) (?=[А-ЯЁA-Z0-9∠])/)).map((x,i)=>'<p class="step"><b>'+(i+1)+'</b><span>'+fmt(x)+'</span></p>').join('')+'</section>'+

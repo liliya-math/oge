@@ -24,6 +24,15 @@ for f,t in [('math-5','101'),('geometry-7','109'),('oge-daily','08-2')]:
     return [document.documentElement.scrollWidth,...issue.slice(0,2).map(e=>[e.className,e.textContent.slice(0,25),e.scrollWidth-e.clientWidth])];
    }""",zoom)
    assert r[0]<=width+1 and len(r)==1,(f,width,zoom,r)
+ assert p.locator('#workspace .math-expression').count() > 0
+ assert p.locator('#workspace wbr').count() == 0
+ assert p.evaluate("""() => [...document.querySelectorAll('#workspace .math-expression')].every(line => {
+   const style = getComputedStyle(line);
+   const content = line.querySelector('.math-content');
+   return style.display === 'block' && style.whiteSpace === 'nowrap' &&
+     style.textAlign === 'center' && content && parseFloat(style.fontSize) >= 1.18 *
+       parseFloat(getComputedStyle(line.parentElement).fontSize);
+ })""")
  p.evaluate("document.documentElement.style.fontSize='100%'")
  p.locator('form').first.locator('input').first.focus()
  p.keyboard.press('ArrowDown');p.keyboard.press('Tab');p.keyboard.press('Enter')
