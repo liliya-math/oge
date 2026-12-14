@@ -26,6 +26,9 @@ for f,t in [('math-5','101'),('geometry-7','109'),('oge-daily','08-2')]:
    assert r[0]<=width+1 and len(r)==1,(f,width,zoom,r)
  assert p.locator('#workspace .math-expression').count() > 0
  assert p.locator('#workspace wbr').count() == 0
+ assert p.evaluate("""() => Homework.fmt('Скорость в км/ч и площадь в см².') ===
+   'Скорость в км/ч и площадь в см².'""")
+
  assert p.evaluate("""() => [...document.querySelectorAll('#workspace .math-expression')].every(line => {
    const style = getComputedStyle(line);
    const content = line.querySelector('.math-content');

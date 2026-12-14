@@ -28,6 +28,7 @@ window.Homework=(()=>{
    let html='', start=0;
    for(const match of segment.matchAll(notation)){
     const raw=match[0], index=match.index;
+    if(!/[\dA-Za-zα-ωΑ-Ω∞□]/u.test(raw))continue;
     if(!mathSignal.test(raw)&&!(raw.trim()===segment.trim()&&/\d/.test(raw)))continue;
     const end=index+raw.length;
     const punctuation=/^[.,?!](?!\d)/.exec(segment.slice(end))?.[0]||'';
