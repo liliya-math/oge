@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ОГЭ №17 · Площади фигур — lili.math</title>
+<link rel="stylesheet" href="/assets/golos-pt.css">
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:970px;background:#f5f8fe;color:#16231a;font:17px/1.5 "Golos Text",Arial,sans-serif;padding:18px}
+header,nav,footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center}header{justify-content:space-between}a,h2,h3,summary{color:#244e9f}a{ text-underline-offset:4px}button,nav a{font:inherit;padding:7px 13px;border-radius:12px;background:#e1ebff;color:#234788;text-decoration:none;border:0;cursor:pointer}button{background:#2f5bb5;color:white}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(29px,5vw,46px);line-height:1.13}h2{margin-top:24px;font-size:25px}h3{font-size:20px}section{margin:24px 0}article,aside,details{background:white;border:1px solid #c7d9ee;border-radius:18px;padding:18px;break-inside:avoid}
+aside{background:#fff5e8;border-color:#efc892;margin:14px 0}small{font-size:14px;color:#28509b;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.f{font: bold 23px/1.5 "PT Serif",Georgia,serif;text-align:center;white-space:nowrap;color:#204e9f;margin:6px auto;background:#edf4ff;border-radius:10px;padding:4px}
+.fr{display:inline-grid;vertical-align:middle;line-height:1.18;text-align:center;font-size:.92em}.fr span:first-child{border-bottom:1.5px solid;padding:0 4px}
+svg{display:block;width:100%;height:145px;margin:6px auto}path{stroke:#2857a1;fill:#edf4ff;stroke-width:2}path.h{fill:none;stroke:#ad4b13;stroke-dasharray:5 3}text{font: bold 15px Arial;fill:#172f55;text-anchor:middle}
+label{display:flex;gap:10px;align-items:baseline;padding:7px 0;cursor:pointer}input{flex:none;width:18px;height:18px;accent-color:#2454ad}label:has(:checked){color:#17674d}summary{cursor:pointer;font-weight:bold}li{margin:10px 0}ol{padding-left:24px}footer{margin-top:18px}article:target,section:target>h2{outline:2px solid #cf7329;outline-offset:3px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}body{padding:12px}article{padding:13px}.f{font-size:clamp(17px,5.3vw,22px)}}
+@page{size:A4;margin:13mm}
+@media print{body{padding:0;background:white;font-size:10pt;line-height:1.23}nav,button,footer,header a{display:none}header:before{content:"lili.math   /   Геометрия   ·   9 класс"}section{margin:0}section+section{break-before:page}h1{font-size:24pt}h2{margin:12px 0 8px;font-size:16pt}h3{font-size:13pt}article,aside,details{padding:10px}.grid{grid-template-columns:1fr 1fr;gap:8px}.f{font-size:13pt;margin:3px 0;padding:1px}svg{height:27mm}*{outline:none!important}details{display:none}label{padding:4px 0}}
+</style>
+<header><a href="materialy.html#oge-17">← lili.math · Материалы</a><button onclick="window.print()">Распечатать гид</button></header>
+<main><section><small>ОГЭ · Задание 17 · 1 первичный балл</small>
+<h1>Площади фигур</h1>
+<p>В №17 работаем с четырёхугольниками. По рисунку или описанию определи, что нужно найти. Если площадь известна, подставь её в формулу и реши уравнение для стороны, высоты или диагонали.</p>
+<nav><a href="#formulas">Формулы</a><a href="#tasks">4 разбора</a><a href="#errors">Ошибки</a><a href="#check">Чек-лист</a></nav>
+<h2 id="formulas">Какую формулу выбрать?</h2>
+<p><b>S</b> — площадь. Высоту <b>h</b> проводим перпендикулярно основанию или его продолжению. Угол между сторонами обозначим α.</p>
+<div class="grid">
+<article><h3>Параллелограмм</h3>К стороне a проведена высота h.
+<div class="f">S = a · h</div>
+Известны соседние стороны a, b и угол между ними. Тогда h = b · sin α.
+<div class="f">S = a · b · sin α</div></article>
+<article><h3>Ромб</h3>Все стороны равны a. Выбери формулу по известным величинам.
+<div class="f">S = a · h</div>
+<div class="f">S = a² · sin α</div>
+Для полных диагоналей d₁ и d₂
+<div class="f">S = <span class="fr"><span>d₁ · d₂</span><span>2</span></span></div></article>
+<article><h3>Трапеция</h3>Основания a и b параллельны. Высота h равна расстоянию между ними.
+<div class="f">S = <span class="fr"><span>a + b</span><span>2</span></span> · h</div>
+Средняя линия m равна полусумме оснований.
+<div class="f">m = <span class="fr"><span>a + b</span><span>2</span></span>  S = m · h</div></article>
+<article><h3>Прямоугольник и квадрат</h3>У прямоугольника a и b — соседние стороны.
+<div class="f">S = a · b</div>
+У квадрата сторона a, диагональ d. Обе диагонали равны и перпендикулярны.
+<div class="f">S = a² = <span class="fr"><span>d²</span><span>2</span></span></div></article>
+<article id="triangle"><small>№15 · Повторение</small><h3>Треугольник</h3>Основание a и высота h к нему
+<div class="f">S = <span class="fr"><span>a · h</span><span>2</span></span></div>
+Две стороны и угол γ между ними
+<div class="f">S = <span class="fr"><span>a · b · sin γ</span><span>2</span></span></div>
+В прямоугольном треугольнике a и b — катеты.
+<div class="f">S = <span class="fr"><span>a · b</span><span>2</span></span></div>
+В равностороннем все стороны равны a.
+<div class="f">S = <span class="fr"><span>a²√3</span><span>4</span></span></div></article>
+<article id="circle"><small>№16 · Повторение</small><h3>Круг, сектор и кольцо</h3>Круг радиуса R
+<div class="f">S = πR²</div>
+Сектор занимает такую же долю круга, какую центральный угол α составляет от полного оборота.
+<div class="f">S = πR² · <span class="fr"><span>α</span><span>360°</span></span></div>
+Для кольца из площади внешнего круга вычти площадь внутреннего, где R > r.
+<div class="f">S = πR² − πr²</div>
+<div class="f">S = π(R² − r²)</div>
+<a href="#sector">Разобрать пример с сектором ↓</a></article>
+</div></section>
+<section id="tasks"><small>lili.math · Практика</small><h2>Как найти недостающие величины</h2>
+<aside><b>Посмотри на боковую сторону трапеции.</b> В прямоугольной трапеции сторона, перпендикулярная основаниям, уже равна высоте. В равнобедренной трапеции с разными основаниями проведи две высоты.</aside>
+<div class="grid">
+<article><h3>1. Равнобедренная трапеция</h3>Основания равны 14 и 26, боковая сторона равна 10. Найди площадь.<svg viewBox="0 0 300 145" role="img" aria-label="Высоты отсекают два равных треугольника"><path d="M20 110L80 30H220L280 110Z"/><path class="h" d="M80 30V110M220 30V110M70 110V100H80M220 100H230V110"/><text x="150" y="22">14</text><text x="150" y="135">26</text><text x="35" y="65">10</text><text x="94" y="77">h</text><text x="49" y="128">x</text><text x="251" y="128">x</text></svg>Между высотами лежит отрезок длины 14. По краям получились равные прямоугольные треугольники. Раздели разность оснований поровну.
+<div class="f">x = <span class="fr"><span>26 − 14</span><span>2</span></span> = 6</div>
+Боковая сторона — гипотенуза.
+<div class="f">h = √(10² − 6²) = 8</div>
+<div class="f">S = <span class="fr"><span>14 + 26</span><span>2</span></span> · 8 = 160</div>
+<b>Ответ — 160.</b></article>
+<article><h3>2. Ромб</h3>Диагонали равны 16 и 30. Найди сторону ромба.<svg viewBox="0 0 300 145" role="img" aria-label="Половины диагоналей и сторона ромба"><path d="M37.5 72L150 12L262.5 72L150 132Z"/><path class="h" d="M37.5 72H262.5M150 12V132M150 62H160V72"/><text x="136" y="51">8</text><text x="198" y="90">15</text><text x="220" y="36">a</text></svg>Диагонали перпендикулярны и точкой пересечения делятся пополам. Получились четыре равных прямоугольных треугольника.
+<div class="f">16 : 2 = 8  30 : 2 = 15</div>
+Сторона ромба — гипотенуза одного такого треугольника.
+<div class="f">a = √(8² + 15²)</div>
+<div class="f">a = √289 = 17</div>
+<b>Ответ — 17.</b></article>
+<article id="sector"><h3>3. Сектор · повторение №16</h3>Радиус равен 12, центральный угол равен 30°. Найди площадь сектора, делённую на π.<svg viewBox="0 0 300 145" role="img" aria-label="Сектор в одну двенадцатую круга"><path d="M85 105H245A160 160 0 0 0 223.564 25Z"/><path class="h" d="M122 105A37 37 0 0 0 117.04 86.5"/><text x="164" y="92">30°</text><text x="164" y="125">12</text><text x="71" y="110">O</text></svg>Раздели угол сектора на угол полного оборота.
+<div class="f"><span class="fr"><span>30°</span><span>360°</span></span> = <span class="fr"><span>1</span><span>12</span></span></div>
+Возьми эту долю площади круга.
+<div class="f">S = <span class="fr"><span>π · 12²</span><span>12</span></span> = 12π</div>
+В вопросе требуется частное.
+<div class="f"><span class="fr"><span>S</span><span>π</span></span> = <span class="fr"><span>12π</span><span>π</span></span> = 12</div>
+<b>Ответ — 12.</b></article>
+<article><h3>4. Прямоугольник</h3>Площадь равна 48, одна сторона равна 6. Найди диагональ.<svg viewBox="0 0 300 145" role="img" aria-label="Диагональ прямоугольника и две стороны"><path d="M78 18H222V126H78Z"/><path class="h" d="M78 126L222 18M78 29H89V18"/><text x="64" y="78">6</text><text x="150" y="141">b</text><text x="164" y="83">d</text></svg>Начни с площади. Подставь известные значения и вырази вторую сторону.
+<div class="f">48 = 6 · b</div>
+<div class="f">b = 48 : 6 = 8</div>
+Диагональ делит прямоугольник на два прямоугольных треугольника. Стороны 6 и 8 — катеты.
+<div class="f">d = √(6² + 8²) = 10</div>
+<b>Ответ — 10.</b></article></div></section>
+<section id="errors"><small>lili.math · Самопроверка</small><h2>Пять ошибок, которые легко заметить</h2>
+<ol>
+<li><b>Подставил диаметр вместо радиуса.</b> Раздели диаметр на два. Например, при диаметре 10 радиус равен 5. Площадь круга равна 25π. Если подставить 10, получится в четыре раза больше.</li>
+<li><b>Перепутал, когда делить на два.</b> При одинаковых основании и высоте треугольник занимает половину параллелограмма. Ромб — тоже параллелограмм.
+<div class="f">Треугольник: S = <span class="fr"><span>a · h</span><span>2</span></span></div>
+<div class="f">Ромб: S = a · h</div>
+В ромбе дели на два произведение диагоналей.
+<div class="f">S = <span class="fr"><span>d₁ · d₂</span><span>2</span></span></div></li>
+<li><b>Смешал единицы.</b> Сначала переведи длины в одни единицы. У прямоугольника со сторонами 2 м и 30 см площадь равна 200 · 30 = 6000 см².</li>
+<li><b>Остановился раньше времени.</b> В задаче 4 число 8 — длина второй стороны. Вопрос был о диагонали, поэтому в ответ идёт 10.</li>
+<li><b>Округлил корень без указания.</b> Если в кратком ответе остался корень или π, перечитай вопрос, проверь вычисления и сокращения. Иногда требуется найти площадь, делённую на π.</li>
+</ol>
+<h2 id="check">Перед переносом ответа в бланк</h2>
+<form><article><label><input type="checkbox">Я определил фигуру и подчеркнул, что нужно найти.</label><label><input type="checkbox">Я записал подходящую формулу и могу показать на рисунке каждую величину.</label><label><input type="checkbox">Я нашёл недостающие данные с помощью свойств фигуры, теоремы Пифагора или тригонометрии.</label><label><input type="checkbox">Я привёл длины к одной единице и отличаю длину от площади.</label><label><input type="checkbox">Я повторно проверил вычисления и деление на два.</label><label><input type="checkbox">Я сверил ответ с вопросом и записал число в нужном формате — целое или конечную десятичную дробь.</label></article><nav><button type="reset">Снять отметки</button><a href="#formulas">К формулам ↑</a></nav></form>
+<aside><b>Баллы за геометрию.</b> По <a href="https://doc.fipi.ru/oge/normativno-pravovye-dokumenty/04-44_18.02.2026.pdf#page=4">рекомендациям на 2026 год</a> для отметки «3» нужно минимум 8 баллов за работу, из них хотя бы 2 за геометрию (№15–19 и №23–25).</aside>
+<details><summary>Репетитору · порядок отработки</summary>Начните с прямой подстановки. При основании 8 и высоте 5 сравните площади треугольника и параллелограмма (20 и 40). Затем предложите найти вторую сторону в задаче 4. Перейдите к половинам диагоналей ромба и поиску высоты трапеции. Завершите сектором и попросите объяснить, почему в ответе исчезает π.</details>
+</section></main><footer><a href="materialy.html#oge-17">Вернуться к материалам ОГЭ</a></footer></html>
