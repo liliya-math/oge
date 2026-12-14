@@ -32,7 +32,8 @@ for f,t in [('math-5','101'),('geometry-7','109'),('oge-daily','08-2')]:
  assert p.evaluate("""() => [...document.querySelectorAll('#workspace .math-expression')].every(line => {
    const style = getComputedStyle(line);
    const content = line.querySelector('.math-content');
-   return style.display === 'block' && style.whiteSpace === 'nowrap' &&
+   const expectedDisplay = line.classList.contains('math-display') ? 'block' : 'inline-block';
+   return style.display === expectedDisplay && style.whiteSpace === 'nowrap' &&
      style.textAlign === 'center' && content && parseFloat(style.fontSize) >= 1.18 *
        parseFloat(getComputedStyle(line.parentElement).fontSize);
  })""")
@@ -40,6 +41,22 @@ for f,t in [('math-5','101'),('geometry-7','109'),('oge-daily','08-2')]:
  p.locator('form').first.locator('input').first.focus()
  p.keyboard.press('ArrowDown');p.keyboard.press('Tab');p.keyboard.press('Enter')
  assert p.locator('form').first.locator('output').inner_text()
+
+# The reported gap was question 3 of the first basic OGE algebra card.
+load('oge-daily','topic=08-2&level=basic&day=1&edition=3')
+question=p.locator('#workspace form').nth(2)
+assert 'В тетради выбрали' in question.locator('legend').inner_text()
+for width in [320,390,768,1440]:
+ p.set_viewport_size(dict(width=width,height=820))
+ assert question.locator('legend .math-expression').count()==3
+ assert question.locator('.math-display').count()==0
+ assert question.locator('.choice .math-expression').all_text_contents()==['«24 + 28»','«24 · 28»']
+ assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+ if width==1440:
+  assert question.locator('.choice').evaluate_all("""choices =>
+    Math.max(...choices.map(choice => choice.getBoundingClientRect().height)) -
+    Math.min(...choices.map(choice => choice.getBoundingClientRect().height)) < 14""")
+assert p.evaluate("Homework.fmt('24 + 28 = 52').includes('math-display')")
 
 p.unroute_all()
 from urllib.parse import urlparse

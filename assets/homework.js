@@ -10,7 +10,7 @@ window.Homework=(()=>{
   return escape(value).replace(/&lt;=/g,'≤').replace(/&gt;=/g,'≥').replace(/!=/g,'≠')
    .replace(/\^\{?(-?\d+)\}?/g,'<sup>$1</sup>').replace(/_(\d+)/g,'<sub>$1</sub>')
  }
- function formula(value){
+ function formula(value,display){
   const chunks=[];
   let start=0;
   for(const match of value.matchAll(fraction)){
@@ -19,10 +19,10 @@ window.Homework=(()=>{
    start=match.index+match[0].length;
   }
   chunks.push(mathGlyphs(value.slice(start)));
-  const focus=value.length>=20?' tabindex="0" aria-label="Формула. Если запись шире экрана, её можно прокрутить."':'';
-  return '<span class="math-expression"'+focus+'><span class="math-content">'+chunks.join('')+'</span></span>'
+  const focus=value.length>=20?' tabindex="0" title="Если формула шире экрана, её можно прокрутить."':'';
+  return '<span class="math-expression'+(display?' math-display':'')+'"'+focus+'><span class="math-content">'+chunks.join('')+'</span></span>'
  }
- function fmt(value){
+ function fmt(value,standalone=true){
   return String(value).split(/(<svg[\s\S]*?<\/svg>|<br>)/g).map((segment,i)=>{
    if(i%2)return segment;
    let html='', start=0;
@@ -30,10 +30,16 @@ window.Homework=(()=>{
     const raw=match[0], index=match.index;
     if(!/[\dA-Za-zα-ωΑ-Ω∞□]/u.test(raw))continue;
     if(!mathSignal.test(raw)&&!(raw.trim()===segment.trim()&&/\d/.test(raw)))continue;
-    const end=index+raw.length;
-    const punctuation=/^[.,?!](?!\d)/.exec(segment.slice(end))?.[0]||'';
-    html+=escape(segment.slice(start,index))+formula(raw+punctuation);
-    start=end+punctuation.length;
+    let from=index, end=index+raw.length;
+    if(segment[index-1]==='«'&&segment[end]==='»'){
+     from--;
+     end++;
+    }
+    const punctuation=/^[.,?!;:](?!\d)/.exec(segment.slice(end))?.[0]||'';
+    const to=end+punctuation.length;
+    const display=standalone&&!segment.slice(0,from).trim()&&!segment.slice(to).trim();
+    html+=escape(segment.slice(start,from))+formula(segment.slice(from,to),display);
+    start=to;
    }
    return html+escape(segment.slice(start));
   }).join('')
@@ -228,7 +234,7 @@ window.Homework=(()=>{
   rows.forEach(([q,a,h,opts],i)=>{
    if(i===count)main.insertAdjacentHTML('beforeend','<h2>Практика</h2><p>Запиши число без единиц измерения. Десятичную дробь можно ввести через точку или запятую.'+(grade?' Обычную дробь вводи так — 2/3.':'')+'</p>');
    const f=document.createElement('form'),v=state[i],n=i+1-(i>=count?count:0);
-   f.innerHTML='<fieldset><legend>'+n+'. '+fmt(q)+'</legend>'+(opts?opts.map((t,j)=>'<label class="choice"><input required type="radio" name="answer" value="'+j+'"><span>'+fmt(t)+'</span></label>').join(''):'<input required name="answer" aria-label="Ответ '+n+'" maxlength="14" placeholder="Ответ">')+'</fieldset><button class="primary">Проверить</button><output aria-live="polite"></output>';
+   f.innerHTML='<fieldset><legend>'+n+'. '+fmt(q,false)+'</legend>'+(opts?opts.map((t,j)=>'<label class="choice"><input required type="radio" name="answer" value="'+j+'"><span>'+fmt(t,false)+'</span></label>').join(''):'<input required name="answer" aria-label="Ответ '+n+'" maxlength="14" placeholder="Ответ">')+'</fieldset><button class="primary">Проверить</button><output aria-live="polite"></output>';
    main.append(f);
    const answer=f.elements.namedItem('answer'),out=f.querySelector('output');
    const promptHint=opts?h:(h.startsWith('Проверь выражение')?rule:h);

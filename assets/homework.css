@@ -64,20 +64,24 @@ main.wrap h1{overflow-wrap:anywhere;line-height:1.18}
 #workspace .probe summary{color:#a9d18e;min-height:44px}
 #workspace .probe details{margin:.45em 0 0;padding:0;border-top:1px solid #a9d18e44}
 
-/* Keep each expression on its own line, with scroll limited to that line
-   only when the full expression cannot fit at the chosen text size. */
+/* Keep formulas intact in sentences. Center standalone calculation lines. */
 #workspace .math-expression {
-  display: block;
+  display: inline-block;
+  vertical-align: middle;
   width: max-content;
   max-width: 100%;
-  margin: .3em auto;
-  padding: .12em .2em;
+  padding-block: .12em;
   overflow-x: auto;
   overflow-wrap: normal;
   white-space: nowrap;
   color: #fff2cb;
   font: 600 1.22em/1.4 "Cambria Math", "STIX Two Math", "DejaVu Serif", Georgia, serif;
   text-align: center;
+}
+#workspace .math-expression.math-display {
+  display: block;
+  margin: .3em auto;
+  padding-inline: .2em;
 }
 #workspace .math-content {
   display: block;
