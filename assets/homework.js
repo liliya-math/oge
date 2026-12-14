@@ -120,8 +120,8 @@ window.Homework=(()=>{
   const checklist=!guide&&parts.checklist?'<details><summary>Чек-лист перед ответом</summary>'+parts.checklist.map((line,i)=>'<p class="step"><b>'+(i+1)+'</b><span>'+fmt(line)+'</span></p>').join('')+'</details>':'';
   const model=review?'':parts.diagram?(window.oge17Figure?window.oge17Figure(id.slice(7)):'<div class="area-sketch">'+sketch(...parts.diagram)+'</div>'):models[id]||'';
   return '<header class="theory"><span>Теория · День '+(d+1)+'</span><h2>'+fmt(title)+'</h2><h3>Что ты научишься делать</h3><p>'+fmt(goal[0].toUpperCase()+goal.slice(1)+'.')+'</p>'+
-   (rule.startsWith(prior)?'':'<p><b>Вспомни.</b> '+fmt(prior+'.')+'</p>')+'</header>'+guide+
-   '<section class="unit law"><h3>Правило</h3><div class="key">'+fmt(rule)+(parts.diagram&&window.oge17Figure?window.oge17Figure(id):'')+'</div>'+explain(parts)+'</section>'+
+   (rule.startsWith(prior)?'':'<p><b>Вспомни.</b> '+fmt(prior+'.')+'</p>')+'</header>'+guide+(window.similarityGuide?.show(id)||'')+
+   '<section class="unit law"><h3>Правило</h3><div class="key">'+fmt(rule)+(window.similarityGuide?.figure(id)||'')+(parts.diagram&&window.oge17Figure?window.oge17Figure(id):'')+'</div>'+explain(parts)+'</section>'+
    '<section class="unit example"><h3>Пример по шагам</h3><p>'+fmt(problem)+'</p>'+model+
    [first,last].filter(Boolean).flatMap(x=>x.split(/(?<=\.) (?=[А-ЯЁA-Z0-9∠])/)).map((x,i)=>'<p class="step"><b>'+(i+1)+'</b><span>'+fmt(x)+'</span></p>').join('')+'</section>'+
    '<section class="unit error"><h3>Частая ошибка</h3>'+fmt(error)+'</section>'+
