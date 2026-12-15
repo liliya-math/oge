@@ -2032,25 +2032,25 @@ function similarityDiagram(number, ink='#16231A', withAngles=true){
  if(crossing){
   [[A,number==='175'?C:D],[B,number==='175'?D:C],[A,B],[C,D]].forEach(([p,q])=>segment(p,q));
   if(number==='175'){
-   labels=[label('A',A,-14,19),label('B',B,-13,-7),label('C',C,12,-9),label('D',D,16,17),label('O',O,-6,-23),
-    label('4',mid(A,O),-6,25),label('6',mid(B,O),-15,2),label('12',mid(C,O),-25,-5),label('8',mid(D,O),-19,22)];
+   labels=[label('A',A,-24,24),label('B',B,-13,-7),label('C',C,22,-3),label('D',D,16,17),label('O',O,0,-28),
+    label('4',mid(A,O),18,29),label('6',mid(B,O),10,-12),label('12',mid(C,O),-25,-5),label('8',mid(D,O),-19,22)];
   }else{
    markAngle(B,A,O);
    markAngle(D,C,O);
-   labels=[label('A',A,-16,3),label('B',B,17,10),label('C',C,-10,-8),label('D',D,17,2),label('O',O,23,6)];
+   labels=[label('A',A,-16,3),label('B',B,17,10),label('C',C,-15,-6),label('D',D,17,2),label('O',O,38,10)];
   }
  }else if(number==='177'){
   [[A,B],[B,C],[C,D],[D,A],[A,C]].forEach(([p,q])=>segment(p,q));
-  labels=[label('A',A,-16,5),label('B',B,0,-11),label('C',C,18,9),label('D',D,1,23),
-   label('32',mid(A,B),-11,-13),label('16',mid(B,C),22,6),label('24',mid(A,C),0,-10),
-   label('18',mid(A,D),-17,20),label('12',mid(C,D),22,15)];
+  labels=[label('A',A,-16,5),label('B',B,0,-9),label('C',C,18,9),label('D',D,1,34),
+   label('32',mid(A,B),-11,-13),label('16',mid(B,C),35,6),label('24',mid(A,C),0,-10),
+   label('18',mid(A,D),-15,31),label('12',mid(C,D),28,32)];
  }else if(number==='173'){
   segment(O,extension(O,C,92));
   segment(O,extension(O,D,60));
   [[A,B],[C,D]].forEach(([p,q])=>segment(extension(q,p,31),extension(p,q,34)));
   markAngle(B,O,A);
   markAngle(D,O,C);
-  labels=[label('O',O,-20,8),label('A',A,-18,-8),label('B',B,-9,28),label('C',C,-20,-8),label('D',D,-7,28)];
+  labels=[label('O',O,-20,8),label('A',A,7,-33),label('B',B,-25,38),label('C',C,7,-33),label('D',D,-25,38)];
  }else{
   const end=extension(O,B1,56);
   segment(O,extension(O,B,35));
@@ -2062,11 +2062,11 @@ function similarityDiagram(number, ink='#16231A', withAngles=true){
    markAngle(B1,exterior?end:O,B);
   }
   [[O,baseTicks?A1:A],[baseTicks?A1:A,baseTicks?B1:B]].forEach(([p,q])=>markLength(p,q));
-  labels=[label('O',O,-18,13),label('A',A,-19,-3),label('B',B,-19,-2),label('A₁',A1,0,30),label('B₁',B1,0,30)];
+  labels=[label('O',O,-18,13),label('A',A,-19,-3),label('B',B,-25,-14),label('A₁',A1,0,30),label('B₁',B1,0,30)];
   if(number==='176'){
-   labels.push(label('7',mid(O,A),-24,-8),label('8',mid(A,A1),-15,17),label('9',mid(O,A1),0,30));
+   labels.push(label('7',mid(O,A),-24,-8),label('8',mid(A,A1),-29,12),label('9',mid(O,A1),0,30));
   }else if(number==='178'){
-   labels.push(label('8',mid(A,B),-17,-14),label('10',mid(B,B1),24,8),label('12',mid(O,B1),0,59));
+   labels.push(label('8',mid(A,B),-17,-14),label('10',mid(B,B1),37,8),label('12',mid(O,B1),0,65));
   }else{
    labels.push(exterior?label('27',mid(A,B),-27,3):label('15',mid(O,A1),0,30));
   }
@@ -2658,7 +2658,7 @@ if(controlTasks.some(task=>task[4].variant===controlVariant)){
   const diagram=task[4].diagram;
   if(diagram){
    const figure=document.createElement('figure');
-   const box=diagram==='171'?'85 70 400 330':'45 60 550 335';
+   const box=diagram==='171'?'85 60 400 340':'45 38 550 382';
    figure.innerHTML=`<svg viewBox="${box}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Чертёж к заданию ${task[4].number}">${similarityDiagram(diagram)}</svg><figcaption>Рис. ${diagram}</figcaption>`;
    item.appendChild(figure);
   }
