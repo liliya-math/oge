@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Разборы ОГЭ по математике</title>
+<title>Материалы по математике 5–9 классов и ОГЭ · lili.math</title>
+<meta name="description" content="Разборы, тренажёры и проверочные работы по математике для 5–9 классов и ОГЭ. Найди тему или номер задания.">
 
 <link rel="preload" href="/fonts/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/golos-pt.css">
 <style>
@@ -44,6 +45,33 @@ h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
 .empty{color:var(--muted);font-size:15px;margin:0}
 footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
 @media (prefers-reduced-motion:reduce){.item a{transition:none}}
+/* Navigable learning catalogue. Original cards and type retain their existing styles. */
+.catalog-controls{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--sheet);display:grid;gap:12px}
+.catalog-fields{display:grid;grid-template-columns: minmax(0,2fr) minmax(0,1fr);gap:10px}
+.catalog-fields label{min-width:0;display:grid;gap:5px;font-weight:600}
+.catalog-fields :is(input,select),.catalog-btn{min-height:44px;font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:9px;padding:8px 11px}
+.catalog-fields input{width:100%;min-width:0}
+.catalog-btn{cursor:pointer}
+.catalog-btn[aria-pressed=true]{border:2px solid currentColor;font-weight:650;padding:7px 10px;color:var(--ink);box-shadow:inset 0 -3px var(--red)}
+.catalog-controls :focus-visible,.catalog-topic summary:focus-visible,.catalog-extra a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.catalog-goals,.catalog-footer{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.catalog-controls p,.catalog-status{margin:0;color:var(--muted)}
+.catalog-topics{display:grid;gap:12px}
+.catalog-topic{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--sheet);scroll-margin-top:12px;min-width:0}
+.catalog-topic h2{font-family:var(--f-math);font-weight:500;line-height:1.2;font-size:23px;letter-spacing:normal;text-transform:none;color:var(--ink);border:0;padding:0;overflow-wrap:anywhere}
+.catalog-topic-meta{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.catalog-lanes{display:grid;gap:7px}
+.catalog-lane{border:1px solid var(--line);border-radius:10px;padding:0 10px}
+.catalog-lane>summary{cursor:pointer;min-height:44px;align-content:center;font-weight:650}
+.catalog-lane>summary span{margin-inline-start:.35em;color:var(--muted);font-size:.85em;font-weight:400}
+.catalog-lane .list{margin-bottom:10px}
+.catalog-lane .item{min-width:0;overflow-wrap:anywhere}
+.catalog-extra{display:block;padding:6px 12px}
+.catalog-extra a{display:inline!important;background:none!important;border:0!important;padding:0!important;text-decoration:underline!important;text-underline-offset:3px;font-size:14px}
+.catalog-fallback[hidden],.catalog-topics[hidden]{display:none}
+.catalog-fallback>section{margin-block:18px}
+.catalog-footer a{color:inherit;text-underline-offset:3px}
+@media(max-width:520px){.catalog-fields{grid-template-columns:minmax(0,1fr)}.catalog-controls,.catalog-topic{padding:11px}.catalog-lane .item a{gap:9px;padding:11px;grid-template-columns:42px minmax(0,1fr)}}
 </style>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 
@@ -52,9 +80,9 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
 <body class="holiday-learning-page">
 <div class="wrap">
   <header>
-    <div class="eyebrow">ОГЭ · математика · 9 класс</div>
-    <h1>Разборы заданий <em>по шагам</em></h1>
-    <p class="lead">Чертёж открывается постепенно: на каждом шаге сначала подумай сам, что будет дальше, потом нажимай «Далее».</p>
+    <div class="eyebrow">LILI.MATH · 5–9 классы и ОГЭ</div>
+    <h1>Материалы <em>по математике</em></h1>
+    <p class="lead">Найди тему или номер задания ОГЭ. Открой объяснение, потренируйся или проверь себя на тесте или пробнике.</p>
   </header>
 
   <section>
@@ -1677,5 +1705,109 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);paddin
 
   <footer>lili.math · репетитор по математике, подготовка к ОГЭ</footer>
 </div>
+<script type="application/json" id="catalog-topic-data">{"T":{"prob":{"name":"Пробники ОГЭ","level":"oge","nums":[],"aliases":"экзамен варианты"},"s8quads":{"name":"Четырёхугольники","level":"8","nums":[],"aliases":""},"s8trap":{"name":"Трапеция","level":"8","nums":[],"aliases":""},"s8similar":{"name":"Подобие треугольников","level":"8","nums":[],"aliases":""},"s5dec":{"name":"Десятичные дроби","level":"5","nums":[],"aliases":""},"s6sign":{"name":"Числа с разными знаками","level":"6","nums":[],"aliases":""},"s6pct":{"name":"Проценты","level":"6","nums":[],"aliases":""},"s8ineq":{"name":"Квадратные неравенства","level":"8","nums":[],"aliases":""},"ogetrig":{"name":"Тригонометрия на ОГЭ","level":"oge","nums":[15],"aliases":"синус косинус тангенс"},"s7equal":{"name":"Равенство треугольников","level":"7","nums":[],"aliases":""},"s7fun":{"name":"Функции и графики","level":"7","nums":[],"aliases":""},"ust":{"name":"Устный счёт","level":"all","nums":[],"aliases":""},"formula":{"name":"Формулы и расчёты","level":"oge","nums":[12],"aliases":""},"tools":{"name":"Личный прогресс","level":"all","nums":[],"aliases":""},"diag5":{"name":"Диагностика","level":"5","nums":[],"aliases":""},"diag6":{"name":"Диагностика","level":"6","nums":[],"aliases":""},"diag7":{"name":"Диагностика","level":"7","nums":[],"aliases":""},"diag8":{"name":"Диагностика","level":"8","nums":[],"aliases":""},"general":{"name":"Объяснения школьных тем","level":"all","nums":[],"aliases":""},"s5frac":{"name":"Обыкновенные дроби","level":"5","nums":[],"aliases":"сокращение дробей основное свойство"},"s6frac":{"name":"Дроби и общий знаменатель","level":"6","nums":[],"aliases":"сложение вычитание"},"s5basics":{"name":"Вычисления и порядок действий","level":"5","nums":[],"aliases":""},"s6nod":{"name":"НОД и НОК","level":"6","nums":[],"aliases":""},"s7poly":{"name":"Умножение многочленов","level":"7","nums":[],"aliases":""},"s7fsu":{"name":"Формулы сокращённого умножения","level":"7","nums":[],"aliases":""},"geom":{"name":"Основы геометрии и планиметрия","level":"all","nums":[],"aliases":""},"s7pct":{"name":"Проценты","level":"7","nums":[],"aliases":""},"overview7":{"name":"Материалы 7 класса","level":"7","nums":[],"aliases":""},"overview8":{"name":"Материалы 8 класса","level":"8","nums":[],"aliases":""},"overview9":{"name":"Материалы 9 класса","level":"9","nums":[],"aliases":""},"s8circ":{"name":"Описанная окружность","level":"8","nums":[],"aliases":""},"s8rational":{"name":"Дробно-рациональные выражения и уравнения","level":"8","nums":[],"aliases":""},"s8eq":{"name":"Задачи и уравнения","level":"8","nums":[],"aliases":""},"s8quad":{"name":"Квадратный трёхчлен","level":"8","nums":[],"aliases":""},"s8dis":{"name":"Дисперсия","level":"8","nums":[],"aliases":""},"s8prob":{"name":"Вероятность: круги Эйлера","level":"8","nums":[],"aliases":""},"oge06":{"name":"Дроби и действия с ними","level":"oge","nums":[6],"aliases":"обыкновенные десятичные дроби Дроби и действия с ними"},"oge07":{"name":"Числа на координатной прямой","level":"oge","nums":[7],"aliases":"числовая прямая"},"oge08":{"name":"Степени и корни","level":"oge","nums":[8],"aliases":"вычисления квадратный корень Степени и корни"},"oge09":{"name":"Уравнения","level":"oge","nums":[9],"aliases":"квадратные линейные"},"oge10":{"name":"Теория вероятностей","level":"oge","nums":[10],"aliases":"круги Эйлера деревья вероятностей случайный выбор"},"oge11":{"name":"Графики функций и парабола","level":"oge","nums":[11],"aliases":"квадратичная функция область определения"},"oge13":{"name":"Неравенства и системы","level":"oge","nums":[13],"aliases":"числовая прямая"},"oge14":{"name":"Последовательности и прогрессии","level":"oge","nums":[14],"aliases":"арифметическая геометрическая"},"oge15":{"name":"Треугольники","level":"oge","nums":[15],"aliases":"пифагор медиана биссектриса углы"},"oge16":{"name":"Окружность","level":"oge","nums":[16],"aliases":"хорда касательная"},"oge17":{"name":"Четырёхугольники","level":"oge","nums":[17],"aliases":"ромб параллелограмм трапеция"},"oge18":{"name":"Геометрия на клетках","level":"oge","nums":[18],"aliases":"клетчатая бумага"},"oge19":{"name":"Верные утверждения по геометрии","level":"oge","nums":[19],"aliases":"верное утверждение выбор"},"oge20":{"name":"Уравнения и неравенства второй части","level":"oge","nums":[20],"aliases":"квадратные системы Уравнения и неравенства второй части"},"oge21":{"name":"Текстовые задачи","level":"oge","nums":[21],"aliases":"движение проценты смеси работа Текстовые задачи"},"oge22":{"name":"Графики функций с параметром","level":"oge","nums":[22],"aliases":"модуль график Графики функций с параметром"},"oge23":{"name":"Решение задач по геометрии","level":"oge","nums":[23],"aliases":"геометрия вторая часть"},"oge24":{"name":"Геометрические доказательства","level":"oge","nums":[24],"aliases":"доказать подобие"},"oge25":{"name":"Сложные задачи по геометрии","level":"oge","nums":[25],"aliases":"геометрия вторая часть"},"ogetrap":{"name":"Трапеция во второй части","level":"oge","nums":[23,24,25],"aliases":"трапеция"},"ogegeo2":{"name":"Геометрия второй части: параллелограмм","level":"oge","nums":[23,24,25],"aliases":"биссектрисы параллелограмма"}},"f":{"razbor-probnik-oge-2.html":["prob","learn"],"probnik-oge-1.html":["prob","check"],"probnik-oge-2.html":["prob","check"],"probnik-oge-3.html":["prob","check"],"mini-probnik-1.html":["prob","check"],"quadrilaterals-8-cheatsheet.pdf":["s8quads","learn"],"quadrilaterals-8-two-variants.pdf":["s8quads","practice"],"domashnee-zadanie-trapeciya.html":["s8trap","practice"],"dz-8-trapeciya-2.html":["s8trap","practice"],"shpargalka-8-podobie-proporcii-40.pdf":["s8similar","learn"],"zadachi-8-podobie-proporcii-40.pdf":["s8similar","practice"],"trenazher-podobie-treugolnikov-8.html":["s8similar","practice"],"dz-desyatichnye-drobi.html":["s5dec","practice"],"dz-desyatichnye-drobi.pdf":["s5dec","practice"],"dz-desyatichnye-drobi-otvety.pdf":["s5dec","answers"],"ucheba-6-klass.html#sign":["s6sign","learn"],"dz-chisla-s-raznymi-znakami.html":["s6sign","practice"],"dz-chisla-s-raznymi-znakami.pdf":["s6sign","practice"],"trenazher-znaki-6-klass.html":["s6sign","practice"],"ucheba-6-klass.html#pct":["s6pct","learn"],"dz-procenty.pdf":["s6pct","practice"],"dz-procenty-otvety.pdf":["s6pct","answers"],"trenazher-8-kvadratnye-neravenstva.html":["s8ineq","practice"],"trenazher-trigonometriya-oge.html":["ogetrig","practice"],"trenazher-pervyy-priznak.html":["s7equal","practice"],"trenazher-treugolniki-7-klass.html":["s7equal","practice"],"trenazher-treugolniki-samostoyatelnye-10-12.html":["s7equal","check"],"trenazher-funktsii-7-s-nulya.html":["s7fun","learn"],"trenazher-linejnaya-funkciya-7-klass.html":["s7fun","practice"],"trenazher-ustnyj-schet.html":["ust","practice"],"formulas.html":["formula","learn"],"balayan-formuly.html":["formula","practice"],"achievements.html":["tools","tools"],"razbor-diag-5-geom.txt":["diag5","learn"],"diagnostiki-5-klass.html":["diag5","check"],"diagnostika-1-4-klass.html":["diag5","check"],"diagnostika-5-geom.html":["diag5","check"],"razbor-diag-6-klass.txt":["diag6","learn"],"razbor-diag-6-geom.txt":["diag6","learn"],"diagnostika-6-klass.html":["diag6","check"],"diagnostika-6-geom.html":["diag6","check"],"razbor-diag-7-klass.txt":["diag7","learn"],"diagnostika-7-klass.html":["diag7","check"],"razbor-diag-8-klass.txt":["diag8","learn"],"diagnostika-8-klass.html":["diag8","check"],"obyasnenie-5-9.html":["general","learn"],"obyasnenie-5-9-pechat.pdf":["general","learn"],"urok-5-drobi.html":["s5frac","learn"],"drobi-5-ekspress-intensiv.html":["s5frac","learn"],"drob-s-nulya.html":["s5frac","learn"],"drobi-5-dz/index.html":["s5frac","practice"],"ucheba-6-klass.html#frac":["s6frac","learn"],"trenazher-6-obshchiy-znamenatel.html":["s6frac","practice"],"drobi-6-trenazher.html":["s6frac","practice"],"trenazher-5-klass.html":["s5basics","practice"],"trenazher-6-nod-i-nok.html":["s6nod","practice"],"urok-7-umnozhenie-mnogochlenov-ot-prostogo-k-slozhnomu.html":["s7poly","learn"],"trenazher-mnogochleny-7-klass.html":["s7poly","practice"],"trenazher-fsu-7-klass.html":["s7fsu","practice"],"trenazher-7-9-planimetriya.html":["geom","practice"],"trenazher-geometriya-osnovy.html":["geom","practice"],"trenazher-procenty-7-klass.html":["s7pct","practice"],"7-klass.html":["overview7","learn"],"8-klass.html":["overview8","learn"],"9-klass.html":["overview9","learn"],"trenazher-opisannaya-okruzhnost.html":["s8circ","practice"],"urok-8-lovushki-drobno-ratsionalnyh.html":["s8rational","learn"],"trainer-uravneniya-8-klass.html":["s8eq","practice"],"trenazher-kvadratnyy-trekhchlen-8-klass.html":["s8quad","practice"],"urok-8-dispersiya.html":["s8dis","learn"],"trenazher-krugi-eylera-8-oge.html":["s8prob","practice"],"dz-9-umnozhenie-delenie-drobey-1.html":["oge06","practice"],"dz-9-slozhenie-vychitanie-drobey-2.html":["oge06","practice"],"trainer.html":["oge06","practice"],"dz-9-chisla-na-pryamoj-2.html":["oge07","practice"],"balayan-grafiki.html":["oge11","practice"],"balayan-neravenstva.html":["oge13","practice"],"balayan-progressii.html":["oge14","practice"],"trenazher-oge-18-geometriya-na-kletkah.html":["oge18","practice"],"oge-6-drobi-trenazher.html":["oge06","practice"],"z6-drobi.html":["oge06","learn"],"z6-drobi-test.html":["oge06","check"],"z6-drobi-trenazhor.html":["oge06","practice"],"z6-drobi-trenazhor-gen.html":["oge06","practice"],"z6-obyknovennye.html":["oge06","learn"],"z6-obyknovennye-test.html":["oge06","check"],"z6-obyknovennye-trenazhor.html":["oge06","practice"],"z6-obyknovennye-trenazhor-gen.html":["oge06","practice"],"oge-7-chislovaya-pryamaya-trenazher.html":["oge07","practice"],"z8-stepeni.html":["oge08","learn"],"z8-stepeni-test.html":["oge08","check"],"z8-stepeni-trenazhor.html":["oge08","practice"],"z8-stepeni-trenazhor-gen.html":["oge08","practice"],"z8-korni.html":["oge08","learn"],"z8-korni-test.html":["oge08","check"],"z8-korni-trenazhor.html":["oge08","practice"],"z8-korni-trenazhor-gen.html":["oge08","practice"],"z14-progressii.html":["oge14","learn"],"z14-progressii-test.html":["oge14","check"],"z14-progressii-trenazhor.html":["oge14","practice"],"z14-progressii-trenazhor-gen.html":["oge14","practice"],"oge-8-stepeni-korni-trenazher.html":["oge08","practice"],"oge-9-uravneniya-trenazher.html":["oge09","practice"],"oge-10-veroyatnost-trenazher.html":["oge10","practice"],"z10-veroyatnost.html":["oge10","learn"],"z10-veroyatnost-test.html":["oge10","check"],"z10-veroyatnost-trenazhor.html":["oge10","practice"],"z10-veroyatnost-trenazhor-gen.html":["oge10","practice"],"oblast-opredeleniya-i-parabola-razbor.html":["oge11","learn"],"oge-11-grafiki-trenazher.html":["oge11","practice"],"oge-14-progressii-trenazher.html":["oge14","practice"],"oge-13-neravenstva-trenazher.html":["oge13","practice"],"oge-15-treugolniki-trenazher.html":["oge15","practice"],"z15-sin-cos-tg-znachenie.html":["oge15","learn"],"z15-sin-cos-tg-storona.html":["oge15","learn"],"z15-pifagor.html":["oge15","learn"],"z15-ravnostoronniy.html":["oge15","learn"],"z15-summa-uglov.html":["oge15","learn"],"z15-ploshchad.html":["oge15","learn"],"z15-mediana-bissektrisa-srednyaya-liniya.html":["oge15","learn"],"z15-ravnobedrennyy.html":["oge15","learn"],"z15-vysota-ugol.html":["oge15","learn"],"z15-mediana-polovina-storony.html":["oge15","learn"],"z15-bissektrisa-ravnye-otrezki.html":["oge15","learn"],"oge-17-chetyrehugolniki-trenazher.html":["oge17","practice"],"oge-19-vernye-utverzhdeniya-trenazher.html":["oge19","practice"],"oge-18-kletki-trenazher.html":["oge18","practice"],"oge-16-okruzhnost-trenazher.html":["oge16","practice"],"okruzhnost-14-zadach.html":["oge16","practice"],"bissektrisy-parallelogramma.html":["ogegeo2","learn"],"oge-21-tekstovye-zadachi-trenazher.html":["oge21","practice"],"z21-dvizhenie.html":["oge21","learn"],"z21-dvizhenie-test.html":["oge21","check"],"z21-dvizhenie-trenazhor.html":["oge21","practice"],"z21-procenty.html":["oge21","learn"],"z21-procenty-test.html":["oge21","check"],"z21-procenty-trenazhor.html":["oge21","practice"],"z21-procenty-trenazhor-gen.html":["oge21","practice"],"z21-smesi.html":["oge21","learn"],"z21-smesi-test.html":["oge21","check"],"z21-smesi-trenazhor.html":["oge21","practice"],"z21-smesi-trenazhor-gen.html":["oge21","practice"],"z20-kvadratnye.html":["oge20","learn",[9,20]],"z20-kvadratnye-test.html":["oge20","check",[9,20]],"z20-kvadratnye-trenazhor.html":["oge20","practice",[9,20]],"z20-kvadratnye-trenazhor-gen.html":["oge20","practice",[9,20]],"z20-sistemy.html":["oge20","learn"],"z20-sistemy-test.html":["oge20","check"],"z20-sistemy-trenazhor.html":["oge20","practice"],"z20-sistemy-trenazhor-gen.html":["oge20","practice"],"z20-neravenstva.html":["oge20","learn",[13,20]],"z20-neravenstva-test.html":["oge20","check",[13,20]],"z20-neravenstva-trenazhor.html":["oge20","practice",[13,20]],"z20-neravenstva-trenazhor-gen.html":["oge20","practice",[13,20]],"oge-23-geometriya-trenazher.html":["oge23","practice"],"oge-24-dokazatelstva-trenazher.html":["oge24","practice"],"oge-25-slozhnaya-geometriya-trenazher.html":["oge25","practice"],"z23-trapeciya.html":["ogetrap","learn"],"z23-trapeciya-test.html":["ogetrap","check"],"z23-trapeciya-trenazhor.html":["ogetrap","practice"],"z23-trapeciya-trenazhor-gen.html":["ogetrap","practice"],"oge-22-grafiki-parametry-trenazher.html":["oge22","practice"],"oge-22-grafiki.html":["oge22","practice"],"z22-grafiki.html":["oge22","learn"],"z22-grafiki-test.html":["oge22","check"],"z22-grafiki-trenazhor.html":["oge22","practice"],"z22-grafiki-trenazhor-gen.html":["oge22","practice"],"z22-funkcij.html":["oge22","learn"],"z22-funkcij-test.html":["oge22","check"],"z22-funkcij-trenazhor.html":["oge22","practice"],"z22-funkcij-trenazhor-gen.html":["oge22","practice"]}}</script>
+<script>
+(()=>{
+'use strict';
+const data=JSON.parse(document.getElementById('catalog-topic-data').textContent);
+const root=document.querySelector('.wrap'),header=root.querySelector('header'),byId=id=>document.getElementById(id);
+const oldSections=[...root.children].filter(x=>x.tagName==='SECTION');
+const levels={'all':'Несколько классов','oge':'ОГЭ','5':'5 класс','6':'6 класс','7':'7 класс','8':'8 класс','9':'9 класс'};
+const groups={learn:'Разобрать',practice:'Потренироваться',check:'Проверить себя',tools:'Открыть инструмент'};
+const order=['learn','practice','check','tools'];
+const extras={'dz-desyatichnye-drobi.pdf':'dz-desyatichnye-drobi-otvety.pdf','dz-procenty.pdf':'dz-procenty-otvety.pdf'};
+const norm=v=>String(v||'').toLocaleLowerCase('ru').replaceAll('ё','е').replace(/[^a-zа-я0-9]+/g,' ').trim();
+function matchQuery(query,entry){
+ const q=String(query||'').trim();
+ const num=/^(?:(?:огэ\s*)?(?:(?:задани[ея]|номер)\s*)?(?:№\s*)?)(\d{1,2})$/iu.exec(q);
+ if(num)return entry.nums.includes(Number(num[1]));
+ let fields=norm(q).split(' ').filter(Boolean);
+ if(!fields.length)return true;
+ return fields.every(term=>entry.search.includes(term)||term.length>=5&&entry.search.includes(term.slice(0,-2)));
+}
+const topics=Object.fromEntries(Object.entries(data.T).map(([k,v])=>[k,{...v,items:[]}]));
+const previous=new Map();
+for(const li of oldSections.flatMap(s=>[...s.querySelectorAll('li.item')])){
+ const a=li.querySelector('a[href]');if(!a)continue;
+ const href=a.getAttribute('href');
+ previous.set(href,li);
+ let x=data.f[href];
+ if(!x){
+  const n=/(?:^|\/)oge-(\d{1,2})-/i.exec(href)?.[1],id=n?'oge'+n.padStart(2,'0'):'';
+  x=topics[id]?[id,/trenazh/i.test(href)?'practice':/test|kontrol/i.test(href)?'check':'learn']:['other','learn'];
+  topics.other??={name:'Другие материалы',level:'all',nums:[],aliases:'',items:[]};
+ }
+ const topic=topics[x[0]];if(!topic)continue;
+ const item={li,href,kind:x[1],nums:x[2]||topic.nums,search:norm([topic.name,topic.aliases,levels[topic.level],li.querySelector('.t')?.textContent,li.querySelector('.d')?.textContent,li.querySelector('.tags')?.textContent,extras[href]?'PDF ответы и решения':''].join(' '))};
+ topic.items.push(item);
+}
+const mk=(tag,cls,label)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(label)a.textContent=label;return a;};
+const controls=mk('section','catalog-controls');controls.setAttribute('aria-label','Поиск материалов');
+controls.innerHTML='<div class="catalog-fields"><label>Тема или номер ОГЭ<input type="search" id="material-search" placeholder="Например, дроби или № 10" autocomplete="off"></label><label>Раздел<select id="material-level"><option value="">Все разделы</option><option value="oge">ОГЭ</option><option value="5">5 класс</option><option value="6">6 класс</option><option value="7">7 класс</option><option value="8">8 класс</option><option value="9">9 класс</option><option value="all">Несколько классов</option></select></label></div><div class="catalog-goals" aria-label="Что хочешь сделать"><button type="button" class="catalog-btn" data-purpose="" aria-pressed="true">Все материалы</button><button type="button" class="catalog-btn" data-purpose="learn" aria-pressed="false">Разобрать</button><button type="button" class="catalog-btn" data-purpose="practice" aria-pressed="false">Потренироваться</button><button type="button" class="catalog-btn" data-purpose="check" aria-pressed="false">Проверить себя</button></div><div class="catalog-footer"><button type="button" class="catalog-btn" id="material-reset">Сбросить фильтры</button><button type="button" class="catalog-btn" id="material-classic" aria-expanded="false">Прежний список</button><a href="/">На главную</a></div>';
+const status=mk('p','catalog-status');status.id='material-status';status.setAttribute('role','status');
+const target=mk('main','catalog-topics');target.id='material-topics';
+const legacy=mk('div','catalog-fallback');legacy.hidden=true;legacy.id='material-classic-list';
+header.after(controls,status,target,legacy);oldSections.forEach(s=>legacy.append(s));
+const input=byId('material-search'),level=byId('material-level'),classic=byId('material-classic');
+let purpose='',classicView=false;
+const plural=(n,a,b,c)=>n%100>=11&&n%100<=14?c:n%10===1?a:n%10>=2&&n%10<=4?b:c;
+function showClassic(on){
+ classicView=on;legacy.hidden=!on;status.hidden=on;target.hidden=on;
+ classic.textContent=on?'К списку по темам':'Прежний список';classic.setAttribute('aria-expanded',String(on));
+}
+function cloneItem(it){
+ const li=it.li.cloneNode(true);
+ const ans=extras[it.href];
+ if(ans&&previous.has(ans)){
+  const extra=mk('span','catalog-extra');const a=mk('a','', 'Ответы и решения (PDF)');a.setAttribute('href',ans);extra.append(a);li.append(extra);
+ }
+ return li;
+}
+function render(openId=''){
+ const query=input.value.trim(), result=[];
+ for(const [id,t] of Object.entries(topics)){
+  if(level.value&&t.level!==level.value)continue;
+  const items=t.items.filter(it=>it.kind!=='answers'&&(!purpose||it.kind===purpose)&&matchQuery(query,it));
+  if(items.length)result.push({id,t,items});
+ }
+ if(classicView)showClassic(false);
+ target.replaceChildren();
+ const count=result.reduce((a,t)=>a+t.items.length,0);
+ status.textContent=result.length?`Найдено: ${result.length} ${plural(result.length,'тема','темы','тем')} · ${count} ${plural(count,'материал','материала','материалов')}.`:'Ничего не нашлось. Попробуй другое название, номер ОГЭ или сбрось фильтры.';
+ for(const {id,t,items} of result){
+  const section=mk('section','catalog-topic');section.id='tema-'+id;section.setAttribute('aria-labelledby','name-'+id);
+  const title=mk('h2','',t.name);title.id='name-'+id;
+  const nums=t.nums.length?(' · '+(t.nums.length===1?'№ '+t.nums[0]:'№ '+t.nums.join(', '))):'';
+  const heading=mk('div','');heading.append(title,mk('p','catalog-topic-meta',levels[t.level]+nums));
+  const lanes=mk('div','catalog-lanes');
+  for(const kind of order){
+   const list=items.filter(it=>it.kind===kind);if(!list.length)continue;
+   const details=mk('details','catalog-lane'),summary=mk('summary','',groups[kind]);summary.append(mk('span','',String(list.length)));
+   details.open=id===openId||((query||purpose)&&result.length<=5);
+   const ul=mk('ul','list');for(const it of list)ul.append(cloneItem(it));details.append(summary,ul);lanes.append(details);
+  }
+  section.append(heading,lanes);target.append(section);
+ }
+}
+function selectPurpose(p){
+ purpose=p;for(const b of controls.querySelectorAll('[data-purpose]'))b.setAttribute('aria-pressed',String(b.dataset.purpose===p));
+}
+input.addEventListener('input',()=>render());level.addEventListener('change',()=>render());
+for(const b of controls.querySelectorAll('[data-purpose]'))b.addEventListener('click',()=>{selectPurpose(b.dataset.purpose);render();});
+byId('material-reset').addEventListener('click',()=>{input.value='';level.value='';selectPurpose('');render();input.focus();});
+classic.addEventListener('click',()=>showClassic(!classicView));
+function openHash(){
+ const h=location.hash;let id='';
+ if(h==='#trenazhery'){input.value='';level.value='';selectPurpose('practice');render();controls.scrollIntoView();}
+ else if(h==='#trigonometriya-oge'||h==='#oge-16'||h.startsWith('#tema-')){
+  id=h==='#trigonometriya-oge'?'ogetrig':h==='#oge-16'?'oge16':h.slice(6);
+  if(!topics[id])return;
+  input.value='';level.value='';selectPurpose('');render(id);byId('tema-'+id)?.scrollIntoView();
+ }
+}
+render();if(location.hash)requestAnimationFrame(openHash);
+addEventListener('hashchange',openHash);
+})();
+</script>
 </body>
 </html>
