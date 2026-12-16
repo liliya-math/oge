@@ -806,6 +806,10 @@ a.gc{text-decoration:none}
 #pupil-calendar .week-lesson>span,#pupil-calendar .pupil-week-task{padding:4px 6px}
 .makeup-alert{margin:14px 0;padding:16px;border-radius:16px;background:#ffb43c;color:#201406}.makeup-alert strong{font-size:18px}.makeup-alert p{margin:10px 0}.makeup-alert .btn{margin-left:8px;background:#16231a;color:#fff}.bill-total{font-size:22px;font-weight:700}.bill-lessons{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:12px}.bill-lessons p{margin:8px 0}
 /* today-homework-v1 */
+@media(max-width:640px){
+ .cab>.today-work{margin-bottom:0;padding:16px;gap:8px;min-width:0}
+ .cab>.today-work .btn{min-height:44px}
+}
 .today-work-list{display:grid;gap:8px;list-style:none;padding:0;margin:6px 0}
 .today-work-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
 .today-work-row>div{min-width:0}.today-work-primary{border-color:var(--apricot)}.today-work-row p{margin:4px 0 0}.today-work h3{margin:12px 0 5px}.today-work summary{cursor:pointer}.review-snippet{white-space:pre-line}.error-plan-preview ul{padding-inline-start:1.2em}.error-plan-preview li{margin-block:5px}
@@ -1941,8 +1945,20 @@ function dailySeriesHint(){
  if(Number(clsOf())!==8)return '';
  return '<aside style="margin:0 0 14px;padding:12px 16px;border-inline-start:3px solid var(--apricot);font-size:15px;line-height:1.5;overflow-wrap:anywhere"><strong>Домашка по дням</strong><br>Если в календаре появилось сразу несколько карточек серии, открой карточку на сегодня. Остальные выполняй по одной в указанные дни.</aside>';
 }
+const kidPhoneLayout=matchMedia('(max-width:640px)');
+function placeKidToday(){
+ const today=app.querySelector('.cab>.today-work'),welcome=app.querySelector('.cab>.welcome'),lesson=app.querySelector('.cab>.lessonstrip');
+ if(!today||!welcome||!lesson)return;
+ const phone=kidPhoneLayout.matches;
+ if(phone?today.nextElementSibling===welcome:lesson.nextElementSibling===today)return;
+ const focused=today.contains(document.activeElement)?document.activeElement:null;
+ if(phone)welcome.before(today);else lesson.after(today);
+ if(focused)focused.focus({preventScroll:true});
+}
+kidPhoneLayout.addEventListener('change',placeKidToday);
 function kidWorkspace(bday){const prog=quizCabinetCard(D)+(SHOW('exams')?chartCard():'')+(SHOW('grades')?gradesCard():'');
- return welcomeKid()+mascotPeek()+bday+`<div class="lessonstrip">${lessonCard()}</div>`+focusWork()+pupilCalendar()+cabNav()
+ const today=focusWork(),welcome=welcomeKid()+mascotPeek()+bday+`<div class="lessonstrip">${lessonCard()}</div>`;
+ return (kidPhoneLayout.matches?today+welcome:welcome+today)+pupilCalendar()+cabNav()
   +cabPanel('homework',newHwCard()+(SHOW('notebook')?notebookCard():'')+telegramCard()+(SHOW('letter')?letterCard():'')+contactLine())
   +cabPanel('materials',memorizeCard(false)+(LIB()?routeHistoryCard()+((Number(clsOf())===8||PROG().oge)?'<section class="card"><h2>Алгебра · 8 класс</h2><a class="ttile" style="--c:#2F5BB5;--ink:#EEE0C8" href="pdf-teoriya/kvadratnye-uravneniya-8-modul.pdf" target="_blank" rel="noopener noreferrer"><small>Расширенный модуль · PDF</small>Квадратные уравнения</a></section>':'')+((Number(clsOf())===8||PROG().oge)?'<section class="card"><h2>Геометрия · 8 класс</h2><a class="ttile" style="--c:#2F5BB5;--ink:#EEE0C8" href="pdf-teoriya/podobnye-treugolniki-8-klass.pdf" target="_blank" rel="noopener noreferrer"><small>Полный курс теории · PDF</small>Подобные треугольники</a></section>':'')+(PROG().oge?'<section class="card"><h2>Геометрия ОГЭ</h2><a class="ttile" style="--c:#2F5BB5;--ink:#EEE0C8" href="pdf-teoriya/oge-17-ploshchadi-figur.pdf" target="_blank" rel="noopener noreferrer"><small>№ 17 · PDF</small>Площади фигур</a></section>':'')+materialsFolders()+((D.mats&&D.mats.length)||!D.matsAll?matCard():''):''))
   +(prog?cabPanel('progress',prog):'')+(CAB_TABS().some(x=>x[0]==='mocks')?cabPanel('mocks',LiliOgeProgress.html(D.quizHistory||[],T_OGE)):'')+(SHOW('rewards')?cabPanel('rewards',stkCard()):'')}
