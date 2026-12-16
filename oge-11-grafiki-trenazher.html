@@ -333,6 +333,25 @@ body .intro-content > p, .intro-content > .coordinate-graph { flex: 0 0 100%; }
 #feedback .feedback strong{margin-right:.4rem}
 @media(max-width:500px){.graph11-list{grid-template-columns:1fr;gap:12px}.graph11 svg{max-width:205px}.graph11 svg{min-height:0}.graph11-menu{overflow-wrap:anywhere}.visual-panel:has(.graph11-list){padding:6px}}
 </style>
+<style id="oge11-graph-contrast">
+/* Graph colours distinguish the position of each drawing, never a formula or an answer. */
+.graph11-list {gap:12px}
+.graph11-list .graph11 {--curve:#174A7E; margin:0; padding:7px; background:#fbf4e3; border:1px solid #d5caae; border-radius:12px}
+.graph11-list .graph11:nth-child(2) {--curve:#8B380B}
+.graph11-list .graph11:nth-child(3) {--curve:#006055}
+.graph11-list .graph11 figcaption {box-sizing:border-box; display:grid; place-items:center; width:2.08em; height:2.08em; margin:0 auto 3px; border-radius:.58em; background:var(--curve); color:#fff; font-size:clamp(1.05rem,2.4vw,1.3rem); font-weight:850; line-height:1}
+.graph11-list .graph11 svg {overflow:visible}
+.graph11 svg g[clip-path] > path {stroke:var(--curve); stroke-width:2.9px; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke}
+.graph11 svg > circle {fill:var(--curve)}
+.graph11 svg g[stroke="#cbd2bd"] {stroke:#b4bdac; stroke-width:.78}
+.graph11 svg g[stroke="#40574e"] > path {stroke:#263b36; stroke-width:1.55px; vector-effect:non-scaling-stroke}
+.graph11 svg g[fill="#203d35"] {fill:#192d29; font-size:11.5px; font-weight:700; paint-order:stroke; stroke:#fbf4e3; stroke-width:2.2px; stroke-linejoin:round}
+@media (max-width:500px){
+  .graph11-list{gap:12px}
+  .graph11-list .graph11{padding:9px}
+  .graph11-list .graph11 svg{max-width:238px}
+}
+</style>
 </head>
 <body>
   <div class="app-shell">
