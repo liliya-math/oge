@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122a24">
+  <meta name="description" content="60-минутный урок для 8 класса: ОДЗ исходного выражения, сокращение, общий знаменатель, знаки, деление на дробь и проверка корней.">
+  <title>Ловушки дробно-рациональных выражений и уравнений · 8 класс | lili.math</title>
+  <link rel="icon" type="image/svg+xml" href="https://lilimath.ru/favicon.svg">
+  <style>:root{--bg:#16231a;--panel:#2b3d2b;--card:#2b3d2b;--line:#2b3d2b;--text:#ffffff;--muted:#c9ab82;--lime:#c9ab82;--orange:#c9ab82;--blue:#b6cbe3;--ink:#2b3d2b;--radius:23px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}button,input{font:inherit}button,a,input{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:default}a{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:4px}button{transition:background .16s,transform .16s,border-color .16s}button:hover:not(:disabled){filter:brightness(1.07)}button:active:not(:disabled){transform:translateY(1px)}.app-shell{display:flex;min-height:100vh}.sidebar{width:249px;flex-shrink:0;border-right:1px solid var(--line);padding:34px 23px 25px;display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;background:#16231a;overflow-y:auto}.brand{font-size:23px;letter-spacing:-1px;text-decoration:none;font-weight:650;display:flex;align-items:center;gap:10px}.brand-icon{background:var(--lime);color:var(--ink);border-radius:11px;width:35px;height:35px;text-align:center;line-height:34px;font-family:Georgia,serif;font-style:italic;font-size:25px}.sidebar-title{font-size:10px;font-weight:700;letter-spacing:1.8px;color:var(--muted);margin:54px 10px 18px}.stage-link{border:1px solid transparent;background:none;color:var(--muted);display:flex;align-items:center;width:100%;gap:12px;padding:12px 11px;margin-bottom:5px;border-radius:13px;text-align:left}.stage-link.active{background:#2b3d2b;border-color:#2b3d2b;color:var(--text)}.stage-index{width:29px;height:29px;border-radius:50%;border:1px solid #2b3d2b;display:grid;place-items:center;font-size:11px;flex-shrink:0}.stage-link.active .stage-index{background:var(--lime);border-color:var(--lime);color:var(--ink)}.stage-link.done .stage-index{color:var(--lime);border-color:var(--lime)}.stage-name{font-size:13px;font-weight:550;line-height:1.4}.stage-name small{display:block;font-size:10px;font-weight:400;color:#c9ab82;margin-top:3px}.lab-nav{margin-top:22px;padding:16px 10px;border:0;border-top:1px solid var(--line);background:none;display:flex;gap:11px;color:var(--text);text-align:left;font-size:12px}.lab-nav small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.lab-symbol{color:var(--orange);font-size:24px;line-height:1.1}.sidebar-bottom{margin-top:auto;padding:45px 10px 5px;display:flex;align-items:flex-start;gap:8px;font-size:10px;color:var(--muted)}.save-dot{height:6px;width:6px;background:var(--lime);border-radius:50%;margin-top:6px;flex-shrink:0}.reset{background:none;color:var(--muted);font-size:10px;border:0;padding:8px 10px;text-align:left;text-decoration:underline;text-underline-offset:4px}.main-shell{margin-left:249px;width:calc(100% - 249px)}.topbar{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 47px;gap:15px}.breadcrumb{font-size:11px;color:var(--muted)}.breadcrumb span{margin:0 13px;color:#c9ab82}.grade-tag{font-size:11px;border:1px solid #2b3d2b;padding:6px 12px;border-radius:100px;white-space:nowrap}main{max-width:1270px;margin:auto;padding:40px 47px 20px}.page-heading{display:flex;justify-content:space-between;gap:15px;align-items:center}.eyebrow{font-size:9px;font-weight:650;letter-spacing:1.8px;color:var(--orange)}h1{font-size:clamp(31px,3.1vw,47px);line-height:1.15;font-weight:500;letter-spacing:-1.8px;margin:14px 0 13px}h1 em{font-family:Georgia,serif;font-weight:400;color:var(--lime)}.page-heading p{color:var(--muted);font-size:13px;margin:0}.percent-mark{font-size:74px;color:var(--lime);line-height:1;font-family:Georgia,serif;transform:rotate(12deg);margin-right:18px}.route-progress{margin:31px 0 26px}.route-progress>div:first-child{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:9px}.progress-track{height:4px;background:#2b3d2b;border-radius:5px;overflow:hidden}.progress-track>div{height:100%;background:var(--lime);transition:width .3s}.exercise-layout{display:grid;grid-template-columns:minmax(0,1fr) 275px;gap:20px;align-items:start}.lesson-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.lesson-top{padding:22px 27px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}.lesson-label{color:var(--lime);font-size:10px;font-weight:650;letter-spacing:1px}.exercise-count{font-size:10px;color:var(--muted)}.lesson-intro{padding:14px 27px 19px}h2{font-size:26px;font-weight:500;letter-spacing:-.6px;line-height:1.25;margin:0 0 12px}.lesson-intro p{font-size:13px;color:var(--muted);margin:0}.lesson-intro strong{font-weight:550;color:var(--text)}.visual-panel{background:#eee0c8;color:var(--ink);margin:0 20px;border-radius:16px;padding:22px 24px}.visual-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}.visual-header>span:first-child{font-size:11px;font-weight:600}.visual-pill{font-size:10px;white-space:nowrap;background:#eee0c8;border-radius:20px;padding:5px 10px}.visual-body{display:flex;gap:23px;align-items:center;justify-content:center}.grid-100{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:160px;flex-shrink:0}.cell{aspect-ratio:1;border-radius:2px;background:#eee0c8}.cell.filled{background:#2b3d2b}.visual-description{max-width:190px}.visual-number{font-family:Georgia,serif;font-size:45px;line-height:1.05;letter-spacing:-2px}.visual-description p{font-size:11px;color:#2b3d2b;margin:10px 0 0}.visual-description strong{color:#2b3d2b}.visual-foot{font-size:10px;margin-top:17px;color:#2b3d2b;border-top:1px solid #eee0c8;padding-top:10px}.answer-area{padding:24px 27px 25px}.task-kicker{font-size:9px;letter-spacing:1.2px;color:var(--orange);font-weight:600;margin-bottom:8px}.question{font-size:19px;line-height:1.45;font-weight:500;letter-spacing:-.25px;margin:0 0 19px}.answer-form{display:flex;gap:10px;align-items:stretch}.input-wrap{flex:1;min-width:0;display:flex;align-items:center;background:#16231a;border:1px solid #2b3d2b;border-radius:11px;padding:0 13px}.input-wrap:focus-within{border-color:var(--lime)}.input-wrap input{width:100%;border:0;outline:0!important;background:none;color:var(--text);padding:12px 0;min-width:0;font-size:18px}.input-wrap input::placeholder{font-size:12px;color:#c9ab82}.answer-unit{color:var(--muted);font-size:12px;margin-left:8px}.primary{background:var(--lime);color:var(--ink);border:1px solid var(--lime);border-radius:11px;font-size:12px;font-weight:650;padding:13px 20px}.secondary{background:transparent;color:var(--text);border:1px solid #c9ab82;border-radius:10px;padding:10px 14px;font-size:11px}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.choice{background:#16231a;border:1px solid #2b3d2b;color:var(--text);border-radius:10px;min-height:46px;padding:11px 14px;text-align:left;font-size:13px}.choice.selected{border-color:var(--lime);background:#2b3d2b}.choice.wrong{border-color:var(--orange)}.feedback{margin-top:15px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:1.65}.feedback.good{background:#2b3d2b;color:#eee0c8;border:1px solid #5f7b3f}.feedback.retry{background:#2b3d2b;color:#eee0c8;border:1px solid #9c6b40}.feedback.neutral{background:#2b3d2b;color:var(--blue)}.feedback strong{display:block;font-weight:650;margin-bottom:2px}.next-row{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}.next-row small{color:var(--muted);font-size:10px}.right-column{display:flex;flex-direction:column;gap:17px}.support-card{border:1px solid var(--line);border-radius:20px;padding:22px 21px;background:#2b3d2b}.support-card h3{font-size:15px;font-weight:550;margin:0 0 4px}.support-caption{font-size:11px;color:var(--muted);margin:0 0 17px}.hint-row{border-top:1px solid var(--line);padding:13px 0}.hint-row:last-of-type{padding-bottom:3px}.hint-trigger{display:flex;align-items:center;gap:9px;background:none;border:0;width:100%;text-align:left;color:var(--text);padding:0;font-size:11px}.hint-number{font-size:9px;border:1px solid #5f7b3f;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;color:var(--lime);flex-shrink:0}.hint-arrow{margin-left:auto;color:var(--muted)}.hint-text{font-size:11px;color:var(--muted);line-height:1.7;margin:10px 0 0 30px}.anchor-card{background:#b6cbe3;color:#16231a;border:0}.anchor-card .anchor-label{font-size:9px;font-weight:650;letter-spacing:1.5px}.anchor-card p{font-size:15px;line-height:1.5;letter-spacing:-.2px;margin:13px 0}.anchor-card small{font-size:10px;color:#2b3d2b}.solution{border-top:1px solid var(--line);margin-top:18px;padding-top:13px}.solution summary{font-size:11px;color:var(--muted);cursor:pointer}.solution ol{padding-left:20px;font-size:12px;color:var(--muted);line-height:1.8}.formula-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.formula-strip span{font-size:10px;border:1px solid #2b3d2b;padding:5px 8px;border-radius:6px;color:var(--lime)}.question-dots{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}.question-dot{width:25px;height:25px;border:1px solid #2b3d2b;border-radius:7px;background:none;color:var(--muted);font-size:10px;padding:0}.question-dot.current{border-color:var(--lime);color:var(--lime)}.question-dot.solved{background:#5f7b3f;color:#eee0c8;border-color:#5f7b3f}.bar-visual{width:100%}.segment-bar{height:76px;display:flex;gap:5px;margin-bottom:10px}.segment{flex:1;border-radius:7px;background:#eee0c8}.segment.filled{background:#2b3d2b}.segment-labels{display:flex;justify-content:space-between;font-size:11px;color:#2b3d2b}.bar-equation{font-size:27px;text-align:center;font-family:Georgia,serif;letter-spacing:-.5px;margin:17px 0 3px}.bar-equation small{font-family:inherit;font-size:18px}.part-caption{text-align:center;font-size:11px;color:#2b3d2b}.page-footer{display:flex;justify-content:space-between;gap:10px;color:#c9ab82;font-size:9px;margin-top:25px}.lab-card{padding:27px}.lab-card .visual-panel{margin:22px 0 0}.lab-toolbar{display:flex;gap:25px;flex-wrap:wrap;margin-top:22px}.lab-toolbar fieldset{border:0;margin:0;padding:0}.lab-toolbar legend{font-size:11px;color:var(--muted);margin-bottom:9px}.segmented{display:flex;gap:6px;flex-wrap:wrap}.segmented button{background:#16231a;border:1px solid #2b3d2b;color:var(--muted);border-radius:8px;padding:9px 15px;font-size:12px}.segmented button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--ink)}.lab-equation{font-size:20px;color:var(--lime);margin-top:21px}.lab-note{font-size:12px;color:var(--muted)}.completion-card{padding:36px;max-width:800px;margin:auto;text-align:center}.completion-icon{font-size:35px;color:var(--lime)}.completion-card h2{font-size:33px;margin-top:14px}.completion-card>p{color:var(--muted);font-size:14px}.recap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0}.recap-item{background:#2b3d2b;border:1px solid #2b3d2b;border-radius:14px;padding:20px 10px}.recap-item strong{display:block;font-size:28px;color:var(--lime);font-family:Georgia,serif;font-weight:400}.recap-item span{font-size:11px;color:var(--muted)}.end-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.review-list{text-align:left;margin:24px 0;padding:18px;border:1px solid var(--line);border-radius:12px}.review-list p{font-size:12px;margin:7px 0;color:var(--muted)}dialog{background:var(--panel);color:var(--text);border:1px solid #c9ab82;border-radius:20px;max-width:450px;width:calc(100% - 32px);padding:28px}dialog::backdrop{background:#16231adb}dialog h2{font-size:23px}dialog p{color:var(--muted);font-size:13px}.dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:23px}[hidden]{display:none!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(min-width:1500px){main{padding-top:52px}.visual-panel{padding-top:28px;padding-bottom:24px}.grid-100{width:190px}.answer-area{padding-top:28px;padding-bottom:30px}.lesson-intro{padding-bottom:24px}}
+@media(max-width:1180px){.sidebar{width:220px;padding:28px 15px}.main-shell{margin-left:220px;width:calc(100% - 220px)}main{padding:32px 28px 20px}.topbar{padding:0 28px}.exercise-layout{grid-template-columns:minmax(0,1fr) 240px;gap:15px}.support-card{padding:19px 17px}.visual-body{gap:17px}.grid-100{width:137px}.visual-panel{padding:19px 17px}.visual-number{font-size:38px}.lesson-intro,.answer-area{padding-left:22px;padding-right:22px}.lesson-top{padding-left:22px;padding-right:22px}.answer-form{flex-wrap:wrap}.answer-form .primary{flex-shrink:0}}
+@media(max-width:950px){.sidebar{width:195px;padding-left:12px;padding-right:12px}.main-shell{margin-left:195px;width:calc(100% - 195px)}.stage-link{padding:11px 7px;gap:8px}.stage-name{font-size:11px}.exercise-layout{grid-template-columns:minmax(0,1fr)}.right-column{display:grid;grid-template-columns:1.25fr 1fr}.percent-mark{font-size:60px}.visual-body{gap:30px}.grid-100{width:160px}.visual-description{max-width:220px}.hint-row{padding:10px 0}.sidebar-title{margin-top:40px}.sidebar-bottom{padding-top:30px}}
+@media(max-width:650px){.app-shell{display:block}.sidebar{position:static;width:100%;padding:17px 19px 13px;border-right:0;border-bottom:1px solid var(--line);display:block;overflow:visible}.brand{font-size:19px}.brand-icon{width:29px;height:29px;font-size:21px;line-height:28px;border-radius:8px}.sidebar-title,.sidebar-bottom,.sidebar .reset,.lab-nav small{display:none}#stage-nav{display:flex;overflow-x:auto;gap:7px;margin:18px -1px 0;padding-bottom:7px;scrollbar-width:thin}.stage-link{width:auto;flex-shrink:0;padding:8px 10px;margin:0;gap:7px;border-color:var(--line);border-radius:10px}.stage-index{width:22px;height:22px;font-size:9px}.stage-name{font-size:10px;white-space:nowrap}.stage-name small{display:none}.lab-nav{position:absolute;top:17px;right:19px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:0;font-size:9px;align-items:center;gap:5px}.lab-symbol{font-size:15px}.main-shell{margin:0;width:100%}.topbar{height:49px;padding:0 21px}.breadcrumb{font-size:9px}.breadcrumb span{margin:0 7px}.grade-tag{font-size:9px;padding:3px 8px}main{padding:25px 18px 20px}.page-heading{gap:0}.eyebrow{font-size:7px;letter-spacing:1.25px}h1{font-size:34px;letter-spacing:-1.3px;max-width:270px;margin:12px 0 10px}.percent-mark{font-size:48px;margin-right:2px}.page-heading p{font-size:11px;max-width:260px}.route-progress{margin:24px 0 19px}.lesson-top{padding:19px 18px 0}.lesson-intro{padding:12px 18px 18px}.lesson-label{font-size:9px}h2{font-size:23px}.lesson-intro p{font-size:12px}.visual-panel{margin:0 12px;padding:17px 14px}.visual-header>span:first-child{font-size:10px}.visual-pill{font-size:9px;padding:4px 8px}.visual-body{gap:17px}.grid-100{width:138px;gap:3px}.visual-description{max-width:132px}.visual-number{font-size:37px}.visual-description p{font-size:10px}.visual-foot{font-size:9px}.answer-area{padding:20px 18px}.question{font-size:18px}.answer-form{flex-wrap:nowrap;gap:7px}.answer-form .primary{padding:12px 13px;font-size:11px}.input-wrap{padding:0 11px}.input-wrap input{font-size:17px}.right-column{display:flex}.support-card{padding:20px}.anchor-card{display:none}.page-footer{font-size:8px}.page-footer>span:last-child{display:none}.next-row small{max-width:130px}.segment-bar{height:65px}.bar-equation{font-size:25px}.lab-card{padding:22px 18px}.lab-toolbar{gap:18px}.segmented button{padding:8px 11px}.completion-card{padding:27px 18px}.completion-card h2{font-size:28px}.recap-grid{gap:7px}.recap-item{padding:16px 5px}.recap-item strong{font-size:25px}.recap-item span{font-size:10px}.dialog-actions{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Site mascot */
+.page-heading>div:first-child{flex:1;min-width:0}
+.mascot-hero{flex:0 0 132px;width:132px;margin:0 0 0 20px;text-align:center}
+.mascot-hero img{display:block;width:132px;height:132px;object-fit:cover;border-radius:25px;border:1px solid #2b3d2b}
+.mascot-hero figcaption{font-size:10px;color:var(--muted);margin-top:9px;line-height:1.4}
+@media(max-width:950px){.mascot-hero{flex-basis:112px;width:112px;margin-left:12px}.mascot-hero img{width:112px;height:112px;border-radius:21px}}
+@media(max-width:650px){.page-heading{gap:12px}.mascot-hero{flex-basis:88px;width:88px;margin-left:0;align-self:center}.mascot-hero img{width:88px;height:88px;border-radius:19px}.mascot-hero figcaption{font-size:8px;margin-top:7px}.page-heading h1{font-size:clamp(25px,7vw,34px)}.page-heading p{max-width:245px}}
+.factor-list{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}.factor{border:1px solid #c9ab82;border-radius:7px;padding:4px 9px}.factor.common{background:#2b3d2b;color:#ffffff}.div-label{font-size:12px;font-weight:600}.nod-inputs{display:flex;gap:14px;flex-wrap:wrap}.nod-inputs label{font-size:12px}.nod-inputs input{display:block;width:110px;margin-top:6px;padding:9px;border:1px solid #c9ab82;border-radius:9px;background:#16231a;color:var(--text)}
+/* Shared visual language for lili.math trainers. */
+:root {
+  --trainer-bg: #16231A;
+  --trainer-panel: #2B3D2B;
+  --trainer-cream: #EEE0C8;
+  --trainer-sand: #C9AB82;
+  --trainer-cobalt: #2F5BB5;
+  --trainer-orange: #DD7A3A;
+  --trainer-gold: #E2B04A;
+  --trainer-blue: #B6CBE3;
+  --trainer-moss: #5F7B3F;
+  --trainer-caramel: #9C6B40;
+  --trainer-border: #EEE0C826;
+  --trainer-card: #2B3D2B66;
+  --trainer-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  --bg: var(--trainer-bg);
+  --fg: var(--trainer-cream);
+  --text: var(--trainer-cream);
+  --cream: var(--trainer-cream);
+  --muted: var(--trainer-sand);
+  --faint: var(--trainer-sand);
+  --line: var(--trainer-border);
+  --mint: var(--trainer-gold);
+  --ok: var(--trainer-gold);
+  --bad: var(--trainer-orange);
+  --miss: var(--trainer-orange);
+  --sans: var(--trainer-font);
+  --display: var(--trainer-font);
+  color-scheme: dark;
+}
+html, body {
+  background: var(--trainer-bg) !important;
+  color: var(--trainer-cream);
+  font-family: var(--trainer-font) !important;
+}
+body *, body *::before, body *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  font-style: normal !important;
+}
+h1, h2, h3, .page-heading h1 { font-family: var(--trainer-font); }
+h1, h2, .page-heading h1 { color: var(--trainer-cream); font-weight: 800; }
+:where(.sub, .lead, .caption, .muted, .small, figcaption) { color: var(--trainer-sand); }
+body :is(.eyebrow, .sidebar-title, .lesson-label, .task-kicker, .anchor-label, .visual-kicker, .sect) {
+  color: var(--trainer-gold);
+}
+body :is(.sidebar, .topbar) { background-image: none; }
+body .sidebar { background-color: var(--trainer-bg); }
+body .board text { font-family: var(--trainer-font); }
+body :is(.amb, .board) { background-image: none; }
+body :is(.mascot-hero, .mascot-hero img) { mask-image: none; }
+body svg.fig text {
+  paint-order: stroke;
+  stroke: var(--trainer-bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+body :is(.brand, .brand b, .trainer-wordmark) {
+  color: var(--trainer-cream);
+  font-family: var(--trainer-font);
+}
+.brand .brand-icon { display: none; }
+.trainer-wordmark { font-size: 1.2rem; font-weight: 800; letter-spacing: -.045em; margin: 0 0 1.2rem; }
+
+body :is(.card, .lesson-card, .support-card, .route-progress, .mode, dialog) {
+  --trainer-card-stripe: var(--trainer-cobalt);
+  color: var(--trainer-cream);
+  background: var(--trainer-card);
+  border: 1px solid var(--trainer-border);
+  border-top: 4px solid var(--trainer-card-stripe);
+  border-radius: 24px;
+}
+body :is(.card, .mode):nth-of-type(6n + 2), body .route-progress {
+  --trainer-card-stripe: var(--trainer-gold);
+}
+body :is(.card, .mode):nth-of-type(6n + 3), body .right-column .support-card:first-child {
+  --trainer-card-stripe: var(--trainer-orange);
+}
+body :is(.card, .mode):nth-of-type(6n + 4), body .right-column .support-card:nth-child(2) {
+  --trainer-card-stripe: var(--trainer-blue);
+}
+body :is(.card, .mode):nth-of-type(6n + 5) { --trainer-card-stripe: var(--trainer-moss); }
+body :is(.card, .mode):nth-of-type(6n + 6) { --trainer-card-stripe: var(--trainer-caramel); }
+body :is(.solution, .why) {
+  background: var(--trainer-card);
+  border-color: var(--trainer-border);
+}
+body .app-shell .visual-panel {
+  background: var(--trainer-cream);
+  color: var(--trainer-bg);
+}
+body .app-shell .visual-panel :is(.visual-description p, .visual-description strong, .visual-foot) {
+  color: var(--trainer-bg);
+}
+body .visual-number { font-family: var(--trainer-font); }
+body dialog { background: var(--trainer-bg); }
+body .mode:hover { border-top-color: var(--trainer-card-stripe); }
+
+body :is(button.primary, button.btn, a.btn, input[type="submit"]) {
+  color: var(--trainer-cream);
+  background: var(--trainer-cobalt);
+  border: 1.5px solid transparent;
+  border-radius: 18px;
+  filter: none;
+}
+body :is(.primary, .btn):is(.apr, .accent),
+body :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) +
+  :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) {
+  color: var(--trainer-bg);
+  background: var(--trainer-orange);
+}
+body :is(.primary, .btn):is(.gold, .yellow),
+body :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) +
+  :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) +
+  :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) {
+  color: var(--trainer-bg);
+  background: var(--trainer-gold);
+}
+body :is(button.secondary, a.secondary, button.ghost, .btn.sec, .btn.ghost, .btn.alt, .btn.secondary) {
+  color: var(--trainer-cream);
+  background: transparent;
+  border: 1.5px solid var(--trainer-cream);
+  border-radius: 18px;
+}
+body :is(.primary, .btn, .secondary):hover:not(:disabled) { filter: none; border-color: var(--trainer-cream); }
+body :is(button, a, input, summary, select):focus-visible {
+  outline: 2px solid var(--trainer-blue);
+  outline-offset: 3px;
+}
+body :is(.chip, .tag, .grade-tag, .pill, .visual-pill, .tile, .tabs button, .segmented button) {
+  color: var(--trainer-blue);
+  background: transparent;
+  border-color: var(--trainer-blue);
+}
+body :is(.chip, .tabs button, .segmented button):is(.on, .active, [aria-pressed="true"]) {
+  color: var(--trainer-gold);
+  background: transparent;
+  border-color: var(--trainer-gold);
+}
+body :is(.stage-link, .row, .choice, .opt) { color: var(--trainer-cream); }
+body :is(.stage-link.active, .row.run, .choice.selected, .opt.sel) {
+  border-color: var(--trainer-gold);
+}
+body :is(.stage-link.done, .row.ok, .row.passed, .row.pass) {
+  border-color: var(--trainer-moss);
+}
+body :is(.row.help, .choice.wrong, .opt.bad, input.bad, [aria-invalid="true"]) {
+  border-color: var(--trainer-orange);
+}
+body :is(.feedback.good, .fb.ok, .msg.good, .done:not(button, .stage-link), .ok:not(input, .row, .opt)) {
+  color: var(--trainer-gold);
+}
+body :is(.feedback.retry, .fb.bad, .msg.bad, .bad:not(input, .opt)) {
+  color: var(--trainer-orange);
+}
+body :is(.feedback.good, .fb.ok) {
+  border-color: var(--trainer-gold);
+  background: #E2B04A15;
+}
+body :is(.feedback.retry, .fb.bad) {
+  border-color: var(--trainer-orange);
+  background: #DD7A3A15;
+}
+body :is(.stage-link.done .stage-index, .row.ok .num) {
+  background: var(--trainer-moss);
+  color: var(--trainer-cream);
+}
+body :is(#progress-fill, .progress-fill, .progress-track > i) { background: var(--trainer-gold); }
+
+body :is(.qbig, .question, .expr, .fx, .cond, .stmt, .bar-equation) {
+  font-family: var(--trainer-font);
+  font-variant-numeric: tabular-nums;
+}
+body :is(.qbig, .expr, .fx, .bar-equation, .question:has(> .trainer-math, > .formula), .cond, .stmt):not(:has(svg:not(.trainer-root-mark, .radical-mark, .rs), canvas)) {
+  background: var(--trainer-cream);
+  color: var(--trainer-bg);
+  border: 1px solid transparent;
+  border-radius: 18px;
+  padding: .45em .65em;
+}
+body :is(.qbig, .expr, .fx, .bar-equation, .question:has(> .trainer-math), .question:has(> .formula), .cond, .stmt)
+  :is(.fr, .rad, .ov, .formula, .rs, .rs path, .rt, .ro, .q, .mid, .ex, .key, .trainer-math) {
+  color: inherit;
+}
+body :is(.qbig, .expr, .fx, .cond, .stmt) .rs path { stroke: currentColor; }
+body :is(.qbig, .expr, .fx, .cond, .stmt) .ov { border-top-color: currentColor; }
+body .rad .ov { padding-top: .16em; }
+.trainer-math, .trainer-root { display: inline-block; white-space: nowrap; }
+.trainer-root, .rt:has(> .trainer-root-mark) { position: relative; display: inline-block; padding-left: .74em; }
+.trainer-root-mark { position: absolute; left: 0; top: 0; width: .77em; height: 100%; overflow: visible; }
+.trainer-radicand, .rt:has(> .trainer-root-mark) > .ro {
+  display: inline-block;
+  padding: .16em .12em 0;
+  margin: 0;
+  border-top: .075em solid currentColor;
+  line-height: 1.15;
+}
+.trainer-frac {
+  display: inline-grid;
+  vertical-align: middle;
+  text-align: center;
+  font-size: .92em;
+  line-height: 1.12;
+}
+.trainer-frac > span { padding: .07em .18em; }
+.trainer-frac > span:first-child { border-bottom: .075em solid currentColor; }
+
+body .route-progress { padding: 10px 16px; }
+body :is(.anchor-card small, .route-progress small) { color: var(--trainer-sand); }
+body .row.run .stt { color: var(--trainer-gold); }
+body .row.help .stt { color: var(--trainer-orange); }
+body :is(input:not([type]), input[type="text"], input[type="number"], input[type="search"], textarea, select) {
+  background-color: var(--trainer-bg);
+  color: var(--trainer-cream);
+  border-color: var(--trainer-border);
+}
+body :is(input, textarea)::placeholder { color: var(--trainer-sand); opacity: 1; }
+body :is(input.bad, [aria-invalid="true"]) { border-color: var(--trainer-orange); }
+body :is(input.ok, input.good) { border-color: var(--trainer-gold); }
+body a:not(:where(.brand, .btn, .secondary, .pill, .chip, .breadcrumb a)) {
+  color: var(--trainer-blue) !important;
+}
+
+/* Cycle all six accents through repeated controls. Text stays light on dark. */
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row) { --trainer-item: var(--trainer-cobalt); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 2) { --trainer-item: var(--trainer-gold); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 3) { --trainer-item: var(--trainer-orange); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 4) { --trainer-item: var(--trainer-blue); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 5) { --trainer-item: var(--trainer-moss); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 6) { --trainer-item: var(--trainer-caramel); }
+body :is(.tabs button, .segmented button, .chips .chip):not(.on, .active, [aria-pressed="true"]) {
+  color: var(--trainer-cream);
+  border-color: var(--trainer-item);
+}
+body :is(.stage-link:not(.active, .done) .stage-index, .hint-row .hint-number) {
+  color: var(--trainer-cream);
+  border-color: var(--trainer-item);
+}
+body .mascot-hero img { object-fit: contain; }
+.trainer-identity { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.trainer-identity .trainer-wordmark { margin: 0; }
+.trainer-identity img {
+  display: block;
+  margin-left: auto;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 18px;
+  border: 1px solid var(--trainer-border);
+}
+.trainer-identity--outer { width: min(100%, 660px); margin: 0 auto; padding: 16px 16px 0; }
+
+.intro-content{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.intro-content>p{flex:1 1 240px}
+.identity-mark{display:block;object-fit:contain;flex:none;border-radius:7px}.identity-label{display:inline-flex;align-items:center;gap:9px}.identity-brand{width:36px;height:36px}.identity-progress,.identity-hint,.identity-footer{width:26px;height:26px}.page-footer .identity-label{gap:7px}
+body, body .sidebar {
+  background-image: linear-gradient(#C9AB8233 1px, transparent 1px),
+                    linear-gradient(90deg, #C9AB8233 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+body .lesson-intro .intro-content > p {
+  font-size: clamp(16px, 1.35vw, 18px);
+  line-height: 1.65;
+  color: var(--trainer-cream);
+}
+body .question { font-size: clamp(17px, 1.5vw, 20px); }
+.math-nowrap { display: inline-block; max-width: 100%; white-space: nowrap; overflow-x: auto; overflow-y: hidden; vertical-align: middle; line-height: 1.35; padding-block: .12em; }
+body :is(.hint-text, .solution ol, .feedback, .anchor-card p) { font-size: clamp(15px, 1.25vw, 17px); line-height: 1.6; }
+body .anchor-card small { font-size: 15px; line-height: 1.5; }
+body .intro-content > p { min-width: 0; }
+body .lesson-intro .math-definition { color: var(--trainer-gold); font-weight: 750; }
+
+body .math-var-x { color: #B6CBE3; font-weight: 800; font-style: normal; }
+body .math-var-y { color: #DD7A3A; font-weight: 800; font-style: normal; }
+body .visual-panel .math-var-x { color: #2F5BB5; }
+body .visual-panel .math-var-y { color: #16231A; }
+
+body .math-var-k { color: #E2B04A; font-weight: 800; }
+body .math-var-b { color: #EEE0C8; font-weight: 800; text-decoration: underline; text-decoration-color: #9C6B40; text-underline-offset: .16em; }
+body :is(.math-var-k, .math-var-b) { font-size: 1.14em; line-height: 1; }
+body .visual-panel .math-var-k { color: #9C6B40; }
+body .visual-panel .math-var-b { color: #2B3D2B; }
+.coordinate-graph { width: 100%; max-width: 500px; min-width: 0; margin: 0 auto; }
+.coordinate-graph svg { display: block; height: auto; }
+.coordinate-graph figcaption { color: #16231A; font-size: 1.15rem; font-weight: 800; }
+.intro-content .coordinate-graph figcaption { color: var(--trainer-cream); }
+.coordinate-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr)); gap: 18px; width: 100%; }
+.coordinate-group .coordinate-graph { max-width: 500px; }
+body .intro-content > p, .intro-content > .coordinate-graph { flex: 0 0 100%; }
+.coordinate-graph svg text { font-weight: 650; }
+@media (min-width: 951px) and (max-width: 1350px) {
+  .exercise-layout:has(.coordinate-graph) { grid-template-columns: minmax(0, 1fr); }
+  .exercise-layout:has(.coordinate-graph) .right-column { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 650px) {
+  .coordinate-group { grid-template-columns: minmax(0,1fr); }
+}
+.lesson-explanation{width:100%;min-width:0;color:var(--trainer-cream)}.lesson-explanation p{font-size:clamp(17px,1.65vw,20px);line-height:1.6}.lesson-explanation h4{margin:1em 0 .35em}.lesson-explanation .coordinate-graph figcaption{color:var(--trainer-cream)}</style>
+
+<script src="/assets/new-year-decoration.js" defer></script>
+<meta name="referrer" content="no-referrer"><style>.task-example{background:var(--panel,#2b3d2b);border-left:3px solid #E2B04A;margin:0 0 18px;padding:12px 14px;scroll-margin-top:14px}.task-example h4{margin:0 0 6px;color:#EEE0C8}.task-example p{margin:0}.theory-topic h3,.theory-topic h4{margin:.65em 0 .4em}.theory-topic .math-definition strong{color:#E2B04A}.theory-cell{padding:.75rem;border-radius:12px;background:#1f3025;line-height:1.55;border-left:3px solid #B6CBE3}.math-fraction{position:relative;display:inline-grid;grid-template-rows:1fr 1fr;text-align:center;vertical-align:middle;line-height:1.24;white-space:nowrap;margin:0 .14em}.math-fraction>span{padding:0 .16em}.math-fraction::after{content:"";position:absolute;inset-inline:0;top:50%;border-top:1px solid currentColor;transform:translateY(-50%);pointer-events:none}.prob-figure{max-width:380px;margin:12px auto;padding:10px;background:#EEE0C8;color:#16231A;border-radius:12px;line-height:1.35}.prob-figure svg{width:100%;height:auto;display:block}.prob-figure figcaption{text-align:center;font-size:.86em;margin-top:8px}.prob-table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font-size:.95em}.prob-table td,.prob-table th{border:1px solid #b2a07f;padding:.22em}.prob-table caption{margin-bottom:6px}.prob-table td.keep{background:#B6CBE3}.prob-table td.hit{background:#E2B04A}.tree-prob{text-align:center}.branches{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.branches>div{border-top:3px solid #2F5BB5;background:#f8eedc;padding:8px 4px}.branches p{margin:8px 0 0}.prob-next{margin-top:14px}.prob-next a{color:#B6CBE3}</style><style>.story-figure{max-width:100%;margin-inline:0}.story-figure th,.story-figure td{overflow-wrap:normal;padding:.35em .12em}.answer-area,.lesson-intro{min-width:0}.choice{white-space:normal}.theory-cell{text-align:center}.page-heading h1,.breadcrumb{overflow-wrap:anywhere}.story-figure caption{font-weight:650}.story-figure tbody th{font-weight:650}.lesson-label{letter-spacing:.07em}</style><style>.var-plot{margin:12px auto;width:min(100%,390px);color:var(--trainer-sand,#eee0c8);--var-dot-a:#e7ad70;--var-dot-b:#b6cbe3}.var-plot svg{width:100%;height:auto;display:block}.var-plot figcaption{font-size:.91rem;line-height:1.55}.visual-panel .var-plot{color:#24382c;--var-dot-a:#9d4f1d;--var-dot-b:#225682}.lab-card .visual-panel summary{cursor:pointer;font-weight:650}.lab-card #back-to-route{margin-top:16px}.variance-formula{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.22em;font-size:clamp(17px,3vw,23px)}.variance-formula .math-fraction{font-size:inherit}.var-table{width:100%}.var-table table{table-layout:fixed;width:100%}.var-table th,.var-table td{overflow-wrap:anywhere;white-space:normal}.var-table th:first-child:nth-last-child(2){width:34%}.var-table th:first-child:nth-last-child(3){width:49%}@media(max-width:390px){.variance-formula{font-size:17px}.var-table th,.var-table td{font-size:13px}}.topbar .grade-tag{white-space:normal;text-align:right}</style><style>.variance-squares{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 28px;margin:12px auto;color:var(--trainer-sand,#eee0c8);text-align:center}.variance-squares>div{display:grid;place-items:center;gap:6px;max-width:180px}.variance-squares svg{width:53px;height:53px}.variance-squares span{font-size:.875rem;line-height:1.45}.variance-notation{margin-block:14px}.variance-notation summary{font-weight:600;cursor:pointer}.variance-notation .variance-formula{margin-top:10px}</style><style>.variance-reveal{border:1px solid #c9ab82;border-radius:12px;padding:10px 12px;margin:12px 0 16px}.variance-reveal summary{color:#f1ddba}.variance-reveal[open] summary{margin-bottom:8px}.variance-reveal .prob-figure{margin-block:8px 0}.variance-reveal p:last-child{margin-bottom:0}body .theory-topic>.variance-formula{margin:8px 0 12px}</style><style>.fraction-bars{width:min(100%,440px);margin:12px auto;color:#f0e2c7}.fraction-bar-row{display:flex;align-items:center;gap:12px;margin:12px 0}.fraction-bar-row svg{width:min(58%,242px);height:auto;flex:none}.fraction-bar-row>span{display:flex;align-items:center;gap:8px;line-height:1.35}.fraction-bars figcaption{font-size:.92em;line-height:1.45}.fraction-fill{fill:#c89e69}.visual-panel .fraction-bars{color:#24382c}.visual-panel .fraction-fill{fill:#a86f43}body .fraction-piece{white-space:nowrap;display:inline-block}body .fraction-piece .math-fraction s{color:#f4cd95;text-decoration-thickness:2px}.question .math-fraction,.choice .math-fraction{font-size:clamp(20px,3vw,23px)}@media(max-width:390px){.fraction-bar-row{gap:7px}.fraction-bar-row>span{gap:4px}.fraction-bar-row svg{width:53%}.fraction-bars figcaption{font-size:.9em}}</style><style>.top-reset{min-height:44px;white-space:nowrap;flex:none;border-color:var(--lime);font-weight:650;color:var(--lime)}.topbar>.grade-tag{margin-inline-start:auto}.topbar{min-height:62px;height:auto;padding-block:9px}body h1{max-width:680px}.question .math-fraction,.choice .math-fraction{font-size:clamp(18px,2.1vw,22px)}.math-fraction>span{font-variant-numeric:lining-nums}.visual-panel .variance-notation summary{color:#24382c}.visual-panel .variance-notation{border-color:#546853}.visual-panel .variance-formula{background:#f8ecd5;color:#24382c}.var-table .math-fraction{font-size:clamp(14px,2vw,20px)}.var-table .math-fraction>span{white-space:nowrap}.lab-card .visual-panel p{font-size:clamp(15px,1.3vw,17px)}.lab-card .visual-panel .theory-cell{margin:8px 0}@media(max-width:650px){body h1{font-size:clamp(25px,6.8vw,36px);max-width:28ch}.topbar{gap:7px;padding-inline:14px}.topbar>.grade-tag{white-space:normal;text-align:right}.top-reset{padding:9px;font-size:11px}.topbar .breadcrumb{white-space:nowrap}.mascot-hero{flex-shrink:0}.var-table td,.var-table th{padding:4px 2px}.choices .math-fraction{font-size:18px}}@media(max-width:430px){.choices{grid-template-columns:1fr}.lab-nav{font-size:9px}}</style></head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Маршрут обучения">
+      <a class="brand" href="#" aria-label="lili.math — начало"><img src="data:image/webp;base64,UklGRuIEAABXRUJQVlA4INYEAADQGQCdASpwAHAAPj0ci0OiIaEWOUU0IAPEoAzmgQfLcpT0j4R5neY/Ni47/4H25doD7Zt8z5gP16/U31bvab6AH7Vdar6AH63emV7Jn7q+lBd8f4e0Auud9XX33oDjH9I/wHgh/wFZm57foT0Zt85P0YicEhHjYgiW+CExr040n+MyT4eX3AYNZoH8P+3HfYcC2ZLaB9HTippRoAW6snjC0xk8QTUZhFSJNI6q6QPtf1/tEQJUdnXKqBjY3vPUcGF9FXHanBl3p3LPmewrouvpJxwVzP/2wAD+/Y4fU3DnwE85NCiSvdNC+c7ID6zFSFG8FbYqDYwldTvxpzp5rTsG3mznUOTYa2qoQpKC5bZrwi0xNuQQ8QhzrkBjyAw0Lijlb1JEEGUFngjpMIsphV8AdrWCsz/iWlQWb58ogfHd15h4s/OmgLZq2woBU8mp7iJh/+6+eY9u2ocf8Z4uo2ga2fp9Kh4JCRM8owzdQD8E3DztqhJrlf215Ci3sjzeZ9Vj82nQctxLx+/s6Ilv0/Ft+pMemviermos4K9V5x1TL0L0StXjJnqP+4/L/P/1r6lQPvS76tbN0Sv2/pSOuw+YErDqLmHqYfg36WGGj0d/BkoFGHhgrLX81+BAA/jJVlyohN+cG747erTe9g0mXLJ1zcgCoANvCdzu/0rf1BfnqlabI0OVgsHIKZoECH5u88XDl7YRP/FLDcFX6IexuGZq98I7zU6r4Vfr/+LC+Eg3MXEPt6ELm+RF8RVdvXpxxXg9yA7zX9Fz1k/7epy43XnjJOiqCnS4megWU4f47wLLyLXf8gC/XrGDqUAMcohgSeydnBImFH6UWfqowJnUJe/M5fzNQlQElMAnCwZwz9aJk158g+GCiPyhVUthJ71neJSKzRjY+wTANqwQqXFNjey8ClsCp+kh8av/iMwgSod2wx93AcrSHdkE4bctA9JYclg3ZOfdeZ0salPbSfUymqaWdOidsHxFyAKBnq/cFuJopMuQLM3oEgOyJucVNSdlZ44XXEnhV1fQQxiMbq8ZIl8Wmj4v/dDX/dSZPpCs8YcdPa/cKqGizYY+BLYBMoX8iJ7Bix+hp7mIBPPB4XRMRQr81bllUrcRdmHmnzimz3cIXMITIHmxb+19C3lmMAzfQX7ThPY6yLYSW0s5R1jb6RnVxerjeyOCW7ieXSLzCtlqYOSaXszH3TtyJbnF/9apf/7lP6N19xJurzyYT+GDPbqg6z7cnCUaUOpb4oimfypL551rgP+6BcCp+iaYxltdDSp2DFWU22+x/qVrDlUGTfnuV2QNu9TGi+Du8yUyqCECvUPHFzJAOQxWYXtssqRbDXE4245G8VPLqodMpL3tQGrCwS5MArWIpe9TVVwttFdKOK9DxdRURSnNAXT8x3cGE/yLwgtOgelOAyOfO24CprgXdO0hqCtOemeWx+hNkpXhouzOr+I6Ct/l7xArBM/BArv62vpKgkXSFljMEC8Ymfku1zX4AgXokN5VGegIv79P0PU8o7bAiMNsttQ0dlwOPUomME3OSQINH3y7fkASawST0cmr86TIafOwg42ocd7naFyU3Xe3z6mYApa8DB3ItU2gI/PtQo3oUMT9ZhdR0Nn8UD8kte357UzGqCwGVKqK0ITrdiAAAA==" class="identity-mark identity-brand" width="32" height="32" alt=""> lili.math</a>
+      <div class="sidebar-title">ТВОЙ МАРШРУТ</div>
+      <nav id="stage-nav"></nav>
+      <button class="lab-nav" id="open-lab"><span class="lab-symbol">↗</span><span>Закрепление<small>На следующий день и через три дня</small></span></button>
+      <div class="sidebar-bottom"><div class="save-dot"></div><span id="save-status">Прогресс сохраняется<br>в этом браузере</span></div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar"><span class="breadcrumb"><a href="/materialy.html" style="text-decoration:none">← Материалы</a></span><span class="grade-tag">8 класс · 60 минут</span><button type="button" class="secondary top-reset" id="reset-progress" aria-haspopup="dialog">Начать заново</button></header>
+      <main id="main-content">
+        <section class="page-heading"><div><h1>Ловушки в дробно-рациональных выражениях и уравнениях</h1><p>Разбираем, где меняется ответ, и учимся ловить ошибку до проверки</p></div><figure class="mascot-hero"><img src="https://lilimath.ru/img/cat-think.jpg" width="132" height="132" alt="Кот, маскот тренажёра" decoding="async"></figure></section>
+        <section class="route-progress" aria-label="Общий прогресс"><div><span class="identity-label"><img src="data:image/webp;base64,UklGRtQEAABXRUJQVlA4IMgEAABQGwCdASpwAHAAPj0Yi0OiIaEW2q1IIAPEswbdD8AqQLmsHH8r2XniOo/kX0b+/3eXpNUS9On8r+i+4D0GeYB+hn6Vf1nsMfyf0Afbd70voz9AD+Z9RN6AHloft38GX7h/tp7RzlMdgMoHgBpApj37B+az8j/d33A+iN+5HsPIfpvVvNgIA9NkdXws0/bBiKRCKOAnxjAfuydv5XrZRIWKF5wiaKtlyArYiUTd4XU927pWVYHLGu50Y3yoJ1Sco1YcuLGFrrsEFderwTL8cTZmMgrTR5EZVNx5fXmsQroRhGsiQAD+88hY0+PibOaW9LkZuwTN5bSPZ2cNEJeQh7Hhlw1Qa3+EBUJxh9x9e/92L3S3sKDPdJLv8qdmYLGNpLR+UB28CHsvArUycMNmA9mq0nIh0mGdeutp1iO26WYDL6p1p//LbCJwvVUoZFvZLpNEAweQi2A0LWRlge0a9wAmzXRnj0lxuGqP1ZpD1JU9zY8Nqk8pNwNmrxJ0ETAzuj7W/xP3av+JV4rBcLThhlPWRw1qpYeRi6w9cJqGWqdXjEsIBjuuXXdwKi/KQz2EyEJYQYp1VJO0RhZCBmKzg5q40knVTAS3i4i42ELJNNio8N4OujCMM2+PAvNDrrq6BfwKoOt3TRiPCkLHEtBbPgvnONOMiORR1Qxwa4oiXB029h09+9UnlJqqcPIvmTnMUaM/QTZrpbmOU6NJSZX+uKHVr1P73lbsXA9NAn2e3ICdr68PTEQBVkwG3h392OoP9BL+hvd6IICjUwJxr6lSaGVITM91KGBzmXwRRFoVxVlvQXUm9h5KqM/oo78WfxvBNUev/5V4dNbjUpHGRvOmZDL2rthDXJ4HsKWH/P/Br1dkyS7n+NMkE61TKaTpQtLxtldJFeKiJw1ZmKBn4c+wimray0FKJY7SizpscRY7mGRm1eLu4/wH1wAYSfaiGfVUcyYS202nkGSozf+s+Iz14fggFcZYx0amrbm8Riz8gxnAlL3Wndq1PRnF95VQDPkMTDK6cvqdKBj+p1feCTKxQ53X/L4zWsVAkzhLva1H5pYDtBgrlksuUw911XYArcWo1CACxvzZs1hUCzDdnuFDlNn7PsTn6Pn7wql9OouWhxqhihYfp6uIgP4VfcvTbfLrEe/wBxZQI6sYJdk7eEuMmEvb1qPqoBe9cPDTXfeuHhpsJLYdHGHkmA7Oh7kwHZ0VCLDxehobk2LeAuHnSak4KftCzEPyEU+su4AfmMWAZYi3BaDYbPwSiV1ckPoyGajRDB0QjM01oRatR995DkcNb4fxFf9ANbe7pfzE/tsJ6Qj+P+WBIT68y+Vezex0P+bcaI46GaYWAh+UmztbCbGTHNETtx1UmNE5qPX4N/y/tn9qHecl9nYpoVZ/g/654x0V1T/atcTTA5Aht3OMJXykbqyBklpq1Z1lHzJZ6ZsTopWaKmqD6Ax6/zpBJSePrgb+laIK/7msMhEfhImpcaxJ8osI9B5+31BqHJr+tlhLCwiI/exC9hqDxHCDq9DC+ml+X9flL2b5IBKN7/CF8d2LM1jfuwXwxdeCqWi/3oXRvyDUu4P/gCXGgmFkeHagfPh3hk1yQhGNdj1GOG6Pkyvueed7n0gRgfMAAAA=" class="identity-mark identity-progress" width="32" height="32" alt=""><span id="progress-caption">Загрузка заданий</span></span><span id="progress-percent">0%</span></div><div class="progress-track"><div id="progress-fill"></div></div></section>
+        <div id="workspace"></div>
+        <footer class="page-footer"><span class="identity-label"><img src="data:image/webp;base64,UklGRqYHAABXRUJQVlA4IJoHAAAwJwCdASpwAHAAPj0YikMiIaEXKR9kIAPEtQBkLRN/Zuty1P2P+bfszz0+83gXngC9dmP7b7mfmz/Lf8B7KPxt/r/cA/S79WP692APMB/HP8f+0vu+egr0AP8B/t/Wg/4XsTfrZ7AH7M+m5+0/wnf3b/Qekj1/+WLyFXaf9Z7De0Xa4/vG/WcX/pH+M44NNbj49AzQX9Of9/3Bv5f/VOs+OUf9blial/hc0qsFKeAMhNKzZz1TiUGl5KFcjA4pz+XMGD7Gbf5J9jN8M7lldbRSU81VaBPvR/cz+vgJLBDXjwcuClZAs/+ZHxXONc0frzkuAdzpCyAyhaskrc5pFTj7Hn6Oj+9KU9W/4JH17FF4V9MduY7Nd+3+wdciajnhqZ6bfahov/6LjWXwD2PMZqIaBCPO9QgJnNvdqiCy9BJUsGSAAP7/Ogq1z7lGO9YpD/2Ac40wnf0XdvrsIqtMcFla2vlmZF/hwzzi/9g9KQDdW3McZX32HQq+nlSwHAqPU9f/5+IWL16GK2GYkGAzsy3lVl5lWyBsk2tJEaJL0Vp36Sz/693UNaDVFhIDcWtO6/MH7Q8BSwSlnQ8MyaJ8ijGtETE0TaWSLAZjNAiRFOI4kw2HST2GgC1kkORKXoGwnFIGyfkGRK/je7ICwmJBDDIk7PNIQQCmVz6iGiN9Dpj4VAnOyZf6zYV60TlICC8P2VImTOkjCt4fMJU/0QDPD8Sw4j2oNGmRVXsYL0pGqNL41oB+ZIH/k20/LH+rOWeq1EvPVCGPnCltr5b/yXxAG8SLnfzYepfCZFp1w4vPYj2vmm3rAaYBtTYAnxBbwY7R8j8TNxTeNIF/f/Ni7XRaCvbsIcH1+ch0jMircH2rhefqWfgNL0JldecbOb1h2iIFyRUwDxGPTGmA4HCvmzEWO3TA0Epo86lGvQc+GmLfg1tuJFeYsanNu7UC8XlEBKLIgNGoJf5yUAkelicUlfMn6JegKuTtk1/XqNskBU74M1a7NGxZzsoutz2HmBnPCXQ4L1RcAsiQIKf+MFr4/IMgb8DR3z541rgvpC/4uETeNJI60bCg6Tc8LHOpfGVPkGaQVE8UTTtM/0vBirk7zDGhgHex+9uauKpuT4D9j+Q2Vcn9aczHX3rSEjGg1iemZPkTbswa6Idb9zOQXypoxK1JEkcUUGZjZvg0OCGGR5uj1agD8E22NWU8fbwmzy27zLYVYJcD1yaGcvjq08Fe26fOAWEBg6eosyrHmtC+ux+C+YiFSl8sZKawrdKdIL3OujNsSreQ6SR9WffxcoqmB6mrlGi7v+sk9oeoo6A9OoMk8ebJBy9zwKRRcJZWzgvG7GCGUMTR0SQpd5kJ4F/vB0kLm7+HLEtgDsdNDbr/tyAzxwxRlmeeP/lf1Wds0XBRndCC+ItJ6seUKKTgCu8Qd8Skx8ZlVQ/slb7EsGKHQull5WeDHhHfq0x/6JRED3ygI9W3X7GYBp1gTfQg0wFSeBEHopS2ZR+b+v9rw5fWCQupGYl+FqGdswFsj9EO2jCO/2BODe9iVnp/MhfzlZVdSf/NxvzKBHsjqMnxZIepJTaormoWSSXCA7pSjnf3tbK5C6Je4VkIThj5KKxC2SERde6yYsqPofBewZXNc9/OjpR1z2HmdMP3a3VjtmDfs9aMXPoa80Bs+PT91bOvV55vKL+gP+XTR7Z92XoEz1bWgPVm23YvZ90/3B9Ono6m7JlGhoFgyFZ59l5HPiDeiM2MpH8mGIf6iom7agSOXXV8uNcPQetD+BvXz3ndfObAkjW5RSC9bfxilTW0rWXjHAbHw2K/5ZkG2sPUHBZCWKkOgbqxN5QH//gxsNNhlMxHCvbeSJOvZvlCjDsdMrB5mfz51zR/C+bIr8dgV0TwUkwHgFwMTv2BHxdZWZvXOJKP0I0x6VsyrDwlQK+W0FYc/WhSDV7a9isOnp/uBGT+u1UAg0Gmu9W4EiAvxl+hFHcb9J+9EjF1Byb72BqIpp+5qHuhJ7tf6tK5PFXAeZ0dNsw7PSjVYvDS3L9GmU/ao7rqEUQLQAxk2r95dXHbiEcM6reY44hxTW5G7wbgP3jR9idcs8pD80qzIdXS61jKZBAIdX3Z5FcdYCke7yxm6r0Y4VJmVHNV1m5eHVaZek5PfwntprCjNzTsu2Lvmq+aMyxfuF7a3+VX17CSZ6wec7BVVz4kMBsLOiTg0V6WnW2C6J7qsn1OsIIhSYxfUEMEiLBiDi+t8xbOHNiIgKGFmqoH96+wnuaEQKsCMTbEvg9epn1BPJe3RtzUJ9ZqG89ukjt/cZOXwGJhYVJtNx1J7w6dC/a9YZ7fr/7UBNm6mS63oRHORBVxfQEBxEEg+uRFRy+oigi+n9c0oFh3/N2IBqsIaoXdb/MdvnlkiQLvF2ivVOjD/bPJtRPnqUOSm14pNq4kxJL9OjTaVhqgaLXH2XnftJQn/pFoFGZM6Uc+H9SZ5ta/syfB72A5rdgXpo324KA+AqiBSWXvavxrqzTtv2A6qGnASVqYq+bO5EAfcpn42HWvjD/fATBpXWDbCWtTdo2rOd7fF34SEWyIFp3DaGwtOK+kWOM7CzMYrnT+fjAwyPAAAA==" class="identity-mark identity-footer" width="32" height="32" alt="">lili.math</span></footer>
+      </main>
+    </div>
+  </div>
+  <dialog id="reset-dialog"><h2>Начать с первого шага?</h2><p>Сохранённые ответы и прогресс только этого урока будут удалены в этом браузере.</p><div class="dialog-actions"><button class="secondary" id="cancel-reset" autofocus>Продолжить учиться</button><button class="primary" id="confirm-reset">Начать заново</button></div></dialog>
+  <script>
+window.TrainerData={"id":"rational-traps-grade8","version":1,"title":"Ловушки дробно-рациональных выражений и уравнений · 8 класс | lili.math","heading":"Ловушки в дробно-рациональных выражениях и уравнениях","subtitle":"Разбираем, где меняется ответ, и учимся ловить ошибку до проверки","description":"60-минутный урок для 8 класса: ОДЗ исходного выражения, сокращение, общий знаменатель, знаки, деление на дробь и проверка корней.","grade":"8 класс · 60 минут","recap":["ОДЗ записывай по исходной записи. У дроби-делителя проверяй и знаменатель, и числитель.","Сокращай только общие множители. Домножай на скобку целиком, а минус перед дробью переноси на весь её числитель.","До умножения уравнения на общий знаменатель выпиши запреты. Проверь найденные числа по ОДЗ и подстановкой; не дели на выражение, которое может быть нулём."],"lab":{"title":"Закрепление: вернись к задаче без конспекта","intro":"Эти карточки не входят в 60 минут урока. Реши на бумаге, потом раскрой ключ. Если ошибся, подпиши, на каком шаге, и реши такое же задание через день.","cases":[{"label":"На следующий день","html":"<h3>Две короткие задачи<\/h3><p>1. Упрости выражение и запиши ограничения.<\/p><div class=\"theory-cell variance-formula\"><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>2x − 1<\/span><span>x − 3<\/span><\/span><\/span><span class=\"fraction-piece\">−<\/span><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>x + 2<\/span><span>3 − x<\/span><\/span><\/span><\/div><p>2. Реши уравнение и объясни, почему второй кандидат не подходит.<\/p><div class=\"theory-cell variance-formula\"><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>x(x − 3)<\/span><span>x − 3<\/span><\/span><\/span><span class=\"fraction-piece\">= 0<\/span><\/div><details class=\"variance-notation variance-reveal\"><summary>Сверить ответы<\/summary><p>1. При x ≠ 3 знаменатели противоположны. Из-за двух минусов числители складываются:<\/p><div class=\"theory-cell variance-formula\"><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>3x + 1<\/span><span>x − 3<\/span><\/span><\/span><\/div><p>2. x = 0. Кандидат 3 запрещён. Деление на x потеряло бы корень 0.<\/p><\/details>"},{"label":"Через три дня","html":"<h3>Ещё две задачи на перенос<\/h3><p>1. Упрости и перечисли все ограничения исходной записи.<\/p><div class=\"theory-cell variance-formula\"><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>x² − 16<\/span><span>x − 4<\/span><\/span><\/span><span class=\"fraction-piece\">:<\/span><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>x + 4<\/span><span>x − 1<\/span><\/span><\/span><\/div><p>2. Реши уравнение. Помни: число, найденное после умножения, ещё нужно проверить.<\/p><div class=\"theory-cell variance-formula\"><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>x² − 9<\/span><span>x − 3<\/span><\/span><\/span><span class=\"fraction-piece\">= 6<\/span><\/div><details class=\"variance-notation variance-reveal\"><summary>Сверить ответы<\/summary><p>1. Получается x − 1, но x ≠ −4, 1, 4. Почему нельзя −4? При нём исходная дробь-делитель равна нулю.<\/p><p>2. При x ≠ 3 левая часть равна x + 3. Единственный кандидат x = 3 запрещён, решений нет.<\/p><\/details>"}]},"stages":[{"name":"Запреты на x","subtitle":"00–05 · 5 минут","title":"Сначала выясни, при каких x можно считать","intro":"<section class=\"theory-topic\"><div class=\"lesson-label\">00–05 · 5 минут<\/div><h3>Начни со знаменателя<\/h3><p>Подставь x = 4 в дробь с нижней частью x − 4. Внизу получится 0. На ноль делить нельзя, поэтому такое число нельзя подставлять в исходную запись.<\/p><p class=\"math-definition\"><strong>Дробно-рациональное выражение<\/strong> — в этом уроке выражение с алгебраической дробью, у которой в знаменателе есть переменная.<\/p><p class=\"math-definition\"><strong>ОДЗ (область допустимых значений)<\/strong> — все значения x, при которых исходное выражение имеет смысл. Обычно проще выписать то, что запрещено.<\/p><div class=\"theory-cell variance-formula\"><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>x + 1<\/span><span>x − 4<\/span><\/span><\/span><span class=\"fraction-piece\">x − 4 ≠ 0<\/span><span class=\"fraction-piece\">⇒ x ≠ 4<\/span><\/div><p>Для нескольких дробей проверяем каждый исходный знаменатель. Если в знаменателе произведение, проверяем каждый множитель отдельно.<\/p><h3>Ноль сверху не равен нулю снизу<\/h3><div class=\"theory-cell variance-formula\"><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>0<\/span><span>5<\/span><\/span><\/span><span class=\"fraction-piece\">= 0<\/span><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>5<\/span><span>0<\/span><\/span><\/span><span class=\"fraction-piece\">не имеет смысла<\/span><\/div><p>Дробь равна нулю, когда её числитель равен нулю, а знаменатель не равен нулю.<\/p><details class=\"variance-notation variance-reveal\"><summary>Маршрут на 60 минут<\/summary><figure class=\"prob-figure story-figure var-table\"><table class=\"prob-table\"><caption>Шесть этапов<\/caption><thead><tr><th scope=\"col\">Время<\/th><th scope=\"col\">Что делаем<\/th><\/tr><\/thead><tbody><tr><th scope=\"row\">00–05<\/th><td>Запреты на x<\/td><\/tr><tr><th scope=\"row\">05–15<\/th><td>Сокращение<\/td><\/tr><tr><th scope=\"row\">15–30<\/th><td>Общий знаменатель и знаки<\/td><\/tr><tr><th scope=\"row\">30–42<\/th><td>Деление на дробь<\/td><\/tr><tr><th scope=\"row\">42–52<\/th><td>Корни уравнения<\/td><\/tr><tr><th scope=\"row\">52–60<\/th><td>Самостоятельная проверка<\/td><\/tr><\/tbody><\/table><\/figure><\/details><\/section>","anchor":"Сначала выпиши запреты из исходника, даже если дробь потом исчезнет.","anchorNote":"Ноль сверху допустим. Ноль снизу запрещён.","tasks":[{"kind":"excluded","q":"Какие значения x запрещены для ⟦x + 1|(x − 2)(x + 5)⟧ ?","answer":[-5,2],"before":"В ⟦1|(x − 1)(x + 3)⟧ знаменатель обращается в ноль при x = 1 или x = −3. Оба запрещаем.","see":"Приравняй к нулю каждый множитель внизу.","similar":"В ⟦1|(x − 1)(x + 3)⟧ знаменатель обращается в ноль при x = 1 или x = −3. Оба запрещаем.","algorithm":"Запиши два числа через точку с запятой.","retry":"Приравняй к нулю каждый множитель внизу.","steps":["x − 2 = 0 даёт 2; x + 5 = 0 даёт −5.","Запрещены −5 и 2."],"unit":""},{"kind":"choice","q":"Чему равна ⟦x − 3|x + 1⟧ при x = 3?","answer":"0","before":"В ⟦x − 2|x + 4⟧ при x = 2 получается ⟦0|6⟧ = 0.","see":"Подставь 3 отдельно в верх и низ.","similar":"В ⟦x − 2|x + 4⟧ при x = 2 получается ⟦0|6⟧ = 0.","algorithm":"Проверь, в какой части получился ноль.","retry":"Подставь 3 отдельно в верх и низ.","steps":["Сверху 0, снизу 4. Значение равно 0."],"unit":"","options":["0","Не имеет смысла","1"]},{"kind":"excluded","q":"Перечисли все запрещённые значения для ⟦1|x − 1⟧ + ⟦2|x² − 9⟧.","answer":[-3,1,3],"before":"У ⟦1|x² − 4⟧ знаменатель (x − 2)(x + 2), поэтому запрещены −2 и 2.","see":"Разложи x² − 9 как разность квадратов.","similar":"У ⟦1|x² − 4⟧ знаменатель (x − 2)(x + 2), поэтому запрещены −2 и 2.","algorithm":"Учти знаменатели обеих дробей.","retry":"Разложи x² − 9 как разность квадратов.","steps":["Первый знаменатель обращается в ноль при x = 1, второй при x = ±3.","Запрещены −3, 1 и 3."],"unit":""}]},{"name":"Сокращение","subtitle":"05–15 · 10 минут","title":"Сокращаем только общий множитель","intro":"<section class=\"theory-topic\"><div class=\"lesson-label\">05–15 · 10 минут<\/div><h3>Отличи сумму от произведения<\/h3><p>В x + 5 символ x — слагаемое. В x(x + 5) символ x — множитель всего произведения. Сокращение — это деление всего числителя и всего знаменателя на один и тот же ненулевой множитель.<\/p><p class=\"math-definition\"><strong>Множитель<\/strong> — часть произведения. Чтобы сократить скобку, она должна умножать весь верх и весь низ, а не быть частью суммы.<\/p><figure class=\"prob-figure story-figure var-table\"><table class=\"prob-table\"><caption>Найди первый неверный шаг<\/caption><thead><tr><th scope=\"col\">Запись<\/th><th scope=\"col\">Что происходит<\/th><\/tr><\/thead><tbody><tr><th scope=\"row\"><span class=\"math-fraction\"><span>x + 5<\/span><span>x + 2<\/span><\/span><\/th><td>Сокращать x нельзя: он слагаемое. При x = 1 исходная дробь равна 2, а <span class=\"math-fraction\"><span>5<\/span><span>2<\/span><\/span> — нет.<\/td><\/tr><tr><th scope=\"row\"><span class=\"math-fraction\"><span>x(x + 5)<\/span><span>x(x + 2)<\/span><\/span><\/th><td>x — общий множитель. После сокращения сохраняем x ≠ 0 и x ≠ −2.<\/td><\/tr><\/tbody><\/table><\/figure><h3>Если множителя не видно, разложи<\/h3><div class=\"theory-cell variance-formula\"><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>x² − 9<\/span><span>x − 3<\/span><\/span> =<\/span><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>(x − 3)(x + 3)<\/span><span>x − 3<\/span><\/span> =<\/span><span class=\"fraction-piece\">x + 3; x ≠ 3<\/span><\/div><p>Формула a² − b² = (a − b)(a + b) превращает разность в произведение. После сокращения получается новая запись того же выражения <strong>только при исходных допустимых x<\/strong>. При x = 3 исходная дробь не имела смысла.<\/p><details class=\"variance-notation variance-reveal\"><summary>Что делать, если скобки отличаются знаком?<\/summary><p>3 − x = −(x − 3). Чтобы понять почему, умножь каждый член скобки на −1: −x + 3. Поэтому взглядом такие скобки не сокращай: сначала вынеси −1 и сохрани минус.<\/p><\/details><\/section>","anchor":"Ищи одинаковый множитель всего верха и всего низа.","anchorNote":"Сокращение не разрешает ранее запрещённые числа.","tasks":[{"kind":"choice","q":"Какой шаг верен для ⟦x² + 4x|x⟧ при x ≠ 0?","answer":"x + 4","before":"В ⟦x² + 3x|x⟧ выносим x: ⟦x(x + 3)|x⟧ = x + 3 при x ≠ 0.","see":"Вынеси общий x из всего числителя.","similar":"В ⟦x² + 3x|x⟧ выносим x: ⟦x(x + 3)|x⟧ = x + 3 при x ≠ 0.","algorithm":"Проверь, что остаётся после деления каждого слагаемого на x.","retry":"Вынеси общий x из всего числителя.","steps":["x² + 4x = x(x + 4).","После сокращения получается x + 4 при x ≠ 0."],"unit":"","options":["x + 4","x² + 4","4x"]},{"kind":"choice","q":"Ученик из ⟦x + 5|x + 2⟧ получил ⟦5|2⟧. Где ошибка?","answer":"Сократил слагаемые","before":"В ⟦a + 9|a + 3⟧ a — слагаемое, а не множитель обеих частей.","see":"Посмотри на знаки между x и числами.","similar":"В ⟦a + 9|a + 3⟧ a — слагаемое, а не множитель обеих частей.","algorithm":"Для проверки подставь x = 1.","retry":"Посмотри на знаки между x и числами.","steps":["При x = 1 исходное значение 6 : 3 = 2, а 5 : 2 = 2,5.","Сокращать x как слагаемое нельзя."],"unit":"","options":["Сократил слагаемые","Забыл поменять знак","Ошибки нет"]},{"kind":"choice","q":"Упрости ⟦x² − 16|x − 4⟧ и сохрани запрет.","answer":"x + 4 при x ≠ 4","before":"В ⟦x² − 1|x − 1⟧ после разложения сокращается x − 1; ответ x + 1 при x ≠ 1.","see":"Разложи числитель как разность квадратов.","similar":"В ⟦x² − 1|x − 1⟧ после разложения сокращается x − 1; ответ x + 1 при x ≠ 1.","algorithm":"Сократи x − 4, но сохрани исходный запрет.","retry":"Разложи числитель как разность квадратов.","steps":["x² − 16 = (x − 4)(x + 4).","Ответ: x + 4 при x ≠ 4."],"unit":"","options":["x + 4 при x ≠ 4","x − 4 при x ≠ −4","x + 4 при любом x"]},{"kind":"choice","q":"Упрости ⟦4 − x|x − 4⟧ при x ≠ 4.","answer":"−1","before":"В ⟦2 − x|x − 2⟧ сверху −(x − 2), поэтому результат −1.","see":"Проверь, что 4 − x = −(x − 4).","similar":"В ⟦2 − x|x − 2⟧ сверху −(x − 2), поэтому результат −1.","algorithm":"Отдели минус перед сокращением скобок.","retry":"Проверь, что 4 − x = −(x − 4).","steps":["После вынесения −1 одинаковые скобки сокращаются.","Остаётся −1 при x ≠ 4."],"unit":"","options":["−1","1","0"]}]},{"name":"Общий знаменатель и знаки","subtitle":"15–30 · 15 минут","title":"Общий знаменатель: домножай на всю скобку","intro":"<section class=\"theory-topic\"><div class=\"lesson-label\">15–30 · 15 минут<\/div><h3>Начни с целых знаменателей<\/h3><p>В обычных дробях <span class=\"math-fraction\"><span>1<\/span><span>5<\/span><\/span> и <span class=\"math-fraction\"><span>1<\/span><span>3<\/span><\/span> общий знаменатель 15: первой не хватает множителя 3, второй не хватает 5. В алгебре недостающим множителем может быть целая скобка.<\/p><p class=\"math-definition\"><strong>Дополнительный множитель<\/strong> — то, на что надо умножить исходный знаменатель, чтобы получить общий. Тем же целым множителем умножаем весь числитель.<\/p><figure class=\"prob-figure story-figure var-table\"><table class=\"prob-table\"><caption>Для знаменателей x + 2 и x − 2<\/caption><thead><tr><th scope=\"col\">Дробь<\/th><th scope=\"col\">Чего не хватает<\/th><th scope=\"col\">Новый числитель<\/th><\/tr><\/thead><tbody><tr><th scope=\"row\"><span class=\"math-fraction\"><span>3<\/span><span>x + 2<\/span><\/span><\/th><td>x − 2<\/td><td>3(x − 2)<\/td><\/tr><tr><th scope=\"row\"><span class=\"math-fraction\"><span>1<\/span><span>x − 2<\/span><\/span><\/th><td>x + 2<\/td><td>1(x + 2)<\/td><\/tr><\/tbody><\/table><\/figure><p>Общий знаменатель (x + 2)(x − 2). Запрещены −2 и 2. Нельзя домножить только на x или только на 2: тогда новый знаменатель не получится.<\/p><h3>Общий знаменатель иногда уже есть<\/h3><p>Если один знаменатель равен x − 1, а другой x² − 1, сначала разложи второй: (x − 1)(x + 1). Для первой дроби не хватает x + 1. Вторая уже имеет общий знаменатель, её числитель не меняем.<\/p><h3>Минус действует на весь числитель<\/h3><div class=\"theory-cell variance-formula\"><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>3<\/span><span>x + 2<\/span><\/span> −<\/span><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>1<\/span><span>x − 2<\/span><\/span> =<\/span><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>3(x − 2) − (x + 2)<\/span><span>(x + 2)(x − 2)<\/span><\/span><\/span><\/div><p>Сверху 3x − 6 − x − 2 = 2x − 8. Сначала поставь скобки вокруг <strong>всего<\/strong> вычитаемого числителя. Только потом меняй знаки. Если там стоит a − b, то −(a − b) = −a + b.<\/p><h3>Когда умножаешь скобку на скобку<\/h3><figure class=\"prob-figure story-figure var-table\"><table class=\"prob-table\"><caption>Каждый член первой скобки умножаем на каждый член второй<\/caption><thead><tr><th scope=\"col\">(x + 3)(x − 2)<\/th><th scope=\"col\">× x<\/th><th scope=\"col\">× (−2)<\/th><\/tr><\/thead><tbody><tr><th scope=\"row\">x<\/th><td>x²<\/td><td>−2x<\/td><\/tr><tr><th scope=\"row\">3<\/th><td>3x<\/td><td>−6<\/td><\/tr><\/tbody><\/table><\/figure><p>Складываем четыре произведения: x² − 2x + 3x − 6 = x² + x − 6. Можешь проверить себя: две скобки по два слагаемых дают четыре произведения до приведения подобных.<\/p><details class=\"variance-notation variance-reveal\"><summary>Два минуса в вычитании<\/summary><p>Если знаменатель второй дроби 3 − x, перепиши его как −(x − 3). Тогда сама вторая дробь становится отрицательной относительно записи со знаменателем x − 3. Внешний минус перед этой дробью меняет действие на сложение.<\/p><\/details><\/section>","anchor":"Сначала подпиши недостающие множители, потом раскрывай скобки.","anchorNote":"Минус перед дробью — минус перед всем её числителем.","tasks":[{"kind":"choice","q":"Какой дополнительный множитель нужен у ⟦2|x − 3⟧, чтобы получить знаменатель (x − 3)(x + 1)?","answer":"x + 1","before":"Чтобы у ⟦5|x + 2⟧ стал знаменатель (x + 2)(x − 1), нужен множитель x − 1.","see":"Что нужно дописать как множитель к x − 3?","similar":"Чтобы у ⟦5|x + 2⟧ стал знаменатель (x + 2)(x − 1), нужен множитель x − 1.","algorithm":"Не забудь перенести в числитель всю скобку.","retry":"Что нужно дописать как множитель к x − 3?","steps":["Недостаёт x + 1. Новый числитель: 2(x + 1)."],"unit":"","options":["x + 1","x − 3","1"]},{"kind":"choice","q":"Какой числитель будет у ⟦1|x⟧, если сделать знаменатель x(x + 2)?","answer":"x + 2","before":"У ⟦3|x − 2⟧ со знаменателем (x − 2)(x + 1) новый числитель 3(x + 1), а не 3x.","see":"Знаменатель домножили на x + 2.","similar":"У ⟦3|x − 2⟧ со знаменателем (x − 2)(x + 1) новый числитель 3(x + 1), а не 3x.","algorithm":"Умножь весь числитель 1 на всю скобку.","retry":"Знаменатель домножили на x + 2.","steps":["Числитель равен 1 · (x + 2) = x + 2."],"unit":"","options":["x + 2","x","2","1"]},{"kind":"poly","q":"Раскрой скобки и приведи подобные: (2x − 3)(x + 4).","answer":[-12,5,2],"before":"В (x + 2)(x − 3) четыре произведения: x², −3x, 2x и −6. Итог x² − x − 6.","see":"Распиши все четыре произведения, прежде чем объединять.","similar":"В (x + 2)(x − 3) четыре произведения: x², −3x, 2x и −6. Итог x² − x − 6.","algorithm":"Следи за произведением (−3) · 4.","retry":"Распиши все четыре произведения, прежде чем объединять.","steps":["Получаем 2x² + 8x − 3x − 12.","Итог: 2x² + 5x − 12."],"unit":""},{"kind":"poly","q":"Приведи ⟦2|x − 3⟧ − ⟦x − 4|x + 1⟧ к знаменателю (x − 3)(x + 1). Введи только раскрытый числитель.","answer":[-10,9,-1],"before":"У ⟦3|x − 1⟧ − ⟦2|x + 2⟧ числитель 3(x + 2) − 2(x − 1) = x + 8.","see":"Запиши 2(x + 1) − (x − 4)(x − 3).","similar":"У ⟦3|x − 1⟧ − ⟦2|x + 2⟧ числитель 3(x + 2) − 2(x − 1) = x + 8.","algorithm":"Во второй скобке произведение сначала посчитай целиком, а потом поменяй знак каждого его члена.","retry":"Запиши 2(x + 1) − (x − 4)(x − 3).","steps":["(x − 4)(x − 3) = x² − 7x + 12.","Числитель 2x + 2 − x² + 7x − 12 = −x² + 9x − 10."],"unit":""},{"kind":"choice","q":"Упрости ⟦2x|x − 4⟧ − ⟦3|4 − x⟧.","answer":"⟦2x + 3|x − 4⟧","before":"В ⟦1|x − 2⟧ − ⟦4|2 − x⟧ у второй дроби появляется минус, внешнее вычитание превращается в сложение.","see":"Замени 4 − x на −(x − 4).","similar":"В ⟦1|x − 2⟧ − ⟦4|2 − x⟧ у второй дроби появляется минус, внешнее вычитание превращается в сложение.","algorithm":"Внешний и внутренний минусы дают плюс.","retry":"Замени 4 − x на −(x − 4).","steps":["После замены получаем сумму дробей с одинаковыми знаменателями.","Ответ ⟦2x + 3|x − 4⟧, x ≠ 4."],"unit":"","options":["⟦2x + 3|x − 4⟧","⟦2x − 3|x − 4⟧","⟦2x|x − 4⟧"]}]},{"name":"Деление на дробь","subtitle":"30–42 · 12 минут","title":"Делитель должен существовать и не равняться нулю","intro":"<section class=\"theory-topic\"><div class=\"lesson-label\">30–42 · 12 минут<\/div><h3>Что проверить ещё до переворота<\/h3><p>Дробь-делитель — вторая дробь в записи со знаком «:». Перед делением проверь, что обе дроби существуют и вторая дробь не равна нулю.<\/p><div class=\"theory-cell variance-formula\"><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>x<\/span><span>x − 1<\/span><\/span><\/span><span class=\"fraction-piece\">:<\/span><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>x − 3<\/span><span>x + 2<\/span><\/span><\/span><\/div><figure class=\"prob-figure story-figure var-table\"><table class=\"prob-table\"><caption>Откуда берутся три запрета<\/caption><thead><tr><th scope=\"col\">Проверяем<\/th><th scope=\"col\">Почему<\/th><th scope=\"col\">Запрещено<\/th><\/tr><\/thead><tbody><tr><th scope=\"row\">x − 1 внизу первой дроби<\/th><td>На ноль делить нельзя<\/td><td>1<\/td><\/tr><tr><th scope=\"row\">x + 2 внизу второй<\/th><td>Делитель должен быть определён<\/td><td>−2<\/td><\/tr><tr><th scope=\"row\">x − 3 наверху второй<\/th><td>На дробь, равную нулю, делить нельзя<\/td><td>3<\/td><\/tr><\/tbody><\/table><\/figure><p>Числитель первой дроби x может быть нулём. Ноль делить на ненулевое число можно.<\/p><h3>Переверни только вторую дробь<\/h3><div class=\"theory-cell variance-formula\"><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>x<\/span><span>x − 1<\/span><\/span><\/span><span class=\"fraction-piece\">·<\/span><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>x + 2<\/span><span>x − 3<\/span><\/span><\/span><\/div><p>Деление заменили умножением на обратную дробь. Сокращения и переворот могут скрыть часть исходных запретов, но список x ≠ −2, 1, 3 остаётся.<\/p><details class=\"variance-notation variance-reveal\"><summary>Когда знаменатели не объединяют?<\/summary><p>При умножении дробей общий знаменатель не нужен. Перемножаем числители между собой и знаменатели между собой. Сначала можно разложить каждую часть на множители, затем сократить общие множители в получившемся произведении.<\/p><\/details><\/section>","anchor":"У делителя проверяем и низ, и верх.","anchorNote":"При делении переворачиваем только вторую дробь.","tasks":[{"kind":"excluded","q":"Какие значения запрещены в ⟦1|x − 2⟧ : ⟦x + 1|x − 4⟧?","answer":[-1,2,4],"before":"В ⟦1|x⟧ : ⟦x − 3|x + 5⟧ запрещены 0 из первой дроби, −5 из второй и 3, потому что на ноль делить нельзя.","see":"Проверь оба знаменателя и числитель делителя.","similar":"В ⟦1|x⟧ : ⟦x − 3|x + 5⟧ запрещены 0 из первой дроби, −5 из второй и 3, потому что на ноль делить нельзя.","algorithm":"Назови все три значения через точку с запятой.","retry":"Проверь оба знаменателя и числитель делителя.","steps":["x = 2 или 4 зануляют знаменатель; x = −1 зануляет именно дробь-делитель.","Запрещены −1, 2 и 4."],"unit":""},{"kind":"choice","q":"Какой шаг верен после знака деления: ⟦x + 1|x⟧ : ⟦x − 2|x + 3⟧?","answer":"⟦x + 1|x⟧ · ⟦x + 3|x − 2⟧","before":"В ⟦2|3⟧ : ⟦4|5⟧ получаем ⟦2|3⟧ · ⟦5|4⟧.","see":"Первая дробь остаётся как была.","similar":"В ⟦2|3⟧ : ⟦4|5⟧ получаем ⟦2|3⟧ · ⟦5|4⟧.","algorithm":"Поменяй местами верх и низ только у второй.","retry":"Первая дробь остаётся как была.","steps":["Получаем ⟦x + 1|x⟧ · ⟦x + 3|x − 2⟧. Запреты x ≠ −3, 0, 2 сохраняются."],"unit":"","options":["⟦x + 1|x⟧ · ⟦x + 3|x − 2⟧","⟦x|x + 1⟧ · ⟦x − 2|x + 3⟧","⟦x + 1|x⟧ · ⟦x − 2|x + 3⟧"]},{"kind":"choice","q":"Как упрощается ⟦x² − 9|x − 3⟧ · ⟦1|x + 3⟧?","answer":"1 при x ≠ −3, 3","before":"В ⟦x² − 1|x − 1⟧ · ⟦1|x + 1⟧ можно сократить оба общих множителя; остаётся 1 при x ≠ ±1.","see":"В числителе разность квадратов.","similar":"В ⟦x² − 1|x − 1⟧ · ⟦1|x + 1⟧ можно сократить оба общих множителя; остаётся 1 при x ≠ ±1.","algorithm":"Разложи, сократи пары и сохрани два запрета.","retry":"В числителе разность квадратов.","steps":["x² − 9 = (x − 3)(x + 3). Оба множителя сокращаются.","Ответ: 1 при x ≠ −3, 3."],"unit":"","options":["1 при x ≠ −3, 3","1 при любом x","x + 3 при x ≠ 3"]},{"kind":"excluded","q":"Запиши запреты исходника ⟦x² − 4|x − 2⟧ : ⟦x + 2|x − 5⟧.","answer":[-2,2,5],"before":"После сокращения ⟦x − 1|x − 1⟧ = 1 при x ≠ 1: убрать множитель можно, убрать запрет нельзя.","see":"Проверь, что получится с делителем при x = −2.","similar":"После сокращения ⟦x − 1|x − 1⟧ = 1 при x ≠ 1: убрать множитель можно, убрать запрет нельзя.","algorithm":"Найди два нуля знаменателей и ноль числителя делителя.","retry":"Проверь, что получится с делителем при x = −2.","steps":["Знаменатели запрещают 2 и 5. При x = −2 делитель равен нулю.","Ответ: −2, 2 и 5, даже если итоговая запись x − 5 выглядит определённой при всех x."],"unit":""}]},{"name":"Корни уравнения","subtitle":"42–52 · 10 минут","title":"Кандидат в корни ещё не ответ","intro":"<section class=\"theory-topic\"><div class=\"lesson-label\">42–52 · 10 минут<\/div><h3>Как убрать дроби в уравнении<\/h3><p>Сравниваем левую и правую части. Выпиши ОДЗ, найди общий знаменатель и умножь <strong>каждое слагаемое обеих частей<\/strong> на него. На ОДЗ этот множитель не равен нулю, значит шаг не меняет решений.<\/p><div class=\"theory-cell variance-formula\"><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>2<\/span><span>x − 1<\/span><\/span><\/span><span class=\"fraction-piece\">+ 1 =<\/span><span class=\"fraction-piece\">3; x ≠ 1<\/span><\/div><div class=\"theory-cell variance-formula\"><span class=\"fraction-piece\">2 + (x − 1) = 3(x − 1)<\/span><span class=\"fraction-piece\">⇒ x = 2<\/span><\/div><p>Число 2 разрешено. В исходнике 2 : 1 + 1 = 3. Если забыть умножить отдельно стоящую единицу или правую часть, получится другое уравнение.<\/p><h3>Почему число из промежуточного уравнения может не подойти<\/h3><div class=\"theory-cell variance-formula\"><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>x² − 1<\/span><span>x − 1<\/span><\/span><\/span><span class=\"fraction-piece\">= 2; x ≠ 1<\/span><\/div><p>На ОДЗ слева x + 1. Получаем x + 1 = 2 и кандидат x = 1. Но он запрещён в исходнике: подстановка дала бы нулевой знаменатель. Ответ: решений нет.<\/p><h3>На x или на скобку нельзя делить вслепую<\/h3><div class=\"theory-cell variance-formula\"><span class=\"fraction-piece\"><span class=\"math-fraction\"><span>x(x − 4)<\/span><span>x + 1<\/span><\/span><\/span><span class=\"fraction-piece\">= 0; x ≠ −1<\/span><\/div><p>Дробь равна нулю, когда числитель равен нулю. Значит, x(x − 4) = 0. Это два случая: x = 0 или x − 4 = 0. Оба допустимы. Если поделить обе части на x, потеряешь нулевой корень.<\/p><details class=\"variance-notation variance-reveal\"><summary>Как записать решение в тетради<\/summary><p>1. ОДЗ. 2. Уравнение после преобразования. 3. Кандидаты. 4. Проверка ОДЗ и подстановка в исходник. 5. Ответ.<\/p><\/details><\/section>","anchor":"Умножай каждое слагаемое. Не дели на выражение, пока не проверил, может ли оно быть нулём.","anchorNote":"Число из промежуточной строки сначала кандидат, потом корень.","tasks":[{"kind":"choice","q":"На x − 2 умножили обе части ⟦3|x − 2⟧ + 2 = 5. Какая строка верна?","answer":"3 + 2(x − 2) = 5(x − 2)","before":"Если умножить ⟦1|x − 1⟧ + 2 = 4 на x − 1, получится 1 + 2(x − 1) = 4(x − 1).","see":"Проверь два слагаемых слева и одно число справа.","similar":"Если умножить ⟦1|x − 1⟧ + 2 = 4 на x − 1, получится 1 + 2(x − 1) = 4(x − 1).","algorithm":"Домножаем каждое слагаемое обеих частей. Запрет x ≠ 2 сохраняется.","retry":"Проверь два слагаемых слева и одно число справа.","steps":["Верная запись: 3 + 2(x − 2) = 5(x − 2), x ≠ 2."],"unit":"","options":["3 + 2(x − 2) = 5(x − 2)","3 + 2 = 5(x − 2)","3 + 2(x − 2) = 5"]},{"kind":"roots","q":"Реши ⟦x² − 9|x − 3⟧ = 6.","answer":[],"before":"В ⟦x² − 4|x − 2⟧ = 4 левая часть равна x + 2 при x ≠ 2, получаем запрещённый кандидат x = 2.","see":"При каких x исходник не имеет смысла?","similar":"В ⟦x² − 4|x − 2⟧ = 4 левая часть равна x + 2 при x ≠ 2, получаем запрещённый кандидат x = 2.","algorithm":"Разложи числитель, сократи и проверь кандидата по ОДЗ.","retry":"При каких x исходник не имеет смысла?","steps":["x ≠ 3. На ОДЗ слева x + 3, значит кандидат x = 3.","Он запрещён. Решений нет."],"unit":""},{"kind":"roots","q":"Реши ⟦x(x + 2)|x − 1⟧ = 0.","answer":[-2,0],"before":"В ⟦x(x − 3)|x + 4⟧ = 0 числитель равен нулю при x = 0 или 3; оба подходят.","see":"Не дели уравнение на x.","similar":"В ⟦x(x − 3)|x + 4⟧ = 0 числитель равен нулю при x = 0 или 3; оба подходят.","algorithm":"Рассмотри два нулевых множителя числителя и проверь знаменатель.","retry":"Не дели уравнение на x.","steps":["x ≠ 1. Числитель равен нулю при x = −2 или x = 0.","Оба числа разрешены. Ответ: −2; 0."],"unit":""},{"kind":"roots","q":"Реши ⟦4|x + 2⟧ + 1 = 3.","answer":[0],"before":"В ⟦6|x − 1⟧ + 1 = 3 после вычитания 1 получаем 6 = 2(x − 1), откуда x = 4.","see":"Можно сначала вычесть 1 из обеих частей.","similar":"В ⟦6|x − 1⟧ + 1 = 3 после вычитания 1 получаем 6 = 2(x − 1), откуда x = 4.","algorithm":"x ≠ −2. После вычитания 1 умножь обе части на x + 2.","retry":"Можно сначала вычесть 1 из обеих частей.","steps":["Получаем 4 = 2(x + 2), значит x = 0.","Проверка: 4 : 2 + 1 = 3. Ответ: 0."],"unit":""}]},{"name":"Самостоятельная проверка","subtitle":"52–60 · 8 минут","title":"Четыре задачи без подсказок","intro":"<section class=\"theory-topic\"><div class=\"lesson-label\">52–60 · 8 минут<\/div><h3>Записывай не только ответ<\/h3><p>Дай себе восемь минут. Для каждой задачи напиши ОДЗ. В первой подчеркни, почему каждое число запрещено. Во второй напиши строку до раскрытия скобок. В уравнениях выпиши всех кандидатов и отметь, кого оставил.<\/p><p>Разбор появляется после верного ответа. Итог показывает, сколько задач ты решил с первой попытки. Завтра вернись к карточке «На следующий день» в разделе «Закрепление».<\/p><\/section>","anchor":"Проверяй строку, где менял знаменатель, знак или делил на выражение.","anchorNote":"Цель: четыре задачи с первой попытки.","tasks":[{"kind":"excluded","q":"Перечисли все запрещённые x в исходной записи ⟦x² − 9|(x − 3)²⟧ : ⟦x + 3|x − 2⟧.","answer":[-3,2,3],"before":"","see":"","similar":"","algorithm":"","retry":"","steps":["Знаменатели запрещают 3 и 2. При −3 делитель равен нулю.","После упрощения получается ⟦x − 2|x − 3⟧; исходные запреты: −3, 2, 3."],"unit":"","independent":true},{"kind":"poly","q":"Приведи ⟦x + 3|x − 1⟧ − ⟦2x − 5|x² − 1⟧ к знаменателю x² − 1. Введи раскрытый числитель.","answer":[8,2,1],"before":"","see":"","similar":"","algorithm":"","retry":"","steps":["ОДЗ: x ≠ ±1. Вторая дробь уже с общим знаменателем, первой не хватает x + 1.","Числитель: (x + 3)(x + 1) − (2x − 5) = x² + 4x + 3 − 2x + 5 = x² + 2x + 8."],"unit":"","independent":true},{"kind":"roots","q":"Реши ⟦x² − 4|x − 2⟧ = 4.","answer":[],"before":"","see":"","similar":"","algorithm":"","retry":"","steps":["ОДЗ: x ≠ 2. При допустимых x слева x + 2.","Получаем x = 2: этот кандидат запрещён. Решений нет."],"unit":"","independent":true},{"kind":"roots","q":"Реши ⟦x(x − 1)|x + 2⟧ = 0.","answer":[0,1],"before":"","see":"","similar":"","algorithm":"","retry":"","steps":["ОДЗ: x ≠ −2. Произведение x(x − 1) равно нулю при x = 0 или x = 1.","Оба подходят. Деление на x потеряло бы корень 0. Ответ: 0; 1."],"unit":"","independent":true}]}]};
+(function(){
+ const d=window.TrainerData;
+ const normalize=raw=>String(raw).trim().toLowerCase().replace(/[−–—]/g,'-').replace(/х/g,'x');
+ const parseNumber=raw=>{const s=normalize(raw).replace(/\s+/g,'').replace(/,/g,'.');if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\/[+-]?(?:\d+(?:\.\d+)?|\.\d+))?$/.test(s))return null;const p=s.split('/').map(Number),n=p.length===2?p[0]/p[1]:p[0];return Number.isFinite(n)?n:null;};
+ const parseSet=raw=>{
+  const s=normalize(raw).replace(/[{}]/g,'').trim();
+  if(/^(∅|нет|нет (решений|корней|запретов)|решений нет|корней нет)$/.test(s))return [];
+  if(!s||s.length>240)return null;
+  const items=s.split(';').map(x=>x.trim().replace(/^x\s*(≠|!=|=)\s*/,''));const out=[];
+  for(const item of items){if(item.startsWith('±')){const n=parseNumber(item.slice(1));if(n===null||n<0)return null;out.push(-n,n);}else{const n=parseNumber(item);if(n===null)return null;out.push(n);}}
+  return [...new Set(out)].sort((a,b)=>a-b);
+ };
+ const parsePoly=raw=>{
+  const s=normalize(raw).replace(/\s+/g,'').replace(/²/g,'^2').replace(/¹/g,'^1').replace(/([0-9])[*·]x/g,'$1x');
+  if(!s||s.length>240)return null;
+  const terms=s.match(/[+-]?[^+-]+/g);if(!terms||terms.join('')!==s)return null;
+  const out=[0,0,0];
+  for(let i=0;i<terms.length;i++){
+    const t=terms[i];const m=t.match(/^([+-]?)(?:(\d{0,6})x(?:\^([012]))?|(\d{1,6}))$/);
+    if(!m||(i>0&&!m[1]))return null;
+    const power=m[4]!==undefined?0:Number(m[3]??1);const value=m[4]!==undefined?Number(m[4]):Number(m[2]||1);
+    out[power]+=(m[1]==='-'?-1:1)*value;
+  }
+  return out;
+ };
+ const same=(xs,yes)=>xs!==null&&xs.length===yes.length&&xs.every((v,i)=>Math.abs(v-yes[i])<1e-9);
+ const validate=(t,raw)=>{
+  if(t.kind==='roots'||t.kind==='excluded')return parseSet(raw)===null?'Введи числа через точку с запятой. Если таких чисел нет, напиши «нет».':null;
+  if(t.kind==='poly')return parsePoly(raw)===null?'Запиши раскрытый многочлен с x. Для квадрата подойдёт x² или x^2. Скобки и знак равенства не нужны.':null;
+  return null;
+ };
+ const partial=(t,r)=>{
+   if(t.independent)return '';
+   if(t.kind==='roots'&&parseSet(r)?.includes(0)===false&&t.answer.includes(0))return 'Проверь, не пропустил ли ты случай x = 0.';
+   return '';
+ };
+ window.TrainerCourse={...d,fmt:String,parseNumber,validate,partial,total:d.stages.reduce((n,s)=>n+s.tasks.length,0),isCorrect:(t,r)=>{
+  if(t.kind==='choice')return String(t.answer)===String(r);
+  if(t.kind==='roots'||t.kind==='excluded')return same(parseSet(r),t.answer);
+  if(t.kind==='poly')return same(parsePoly(r),t.answer);
+  return false;
+ }};
+})();
+</script>
+  <script>(function(){
+  'use strict';
+  const C=window.TrainerCourse,KEY='lili-trainer-'+C.id+'-'+(C.version||1),TOTAL=C.total;
+  let storageOK=true,view='lesson',hints=new Set(),feedback=null,labIndex=0;
+  const blank=()=>({stage:0,task:0,solved:[],attempts:{},answers:{}});
+  function readState(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!s||!Number.isInteger(s.stage)||s.stage<0||s.stage>=C.stages.length)return blank();return {stage:s.stage,task:Number.isInteger(s.task)&&s.task>=0&&s.task<C.stages[s.stage].tasks.length?s.task:0,solved:Array.isArray(s.solved)?s.solved.filter(k=>validKey(k)):[],attempts:s.attempts&&typeof s.attempts==='object'?s.attempts:{},answers:s.answers&&typeof s.answers==='object'?s.answers:{}};}catch(e){storageOK=false;return blank();}}
+  function validKey(k){if(typeof k!=='string')return false;const a=k.split('-').map(Number);return a.length===2&&Number.isInteger(a[0])&&Number.isInteger(a[1])&&C.stages[a[0]]&&C.stages[a[0]].tasks[a[1]];}
+  let state=readState();state.solved=[...new Set(state.solved)];
+  const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const number = /\d+(?:[.,]\d+)?/.source;
+  const coefficient = `(?:${number}(?:\\s*/\\s*[−-]?${number})?)`;
+  const scalar = `[+−-]?(?:${coefficient}(?:[xykb]|kx)?|kx|[xykb])`;
+  const term = `(?:\\(${scalar}\\)|${scalar})`;
+  const point = `\\(\\s*[−-]?${number}\\s*;\\s*[−-]?${number}\\s*\\)`;
+  const expression = new RegExp(`(?<![A-Za-z0-9])(?:${point}|${term}(?:\\s*[=<>≤≥+−·×:/÷*-]\\s*${term})+)(?![A-Za-z0-9])`,'g');
+  const colorVariables = text => esc(text).replace(/(?<![A-Za-z])(?:kx|[xykb])(?![A-Za-z])/g, token =>
+    [...token].map(letter => `<span class="math-var-${letter}">${letter}</span>`).join(''));
+  function mathText(value){
+    const s=String(value), re=/⟦([^⟦⟧|]+)\|([^⟦⟧|]+)⟧/g;
+    let out='',i=0;
+    for(const f of s.matchAll(re)){
+      out+=esc(s.slice(i,f.index))+'<span class="math-fraction" role="math" aria-label="'+esc('дробь: '+f[1]+' делить на '+f[2])+'"><span>'+esc(f[1])+'</span><span>'+esc(f[2])+'</span></span>';
+      i=f.index+f[0].length;
+    }
+    return out+esc(s.slice(i));
+  }
+  const key=()=>`${state.stage}-${state.task}`,task=()=>C.stages[state.stage].tasks[state.task],done=()=>state.solved.includes(key());
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;}catch(e){storageOK=false;}updateStorage();}
+  function updateStorage(){ $('#save-status').innerHTML=storageOK?'Прогресс сохраняется<br>в этом браузере':'Прогресс доступен<br>пока открыта страница';}
+  function nav(){
+    $('#stage-nav').innerHTML=C.stages.map((s,i)=>{const n=s.tasks.filter((_,j)=>state.solved.includes(`${i}-${j}`)).length;return `<button class="stage-link ${i===state.stage&&view==='lesson'?'active':''} ${n===s.tasks.length?'done':''}" data-stage="${i}" ${i===state.stage&&view==='lesson'?'aria-current="step"':''}><span class="stage-index">${n===s.tasks.length?'✓':String(i+1).padStart(2,'0')}</span><span class="stage-name">${esc(s.name)}<small>${n} / ${s.tasks.length} · ${esc(s.subtitle)}</small></span></button>`;}).join('');
+    const n=state.solved.length,p=Math.round(n/TOTAL*100);$('#progress-caption').textContent=`${n} из ${TOTAL} заданий`;$('#progress-percent').textContent=p+'%';$('#progress-fill').style.width=p+'%';
+    document.querySelectorAll('[data-stage]').forEach(b=>b.addEventListener('click',()=>goStage(Number(b.dataset.stage))));updateStorage();
+  }
+  function visual(t){return t.visual?`<div class="visual-panel">${t.visual}</div>`:'';}
+  function hintsHtml(t){if(t.independent)return '<p class="support-caption">На этом этапе подсказок нет. Сначала реши самостоятельно.</p>';return ['Что видим','Как решаем подобное','Алгоритм'].map((title,i)=>`<div class="hint-row"><button class="hint-trigger" data-hint="${i}" aria-expanded="${hints.has(i)}" aria-controls="hint-${i}"><span class="hint-number">${i+1}</span><span>${title}</span><span class="hint-arrow">${hints.has(i)?'−':'+'}</span></button><p class="hint-text" id="hint-${i}" ${hints.has(i)?'':'hidden'}>${mathText([t.see,t.similar,t.algorithm][i])}</p></div>`).join('');}
+  function render(){nav();if(view==='lab')return renderLab();if(view==='complete')return renderComplete();renderLesson();}
+  function renderLesson(){
+    const s=C.stages[state.stage],t=task(),solved=done();
+    if(solved&&!feedback)feedback={type:'good',title:'Задание уже решено',text:'Можно посмотреть разбор или перейти дальше.'};
+    $('#workspace').innerHTML=`<div class="exercise-layout"><section class="lesson-card" aria-labelledby="lesson-title"><div class="lesson-top"><span class="lesson-label">ШАГ ${String(state.stage+1).padStart(2,'0')} / ${String(C.stages.length).padStart(2,'0')}</span><span class="exercise-count">Задание ${state.task+1} из ${s.tasks.length}</span></div><div class="lesson-intro"><h2 id="lesson-title">${esc(s.title)}</h2><div class="intro-content">${s.intro}</div><div class="question-dots" aria-label="Задания этого шага">${s.tasks.map((_,i)=>`<button class="question-dot ${i===state.task?'current':''} ${state.solved.includes(`${state.stage}-${i}`)?'solved':''}" data-task="${i}" aria-label="Задание ${i+1}${state.solved.includes(`${state.stage}-${i}`)?', решено':''}" ${i===state.task?'aria-current="true"':''}>${i+1}</button>`).join('')}</div></div>${visual(t)}<div class="answer-area">${t.before? `<section class="task-example" id="task-example" tabindex="-1"><h4>Пример перед задачей</h4><p>${mathText(t.before)}</p></section>` : ''}<div class="task-kicker">ТЕПЕРЬ ПОПРОБУЙ</div><h3 class="question" id="question-text" tabindex="-1">${mathText(t.q)}</h3>${t.kind==='choice'?`<div class="choices" role="group" aria-labelledby="question-text">${t.options.map((o,i)=>`<button class="choice ${state.answers[key()]===String(o)?(solved?'selected':'wrong'):''}" data-option="${i}" ${solved?'disabled':''}>${mathText(o)}${t.unit==='%'?'%':''}</button>`).join('')}</div>`:`<form class="answer-form" novalidate><div class="input-wrap"><label class="sr-only" for="answer">Твой ответ${t.unit?', '+t.unit:''}</label><input id="answer" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${t.kind==='poly'?'Например, x² + 3x − 1':'Числа через ; или «нет»'}" aria-describedby="feedback" value="${esc(state.answers[key()]||'')}" ${solved?'readonly':''}><span class="answer-unit">${esc(t.unit)}</span></div><button class="primary" type="submit" ${solved?'disabled':''}>Проверить</button></form>`}<div id="feedback" role="status" aria-live="polite" aria-atomic="true">${feedbackHtml()}</div><div class="next-row"><small>${solved?'Можно двигаться дальше.':'Ответ можно пробовать снова.'}</small><button class="primary" id="next-task" ${solved?'':'hidden'}>${nextLabel()} <span aria-hidden="true">→</span></button></div><details class="solution" ${t.independent&&!solved?'hidden':''}><summary>Показать подробный разбор</summary><ol>${t.steps.map(x=>`<li>${mathText(x)}</li>`).join('')}</ol></details></div></section><aside class="right-column" aria-label="Помощь"><section class="support-card"><h3 class="identity-label"><img src="data:image/webp;base64,UklGRnQEAABXRUJQVlA4IGgEAADwFwCdASpwAHAAPj0cjUQiIaGTSm0EIAPEsoBqntdfX/buWqBe+85i9AHot2ynPM+jveKt5x+4Cwtcm6kR+o/4DhZ2sN2xgV3FX+V42GNj0JP+Dy7/QPsF/y7+o/73sUfsZ7Gf7AFMm/AtSkSv/35YrCHbO5SjW7bGWQHuBb3b+ayELs67GOAZpjDJj/BmfIGRaaOgE1tXPmoa2pjnlVBzn7WlkjjYX5M+/AJnaMe0/Q/GpUeM/qTLdRUrSAC5W64n4FvxatVqAAD+/HCf/klS5Sfz2uTmepwoJ98XjCVV3pPwh+5IzgX0U1Nw54gpp69w/wh2fobkLgv1gQe7Y6eJMjgMpuhJ7Ykgln3yqJ5PrpJWyfrcuFqxm45HVC2d5rCuvwIvd38NPKyht9V4NgxwB7M1+3RGGcrvecyp5d1vWIKV5sNyRqhlKcPJ2M/mPjwMlseW7mc1LbKnyTj7FRMIkcK9s34egm2mUKlk3r9nx8yj3bXO0ijfTF43Ey1up28TvkUgvY7iAukYD7/ypHbdpy767JyAG7a/EXy3SRgx5UleHMNqCsk8/zP6aUpPS92vfjwFauTYjevCE0zP+mK44Qq5MfMrUceKjW/572zgbv8AfxkZ2nEiExWcB9xB4aAyABOeT7qnIk0ENA3TSkakH/5LODtIojCrsKAVFdY9UZrJWpeDDEHOGbm7/j8t4y+CqFLA7FvlmkUCvUYfWZa0OBgCdcGDL6i9Lx6fK/MYPTjCdnip+eY/VtcqrcPaQEIfub3J+Afo2hE+nx46dYnJVW7rnZiIZT3ZtfKt9rMzYgDzdlmd48Sv9gr/W3zeNOuM2j4mXidH9YxG/bfvxJIJgy07w/PtjFFMdth4w06bCEiuydb0UkScIXlGjio09sA5btgzbbaavPfRxfGALDmkS0irvm6yrJoaaa+nf/SdkniAkL67teKwF5+G7zGNOMhw6aa+ZAfuGvDd+UxTVG4bbVqv0CL1ADCEP27cjK4520X6UXZ2uMzAOGc8oMj86Erks5Mom811cxWa7zhNY39WvzGvto2UPU9yPe0AJx16zflnlfI0XS6wtVWLWKFZpm5fQWTdqGU/Gn0HBMJThsRqZp9BVsYEHtmISgi3waR/pKVb0ilbcqv/ElFB34efMcQbVp5VgDHL+Z67YYmbpvgUxYr564eiaXsbLArKNNQ2zSHKNgvhv+IegZxSrmVf5V//eu6HAPJ3c2Kwn33ds+VMw/O7smKcBEVe3MB1R9AwzRGjEJ+kAXbxMhbipgM7l+/hvaxaGesDz8WBsdXC/KptJlbDWbf92lkYx78ARp180wAwqACGxj/ieCMQaIdwjPiDi8r/sELXpf12L6fss6VvyNGTCA+NMoHBs30n/m7BraHeg6S5yEfUbne+UzOQrUGX1HRazd4gnomZ+SdyTzyv3ZPnR8DhYjLT5U7Zn6/5eyVii1IZiIn+ZD6Q+AOqgghzxlzyLKrUiHDNe8KggXKRGRt4AAAAAAA=" class="identity-mark identity-hint" width="32" height="32" alt="">Если нужен ориентир</h3><p class="support-caption">Открывай по одному шагу.</p><div id="hint-list">${hintsHtml(t)}</div></section><section class="support-card anchor-card"><p>${mathText(s.anchor)}</p><small>${mathText(s.anchorNote)}</small></section></aside></div>`;
+    document.querySelectorAll('[data-task]').forEach(b=>b.addEventListener('click',()=>goTask(Number(b.dataset.task))));
+    document.querySelectorAll('[data-option]').forEach(b=>b.addEventListener('click',()=>check(String(t.options[Number(b.dataset.option)]))));
+    const form=$('.answer-form');if(form)form.addEventListener('submit',e=>{e.preventDefault();check($('#answer').value);});
+    $('#next-task').addEventListener('click',next);bindHints();
+  }
+  function feedbackHtml(){return feedback?`<div class="feedback ${feedback.type}"><strong>${esc(feedback.title)}</strong>${mathText(feedback.text)}</div>`:'';}
+  function bindHints(){document.querySelectorAll('[data-hint]').forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.hint);hints.has(i)?hints.delete(i):hints.add(i);$('#hint-list').innerHTML=hintsHtml(task());bindHints();}));}
+  function nextLabel(){if(state.solved.length===TOTAL)return 'К итогу';if(state.task===C.stages[state.stage].tasks.length-1)return state.stage===C.stages.length-1?'К итогу':'Следующий шаг';return 'Дальше';}
+  function check(raw){
+    const t=task();if(done())return;
+    const invalid=C.validate(t,raw);if(invalid){feedback={type:'neutral',title:raw.trim()?'Проверь, как записан ответ.':'Введи свой ответ.',text:invalid};$('#feedback').innerHTML=feedbackHtml();$('#answer').setAttribute('aria-invalid','true');return;}
+    state.answers[key()]=raw;state.attempts[key()]=(Number(state.attempts[key()])||0)+1;
+    if(C.isCorrect(t,raw)){
+ state.solved.push(key());feedback={type:'good',title:'Верно',text:t.steps[t.steps.length-1]};
+ }else{feedback={type:'retry',title:'Пока не совпало. Давай ещё раз.',text:t.independent?"Перепроверь запись и вычисления.":(C.partial(t,raw)||t.retry||t.similar)};hints.add(0);}
+    save();render();if(!done()&&$('#answer')){$('#answer').focus();$('#answer').select();$('#answer').setAttribute('aria-invalid','true');}else if(done())$('#next-task').focus({preventScroll:true});
+  }
+  function scrollToLesson(){const el=$('#workspace');if(el&&el.getBoundingClientRect().top<0)el.scrollIntoView({behavior:'smooth',block:'start'});}
+  function scrollToExercise(){const el=$('#task-example')||$('#question-text');if(el){el.scrollIntoView({behavior:'instant',block:'start'});el.focus({preventScroll:true});}}
+  function goStage(i, fromNext=false){view='lesson';state.stage=i;const j=C.stages[i].tasks.findIndex((_,n)=>!state.solved.includes(`${i}-${n}`));state.task=j<0?0:j;feedback=null;hints.clear();save();render();if(fromNext)scrollToExercise();else scrollToLesson();}
+  function goTask(i, fromNext=false){state.task=i;feedback=null;hints.clear();save();render();if(fromNext)scrollToExercise();else scrollToLesson();}
+  function next(){
+    if(!done())return;
+    if(state.solved.length===TOTAL){view='complete';feedback=null;render();scrollToLesson();return;}
+    if(state.task<C.stages[state.stage].tasks.length-1){goTask(state.task+1,true);return;}
+    if(state.stage<C.stages.length-1){goStage(state.stage+1,true);return;}
+    for(let i=0;i<C.stages.length;i++)if(C.stages[i].tasks.some((_,j)=>!state.solved.includes(`${i}-${j}`))){goStage(i,true);return;}
+  }
+  function renderLab(){
+ const lab=C.lab,c=lab.cases[labIndex];
+ $('#workspace').innerHTML=`<section class="lesson-card lab-card"><div class="lesson-label">ПОВТОРЕНИЕ</div><h2>${esc(lab.title)}</h2><p class="lab-note">${esc(lab.intro)}</p><div class="segmented">${lab.cases.map((x,i)=>`<button data-case="${i}" aria-pressed="${i===labIndex}">${esc(x.label)}</button>`).join('')}</div><div class="visual-panel" aria-live="polite">${c.html}</div><button class="secondary" id="back-to-route">← Вернуться к заданию</button></section>`;
+ document.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{labIndex=Number(b.dataset.case);renderLab();}));$('#back-to-route').addEventListener('click',()=>{view='lesson';render();});
+ }
+  function renderComplete(){
+    const unresolved=TOTAL-state.solved.length;const exitKeys=C.stages.flatMap((s,i)=>s.tasks.flatMap((t,j)=>t.independent?[`${i}-${j}`]:[]));const first=exitKeys.filter(k=>state.solved.includes(k)&&state.attempts[k]===1).length;
+    $('#workspace').innerHTML=`<section class="lesson-card completion-card"><div class="completion-icon" aria-hidden="true">✧</div><div class="eyebrow">${unresolved?'МАРШРУТ ПРОДОЛЖАЕТСЯ':'МАРШРУТ ПРОЙДЕН'}</div><h2>${unresolved?'Уже многое получилось.':'Маршрут пройден!'}</h2><p>${unresolved?`Решено ${state.solved.length} из ${TOTAL} заданий. Осталось ${unresolved}.`:`Все задания (${TOTAL}) решены. Можно вернуться к любому этапу.`}</p><p><strong>Самостоятельная проверка: ${first} из ${exitKeys.length} с первой попытки.</strong></p><div class="review-list">${C.recap.map(x=>`<p>${esc(x)}</p>`).join('')}</div><div class="end-actions"><button class="primary" id="review-stories">${unresolved?'Продолжить маршрут':'Посмотреть задачи'}</button>${C.lab?'<button class="secondary" id="finish-lab">К закреплению</button>':''}<button class="secondary" id="finish-reset">Пройти заново</button></div></section>`;
+    $('#review-stories').addEventListener('click',()=>{if(unresolved){for(let i=0;i<C.stages.length;i++)if(C.stages[i].tasks.some((_,j)=>!state.solved.includes(`${i}-${j}`))){goStage(i);return;}}goStage(C.stages.length-1);});$('#finish-lab')?.addEventListener('click',openLab);$('#finish-reset').addEventListener('click',askReset);
+  }
+  function openLab(){if(!C.lab)return;view='lab';render();scrollToLesson();}
+  function askReset(){$('#reset-dialog').showModal();}
+  $('#open-lab').addEventListener('click',openLab);$('#reset-progress').addEventListener('click',askReset);$('#cancel-reset').addEventListener('click',()=>$('#reset-dialog').close());$('#confirm-reset').addEventListener('click',()=>{state=blank();feedback=null;hints.clear();view='lesson';save();$('#reset-dialog').close();render();});$('.brand').addEventListener('click',e=>{e.preventDefault();goStage(0);});
+  $('#open-lab').hidden=!C.lab;
+  render();
+})();
+</script>
+</body>
+</html>
