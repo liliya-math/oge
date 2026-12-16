@@ -418,7 +418,23 @@ window.Progressions14Data={"id":"algebra7-poly-product-full","version":1,"stages
 </script>
 <script>(function(){
   'use strict';
-  const C=window.TrainerCourse,KEY='lili-trainer-'+C.id+'-'+(C.version||1),TOTAL=C.total;
+  function selectedCourse(base,raw){
+    if(raw===null)return {course:base,ids:[]};
+    const values=String(raw).split(',');
+    if(values.length<1||values.length>20||values.some(v=>!/^\d{1,2}$/.test(v)))return null;
+    const ids=values.map(Number);if(new Set(ids).size!==ids.length)return null;
+    const index=new Map(base.stages.flatMap(stage=>stage.tasks.map(t=>[Number(t.source),{stage,t}])));
+    if(ids.some(id=>!index.has(id)))return null;
+    const stages=ids.map(id=>{const {stage,t}=index.get(id);return {...stage,name:(t.independent?'Самостоятельно':'Разбор')+' · № '+id,subtitle:t.topic||stage.subtitle,tasks:[t]};});
+    return {course:{...base,id:base.id+'-selection-'+ids.join('_'),lab:null,stages,total:stages.length},ids};
+  }
+  const picked=selectedCourse(window.TrainerCourse,new URLSearchParams(location.search).get('tasks'));
+  if(!picked){document.getElementById('workspace').innerHTML='<section class="lesson-card"><h2>Не удалось открыть выбранные задачи</h2><p>Проверь номера в ссылке или открой полный урок.</p><a class="secondary" href="'+location.pathname+'">Полный урок</a></section>';document.getElementById('open-result').hidden=true;return;}
+  const C=picked.course,KEY='lili-trainer-'+C.id+'-'+(C.version||1),TOTAL=C.total,subset=!!picked.ids.length;
+  if(subset){
+    const head=document.querySelector('.page-heading h1');head.textContent='Умножение многочленов · выбранные задачи';
+    document.querySelector('.page-heading p').textContent='Подборка: № '+picked.ids.join(', ')+'. Здесь только выбранные задачи; полный тренажёр сохраняется отдельно.';
+  }
   let storageOK=true,view='lesson',hints=new Set(),feedback=null,labIndex=0;
   const makeSid=()=>window.crypto?.randomUUID?.()||'oge8-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   const blank=()=>({stage:0,task:0,solved:[],attempts:{},answers:{},helped:{},started:Date.now(),sid:makeSid(),sent:false,name:''});
@@ -512,7 +528,7 @@ window.Progressions14Data={"id":"algebra7-poly-product-full","version":1,"stages
   function makeReport(m){
     const solo=m.items.filter(i=>i.t.independent);const soloScore=solo.filter(i=>i.first).length;const weak=m.items.filter(i=>!i.first).map(i=>'№ '+i.t.source);
     const line=weak.length?'Что подтянуть: '+weak.join(', ')+'.':'Что подтянуть: всё решено с первой попытки без подсказок.';
-    return {sid:state.sid,test:'7 класс · Умножение многочленов',name:state.name,kind:'тренажёр',started:state.started,status:'завершено',
+    return {sid:state.sid,test:'7 класс · Умножение многочленов'+(subset?' · задания '+picked.ids.join(', '):''),name:state.name,kind:'тренажёр',started:state.started,status:m.tried===TOTAL?'завершено':'частично',
       progress:m.solved+'/'+TOTAL,score:m.first,max:TOTAL,grade:Math.round(100*m.first/TOTAL)+'%',minutes:Math.max(0,Math.round((Date.now()-state.started)/60000)),
       bonus:'Решено '+m.solved+'; впервые верно без подсказки '+m.first,tasks:m.items.map((i,n)=>(n+1)+(i.ok?'+':i.n?'~':'-')).join(' '),
       report:['Решено '+m.solved+' из '+TOTAL+'. С первой попытки без подсказок: '+m.first+'.','Самостоятельные с первой попытки: '+soloScore+' из '+solo.length+'.',line,...m.items.map((i,n)=>'№ '+i.t.source+' '+(i.t.topic||i.s.name)+': '+(i.first?'верно с первой попытки':i.ok?'решено после помощи или повторной попытки':i.n?'ответ пока неверный':'не начато'))].join('\n')};

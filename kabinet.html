@@ -811,6 +811,7 @@ a.gc{text-decoration:none}
 .today-work-row>div{min-width:0}.today-work-primary{border-color:var(--apricot)}.today-work-row p{margin:4px 0 0}.today-work h3{margin:12px 0 5px}.today-work summary{cursor:pointer}.review-snippet{white-space:pre-line}.error-plan-preview ul{padding-inline-start:1.2em}.error-plan-preview li{margin-block:5px}
 @media(max-width:520px){.today-work-row{align-items:flex-start;flex-direction:column}.today-work-row .btn{width:100%;justify-content:center}}
 .review-target{outline:2px solid var(--apricot);outline-offset:3px;scroll-margin-block:22px}
+.prep-warm{background:#19291e;border:1px solid var(--line);border-radius:11px;padding:12px;margin:12px 0}.prep-warm ol{padding-inline-start:1.6em}.lesson-receipts li{margin-block:5px}.lesson-receipts [data-state=error]{color:#ffb29c}
 </style>
 <link rel="stylesheet" href="assets/kabinet-theme.css?v=3">
 <link rel="stylesheet" href="assets/quiz-cabinet.css?v=714">
@@ -826,7 +827,7 @@ a.gc{text-decoration:none}
 <script src="assets/lili-board-window.js?v=20261031-stage3"></script>
 <script src="assets/lili-teaching.js?v=daily61"></script>
 <script src="assets/lili-week.js?v=8"></script>
-<script src="assets/lili-lesson-flow.js?v=daily61"></script>
+<script src="assets/lili-lesson-flow.js?v=lessoncard62"></script>
 <script>
 (() => {
 const TALS=[
@@ -1708,7 +1709,71 @@ function journalSync(force){
 }
 if(TEACH){setInterval(()=>journalSync(false),20000);document.addEventListener('visibilitychange',()=>{if(document.hidden)journalSync(false)})}
 /* ===== Подготовка к занятию: собирается сама из календаря, домашки и ошибок; печатается как лист занятия ===== */
-function prepWrong(){return (D.quizHistory||[]).filter(r=>r.detail&&r.detail.tasks.some(t=>!t.ok)).slice().sort((a,b)=>a.at<b.at?1:-1).slice(0,3)}
+function prepClassify(r,t){
+ if(t.ok===true)return 'correct';
+ const a=t.a;
+ return (r.detail?.idk||[]).map(String).includes(String(t.n))||a==null||!String(a).trim()?'skipped':'wrong';
+}
+function prepWrong(){
+ return (D.quizHistory||[]).filter(r=>Array.isArray(r.detail?.tasks)&&r.detail.tasks.some(t=>prepClassify(r,t)!=='correct'))
+ .slice().sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))).slice(0,3);
+}
+const WARMUP_MAX=6;
+function prepLessonKey(){
+ const f=document.getElementById('jl-form'),d=f?.elements?.namedItem('date')?.value,t=f?.elements?.namedItem('time')?.value||'';
+ const next=nextLesson(),day=d||LiliTeaching.dayKey(next||new Date());
+ return 'lili-pyatiminutka-v1:'+String(D.code||CODE)+':'+day+':'+t;
+}
+function prepWarmRead(key=prepLessonKey()){
+ try{const x=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(x)?x.slice(0,WARMUP_MAX):[];}catch(_){return [];}
+}
+function warmupWrite(x, key=prepLessonKey()){localStorage.setItem(key,JSON.stringify(x));}
+function prepMathAnswer(t){return Array.isArray(t.a)?t.a.join('; '):String(t.a??'');}
+function prepWarmHTML(){
+ const items=prepWarmRead(),slot=prepLessonKey().split(':')[2];
+ return '<section class="prep-warm" id="prep-warm-body"><h3 class="prep-h">Пятиминутка</h3><p class="note">'+esc(items.length?items.length+' из '+WARMUP_MAX+' заданий · '+slot+' · сохранено в этом браузере':'Добавь задачи из подтверждённых ошибок. Пропуски не добавляются.')+'</p>'+
+ (items.length?'<ol>'+items.map((x,i)=>`<li><strong>${esc(x.title)} · № ${esc(x.n)}</strong> <button type="button" class="chip prep-np" data-warm-remove="${i}">Убрать</button></li>`).join('')+'</ol><button type="button" class="btn ghost prep-np" data-warm-open>Открыть пятиминутку</button>':'')+'</section>';
+}
+function refreshPrepWarm(){const x=document.getElementById('prep-warm-body');if(x)x.outerHTML=prepWarmHTML();}
+function prepTaskHTML(q,withAnswer=false){
+ return `<div class="prep-t"><b>№ ${esc(q.n)}</b> ${esc(q.q||'')}${q.options?.length?'<br><span class="note">Варианты: '+q.options.map(esc).join(' · ')+'</span>':''}${q.figure?'<br><img class="qfig" src="quiz-fig/'+encodeURIComponent(q.figure)+'" alt="Рисунок к заданию '+esc(q.n)+'" style="max-width:100%;max-height:260px;background:#fff;border-radius:8px">':''}${withAnswer?'<br><span class="note">Верный ответ: '+esc(q.answer==null?'':q.answer)+'</span>':''}</div>`;
+}
+const prepSources=new Map();
+function prepWorkGet(x){
+ const key=String(x.work)+':'+String(x.version);
+ if(!prepSources.has(key))prepSources.set(key,adm('quizGet',{work:x.work,version:x.version}).then(j=>{if(!Array.isArray(j?.work?.tasks))throw Error('Условия задания не найдены.');return j.work.tasks;}).catch(e=>{prepSources.delete(key);throw e;}));
+ return prepSources.get(key);
+}
+async function openWarmup(){
+ const rows=prepWarmRead();if(!rows.length)return;const dlg=document.createElement('dialog');dlg.className='workflow-dialog';dlg.setAttribute('aria-labelledby','warmup-title');
+ dlg.innerHTML='<h2 id="warmup-title">Пятиминутка</h2><p class="note">Режим показа ученику: только условия, без его прежних ответов и ключей.</p><div data-warm-content role="status">Загружаю задания…</div><button type="button" class="btn ghost" data-warm-close>Закрыть</button>';
+ document.body.appendChild(dlg);dlg.querySelector('[data-warm-close]').onclick=()=>dlg.close();dlg.onclose=()=>dlg.remove();dlg.showModal();
+ const result=await Promise.all(rows.map(async x=>{try{return (await prepWorkGet(x)).find(t=>String(t.n)===String(x.n))||null}catch(_){return null}}));
+ if(!dlg.isConnected)return;const panel=dlg.querySelector('[data-warm-content]');panel.innerHTML=result.map((q,i)=>q?`<section><p class="note">${esc(rows[i].title)}</p>${prepTaskHTML(q)}</section>`:`<p class="ferr">${esc(rows[i].title)} · № ${esc(rows[i].n)}: не удалось открыть эту версию.</p>`).join('');prepMath(panel);
+}
+const POLY_LESSON='urok-7-umnozhenie-mnogochlenov-ot-prostogo-k-slozhnomu.html';
+function polyLessonURL(ids){return ids.length?POLY_LESSON+'?tasks='+ids.join(','):'';}
+function prepLessonActions(){
+ const u=boardContextURL(myBoardURL(),true);
+ return `<div class="focus-actions prep-np">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Открыть доску</a>`:'<button type="button" class="btn ghost" data-prep-board>Настроить доску</button>'}<button type="button" class="btn ghost" data-prep-poly>Выбрать задачи по многочленам</button></div>`;
+}
+function addSelectedLessonLink(url){
+ const input=document.getElementById('jl-form')?.elements?.namedItem('materials');
+ if(!input)throw Error('Открой карточку занятия в режиме ученика преподавателя.');
+ const u=new URL(url,BASE).href,rows=input.value.split('\n').map(s=>s.trim()).filter(Boolean);
+ if(!rows.includes(u)){if(rows.length>=20)throw Error('В карточке уже 20 материалов. Убери лишнюю ссылку.');input.value=[...rows,u].join('\n');input.dispatchEvent(new Event('input',{bubbles:true}));}
+}
+function openPolyLesson(){
+ const dlg=document.createElement('dialog');dlg.className='workflow-dialog';dlg.setAttribute('aria-labelledby','poly-picker-title');
+ dlg.innerHTML=`<h2 id="poly-picker-title">Выбрать задачи по многочленам</h2><p class="note">Отметь только нужные номера от 1 до 55. Ученик увидит выбранные задачи; основной тренажёр и его прогресс не меняются.</p><p><button type="button" class="chip" data-poly="36,30">Разбор · № 36 и 30</button> <button type="button" class="chip" data-poly="50,53">Самостоятельно · № 50 и 53</button></p><label>Номера через запятую <input type="text" inputmode="text" id="poly-selected" value="36, 30, 50, 53" maxlength="80"></label><p class="ferr" role="status"></p><div class="focus-actions"><a class="btn" target="_blank" rel="noopener noreferrer" data-open-poly>Открыть выбранные</a><button type="button" class="btn ghost" data-add-poly>В материалы урока</button><button type="button" class="btn ghost" data-cancel-poly>Закрыть</button></div>`;
+ const field=dlg.querySelector('#poly-selected'),err=dlg.querySelector('.ferr'),link=dlg.querySelector('[data-open-poly]'),attach=dlg.querySelector('[data-add-poly]');
+ const update=()=>{const parts=field.value.trim().split(/[\s,;]+/).filter(Boolean);const ids=parts.map(Number),valid=ids.length&&ids.length<=20&&parts.every(a=>/^\d{1,2}$/.test(a))&&ids.every(n=>n>=1&&n<=55)&&new Set(ids).size===ids.length;
+  if(valid){link.href=polyLessonURL(ids);attach.disabled=false;err.textContent='';}else{link.removeAttribute('href');attach.disabled=true;err.textContent='Укажи от 1 до 20 разных номеров от 1 до 55.';}};
+ dlg.querySelectorAll('[data-poly]').forEach(b=>b.onclick=()=>{field.value=b.dataset.poly;update();});field.oninput=update;
+ attach.onclick=()=>{try{addSelectedLessonLink(link.getAttribute('href'));toast('Ссылка добавлена в карточку. Сохрани карточку, чтобы оставить подборку.');dlg.close();}catch(e){err.textContent=e.message;}};
+ dlg.querySelector('[data-cancel-poly]').onclick=()=>dlg.close();dlg.onclose=()=>dlg.remove();document.body.appendChild(dlg);update();dlg.showModal();
+}
+
 function prevSummary(){
  let c=null;try{const t=LiliTeaching.dayKey();c=LiliTeaching.cards(localStorage,D.code||CODE).find(x=>x.date<t&&((x.close&&(x.close.summary||x.close.nextTopic))||x.summary))}catch(e){}
  const n=D.lastNote;if(n&&(!c||n.d>=c.date))return `<h3 class="prep-h">Итог прошлого раза · ${esc(longDate(n.d))}</h3><p class="prep-sum">${esc(n.res)}</p>${n.note?'<p class="note">Начать с: '+esc(n.note)+'</p>':''}`;
@@ -1725,7 +1790,13 @@ function prepCard(){
  <h3 class="prep-h">Прошлое занятие</h3>${last?li([esc(longDate(last.date))+' · '+esc(last.title)]):'<p class="note">Проведённых занятий по карте пока нет.</p>'}
  ${prevSummary()}
  <h3 class="prep-h">Не сдано · ${hw.length}</h3>${hw.length?li(hw.slice(0,8).map(h=>esc(h.t)+(h.due?' <span class="note">· срок '+esc(longDate(h.due))+'</span>':''))):'<p class="note">Всё сдано.</p>'}
- <h3 class="prep-h">Блиц из ошибок · последние работы</h3>${wrong.length?wrong.map((r,i)=>`<div class="prep-w"><p><b>${esc(r.title)}</b> · ${r.score}/${r.max}</p>${li(r.detail.tasks.filter(t=>!t.ok).map(t=>'№ '+esc(t.n)+(typeof t.a==='string'?' · ответ ученика: '+(t.a.trim()?'<b>'+esc(t.a)+'</b>':'пусто'):'')))}<button class="chip prep-np" type="button" data-prep-tasks="${i}">Показать условия</button><div class="prep-q" id="prep-q-${i}"></div></div>`).join(''):'<p class="note">Ошибок в последних работах нет или работы ещё не сданы.</p>'}
+ ${prepLessonActions()}${prepWarmHTML()}
+ <h3 class="prep-h">Последние работы</h3>${wrong.length?wrong.map((r,i)=>{
+ const bad=r.detail.tasks.filter(t=>prepClassify(r,t)==='wrong'),empty=r.detail.tasks.filter(t=>prepClassify(r,t)==='skipped');
+ return `<div class="prep-w"><p><b>${esc(r.title)}</b> · ${esc(r.score)}/${esc(r.max)}</p>
+ ${bad.length?`<p><b>Ответил неверно · ${bad.length}</b></p>${li(bad.map(t=>`№ ${esc(t.n)} · ответ: <b>${esc(prepMathAnswer(t))}</b> <button type="button" class="chip prep-np" data-prep-pick="${i}" data-prep-number="${esc(t.n)}">В пятиминутку</button>`))}<button class="chip prep-np" type="button" data-prep-tasks="${i}">Показать условия ошибок</button>`:''}
+ ${empty.length?`<p><b>Не пробовал · ${empty.length}</b> <span class="note">№ ${empty.map(t=>esc(t.n)).join(', ')}</span></p>`:''}<div class="prep-q" id="prep-q-${i}"></div></div>`;
+ }).join(''):'<p class="note">В доступной истории тестов нет неверных или пропущенных заданий. Работы из других источников сюда не попадают.</p>'}
  <h3 class="prep-h">Учить наизусть · спросить в начале</h3>${memo.length?li(memo.map(x=>'<span class="prep-box"></span>'+esc(x))):'<p class="note prep-np">Список пуст.</p>'}
  <details class="prep-np"><summary>Изменить список «наизусть»</summary><label class="fld"><span>Каждый пункт с новой строки</span><textarea id="prep-memo" rows="4" maxlength="1500">${esc(memo.join('\n'))}</textarea></label><div class="focus-actions"><button class="btn ghost" type="button" data-prep-save>Сохранить список</button></div></details>
  <div class="prep-po"><h3 class="prep-h">Что прошли</h3><div class="prep-lines"></div><h3 class="prep-h">Ошибки сегодня (что именно)</h3><div class="prep-lines"></div><h3 class="prep-h">Домашка и что повторить</h3><div class="prep-lines"></div></div>
@@ -1738,14 +1809,26 @@ function prepMath(el){if(!el||!window.LiliQuizUI)return;
  prepKatex.then(()=>LiliQuizUI.math(el)).catch(()=>{})}
 if(TEACH){let prepT=0;new MutationObserver(()=>{clearTimeout(prepT);prepT=setTimeout(()=>{document.querySelectorAll('#prep-card,#prep-card~* details,details').forEach(el=>{if((el.id==='prep-card'||/Разбор по заданиям/.test((el.firstElementChild||{}).textContent||''))&&el.textContent.includes('\\(')&&!el.querySelector('textarea:focus'))prepMath(el.id==='prep-card'?el.querySelector('.prep-w')?el:null:el)})},400)}).observe(document.body,{childList:true,subtree:true})}
 document.addEventListener('click',e=>{
- const b=e.target.closest&&e.target.closest('[data-prep-print],[data-prep-save],[data-prep-tasks]');if(!b||!TEACH)return;
+ const b=e.target.closest&&e.target.closest('[data-prep-print],[data-prep-save],[data-prep-tasks],[data-prep-pick],[data-warm-remove],[data-warm-open],[data-prep-poly],[data-prep-board]');if(!b||!TEACH)return;
  if(b.hasAttribute('data-prep-print')){document.body.classList.add('prep-print');const off=()=>{document.body.classList.remove('prep-print');removeEventListener('afterprint',off)};addEventListener('afterprint',off);print();return}
  if(b.hasAttribute('data-prep-save')){b.disabled=true;adm('student',{fields:{memo:document.getElementById('prep-memo').value}}).then(j=>{apply(j);toast('Список сохранён')}).catch(err=>{b.disabled=false;toast(errText(err))});return}
+
+ if(b.hasAttribute('data-warm-open')){openWarmup();return;}
+ if(b.hasAttribute('data-prep-poly')){openPolyLesson();return;}
+ if(b.hasAttribute('data-prep-board')){document.getElementById('bd-setup')?.click();return;}
+ if(b.hasAttribute('data-warm-remove')){const x=prepWarmRead(),i=Number(b.dataset.warmRemove);if(!Number.isInteger(i)||i<0||i>=x.length)return;try{x.splice(i,1);warmupWrite(x);refreshPrepWarm();}catch(e){toast('Не удалось сохранить пятиминутку.');}return;}
+ if(b.hasAttribute('data-prep-pick')){
+  const r=prepWrong()[Number(b.dataset.prepPick)],t=r?.detail.tasks.find(q=>String(q.n)===b.dataset.prepNumber);
+  if(!t||prepClassify(r,t)!=='wrong'||!r.work||!r.version)return;
+  const rows=prepWarmRead(),item={work:r.work,version:r.version,n:String(t.n),title:String(r.title||'Задание').slice(0,200)};
+  if(rows.some(x=>x.work===item.work&&x.version===item.version&&x.n===item.n)){toast('Эта задача уже в пятиминутке');return;}
+  if(rows.length>=WARMUP_MAX){toast('В пятиминутке уже шесть задач. Сначала убери лишнюю.');return;}
+  try{warmupWrite([...rows,item]);refreshPrepWarm();toast('Добавлено в пятиминутку');}catch(e){toast('Не удалось сохранить пятиминутку в этом браузере.');}return;
+ }
  const i=+b.dataset.prepTasks,r=prepWrong()[i],box=document.getElementById('prep-q-'+i);if(!r||!box)return;b.disabled=true;
- adm('quizGet',{work:r.work,version:r.version}).then(j=>{const bad=new Set(r.detail.tasks.filter(t=>!t.ok).map(t=>String(t.n)));const T=((j.work&&j.work.tasks)||[]).filter(q=>bad.has(String(q.n)));
-  box.innerHTML=T.length?T.map(q=>`<div class="prep-t"><b>№ ${esc(q.n)}</b> ${esc(q.q||'')}${q.options&&q.options.length?'<br><span class="note">Варианты: '+q.options.map(esc).join(' · ')+'</span>':''}${q.figure?'<br><img class="qfig" src="quiz-fig/'+encodeURIComponent(q.figure)+'" alt="Рисунок к заданию '+esc(q.n)+'" style="max-width:100%;max-height:260px;background:#fff;border-radius:8px">':''}<br><span class="note">Верный ответ: ${esc(q.answer==null?'':q.answer)}</span></div>`).join(''):'<p class="note">Условия не найдены.</p>';
-  prepMath(box);b.remove()}).catch(err=>{b.disabled=false;toast(errText(err))});
+ prepWorkGet(r).then(T=>{const bad=new Set(r.detail.tasks.filter(t=>prepClassify(r,t)==='wrong').map(t=>String(t.n)));const tasks=T.filter(q=>bad.has(String(q.n)));box.innerHTML=tasks.length?tasks.map(q=>prepTaskHTML(q,true)).join(''):'<p class="note">Условия не найдены.</p>';prepMath(box);b.remove();}).catch(err=>{b.disabled=false;toast(errText(err));});
 });
+document.addEventListener('change',e=>{if(TEACH&&e.target.matches?.('#jl-form [name=date],#jl-form [name=time]'))refreshPrepWarm();});
 // Библиотека: теория пройденных тем по разделам (класс, глава) в порядке программы; данные раздела - memo.json
 let THEORY_LIB=null;
 function fillTheoryLib(){const box=document.getElementById('theory-lib');if(!box)return;
@@ -2569,7 +2652,24 @@ function apply(j,keep){D=j.d;if(CODE)tCacheSet('cab-t-get:'+CODE,D);tRender(keep
 function drafts(){const o={};app.querySelectorAll('input[id]:not([type=file]),textarea[id]').forEach(i=>{o[i.id]=i.type==='checkbox'?i.checked:i.value});return o}
 let journalRequested;
 function journalCard(){try{return LiliTeaching.journalHTML(localStorage,D.code||CODE,D,journalRequested)}catch(e){return '<div class="card"><h2>Карточка занятия</h2><p>Браузер запретил доступ к личному журналу. Разреши хранение данных для сайта.</p></div>'}}
-function openLessonFinish(card){if(routeActive()){openLessonRoute();return}LiliLessonFlow.showFinish(document,{code:D.code||CODE,card,student:D,storage:localStorage,getStudent:code=>adm('get',{t:code}).then(j=>j.d),assignHomework:(code,payload)=>adm('hwAdd',{t:code,...payload}).then(j=>(D=j.d)),setTopic:(code,topic)=>adm('student',{t:code,fields:{topic}}).then(j=>(D=j.d)),onSaved:card=>{journalRequested=card.id;tRender(false)},onDismiss:card=>{journalRequested=card.id;tRender(false)},notify:toast})}
+function openRegularFinish(card){LiliLessonFlow.showFinish(document,{code:D.code||CODE,card,student:D,storage:localStorage,getStudent:code=>adm('get',{t:code}).then(j=>j.d),assignHomework:(code,payload)=>adm('hwAdd',{t:code,...payload}).then(j=>(D=j.d)),setTopic:(code,topic)=>adm('student',{t:code,fields:{topic}}).then(j=>(D=j.d)),onSaved:card=>{journalRequested=card.id;tRender(false)},onDismiss:card=>{journalRequested=card.id;tRender(false)},notify:toast})}
+function openLessonFinish(card){
+ const params=new URLSearchParams(location.search);
+ if(params.get('regular')==='1'){params.delete('regular');history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+location.hash);openRegularFinish(card);return;}
+ const planned=(D.calendar||[]).some(x=>x.date===card.date&&x.id);
+ if(card.closedAt||!routeActive()||!planned||card.date!==LiliTeaching.dayKey()){openRegularFinish(card);return;}
+ const dlg=document.createElement('dialog');dlg.className='workflow-dialog';dlg.setAttribute('aria-labelledby','lesson-choice-title');
+ dlg.innerHTML='<h2 id="lesson-choice-title">Завершить урок</h2><p class="note">На эту дату есть темы на карте. Выбери, учитывать ли их при завершении.</p><div class="focus-actions"><button type="button" class="btn" data-close-on-map>С темами на карте</button><button type="button" class="btn ghost" data-close-regular>Без отметки на карте</button><button type="button" class="btn ghost" data-close-cancel>Отмена</button></div><p role="status" class="ferr"></p>';
+ document.body.appendChild(dlg);dlg.onclose=()=>dlg.remove();dlg.querySelector('[data-close-cancel]').onclick=()=>dlg.close();
+ dlg.querySelector('[data-close-regular]').onclick=()=>{dlg.close();openRegularFinish(card);};
+ dlg.querySelector('[data-close-on-map]').onclick=()=>{
+  const code=D.code||CODE;
+  try{sessionStorage.setItem('lili-lesson-route-finish-v1',JSON.stringify({code,cardId:card.id,date:card.date}));openLessonRoute();}
+  catch(_){dlg.querySelector('[role=status]').textContent='Браузер не смог передать карточку в режим карты.';}
+ };
+ dlg.showModal();
+}
+
 function openJournalTileHomework(tile){
  const code=D.code||CODE;
  const dialog=document.createElement('dialog');
@@ -2663,7 +2763,7 @@ function openJournalTileHomework(tile){
   }finally{close.disabled=false}
  };
 }
-function bindJournalCard(){LiliTeaching.bindJournal(document,D.code||CODE,D,{teacherURL:myBoardURL,finish:openLessonFinish,loadTiles:loadJournalTiles,sendTileHomework:openJournalTileHomework,refresh:id=>{journalRequested=id;const el=document.getElementById('teaching-journal');if(el){el.outerHTML=journalCard();bindJournalCard()}journalSync(false)},notify:toast})}
+function bindJournalCard(){LiliTeaching.bindJournal(document,D.code||CODE,D,{teacherURL:myBoardURL,finish:openLessonFinish,loadTiles:loadJournalTiles,sendTileHomework:openJournalTileHomework,refresh:id=>{journalRequested=id;const el=document.getElementById('teaching-journal');if(el){el.outerHTML=journalCard();bindJournalCard()}journalSync(false)},notify:toast});refreshPrepWarm()}
 async function openBilling(button){
  button.disabled=true;
  try{
@@ -2700,7 +2800,7 @@ function tRender(keep){setTimeout(()=>journalSync(false),800);LiliTeaching.prese
  const kid=S.mode==='kid',bday=isBday()?bdayCard():'';
  app.innerHTML=tTop()+`<div class="cab enter"><section class="card"><div class="sh"><h1>${esc(fullName()||D.name)}</h1><span class="sub">${D.active?'':'В архиве'}</span></div>
  <div class="boardrow"><button class="btn" type="button" id="assign-error-work">Работа над ошибками</button><button class="btn ghost" id="lnkc" type="button">Скопировать ссылку ученика</button><button class="btn" type="button" id="assign-shortcut">Назначить задание</button>${routeActive()?'<button class="btn" id="lesson-route" type="button">Календарь и квадратики</button>':''}${D.makeupEnabled?'<button class="btn ghost" id="billing-open" type="button">Оплаты и занятия</button>':''}<button class="btn ghost" id="open-settings" type="button">Настройки</button></div></section>
- ${lessonCard(true)}${lessonRequestCard(true)}${memorizeCard(true)}${prepCard()}${routeHistoryCard()}`+(kid
+ ${lessonCard(true)}${lessonRequestCard(true)}${memorizeCard(true)}${D.prep?prepCard():`<section class="card" id="prep-card"><h2>Подготовка к занятию</h2>${prepLessonActions()}${prepWarmHTML()}</section>`}${routeHistoryCard()}`+(kid
   ? reviewStudentCard()+quizCabinetCard(D)+tHwCard()+journalCard()+tMatCard()+`<div class="two">${chartCard()}${probCard()}</div>`+tGradesCard()+tLettersCard()+bday
   : heroPar()+quizCabinetCard(D)+`<div class="two">${chartCard()}${workCard()}</div>`+tGradesCard()+tLettersCard())+adminCard()+foot()+`</div>`;
  Object.keys(dr).forEach(id=>{const i=document.getElementById(id);if(!i)return;if(i.type==='checkbox')i.checked=dr[id];else i.value=dr[id]});
