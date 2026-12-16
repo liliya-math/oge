@@ -805,6 +805,11 @@ a.gc{text-decoration:none}
 #pupil-calendar .week-opening{min-height:32px;padding:3px 5px}
 #pupil-calendar .week-lesson>span,#pupil-calendar .pupil-week-task{padding:4px 6px}
 .makeup-alert{margin:14px 0;padding:16px;border-radius:16px;background:#ffb43c;color:#201406}.makeup-alert strong{font-size:18px}.makeup-alert p{margin:10px 0}.makeup-alert .btn{margin-left:8px;background:#16231a;color:#fff}.bill-total{font-size:22px;font-weight:700}.bill-lessons{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:12px}.bill-lessons p{margin:8px 0}
+/* today-homework-v1 */
+.today-work-list{display:grid;gap:8px;list-style:none;padding:0;margin:6px 0}
+.today-work-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.today-work-row>div{min-width:0}.today-work-primary{border-color:var(--apricot)}.today-work-row p{margin:4px 0 0}.today-work h3{margin:12px 0 5px}.today-work summary{cursor:pointer}.review-snippet{white-space:pre-line}.error-plan-preview ul{padding-inline-start:1.2em}.error-plan-preview li{margin-block:5px}
+@media(max-width:520px){.today-work-row{align-items:flex-start;flex-direction:column}.today-work-row .btn{width:100%;justify-content:center}}
 </style>
 <link rel="stylesheet" href="assets/kabinet-theme.css?v=3">
 <link rel="stylesheet" href="assets/quiz-cabinet.css?v=714">
@@ -1643,10 +1648,41 @@ function mpKey(){const n=mpNote();return n?'n'+[...n].reduce((h,c)=>(h*31+c.char
 function mascotPeek(){const note=mpNote(),st=mascotState();if(!st&&!note)return '';const key=mpKey();try{if(sessionStorage.getItem('mpeek-'+key))return ''}catch(e){}const txt=note?(/^Учим наизусть/.test(note)?note:'📌 '+note):pick(mascotLines(st)),x=`<button class="mpx" type="button" aria-label="Закрыть" onclick="try{sessionStorage.setItem('mpeek-${key}','1')}catch(e){}this.parentNode.remove()">×</button>`;if(!st)return `<div class="mpeek mini" id="mpeek">${pet(S.tal,'idle',84)}<div class="say">${sayHtml(txt,!!note)}</div>${x}</div>`;const im=`img/mascots/${S.tal}-${mascotImg(st)}.jpg`,im2=`img/mascots/${S.tal}-note.jpg`;return `<div class="mpeek" id="mpeek" data-st="${st}"><div class="say">${sayHtml(txt,!!note)}</div><img src="${note?im2:im}" alt="" draggable="false" onerror="if(this.dataset.f||!${!!note}){document.getElementById('mpeek')?.remove()}else{this.dataset.f=1;this.src='${im}'}">${x}</div>`}
 function welcomeKid(){return `<section class="welcome"><div class="hwrap"><div class="hpet" id="hpet" role="button" tabindex="0" aria-label="Твой талисман ${esc(tal().n)}">${petSVG(tal().id,'idle')}</div><button class="petswap" type="button" id="petlink" aria-label="Сменить талисмана"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 0 1 2-2h16"/><path d="M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></svg>Сменить</button></div><div class="wtext"><span class="eyebrow">Твой кабинет · lili.math</span><h1 class="big1">${esc(kidName())}, <em>привет!</em></h1>${mascotState()?'':`<div class="say" id="say"><b>${tal().n}:</b> ${esc(sayList()[0])}</div>`}${TEACH||!(D.demo||D.nickEdit)?'':'<button type="button" class="chip" id="namelink">Как к тебе обращаться</button>'}</div></section>`}
 function splitWork(t){const m=String(t||'').match(/^(.*?) · \d+ класс(?: · (.+))?$/);return m?{name:m[1],kind:m[2]||''}:{name:String(t||''),kind:''}}
-function focusWork(){const list=hwSorted(D.hw.filter(h=>!h.old&&wfGroup(h)==='todo')),h=list.find(h=>wfStatus(h)==='revise')||list.filter(h=>resumeFor(h)&&!resumeFor(h).done).sort((a,b)=>resumeFor(b).at-resumeFor(a).at)[0]||list.find(h=>wfStatus(h)==='solving')||list[0],waiting=D.hw.filter(h=>!h.old&&wfGroup(h)==='review').length;
- if(!h)return `<div class="card focuswork alldone"><span class="eyebrow">На сегодня</span><h2>${waiting?'Работа отправлена на проверку':'Все назначенные задания выполнены'}</h2><p class="klead">${waiting?'Пока работа на проверке, можно повторить материал по теме.':'Можно повторить трудную тему или отдохнуть до следующего занятия.'}</p><div class="focus-actions">${LIB()?'<button class="btn" data-go="materials">Открыть материалы</button><button class="btn ghost" data-go="homework">Мои работы</button>':'<button class="btn" data-go="homework">Мои работы</button>'}</div></div>`;
- const started=['solving','revise','help'].includes(wfStatus(h)),url=homeworkURL(h);
- return `<div class="card focuswork"><span class="eyebrow">${wfStatus(h)==='revise'?'Вернись к исправлениям':started?'Сейчас делаем':'Следующее задание'}${splitWork(h.t).kind?' · '+esc(splitWork(h.t).kind):''}</span><h2>${esc(splitWork(h.t).name)}</h2><p class="klead">${esc(dueText(h.due))}${checkpointText(h)?' · '+esc(checkpointText(h)):''}</p>${h.feedback?`<p class="feedback">Комментарий: ${esc(h.feedback)}</p>`:''}<div class="focus-actions">${url?`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener" data-hwopen="${esc(h.id)}">${checkpointText(h)?'Продолжить с места остановки':started?'Продолжить':'Открыть задание'}</a>`:'<button class="btn" data-go="homework">Посмотреть задание</button>'}<button class="btn ghost" data-go="homework">Вся домашка · ${list.length}</button></div></div>`}
+function todayHomeworkPlan(list,today){
+ const dayKey=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||''))?String(x):'';
+ const seen=new Set(), plan={now:[],earlier:[],next:[],review:0};
+ for(const h of list){
+  if(!h||h.old)continue;
+  if(h.id!=null){const id=String(h.id);if(seen.has(id))continue;seen.add(id);}
+  const status=wfStatus(h);
+  if(status==='submitted'){plan.review++;continue;}
+  if(status==='done'||status==='checked')continue;
+  const task=planParts(h.t),due=dayKey(h.due),errorDay=errorAssignment(h)?.date||'';
+  const day=errorDay||dayKey(task.day)||due;
+  const row={h,status,day,due,title:splitWork(task.title||h.t).name,dayNumber:autoCardDay(h),checkpoint:checkpointText(h)};
+  if(!day||day===today||(status==='revise'&&day<today))plan.now.push(row);
+  else if(day<today)plan.earlier.push(row);else plan.next.push(row);
+ }
+ const urgent=r=>r.status==='revise'?0:r.checkpoint||r.status==='solving'?1:2;
+ const by=(a,b)=>(a.day||'9999').localeCompare(b.day||'9999')||(a.due||'9999').localeCompare(b.due||'9999');
+ plan.now.sort((a,b)=>urgent(a)-urgent(b)||by(a,b));plan.earlier.sort(by);plan.next.sort(by);return plan;
+}
+function focusWork(){
+ const today=errorLocalDay(SCH().tz||devTz()||'Europe/Samara');
+ const p=todayHomeworkPlan(D._errorAllHw||D.hw||[],today);
+ const date=s=>shortDate(s)||s;
+ const due=r=>r.due?(r.due<today?'Срок прошёл: ':'Срок: до ')+date(r.due):'Без срока';
+ const row=(r,primary,openable)=>{
+  const h=r.h,url=openable?homeworkURL(h):'',started=['solving','help','opened'].includes(r.status);
+  const action=r.status==='revise'?'Исправить':r.checkpoint||started?'Продолжить':'Начать';
+  const button=openable?(url?`<a class="btn${primary?'':' ghost'}" href="${esc(url)}" target="_blank" rel="noopener" data-hwopen="${esc(h.id)}">${action}</a>`:`<button type="button" class="btn${primary?'':' ghost'}" data-go="homework">Открыть в домашке</button>`):'';
+  return `<li class="today-work-row${primary?' today-work-primary':''}"><div><strong>${esc(r.title||'Домашнее задание')}</strong><p>${esc([!openable&&r.day?'Откроется '+date(r.day):'',r.dayNumber?'День '+r.dayNumber+' серии':'',due(r),openable?r.checkpoint:''].filter(Boolean).join(' · '))}</p>${openable&&h.feedback?`<p class="feedback">Комментарий: ${esc(h.feedback)}</p>`:''}</div>${button}</li>`;
+ };
+ const list=(xs,showActions,focus=false)=>`<ul class="today-work-list">${xs.map((r,i)=>row(r,focus&&i===0,showActions)).join('')}</ul>`;
+ const later=p.next.slice(0,7);
+ return `<section class="card focuswork today-work" aria-labelledby="today-work-title"><div><span class="eyebrow">Домашние задания</span><h2 id="today-work-title">Сегодня</h2></div>${p.now.length?list(p.now,true,true):'<p class="klead">На сегодня новых заданий нет.</p>'}${p.review?`<p class="klead">На проверке: ${p.review}</p>`:''}${p.earlier.length?`<details${p.now.length?'':' open'}><summary>Предыдущие незавершённые · ${p.earlier.length}</summary>${list(p.earlier,true,!p.now.length)}</details>`:''}${later.length?`<div><h3>Ближайшие задания</h3>${list(later,false)}${p.next.length>later.length?`<p class="note">И ещё: ${p.next.length-later.length}.</p>`:''}</div>`:''}<div class="focus-actions"><button class="btn ghost" type="button" data-go="homework">Вся домашка</button></div></section>`;
+}
+
 function wfExtra(h,teacher){const s=wfStatus(h);return `<div class="hwextra"><div><span class="hwstate ${s}">${WF_LABEL[s]}</span></div>${h.studentNote?`<p><b>${autoCardDay(h)&&h.studentNote.startsWith('Автопроверка')?'Результат за день':'Ученик'}:</b> ${esc(h.studentNote)}</p>`:''}${h.solutionUrl?`<a href="${esc(href(h.solutionUrl))}" target="_blank" rel="noopener">Фото решения / файл →</a>`:''}${h.feedback?`<p class="feedback"><b>Комментарий преподавателя:</b> ${esc(h.feedback)}</p>`:''}${wfEnabled()?`<div class="focus-actions">${teacher?`<button class="chip" type="button" data-wfreview="${h.id}">Проверить / написать комментарий</button>`:`${!['checked','submitted'].includes(s)?`${autoCardDay(h)?'':`<button class="chip" type="button" data-wfsubmit="${h.id}">${s==='revise'?'Отправить исправления':'Отправить на проверку'}</button>`}<button class="chip" type="button" data-wfhelp="${h.id}">Нужна помощь</button>`:''}`}</div>`:!teacher?`<a href="https://t.me/ohh_my_lily" target="_blank" rel="noopener">Нужна помощь? Напиши преподавателю в Telegram →</a>`:''}</div>`}
 function newHwRow(h){const d=wfGroup(h)==='done',checkpoint=checkpointText(h);return `<li class="hwi assignment-card ${d?'done':''}" id="hw-${esc(h.id)}" data-hwrow="${esc(h.id)}">${wfEnabled()?'':`<button class="chk" data-hw="${esc(h.id)}" aria-pressed="${d}" aria-label="Отметить: ${esc(h.t)}">${I.ok}</button>`}<div style="min-width:0;width:100%"><div class="hwt">${esc(splitWork(h.t).name)}${splitWork(h.t).kind?` <span class="kchip">${esc(splitWork(h.t).kind)}</span>`:''}</div>${assignmentMeta(h)}${checkpoint?`<p class="resume-note">Место сохранено: ${esc(checkpoint)}</p>`:''}<div class="focus-actions">${hwAction(h)}</div><div class="hwm">${secondaryFiles(h)}</div>${wfExtra(h,false)}</div></li>`}
 function hwProgText(active,c){const n=active.length;if(!n)return '';const k=active.filter(h=>!['todo','debt'].includes(wfGroup(h))).length;return k+' из '+n+' сдано'}
@@ -1822,7 +1858,7 @@ function dailySeriesHint(){
  return '<aside style="margin:0 0 14px;padding:12px 16px;border-inline-start:3px solid var(--apricot);font-size:15px;line-height:1.5;overflow-wrap:anywhere"><strong>Домашка по дням</strong><br>Если в календаре появилось сразу несколько карточек серии, открой карточку на сегодня. Остальные выполняй по одной в указанные дни.</aside>';
 }
 function kidWorkspace(bday){const prog=quizCabinetCard(D)+(SHOW('exams')?chartCard():'')+(SHOW('grades')?gradesCard():'');
- return welcomeKid()+mascotPeek()+bday+`<div class="lessonstrip">${lessonCard()}</div>`+focusWork()+dailySeriesHint()+pupilCalendar()+cabNav()
+ return welcomeKid()+mascotPeek()+bday+`<div class="lessonstrip">${lessonCard()}</div>`+focusWork()+pupilCalendar()+cabNav()
   +cabPanel('homework',newHwCard()+(SHOW('notebook')?notebookCard():'')+telegramCard()+(SHOW('letter')?letterCard():'')+contactLine())
   +cabPanel('materials',memorizeCard(false)+(LIB()?routeHistoryCard()+((Number(clsOf())===8||PROG().oge)?'<section class="card"><h2>Алгебра · 8 класс</h2><a class="ttile" style="--c:#2F5BB5;--ink:#EEE0C8" href="pdf-teoriya/kvadratnye-uravneniya-8-modul.pdf" target="_blank" rel="noopener noreferrer"><small>Расширенный модуль · PDF</small>Квадратные уравнения</a></section>':'')+((Number(clsOf())===8||PROG().oge)?'<section class="card"><h2>Геометрия · 8 класс</h2><a class="ttile" style="--c:#2F5BB5;--ink:#EEE0C8" href="pdf-teoriya/podobnye-treugolniki-8-klass.pdf" target="_blank" rel="noopener noreferrer"><small>Полный курс теории · PDF</small>Подобные треугольники</a></section>':'')+(PROG().oge?'<section class="card"><h2>Геометрия ОГЭ</h2><a class="ttile" style="--c:#2F5BB5;--ink:#EEE0C8" href="pdf-teoriya/oge-17-ploshchadi-figur.pdf" target="_blank" rel="noopener noreferrer"><small>№ 17 · PDF</small>Площади фигур</a></section>':'')+materialsFolders()+((D.mats&&D.mats.length)||!D.matsAll?matCard():''):''))
   +(prog?cabPanel('progress',prog):'')+(CAB_TABS().some(x=>x[0]==='mocks')?cabPanel('mocks',LiliOgeProgress.html(D.quizHistory||[],T_OGE)):'')+(SHOW('rewards')?cabPanel('rewards',stkCard()):'')}
@@ -2430,23 +2466,35 @@ function tListRender(){const L=LIST||[];const act=L.filter(s=>s.active);
    .then(j=>{location.hash='lilia-'+j.code}).catch(err=>{b.disabled=false;document.getElementById('ns-e').textContent=errText(err)})};
  document.getElementById('ns-c').onchange=()=>{const p=document.getElementById('ns-p');p.innerHTML=progOptions(+document.getElementById('ns-c').value,p.value)};
 }
+/* Очередь использует прежние статусы кабинета и не назначает работы. */
+function pickReviewWork(hw,onlyErrors){
+ return (hw||[]).filter(h=>h&&h.status==='submitted'&&(!onlyErrors||errorAssignment(h)))
+ .sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999'))||String(a.id).localeCompare(String(b.id)));
+}
+function reviewStudentCard(){
+ const rows=pickReviewWork(D.hw,false);
+ if(!wfEnabled()||!rows.length)return '';
+ return `<section class="card today-review" id="student-review" aria-label="Очередь проверки"><div class="sh"><h2>Проверить</h2><span class="sub">${rows.length}</span></div><ul class="today-work-list">${rows.map(h=>`<li class="today-work-row"><div><strong>${esc(planParts(h.t).title||h.t)}</strong><p>${esc(dueText(h.due))}</p>${h.studentNote?`<p class="review-snippet">${esc(String(h.studentNote).split('\n').slice(0,2).join(' · '))}</p>`:''}</div><button class="btn ghost" type="button" data-wfreview="${esc(h.id)}">Проверить</button></li>`).join('')}</ul></section>`;
+}
+
 /* ---------- лента сдач: что сделали ученики, у кого что ждёт проверки (данные те же, что в кабинете ученика) ---------- */
 const FEED_ORD={help:0,submitted:1,revise:2,solving:3};
 function tFeed(L){const box=document.getElementById('tfeed');if(!box)return;const act=(L||[]).filter(s=>s.active);if(!act.length)return;
- box.innerHTML='<h2>Что сдали ученики</h2><p class="note">Обнови сдачи, когда будешь готова проверять работы.</p><button class="btn ghost" data-feed-refresh>Обновить сдачи</button><div data-feed-results></div>';
- const refresh=box.querySelector('[data-feed-refresh]'),results=box.querySelector('[data-feed-results]');
+ box.innerHTML='<h2>Проверить</h2><p class="note">Здесь появляются сданные работы и вопросы учеников.</p><label><input type="checkbox" data-errors-only> Только работа над ошибками</label> <button class="btn ghost" data-feed-refresh>Обновить сдачи</button><div data-feed-results></div>';
+ const refresh=box.querySelector('[data-feed-refresh]'),results=box.querySelector('[data-feed-results]'),only=box.querySelector('[data-errors-only]');let latest=[],cacheMode=false;
  const paint=(R,cached)=>{
-  const rows=[];R.forEach(r=>r.hw.forEach(h=>{if(FEED_ORD[h.status]!==undefined)rows.push({s:r.s,h})}));
+  latest=R;cacheMode=cached;const rows=[];R.forEach(r=>(only.checked?pickReviewWork(r.hw,true):r.hw.filter(h=>FEED_ORD[h.status]!==undefined)).forEach(h=>rows.push({s:r.s,h})));
   rows.sort((x,y)=>FEED_ORD[x.h.status]-FEED_ORD[y.h.status]||String(x.s.name).localeCompare(String(y.s.name),'ru'));
   const fails=R.filter(r=>r.fail).length;
   const cnt=k=>rows.filter(r=>r.h.status===k).length;
   const head=`<p class="klead" style="margin:0 0 8px">${rows.length?`Ждут проверки: <b>${cnt('submitted')}</b> · нужна помощь: <b>${cnt('help')}</b> · на исправлении: <b>${cnt('revise')}</b> · решают сейчас: <b>${cnt('solving')}</b>`:'Новых сдач нет: всё проверено или ещё не начато.'}${fails?` · не удалось загрузить: ${fails}`:''}</p>`;
-  results.innerHTML=(cached?'<p class="note">Последние загруженные данные. Нажми «Обновить сдачи», чтобы проверить изменения.</p>':'')+head+(rows.length?`<div class="stus">${rows.map(({s,h})=>{const st=h.status;const note=String(h.studentNote||'').split('\n').slice(0,2).join(' · ');
+  results.innerHTML=(cached?'<p class="note">Последние загруженные данные. Нажми «Обновить сдачи», чтобы проверить изменения.</p>':'')+head+(rows.length?`<div class="stus">${rows.map(({s,h})=>{const st=h.status;const note=String(h.studentNote||'').split('\n').slice(0,2).join(' · ');const error=errorAssignment(h);
    return `<a class="stu" href="#lilia-${esc(s.code)}"><div class="stuh"><b>${esc(s.name)}${s.fname?' '+esc(s.fname):''}</b><span class="kchip ${st==='help'||st==='revise'?'new':st==='submitted'?'bbrd':'shaky'}">${esc(WF_LABEL[st])}</span></div>
-   <div class="stum"><span>${esc(h.t)}</span>${note?`<span>${esc(note)}</span>`:''}</div></a>`}).join('')}</div>`:'');
+   <div class="stum"><span>${esc(planParts(h.t).title||h.t)}</span>${error?`<span>Работа над ошибками · ${esc(dueText(h.due))}</span>`:''}${note?`<span>${esc(note)}</span>`:''}</div></a>`}).join('')}</div>`:'');
  };
  const cached=act.map(s=>({s,d:tCacheGet('cab-t-get:'+s.code)})).filter(x=>x.d).map(({s,d})=>({s,hw:d.hw||[]}));
  if(cached.length)paint(cached,true);
+ only.onchange=()=>{if(latest.length)paint(latest,cacheMode)};
  refresh.onclick=async()=>{
   if(refresh.disabled)return;refresh.disabled=true;const R=[];
   try{for(let i=0;i<act.length;i++){
@@ -2612,7 +2660,7 @@ function tRender(keep){setTimeout(()=>journalSync(false),800);LiliTeaching.prese
  app.innerHTML=tTop()+`<div class="cab enter"><section class="card"><div class="sh"><h1>${esc(fullName()||D.name)}</h1><span class="sub">${D.active?'':'В архиве'}</span></div>
  <div class="boardrow"><button class="btn" type="button" id="assign-error-work">Работа над ошибками</button><button class="btn ghost" id="lnkc" type="button">Скопировать ссылку ученика</button><button class="btn" type="button" id="assign-shortcut">Назначить задание</button>${routeActive()?'<button class="btn" id="lesson-route" type="button">Календарь и квадратики</button>':''}${D.makeupEnabled?'<button class="btn ghost" id="billing-open" type="button">Оплаты и занятия</button>':''}<button class="btn ghost" id="open-settings" type="button">Настройки</button></div></section>
  ${lessonCard(true)}${lessonRequestCard(true)}${memorizeCard(true)}${prepCard()}${routeHistoryCard()}`+(kid
-  ? quizCabinetCard(D)+tHwCard()+journalCard()+tMatCard()+`<div class="two">${chartCard()}${probCard()}</div>`+tGradesCard()+tLettersCard()+bday
+  ? reviewStudentCard()+quizCabinetCard(D)+tHwCard()+journalCard()+tMatCard()+`<div class="two">${chartCard()}${probCard()}</div>`+tGradesCard()+tLettersCard()+bday
   : heroPar()+quizCabinetCard(D)+`<div class="two">${chartCard()}${workCard()}</div>`+tGradesCard()+tLettersCard())+adminCard()+foot()+`</div>`;
  Object.keys(dr).forEach(id=>{const i=document.getElementById(id);if(!i)return;if(i.type==='checkbox')i.checked=dr[id];else i.value=dr[id]});
  tBind();const billing=document.getElementById('billing-open');if(billing)billing.onclick=()=>openBilling(billing);const routeButton=document.getElementById('lesson-route');if(routeButton)routeButton.onclick=openLessonRoute;bindJournalCard();scrollTo({top:y});if(foc){const f=document.getElementById(foc);if(f&&f.focus)f.focus({preventScroll:true})}if(bday)bdayFX()}
@@ -3172,23 +3220,75 @@ function findSavedHomework(before,after,payload){
   (h.files||[]).map(f=>f.url).sort().join('\u001f')===files);
  return matches.length===1;
 }
+const ERROR_TOPICS=Object.freeze({
+ similar:{file:'podobnye-slagaemye.html',label:'Приведение подобных слагаемых',short:'подобные слагаемые'},
+ minus:{file:'minus-pered-skobkoy.html',label:'Минус перед скобкой',short:'минус перед скобкой'}
+});
+function errorAssignment(h){
+ if(!h?.url)return null;
+ try{const u=new URL(h.url,BASE);if(u.origin!==new URL(BASE).origin)return null;
+ const topic=Object.keys(ERROR_TOPICS).find(k=>u.pathname==='/'+ERROR_TOPICS[k].file);
+ const date=u.searchParams.get('error_date'),index=u.searchParams.get('error_card');
+ if(topic&&/^\d{4}-\d{2}-\d{2}$/.test(date||'')&&/^[0-6]$/.test(index||''))return {topic,date,index:Number(index)};
+ }catch(_){}
+ return null;
+}
+function buildErrorPlan(topic,values,hw,today,zone){
+ const meta=ERROR_TOPICS[topic],dates=values.filter(Boolean).slice().sort();
+ const valid=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+ if(!meta||!dates.length||dates.length>7||dates.some(d=>!valid(d)||d<today)||new Set(dates).size!==dates.length)throw Error('Выбери от одной до семи разных дат, начиная с сегодняшнего дня ученика.');
+ return dates.map((date,i)=>{
+  const matches=(hw||[]).map(h=>({h,card:errorAssignment(h)})).filter(x=>x.card?.date===date);
+  const old=matches.length===1&&matches[0].card.topic===topic?matches[0]:null;
+  const blocked=!!matches.length&&!old;
+  const index=old?old.card.index:(dates.length>1&&i===dates.length-1?6:i);
+  const u=new URL(meta.file,BASE);
+  u.searchParams.set('error_date',date);u.searchParams.set('error_card',String(index));u.searchParams.set('error_zone',zone);
+  const title='Работа над ошибками: '+meta.short+' · '+(index===6?'самостоятельная проверка':'карточка '+(index+1));
+  return {date,index,title,existing:!!old,blocked,payload:{text:planTitle(date,title),due:date,url:u.href,label:'Открыть карточку',files:[]}};
+ });
+}
 function openErrorAssignment(){
- const dlg=document.createElement('dialog');dlg.className='workflow-dialog';
- const today=errorLocalDay(SCH().tz||devTz()||'Europe/Samara');
- dlg.innerHTML=`<form><h2>Работа над ошибками</h2><label class="fld"><span>Ошибка</span><select name="topic"><option value="similar">Приведение подобных слагаемых</option><option value="minus">Минус перед скобкой</option></select></label><p class="note">Выбери до семи дат: на каждый день будет назначена отдельная карточка.</p><div class="fgrid">${Array.from({length:7},(_,i)=>`<label class="fld"><span>День ${i+1}</span><input type="date" name="day" min="${today}"></label>`).join('')}</div><p class="ferr" role="alert"></p><div class="focus-actions"><button type="button" class="btn ghost" data-close>Отмена</button><button type="submit" class="btn">Назначить работу над ошибками</button></div></form>`;
- document.body.appendChild(dlg);dlg.onclose=()=>dlg.remove();dlg.querySelector('[data-close]').onclick=()=>dlg.close();
- dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();const error=dlg.querySelector('.ferr'),submit=dlg.querySelector('[type=submit]');const dates=[...dlg.querySelectorAll('input[name=day]')].map(x=>x.value).filter(Boolean).sort();
- if(!dates.length||dates.some(d=>d<today)||new Set(dates).size!==dates.length){error.textContent='Выбери разные дни, начиная с сегодняшнего.';return}
- submit.disabled=true;error.textContent='';let done=0;const topic=dlg.querySelector('[name=topic]').value,filename=topic==='minus'?'minus-pered-skobkoy.html':'podobnye-slagaemye.html',title=topic==='minus'?'минус перед скобкой':'подобные слагаемые';
- try{let fresh=await adm('get');D=fresh.d;for(let i=0;i<dates.length;i++){
-  const date=dates[i], existing=(D.hw||[]).find(h=>{try{const u=new URL(h.url,BASE);return u.pathname.endsWith('/'+filename)&&u.searchParams.get('error_date')===date}catch(_){return false}});
-  if(existing){const previous=new URL(existing.url,BASE);if(previous.searchParams.get('error_card')!==String(i))throw new Error('На '+date+' уже назначена другая карточка по этой теме.');done++;continue}
-  const u=new URL(filename,BASE);u.searchParams.set('error_date',date);u.searchParams.set('error_card',String(i));u.searchParams.set('error_zone',SCH().tz||devTz()||'Europe/Samara');
-  const payload={text:planTitle(date,'Работа над ошибками: '+title+' · карточка '+(i+1)),due:date,url:u.href,label:'Открыть карточку'};
-  const before=D;try{fresh=await adm('hwAdd',payload)}catch(err){if(err.message!=='save_unknown')throw err;const checked=await adm('get');if(!findSavedHomework(before.hw,checked.d.hw,payload))throw err;fresh=checked}D=fresh.d;done++;
- }dlg.close();apply({d:D});toast('Назначено карточек: '+done)}catch(err){submit.disabled=false;error.textContent='Сохранено '+done+' из '+dates.length+'. '+errText(err)+' Повторное назначение не создаст дубликаты.'}
+ if(!TEACH||!D?.active)return;
+ const dlg=document.createElement('dialog');dlg.className='workflow-dialog';dlg.setAttribute('aria-labelledby','error-plan-title');
+ const studentCode=D.code||CODE,studentName=D.name;const zone=SCH().tz||(validTz(D.tz)?D.tz:'Europe/Samara'),today=errorLocalDay(zone);
+ dlg.innerHTML=`<form><h2 id="error-plan-title">Работа над ошибками</h2><p class="note">${esc(studentName)} · даты действуют по часовому поясу ученика (${esc(zone)}).</p><label class="fld"><span>Ошибка</span><select name="topic">${Object.entries(ERROR_TOPICS).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('')}</select></label><p class="note">Выбери до семи разных дат. На каждый день будет одна карточка, а последняя в серии — самостоятельная проверка.</p><div class="fgrid">${Array.from({length:7},(_,i)=>`<label class="fld"><span>День ${i+1}</span><input type="date" name="day" min="${today}" ${i===0?`value="${today}"`:''}></label>`).join('')}</div><div class="error-plan-preview" aria-live="polite"></div><p class="ferr" role="alert"></p><div class="focus-actions"><button type="button" class="btn ghost" data-close>Отмена</button><button type="submit" class="btn">Посмотреть план</button></div></form>`;
+ document.body.appendChild(dlg);dlg.onclose=()=>dlg.remove();const close=dlg.querySelector('[data-close]'),form=dlg.querySelector('form'),submit=form.querySelector('[type=submit]'),err=dlg.querySelector('.ferr'),preview=dlg.querySelector('.error-plan-preview');
+ let confirmedKey='';const snapshot=()=>[form.elements.topic.value,[...form.querySelectorAll('[name=day]')].map(x=>x.value)];
+ close.onclick=()=>dlg.close();dlg.addEventListener('cancel',e=>{if(dlg.dataset.saving)e.preventDefault()});
+ form.addEventListener('input',()=>{confirmedKey='';preview.innerHTML='';submit.textContent='Посмотреть план';err.textContent='';});
+ const print=rows=>{preview.innerHTML='<h3>Карточки по дням</h3><ul>'+rows.map(r=>`<li><strong>${esc(shortDate(r.date)||r.date)}</strong> · ${esc(r.title)}${r.blocked?' <strong>На этот день уже есть другая работа над ошибками.</strong>':r.existing?' · уже назначена':''}</li>`).join('')+'</ul>';};
+ const lock=on=>{if(on)dlg.dataset.saving='1';else delete dlg.dataset.saving;form.querySelectorAll('input,select,button').forEach(el=>el.disabled=on);};
+ form.onsubmit=async e=>{e.preventDefault();if(dlg.dataset.saving)return;err.textContent='';
+ let done=0,added=0;
+ try{
+  const [topic,dates]=snapshot();const currentDay=errorLocalDay(zone);buildErrorPlan(topic,dates,[],currentDay,zone);
+  lock(true);const fresh=await adm('get',{t:studentCode});let current=fresh.d;if(!current?.active)throw Error('Кабинет ученика на паузе.');
+  const rows=buildErrorPlan(topic,dates,current.hw,currentDay,zone);
+  print(rows);if(rows.some(r=>r.blocked)){confirmedKey='';submit.textContent='Посмотреть план';throw Error('Выбери другие даты: по некоторым уже есть карточки работы над ошибками. Действующие задания не изменены.');}
+  const key=JSON.stringify(rows.map(r=>[r.date,r.index,r.existing,r.payload.url]));
+  if(confirmedKey!==key){confirmedKey=key;submit.textContent=rows.every(r=>r.existing)?'Готово':'Назначить по этим датам';return}
+  for(const row of rows){
+   if(row.existing){done++;continue}
+   const latest=buildErrorPlan(topic,dates,current.hw,currentDay,zone).find(r=>r.date===row.date);
+   if(latest.blocked||latest.index!==row.index)throw Error('План изменился. Обнови предпросмотр.');
+   if(latest.existing){done++;continue}
+   const before=current;
+   try{current=(await adm('hwAdd',{t:studentCode,...row.payload})).d}
+   catch(ex){
+    if(ex.message!=='save_unknown')throw ex;
+    const after=(await adm('get',{t:studentCode})).d;
+    if(!findSavedHomework(before.hw||[],after.hw||[],row.payload))throw ex;
+    current=after;
+   }
+   added++;done++;
+  }
+  dlg.close();apply({d:current});toast(added?'Назначено новых карточек: '+added:'Все выбранные карточки уже назначены');
+ }catch(ex){confirmedKey='';submit.textContent='Посмотреть план';err.textContent=(done?'Подтверждено карточек: '+done+'. ':'')+errText(ex)}
+ finally{if(dlg.isConnected)lock(false)}
  };dlg.showModal();
 }
+
 function tBind(){
  const errorsButton=document.getElementById('assign-error-work');if(errorsButton)errorsButton.onclick=openErrorAssignment;
  const decisions=[...document.querySelectorAll('[data-lesson-decision]')];
@@ -3409,7 +3509,9 @@ function notebookState(e){const h=e.hw&&(D.hw||[]).find(h=>String(h.id)===e.hw);
 function notebookCard(){const entries=Object.values(S.notebook||{}).sort((a,b)=>b.at-a.at),open=entries.filter(e=>!['fixed','self'].includes(notebookState(e)[0])).length;return `<div class="card error-notebook" id="error-notebook"><div class="sh"><h2>Моя тетрадь ошибок</h2><span class="sub">${open?open+' разбираем':'Можно двигаться дальше'}</span></div><p class="note">Запиши, где запутался и как действовать в следующий раз. Замечания преподавателя из работ «Нужно исправить» появляются здесь автоматически. Личные записи и черновики хранятся в этом браузере.</p><button class="btn ghost" type="button" data-error-new>Добавить свою ошибку</button>${entries.length?`<div class="error-list">${entries.map(e=>{const [st,label]=notebookState(e),h=e.hw&&(D.hw||[]).find(h=>String(h.id)===e.hw);return `<details class="error-entry" ${st==='open'?'open':''}><summary><span>${esc(e.title)}</span><span class="hwstate ${st==='fixed'?'checked':st==='waiting'?'submitted':'revise'}">${label}</span></summary><div class="error-body"><p><b>${e.hw?'Комментарий преподавателя':'Где запутался'}:</b> ${esc(e.feedback)}</p>${e.rule?`<p><b>Что запомнить:</b> ${esc(e.rule)}</p>`:''}${e.correction?`<p><b>Моё исправление:</b> ${esc(e.correction)}</p>`:''}${e.practice?`<p><b>Похожее задание для закрепления:</b> ${esc(e.practice)}</p>`:''}<div class="focus-actions"><button class="chip" type="button" data-error-edit="${esc(e.id)}">${e.correction?'Изменить запись':'Записать исправление'}</button>${h&&wfEnabled()&&['revise','help','solving','new'].includes(wfStatus(h))?`<button class="chip" type="button" data-error-submit="${esc(e.id)}">Отправить исправление на проверку</button>`:''}${h&&homeworkURL(h)?hwAction(h):''}${!e.hw?`<button class="chip" type="button" data-error-self="${esc(e.id)}">${e.selfChecked?'Вернуть к повторению':'Проверил себя'}</button>`:''}</div></div></details>`}).join('')}</div>`:'<div class="notebook-empty">Здесь будут ошибки, которые ты разобрал и научился исправлять. Первую запись можно добавить самому.</div>'}</div>`}
 function bindNotebook(){document.querySelectorAll('[data-error-new]').forEach(b=>b.onclick=()=>editNotebook());document.querySelectorAll('[data-error-edit]').forEach(b=>b.onclick=()=>editNotebook(b.dataset.errorEdit));document.querySelectorAll('[data-error-self]').forEach(b=>b.onclick=()=>{const e=S.notebook[b.dataset.errorSelf];if(e){e.selfChecked=!e.selfChecked;save();render()}});document.querySelectorAll('[data-error-submit]').forEach(b=>b.onclick=()=>{const e=S.notebook[b.dataset.errorSubmit],h=D.hw.find(h=>String(h.id)===e?.hw);if(!h)return;openWorkflow(h,'submit');const input=document.querySelector('.workflow-dialog textarea[name=note]');if(input&&e.correction)input.value=[e.rule?'Что запомнить: '+e.rule:'','Исправление: '+e.correction,e.practice?'Закрепление: '+e.practice:''].filter(Boolean).join('\n')})}
 function editNotebook(id){const entry=id?S.notebook[id]:null;if(id&&!entry)return;const d=document.createElement('dialog');d.className='workflow-dialog';d.innerHTML=`<form><h2 id="error-title">${entry?'Разобрать ошибку':'Новая запись'}</h2><label>Тема или название задачи<input name="title" maxlength="180" required value="${esc(entry?.title||'')}" ${entry?.hw?'readonly':''}></label><label>${entry?.hw?'Комментарий преподавателя':'Где возникла ошибка'}<textarea name="feedback" maxlength="2000" required ${entry?.hw?'readonly':''}>${esc(entry?.feedback||'')}</textarea></label><label>Что нужно запомнить<textarea name="rule" maxlength="1500" placeholder="Какое правило поможет в следующий раз?">${esc(entry?.rule||'')}</textarea></label><label>Моё исправление<textarea name="correction" maxlength="1500" placeholder="Запиши правильный шаг и объясни его">${esc(entry?.correction||'')}</textarea></label><label>Похожее задание для закрепления (если есть)<textarea name="practice" maxlength="1000">${esc(entry?.practice||'')}</textarea></label><p class="note">Запись сохраняется в этом браузере. Чтобы преподаватель увидел исправление, отправь его на проверку из карточки ошибки.</p><p class="ferr" role="alert"></p><div class="focus-actions"><button class="btn ghost" type="button" data-close>Отмена</button><button class="btn" type="submit">Сохранить запись</button></div></form>`;d.setAttribute('aria-labelledby','error-title');document.body.appendChild(d);d.onclose=()=>d.remove();d.querySelector('[data-close]').onclick=()=>d.close();d.querySelector('form').onsubmit=ev=>{ev.preventDefault();const f=ev.currentTarget,v=n=>f.elements[n].value.trim();if(!v('title')||!v('feedback')){d.querySelector('.ferr').textContent='Укажи тему и то, где возникла ошибка.';return}const key=id||'own:'+Date.now()+':'+Math.random().toString(36).slice(2,7);const value={...entry,id:key,title:v('title'),feedback:v('feedback'),rule:v('rule'),correction:v('correction'),practice:v('practice'),at:Date.now(),selfChecked:false};S.notebook=S.notebook||{};S.notebook[key]=value;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(err){d.querySelector('.ferr').textContent='Не удалось сохранить. Не закрывай окно: скопируй текст или освободи место в браузере.';return}d.close();render();toast('Запись сохранена')};d.showModal()}
-addEventListener('focus',()=>{if(D&&!TEACH&&S.mode==='kid'&&!document.querySelector('dialog[open]'))render()});
+let errorCardReturn=false;
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-hwopen]');if(!LIVE||!a||!D)return;const h=(D.hw||[]).find(x=>String(x.id)===a.dataset.hwopen);if(errorAssignment(h))errorCardReturn=true;},true);
+addEventListener('focus',()=>{if(D&&!TEACH&&S.mode==='kid'&&!document.querySelector('dialog[open]')){if(errorCardReturn&&LIVE){errorCardReturn=false;load();}else render();}});
 addEventListener('storage',event=>{if(event.key==='lili-resume-v1:'+STUDENT_KEY&&D&&!TEACH&&!document.querySelector('dialog[open]'))render()});
 
 start();
