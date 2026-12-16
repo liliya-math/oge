@@ -1658,9 +1658,9 @@ function todayHomeworkPlan(list,today){
   if(status==='submitted'){plan.review++;continue;}
   if(status==='done'||status==='checked')continue;
   const task=planParts(h.t),due=dayKey(h.due),errorDay=errorAssignment(h)?.date||'';
-  const day=errorDay||dayKey(task.day)||due;
-  const row={h,status,day,due,title:splitWork(task.title||h.t).name,dayNumber:autoCardDay(h),checkpoint:checkpointText(h)};
-  if(!day||day===today||(status==='revise'&&day<today))plan.now.push(row);
+  const release=errorDay||dayKey(task.day),day=release||due;
+  const row={h,status,day,due,release,title:splitWork(task.title||h.t).name,dayNumber:autoCardDay(h),checkpoint:checkpointText(h)};
+  if(!day||day===today||(status==='revise'&&(!release||release<today)))plan.now.push(row);
   else if(day<today)plan.earlier.push(row);else plan.next.push(row);
  }
  const urgent=r=>r.status==='revise'?0:r.checkpoint||r.status==='solving'?1:2;
@@ -1676,7 +1676,7 @@ function focusWork(){
   const h=r.h,url=openable?homeworkURL(h):'',started=['solving','help','opened'].includes(r.status);
   const action=r.status==='revise'?'Исправить':r.checkpoint||started?'Продолжить':'Начать';
   const button=openable?(url?`<a class="btn${primary?'':' ghost'}" href="${esc(url)}" target="_blank" rel="noopener" data-hwopen="${esc(h.id)}">${action}</a>`:`<button type="button" class="btn${primary?'':' ghost'}" data-go="homework">Открыть в домашке</button>`):'';
-  return `<li class="today-work-row${primary?' today-work-primary':''}"><div><strong>${esc(r.title||'Домашнее задание')}</strong><p>${esc([!openable&&r.day?'Откроется '+date(r.day):'',r.dayNumber?'День '+r.dayNumber+' серии':'',due(r),openable?r.checkpoint:''].filter(Boolean).join(' · '))}</p>${openable&&h.feedback?`<p class="feedback">Комментарий: ${esc(h.feedback)}</p>`:''}</div>${button}</li>`;
+  return `<li class="today-work-row${primary?' today-work-primary':''}"><div><strong>${esc(r.title||'Домашнее задание')}</strong><p>${esc([!openable&&r.release?'Откроется '+date(r.release):'',r.dayNumber?'День '+r.dayNumber+' серии':'',due(r),openable?r.checkpoint:''].filter(Boolean).join(' · '))}</p>${openable&&h.feedback?`<p class="feedback">Комментарий: ${esc(h.feedback)}</p>`:''}</div>${button}</li>`;
  };
  const list=(xs,showActions,focus=false)=>`<ul class="today-work-list">${xs.map((r,i)=>row(r,focus&&i===0,showActions)).join('')}</ul>`;
  const later=p.next.slice(0,7);
