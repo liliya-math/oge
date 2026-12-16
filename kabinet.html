@@ -810,6 +810,7 @@ a.gc{text-decoration:none}
 .today-work-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
 .today-work-row>div{min-width:0}.today-work-primary{border-color:var(--apricot)}.today-work-row p{margin:4px 0 0}.today-work h3{margin:12px 0 5px}.today-work summary{cursor:pointer}.review-snippet{white-space:pre-line}.error-plan-preview ul{padding-inline-start:1.2em}.error-plan-preview li{margin-block:5px}
 @media(max-width:520px){.today-work-row{align-items:flex-start;flex-direction:column}.today-work-row .btn{width:100%;justify-content:center}}
+.review-target{outline:2px solid var(--apricot);outline-offset:3px;scroll-margin-block:22px}
 </style>
 <link rel="stylesheet" href="assets/kabinet-theme.css?v=3">
 <link rel="stylesheet" href="assets/quiz-cabinet.css?v=714">
@@ -2478,34 +2479,73 @@ function reviewStudentCard(){
 }
 
 /* ---------- лента сдач: что сделали ученики, у кого что ждёт проверки (данные те же, что в кабинете ученика) ---------- */
+/* Очередь: неполный ответ не равен пустой очереди. */
 const FEED_ORD={help:0,submitted:1,revise:2,solving:3};
-function tFeed(L){const box=document.getElementById('tfeed');if(!box)return;const act=(L||[]).filter(s=>s.active);if(!act.length)return;
- box.innerHTML='<h2>Проверить</h2><p class="note">Здесь появляются сданные работы и вопросы учеников.</p><label><input type="checkbox" data-errors-only> Только работа над ошибками</label> <button class="btn ghost" data-feed-refresh>Обновить сдачи</button><div data-feed-results></div>';
- const refresh=box.querySelector('[data-feed-refresh]'),results=box.querySelector('[data-feed-results]'),only=box.querySelector('[data-errors-only]');let latest=[],cacheMode=false;
+function feedWorkKey(h){
+ const v=JSON.stringify([h.t||'',h.due||'',h.url||'',h.file||'']);let k=2166136261;
+ for(let i=0;i<v.length;i++)k=Math.imul(k^v.charCodeAt(i),16777619);
+ return (k>>>0).toString(16).padStart(8,'0');
+}
+function feedWorkHref(s,h){
+ const code=String(s?.code||''), id=String(h?.id||'');
+ if(!/^[a-z0-9]+$/i.test(code))return '#lilia';
+ return /^\d+$/.test(id)?`?review=${encodeURIComponent(id)}&work=${feedWorkKey(h)}#lilia-${encodeURIComponent(code)}`:'#lilia-'+encodeURIComponent(code);
+}
+function locateFeedWork(hw,id,key){
+ const rows=Array.isArray(hw)?hw:[];
+ const exact=rows.find(h=>String(h.id)===id&&(!key||feedWorkKey(h)===key));
+ if(exact)return exact;
+ const matching=key?rows.filter(h=>feedWorkKey(h)===key):[];
+ return matching.length===1?matching[0]:null;
+}
+function revealFeedWork(requested,key){
+ if(!TEACH||!CODE||!D||PREVIEW||!/^\d+$/.test(requested))return;
+ const h=locateFeedWork(D.hw,requested,key);
+ let clean;
+ try{clean=new URL(location.href);clean.searchParams.delete('review');clean.searchParams.delete('work');history.replaceState(null,'',clean);}catch(_){}
+ if(!h){toast('Эта работа больше не найдена. Проверь актуальный список домашки.');return;}
+ if(S.mode!=='kid'){S.mode='kid';tRender(false);}
+ const row=document.getElementById('teacher-hw-'+h.id);
+ if(!row){toast('Не удалось открыть карточку работы.');return;}
+ row.classList.add('review-target');row.scrollIntoView({block:'center'});
+ (row.querySelector('[data-wfreview]')||row).focus({preventScroll:true});
+}
+function feedCoverage(R,total,cached,loading,onlyErrors){
+ const ok=R.filter(r=>!r.fail).length,failed=R.length-ok,pending=Math.max(0,total-R.length);
+ if(cached)return {coverage:`Сохранённые данные: ${ok} из ${total} кабинетов. Обнови для актуальной очереди.`,empty:'Свежие сдачи ещё не проверены.'};
+ const coverage=`Загружено кабинетов: ${ok} из ${total}.`+(failed?` Не загрузились: ${failed}, их статус неизвестен.`:'')+(pending&&(loading||failed)?` Ещё не проверено: ${pending}.`:'');
+ return {coverage,empty:loading?'Загружаю сдачи…':failed||pending?'По загруженным кабинетам новых сдач нет. По остальным данных пока нет.':onlyErrors?'Новых сдач по работе над ошибками нет.':'Новых сдач нет.'};
+}
+function tFeed(L){
+ const box=document.getElementById('tfeed');if(!box)return;const act=(L||[]).filter(s=>s.active);
+ box.innerHTML='<h2>Проверить</h2><p class="note">Здесь появляются сданные работы и вопросы учеников.</p><label><input type="checkbox" data-errors-only> Только работа над ошибками</label> <button class="btn ghost" data-feed-refresh>Обновить сдачи</button><p class="note" data-feed-coverage role="status"></p><div data-feed-results></div>';
+ const refresh=box.querySelector('[data-feed-refresh]'),results=box.querySelector('[data-feed-results]'),only=box.querySelector('[data-errors-only]'),label=box.querySelector('[data-feed-coverage]');
+ let latest=[],cacheMode=true,loading=false;
  const paint=(R,cached)=>{
-  latest=R;cacheMode=cached;const rows=[];R.forEach(r=>(only.checked?pickReviewWork(r.hw,true):r.hw.filter(h=>FEED_ORD[h.status]!==undefined)).forEach(h=>rows.push({s:r.s,h})));
+  latest=R;cacheMode=cached;
+  const rows=[];R.filter(r=>!r.fail).forEach(r=>(only.checked?pickReviewWork(r.hw,true):r.hw.filter(h=>Object.hasOwn(FEED_ORD,h.status))).forEach(h=>rows.push({s:r.s,h})));
   rows.sort((x,y)=>FEED_ORD[x.h.status]-FEED_ORD[y.h.status]||String(x.s.name).localeCompare(String(y.s.name),'ru'));
-  const fails=R.filter(r=>r.fail).length;
+  const info=feedCoverage(R,act.length,cached,loading,only.checked);
+  label.textContent=act.length?info.coverage:'Нет активных кабинетов.';
   const cnt=k=>rows.filter(r=>r.h.status===k).length;
-  const head=`<p class="klead" style="margin:0 0 8px">${rows.length?`Ждут проверки: <b>${cnt('submitted')}</b> · нужна помощь: <b>${cnt('help')}</b> · на исправлении: <b>${cnt('revise')}</b> · решают сейчас: <b>${cnt('solving')}</b>`:'Новых сдач нет: всё проверено или ещё не начато.'}${fails?` · не удалось загрузить: ${fails}`:''}</p>`;
-  results.innerHTML=(cached?'<p class="note">Последние загруженные данные. Нажми «Обновить сдачи», чтобы проверить изменения.</p>':'')+head+(rows.length?`<div class="stus">${rows.map(({s,h})=>{const st=h.status;const note=String(h.studentNote||'').split('\n').slice(0,2).join(' · ');const error=errorAssignment(h);
-   return `<a class="stu" href="#lilia-${esc(s.code)}"><div class="stuh"><b>${esc(s.name)}${s.fname?' '+esc(s.fname):''}</b><span class="kchip ${st==='help'||st==='revise'?'new':st==='submitted'?'bbrd':'shaky'}">${esc(WF_LABEL[st])}</span></div>
+  const head=rows.length?`Ждут проверки: <b>${cnt('submitted')}</b> · нужна помощь: <b>${cnt('help')}</b> · на исправлении: <b>${cnt('revise')}</b> · решают сейчас: <b>${cnt('solving')}</b>`:esc(act.length?info.empty:'Пока нет работ для проверки.');
+  results.innerHTML='<p class="klead">'+head+'</p>'+(rows.length?`<div class="stus">${rows.map(({s,h})=>{const st=h.status;const note=String(h.studentNote||'').split('\n').slice(0,2).join(' · ');const error=errorAssignment(h);
+   return `<a class="stu" href="${esc(feedWorkHref(s,h))}"><div class="stuh"><b>${esc(s.name)}${s.fname?' '+esc(s.fname):''}</b><span class="hwstate ${esc(st)}">${esc(WF_LABEL[st])}</span></div>
    <div class="stum"><span>${esc(planParts(h.t).title||h.t)}</span>${error?`<span>Работа над ошибками · ${esc(dueText(h.due))}</span>`:''}${note?`<span>${esc(note)}</span>`:''}</div></a>`}).join('')}</div>`:'');
  };
- const cached=act.map(s=>({s,d:tCacheGet('cab-t-get:'+s.code)})).filter(x=>x.d).map(({s,d})=>({s,hw:d.hw||[]}));
- if(cached.length)paint(cached,true);
- only.onchange=()=>{if(latest.length)paint(latest,cacheMode)};
+ const cached=act.map(s=>({s,d:tCacheGet('cab-t-get:'+s.code)})).filter(x=>Array.isArray(x.d?.hw)).map(({s,d})=>({s,hw:d.hw}));
+ paint(cached,true);refresh.disabled=!act.length;
+ only.onchange=()=>paint(latest,cacheMode);
  refresh.onclick=async()=>{
-  if(refresh.disabled)return;refresh.disabled=true;const R=[];
+  if(refresh.disabled)return;refresh.disabled=true;const R=[];loading=true;paint(R,false);
   try{for(let i=0;i<act.length;i++){
    if(!box.isConnected)return;
    refresh.textContent=`Проверяю: ${i+1} из ${act.length}…`;
    const s=act[i];
-   try{const j=await adm('get',{t:s.code},{background:true});if(j.d)tCacheSet('cab-t-get:'+s.code,j.d);R.push({s,hw:(j.d&&j.d.hw)||[]})}
-   catch(e){if(e.message==='bad_password')return;R.push({s,hw:[],fail:true})}
-  }
-  if(box.isConnected)paint(R,false);
-  }finally{refresh.disabled=false;refresh.textContent='Обновить сдачи'}
+   try{const j=await adm('get',{t:s.code},{background:true});if(!Array.isArray(j?.d?.hw))throw Error('net');tCacheSet('cab-t-get:'+s.code,j.d);R.push({s,hw:j.d.hw});}
+   catch(e){if(e.message==='bad_password')return;R.push({s,hw:[],fail:true});}
+   if(box.isConnected)label.textContent=feedCoverage(R,act.length,false,true,only.checked).coverage;
+  }}finally{loading=false;refresh.disabled=false;refresh.textContent='Обновить сдачи';if(box.isConnected)paint(R,false);}
  };
 }
 function tFail(err,retry){app.innerHTML=tTop()+`<div class="cab enter"><section class="khero"><div class="hpet">${petSVG(tal().id,'sad')}</div><div style="min-width:0">
@@ -2515,15 +2555,16 @@ function bindTopT(){LiliPersonalBoard.bind(document,LiliBoardLinks,toast);const 
 
 /* ---------- кабинет ученика в режиме учителя ---------- */
 function tStudent(){const ck='cab-t-get:'+CODE,c=tCacheGet(ck);let shown=false;
+ const query=new URLSearchParams(location.search),requested=query.get('review')||'',rawKey=query.get('work')||'',key=/^[a-f0-9]{8}$/i.test(rawKey)?rawKey.toLowerCase():'';
  if(c&&typeof c==='object'){D=c;shown=true;tRender()}
  else app.innerHTML=tTop()+`<div class="cab enter"><p class="klead">Открываю кабинет…</p></div>`;
  adm('get').then(j=>{
   const same=shown&&JSON.stringify(j.d)===JSON.stringify(c);
   tCacheSet(ck,j.d);
-  if(same)return;
+  if(same){if(requested)revealFeedWork(requested,key);return;}
   const typing=shown&&document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-  D=j.d;if(!typing)tRender()
- }).catch(err=>{if(String(err.message)!=='bad_password'&&!shown)tFail(err,tStudent)})}
+  D=j.d;if(!typing||requested)tRender();if(requested)revealFeedWork(requested,key);
+ }).catch(err=>{if(String(err.message)==='bad_password')return;if(!shown)tFail(err,tStudent);else if(requested)toast('Не удалось подтвердить актуальную работу. Обнови страницу.');})}
 function apply(j,keep){D=j.d;if(CODE)tCacheSet('cab-t-get:'+CODE,D);tRender(keep)}
 function drafts(){const o={};app.querySelectorAll('input[id]:not([type=file]),textarea[id]').forEach(i=>{o[i.id]=i.type==='checkbox'?i.checked:i.value});return o}
 let journalRequested;
@@ -3061,7 +3102,7 @@ function adminCard(){const url=BASE+'kabinet.html#'+D.code;const W=(D.work||[]).
  <div class="ferr" id="f-err"></div>
  <button class="btn" id="f-save" type="button">Сохранить настройки</button></div></details>`}
 
-function tHwRow(h){const d=!!h.done,k=daysTo(h.due);return `<li class="hwi t ${d?'done':''}">
+function tHwRow(h){const d=!!h.done,k=daysTo(h.due);return `<li class="hwi t ${d?'done':''}" id="teacher-hw-${esc(h.id)}" tabindex="-1">
   ${wfEnabled()?'':`<button class="chk" data-hw="${h.id}" aria-pressed="${d}" aria-label="Сделано: ${esc(h.t)}">${I.ok}</button>`}
   <div style="min-width:0"><div class="hwt">${esc(h.t)}</div><div class="hwm">${h.n?`<span class="tagn">${esc(h.n)}</span>`:''}${h.sec&&HWSEC[h.sec]?`<span class="kchip new">${HWSEC[h.sec]}</span>`:''}<span class="due ${!d&&k!==null&&k<=1?'soon':''}">${d?'сделано':dueText(h.due)}</span>${hwLinks(h)}<button class="chip" type="button" data-hedit="${h.id}">Редактировать</button>${D.telegram&&D.telegram.connected&&!D.telegram.paused?`<button class="chip" type="button" data-hnotify="${h.id}">Уведомить</button>`:''}<label class="chip pdfchip" title="Прикрепить PDF для печати — можно несколько">+ PDF<input type="file" class="hwfi" data-hw="${h.id}" accept="application/pdf,image/*" multiple></label></div>${wfEnabled()?wfExtra(h,true):''}</div>
   <button class="xbtn" data-del="${h.id}" aria-label="Удалить задание">×</button></li>`}
