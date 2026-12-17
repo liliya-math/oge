@@ -47,7 +47,7 @@ const ctx=$("#context"), result=$("#result-box"), submit=$("#submit"), submit2=$
 const endpoint="https://script.google.com/macros/s/AKfycbwg68-wqapNubGW4BuTEB_ri38yu41uV8hoQPOhluE84y4ZSRfZ9-sFl--uwv7T7AA_xA/exec";
 const url=new URL(location.href), student=url.searchParams.get("lili_student"), cardId=url.searchParams.get("lili_hw");
 const storagePair="lili-oge30-d05-assigned-context-v1",course="oge30-day05-v1";
-let pair=null, assignment=null, busy=false, state={}, finalSnapshot=null, automatic=false;
+let pair=null, assignment=null, busy=false, state={}, finalSnapshot=null, automatic=false, pupilName="";
 function safePupil(t){return /^[A-Za-z0-9_-]{5,90}$/.test(t||"")&&t!=="demo";}
 function safeId(id){return /^\d{1,20}$/.test(id||"");}
 if(student!==null||cardId!==null){
@@ -120,7 +120,7 @@ async function call(method,payload){
  return v;
 }
 async function lookup(){return matchWork(await call("GET"));}
-async function courseStatus(){const v=await call("GET",{courseHw:"status",w:course,t:pair.t});if(v.courseHw!==1||!v.ok)throw Error("course");return v.hw;}
+async function courseStatus(){const v=await call("GET",{courseHw:"status",w:course,t:pair.t});if(v.courseHw!==1||!v.ok)throw Error("course");pupilName=String(v.pupil||"").slice(0,48);return v.hw;}
 function readyToSend(){return (automatic||!!assignment)&&(!assignment||!already(assignment));}
 function linkToCabinet(){
  const navLink=document.querySelector('nav a[href="/kabinet.html"]');
@@ -146,7 +146,7 @@ if(pair){
     assignment=await courseStatus();
     automatic=true;
     if(assignment&&already(assignment)){confirmed(assignment);return;}
-    status("Кабинет найден. Нажми «Сдать», чтобы работа появилась у тебя и преподавателя. Назначение не нужно.");
+    status((pupilName?"Кабинет: "+pupilName+". ":"Кабинет найден. ")+"Нажми «Сдать», чтобы работа появилась у тебя и преподавателя. Назначение не нужно.");
     canSend(true);
    }catch{status("Не удалось проверить личный кабинет. Открой его по своей ссылке и вернись к домашке в той же вкладке.");}
    return;
@@ -166,7 +166,7 @@ function prep(){
  if(busy||!readyToSend())return;
  const d=getStats();
  if(d.total===d.un||d.invalid){paintResult(d);status(d.invalid?"Исправь непонятную запись в практической части и повтори сдачу.":"Ответь хотя бы на один вопрос перед сдачей.");return;}
- $("#confirm-note").textContent="Теория: "+d.rt+" из "+d.t.length+". Практика: "+d.rp+" из "+d.p.length+"."+(d.un?" Без ответа: "+d.un+".":" После сдачи ответы этой попытки зафиксируются.");
+ $("#confirm-note").textContent=(pupilName?"Кабинет: "+pupilName+". ":"")+"Теория: "+d.rt+" из "+d.t.length+". Практика: "+d.rp+" из "+d.p.length+"."+(d.un?" Без ответа: "+d.un+".":" После сдачи ответы этой попытки зафиксируются.");
  $("#partial-label").hidden=!d.un;
  $("#confirm-partial").checked=false;
  $("#confirm-send").disabled=!!d.un;
@@ -195,9 +195,9 @@ dialog.addEventListener("close",async()=>{
      t:K.t.map((_,i)=>String(f.get("q"+(i+1))||"")),
      p:K.p.map((_,i)=>String(f.get("p"+(i+1))||""))}});
    h=j?.hw;
-   if(!j.ok||j.courseHw!==1||!safeId(String(h?.id||""))||!h.revision||!h.studentNote||!already(h))throw Error("receipt");
+   if(!j.ok||j.courseHw!==1||!safeId(String(h?.id||""))||!already(h))throw Error("receipt");
    if(j.duplicate){confirmed(h);return;}
-   if(h.status!=="submitted"||!j.result||!Array.isArray(j.result.t)||!Array.isArray(j.result.p))throw Error("receipt");
+   if(!h.revision||!h.studentNote||h.status!=="submitted"||!j.result||!Array.isArray(j.result.t)||!Array.isArray(j.result.p))throw Error("receipt");
   }else{
    const fresh=await lookup();if(!fresh)throw Error("assignment");
    if(already(fresh)){confirmed(fresh);return;}

@@ -1044,6 +1044,14 @@ const lessonRequestKind=lessonRequestRoute.get('lessonRequest');
 const lessonRequestLink=['once','extra'].includes(lessonRequestKind);
 const lessonRequestSlot=Number(lessonRequestRoute.get('slot'));
 const pupilSessionKey='lili-cabinet-this-tab';
+try{
+ const previous=sessionStorage.getItem(pupilSessionKey);
+ if(!LIVE||previous!==CODE){
+  sessionStorage.removeItem(pupilSessionKey);
+  sessionStorage.removeItem('lili-oge30-d05-assigned-context-v1');
+ }
+}catch(_){}
+
 const KEY='cab-v1-'+(TEACH?'teacher':LIVE?CODE:'demo');
 
 let S={sound:true,tal:'capy',streak:0,hw:{},stk:LIVE?[]:[3,7,14],mode:'kid',sel:0,allDone:'',picked:false};
