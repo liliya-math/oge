@@ -46,17 +46,25 @@ const K=JSON.parse($("#day05-keys").textContent);
 const ctx=$("#context"), result=$("#result-box"), submit=$("#submit"), submit2=$("#submit-bottom"), dialog=$("#confirm");
 const endpoint="https://script.google.com/macros/s/AKfycbwg68-wqapNubGW4BuTEB_ri38yu41uV8hoQPOhluE84y4ZSRfZ9-sFl--uwv7T7AA_xA/exec";
 const url=new URL(location.href), student=url.searchParams.get("lili_student"), cardId=url.searchParams.get("lili_hw");
-const storagePair="lili-oge30-d05-assigned-context-v1";
-let pair=null, assignment=null, busy=false, state={}, finalSnapshot=null;
-function safePair(t,id){return /^[A-Za-z0-9_-]{5,90}$/.test(t||"")&&t!=="demo"&&/^\d{1,20}$/.test(id||"");}
+const storagePair="lili-oge30-d05-assigned-context-v1",course="oge30-day05-v1";
+let pair=null, assignment=null, busy=false, state={}, finalSnapshot=null, automatic=false;
+function safePupil(t){return /^[A-Za-z0-9_-]{5,90}$/.test(t||"")&&t!=="demo";}
+function safeId(id){return /^\d{1,20}$/.test(id||"");}
 if(student!==null||cardId!==null){
- if(safePair(student,cardId))pair={t:student,id:cardId};
+ if(safePupil(student)&&safeId(cardId))pair={t:student,id:cardId};
  try{if(pair)sessionStorage.setItem(storagePair,JSON.stringify(pair));else sessionStorage.removeItem(storagePair);}catch{}
  for(const k of ["lili_student","lili_hw","lili_resume"])url.searchParams.delete(k);
  history.replaceState(null,"",url.pathname+url.search+url.hash);
-}else{try{const p=JSON.parse(sessionStorage.getItem(storagePair));if(p&&safePair(p.t,p.id))pair=p;}catch{}}
+}else{
+ try{
+  const c=sessionStorage.getItem("lili-cabinet-this-tab");
+  const p=JSON.parse(sessionStorage.getItem(storagePair));
+  if(safePupil(c))pair={t:c,id:p&&p.t===c&&safeId(p.id)?p.id:""};
+  else if(p&&safePupil(p.t)&&safeId(p.id))pair=p;
+ }catch{}
+}
 const saveKey=pair?"lili-oge30-d05-"+pair.id:"lili-oge30-d05-public-v1";
-const storage=pair?sessionStorage:localStorage;
+let storage;try{storage=pair?sessionStorage:localStorage;}catch{}
 try{state=JSON.parse(storage.getItem(saveKey))||{};if(pair&&state.owner!==pair.t)state={};}catch{}
 function save(){
  const a=Object.fromEntries(new FormData(form).entries());
@@ -101,7 +109,10 @@ function matchWork(d){
 async function call(method,payload){
  const u=new URL(endpoint);
  const options={cache:"no-store",method,signal:AbortSignal.timeout(12000),referrerPolicy:"no-referrer"};
- if(method==="GET")u.searchParams.set("t",pair.t);
+ if(method==="GET"){
+  if(payload){for(const [k,v] of Object.entries(payload))u.searchParams.set(k,v);}
+  else u.searchParams.set("t",pair.t);
+ }
  if(method==="POST"){options.headers={"Content-Type":"text/plain;charset=utf-8"};options.body=JSON.stringify(payload);}
  const r=await fetch(u,options);
  if(!r.ok)throw Error("http");
@@ -109,6 +120,15 @@ async function call(method,payload){
  return v;
 }
 async function lookup(){return matchWork(await call("GET"));}
+async function courseStatus(){const v=await call("GET",{courseHw:"status",w:course,t:pair.t});if(v.courseHw!==1||!v.ok)throw Error("course");return v.hw;}
+function readyToSend(){return (automatic||!!assignment)&&(!assignment||!already(assignment));}
+function linkToCabinet(){
+ const navLink=document.querySelector('nav a[href="/kabinet.html"]');
+ if(!navLink)return;
+ const back=new URL("/kabinet.html",location.origin);
+ if(pair)back.hash=pair.t;
+ navLink.href=back.pathname+back.hash;
+}
 const already=(h)=>["submitted","checked","done"].includes(h.status)||h.done&&h.status!=="revise";
 function confirmed(h){
  assignment=h;
@@ -117,16 +137,33 @@ function confirmed(h){
  $("footer").textContent="Повторно отправлять ничего не нужно. Чтобы открыть сохранённый результат, вернись в кабинет.";
 }
 if(pair){
- lookup().then(h=>{
-  if(!h){status("Не нашла назначение на эту страницу. Открой домашнюю работу заново из личного кабинета.");return;}
-  if(already(h)){confirmed(h);return;}
-  assignment=h;
-  status("Работа открыта из кабинета. Итог сам по себе ничего не отправляет.");
-  canSend(true);
- }).catch(()=>status("Не получилось проверить назначение. Ответы остаются здесь; попробуй обновить страницу."));
-}else status("Открыт обычный просмотр. Для сдачи открой назначенную работу из личного кабинета.");
+ linkToCabinet();
+ (async()=>{
+  let caps;
+  try{caps=await call("GET",{courseHw:"capabilities"});}catch{}
+  if(caps?.courseHw===1){
+   try{
+    assignment=await courseStatus();
+    automatic=true;
+    if(assignment&&already(assignment)){confirmed(assignment);return;}
+    status("Кабинет найден. Нажми «Сдать», чтобы работа появилась у тебя и преподавателя. Назначение не нужно.");
+    canSend(true);
+   }catch{status("Не удалось проверить личный кабинет. Открой его по своей ссылке и вернись к домашке в той же вкладке.");}
+   return;
+  }
+  if(!pair.id){status("Этот сервер ещё не поддерживает сдачу без назначения. Ответы можно проверить здесь.");return;}
+  try{
+   const h=await lookup();
+   if(!h){status("Не нашла назначение на эту страницу. Открой домашку заново из личного кабинета.");return;}
+   if(already(h)){confirmed(h);return;}
+   assignment=h;
+   status("Работа открыта из кабинета. Итог сам по себе ничего не отправляет.");
+   canSend(true);
+  }catch{status("Не получилось проверить назначение. Ответы остаются здесь; попробуй обновить страницу.");}
+ })();
+}else status("Обычный просмотр. Чтобы сдать работу, открой личный кабинет по своей ссылке и вернись к домашке в той же вкладке.");
 function prep(){
- if(!assignment||busy||already(assignment))return;
+ if(busy||!readyToSend())return;
  const d=getStats();
  if(d.total===d.un||d.invalid){paintResult(d);status(d.invalid?"Исправь непонятную запись в практической части и повтори сдачу.":"Ответь хотя бы на один вопрос перед сдачей.");return;}
  $("#confirm-note").textContent="Теория: "+d.rt+" из "+d.t.length+". Практика: "+d.rp+" из "+d.p.length+"."+(d.un?" Без ответа: "+d.un+".":" После сдачи ответы этой попытки зафиксируются.");
@@ -146,20 +183,34 @@ function noteFor(d){
 }
 dialog.addEventListener("close",async()=>{
  const v=dialog.returnValue;dialog.returnValue="";
- if(v!=="send"||busy||!assignment)return;
+ if(v!=="send"||busy||!readyToSend())return;
  const d=getStats();if(d.invalid||d.un===d.total||d.un&&!$("#confirm-partial").checked)return;
  const note=noteFor(d);
  busy=true;canSend(false);status("Сохраняю работу в кабинете…");
  try{
-  const fresh=await lookup();if(!fresh)throw Error("assignment");
-  if(already(fresh)){confirmed(fresh);return;}
-  const j=await call("POST",{t:pair.t,id:fresh.id,text:fresh.t,revision:fresh.revision||"",workflow:true,status:"submitted",note});
-  const h=j?.hw;
-  if(!j.ok||String(h?.id)!==pair.id||h.status!=="submitted")throw Error("receipt");
-  assignment=h;finalSnapshot=d;lock();paintResult(d,false);
+  let j,h;
+  if(automatic){
+   const f=new FormData(form);
+   j=await call("POST",{t:pair.t,courseHw:{work:course,partial:d.un>0,
+     t:K.t.map((_,i)=>String(f.get("q"+(i+1))||"")),
+     p:K.p.map((_,i)=>String(f.get("p"+(i+1))||""))}});
+   h=j?.hw;
+   if(!j.ok||j.courseHw!==1||!safeId(String(h?.id||""))||!h.revision||!h.studentNote||!already(h))throw Error("receipt");
+   if(j.duplicate){confirmed(h);return;}
+   if(h.status!=="submitted"||!j.result||!Array.isArray(j.result.t)||!Array.isArray(j.result.p))throw Error("receipt");
+  }else{
+   const fresh=await lookup();if(!fresh)throw Error("assignment");
+   if(already(fresh)){confirmed(fresh);return;}
+   j=await call("POST",{t:pair.t,id:fresh.id,text:fresh.t,revision:fresh.revision||"",workflow:true,status:"submitted",note});
+   h=j?.hw;
+   // The existing workflow acknowledges with status/note/revision, not the row id.
+   if(!j.ok||h?.status!=="submitted"||h.studentNote!==note||!h.revision||(h.id!==undefined&&String(h.id)!==pair.id))throw Error("receipt");
+   h={...h,id:fresh.id};
+  }
+  assignment=h;finalSnapshot=automatic?j.result:d;lock();paintResult(finalSnapshot,false);
   status("Сдано. Результат сохранён в твоей карточке и появился у преподавателя в очереди «Проверить».");
   ctx.scrollIntoView({block:"nearest"});
- }catch(e){status("Подтверждение сдачи не получено. Черновик сохранён в этой вкладке. Попробуй снова: сначала проверю, не сохранилась ли работа.");canSend(true);}
+ }catch(e){status("Подтверждение сдачи не получено. Ответы остались в этой вкладке. Попробуй снова.");canSend(true);}
  finally{busy=false;}
 });
 })();

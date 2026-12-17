@@ -1956,10 +1956,14 @@ function placeKidToday(){
  if(focused)focused.focus({preventScroll:true});
 }
 kidPhoneLayout.addEventListener('change',placeKidToday);
+function courseHwLink(){
+ if(!LIVE||PREVIEW||TEACH||D.courseHw!==1||Number(clsOf())!==9)return '';
+ return '<div class="card" id="course-homework"><div class="sh"><h2>ОГЭ за 30 занятий</h2></div><p class="note">Занятие 5. Домашку можно сдать без назначения.</p><a class="btn" href="/oge-za-30-zanyatiy/zanyatie-05-dz.html">Открыть домашнюю работу</a></div>';
+}
 function kidWorkspace(bday){const prog=quizCabinetCard(D)+(SHOW('exams')?chartCard():'')+(SHOW('grades')?gradesCard():'');
  const today=focusWork(),welcome=welcomeKid()+mascotPeek()+bday+`<div class="lessonstrip">${lessonCard()}</div>`;
  return (kidPhoneLayout.matches?today+welcome:welcome+today)+pupilCalendar()+cabNav()
-  +cabPanel('homework',newHwCard()+(SHOW('notebook')?notebookCard():'')+telegramCard()+(SHOW('letter')?letterCard():'')+contactLine())
+  +cabPanel('homework',courseHwLink()+newHwCard()+(SHOW('notebook')?notebookCard():'')+telegramCard()+(SHOW('letter')?letterCard():'')+contactLine())
   +cabPanel('materials',memorizeCard(false)+(LIB()?routeHistoryCard()+((Number(clsOf())===8||PROG().oge)?'<section class="card"><h2>Алгебра · 8 класс</h2><a class="ttile" style="--c:#2F5BB5;--ink:#EEE0C8" href="pdf-teoriya/kvadratnye-uravneniya-8-modul.pdf" target="_blank" rel="noopener noreferrer"><small>Расширенный модуль · PDF</small>Квадратные уравнения</a></section>':'')+((Number(clsOf())===8||PROG().oge)?'<section class="card"><h2>Геометрия · 8 класс</h2><a class="ttile" style="--c:#2F5BB5;--ink:#EEE0C8" href="pdf-teoriya/podobnye-treugolniki-8-klass.pdf" target="_blank" rel="noopener noreferrer"><small>Полный курс теории · PDF</small>Подобные треугольники</a></section>':'')+(PROG().oge?'<section class="card"><h2>Геометрия ОГЭ</h2><a class="ttile" style="--c:#2F5BB5;--ink:#EEE0C8" href="pdf-teoriya/oge-17-ploshchadi-figur.pdf" target="_blank" rel="noopener noreferrer"><small>№ 17 · PDF</small>Площади фигур</a></section>':'')+materialsFolders()+((D.mats&&D.mats.length)||!D.matsAll?matCard():''):''))
   +(prog?cabPanel('progress',prog):'')+(CAB_TABS().some(x=>x[0]==='mocks')?cabPanel('mocks',LiliOgeProgress.html(D.quizHistory||[],T_OGE)):'')+(SHOW('rewards')?cabPanel('rewards',stkCard()):'')}
 function bindHomeworkRows(){document.querySelectorAll('[data-hwrow] .hwm a').forEach(a=>a.dataset.hwopen=a.closest('[data-hwrow]').dataset.hwrow);document.querySelectorAll('#hw-results .chk').forEach(b=>b.onclick=()=>toggleHW(b.dataset.hw,b));bindWorkflowButtons()}
