@@ -120,3 +120,23 @@ footer a{margin-left:auto}.foot-brand{font-weight:800;color:var(--cream)}
 .timed-page #question-head{scroll-margin:82px}.timed-page #test-title{font-size:clamp(24px,4vw,36px);margin-top:0}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;border:0}
 @media(max-width:355px){.timed-tools{padding-inline:7px}.countdown{gap:4px}.countdown span{font-size:.73rem}}
+/* Timed test uses the same cover, cream inset and green page shell as the theory. */
+.timed-page main{width:min(1152px,100%)}
+.test-path .wordmark{display:inline-flex;align-items:center;margin-right:auto}
+.timed-page:has(#test:not([hidden])) .test-exit,
+.timed-page:has(#test:not([hidden])) #timing-note{display:none}
+.test-intro .intro-lead{max-width:39ch}
+.timing-note{margin-top:16px}
+.time-proof .proof-clock{display:flex;justify-content:center;align-items:baseline;gap:3px;margin:12px 0 16px;font-weight:840;font-size:clamp(35px,5.1vw,65px);font-variant-numeric:tabular-nums;letter-spacing:-.05em;line-height:1}
+.proof-clock i{color:#8b380b;font-style:normal}
+.time-dial{height:10px;border:1px solid var(--ink);border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),var(--ink) calc(10% - 1px),var(--ink) 10%),var(--accent)}
+.time-proof p{font-size:.77rem;margin:11px 0 0;color:var(--ink)}
+.timed-page #question{background:var(--paper);color:var(--ink);border-radius:12px;border:1px solid var(--sand);border-inline-start:4px solid var(--accent)}
+.timed-page #question .eyebrow{color:#8b380b}
+.timed-page #question legend{color:var(--ink)}
+.timed-page #question .option{color:var(--ink);background:var(--white);border-color:#b4a58c}
+.timed-page #question .option:has(:checked){background:#e6eefa;border-color:var(--cobalt);box-shadow:inset 0 0 0 1px var(--cobalt)}
+.timed-page #question .option input{color-scheme:light;accent-color:var(--cobalt)}
+.timed-page #question :focus-visible{outline-color:var(--cobalt)}
+.timed-page .quiz-shell{margin-top:16px}
+@media(max-width:620px){.test-path .wordmark{margin-right:0}.test-intro .intro-actions{margin-top:12px}}
