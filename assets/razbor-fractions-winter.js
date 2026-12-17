@@ -2,14 +2,14 @@
 (()=>{
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const elTasks=$("#tasks"), elResult=$("#result"), form=$("#send-form"), dialog=$("#submit-dialog");
-const key="lilimath-batch-dec17-fraction-v1", endpoint="https://script.google.com/macros/s/AKfycbyJKYatO3xdOpYJ1WZzszbxqMnOWZ30lsfr5HH7Y23svvX6iqjNNbIUR-RCUeZ8pB15/exec";
+const control=document.body.dataset.mode==="control", key=control?"lilimath-fraction-control-6-v1":"lilimath-batch-dec17-fraction-v1", endpoint="https://script.google.com/macros/s/AKfycbyJKYatO3xdOpYJ1WZzszbxqMnOWZ30lsfr5HH7Y23svvX6iqjNNbIUR-RCUeZ8pB15/exec";
 let D=[], work=0, variant=0, all={}, bytes=false, variantTick="", sending=false;
 const clean=(v)=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rich=(v)=>clean(v).replace(/\[\[([^\/]+)\/([^\]]+)\]\]/g,(_,n,d)=>'<span class="frac" role="math" aria-label="'+n+' дробь '+d+'"><span>'+n+'</span><span>'+d+'</span></span>').replace(/\^(\d+)/g,'<sup>$1</sup>');
 const btn=(a,t,cls="")=>'<button type="button" class="'+cls+'" data-action="'+a+'">'+t+'</button>';
 try{all=JSON.parse(localStorage.getItem(key))||{};}catch{}
 const stateKey=()=>D[work].n+"-"+(variant+1);
-const fresh=()=>({id:"frac-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2)),started:Date.now(),answers:{},sent:false});
+const fresh=()=>({id:"frac-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2)),started:Date.now(),answers:{},sent:false,finished:false});
 function page(){return all[stateKey()]||(all[stateKey()]=fresh());}
 function save(){try{localStorage.setItem(key,JSON.stringify(all));}catch{bytes=true;}}
 const qs=()=>D[work].variants[variant];
@@ -47,10 +47,10 @@ const hint=q=>["set","fracset"].includes(q.kind)?"Список через точ
 function renderTask(i){
  const q=qs()[i],x=st(i),w=$("#card"+i);
  const inner='<h3 id="t'+i+'" data-focus tabindex="-1">№ '+clean(q.id)+'</h3><p class="expression">'+rich(q.q)+'</p>'+
- (q.kind==="pending"?'<p class="feedback">Нет точного исходного условия. Это задание не входит в итог.</p>':'<div class="fields">'+Array.from({length:q.kind==="pair"?2:1},(_,j)=>'<label>'+clean(q.labels?.[j]||(["set","fracset"].includes(q.kind)?"Список ответов":"Ответ"))+'<input autocomplete="off" type="text" maxlength="160" data-i="'+i+'" data-j="'+j+'" value="'+clean(x.v[j]||"")+'"></label>').join("")+'</div><p>'+clean(hint(q))+'</p>'+btn("check:"+i,"Проверить","primary"))+
- '<p class="feedback" aria-live="polite">'+clean(feedback(x))+'</p>'+
+ (q.kind==="pending"?'<p class="feedback">Нет точного исходного условия. Это задание не входит в итог.</p>':'<div class="fields">'+Array.from({length:q.kind==="pair"?2:1},(_,j)=>'<label>'+clean(q.labels?.[j]||(["set","fracset"].includes(q.kind)?"Список ответов":"Ответ"))+'<input autocomplete="off" type="text" maxlength="160" data-i="'+i+'" data-j="'+j+'" '+(control&&page().finished?"readonly":"")+' value="'+clean(x.v[j]||"")+'"></label>').join("")+'</div><p>'+clean(hint(q))+'</p>'+(control?"":btn("check:"+i,"Проверить","primary")))+
+ (control?'':'<p class="feedback" aria-live="polite">'+clean(feedback(x))+'</p>')+
  (x.show?'<ol class="steps">'+q.steps.slice(0,x.show).map(t=>'<li>'+rich(t)+'</li>').join("")+'</ol>':'')+
- (x.show<q.steps.length?btn("help:"+i,x.show?"Показать следующий шаг":"Показать первый шаг"):(q.kind==="pending"?"":'<p class="answer"><strong>Ответ: </strong>'+q.a.map(a=>rich(a.replace(/^(-?)(\d+)\/(\d+)$/,"$1[[$2/$3]]"))).join(q.kind==="pair"?" / ":"; ")+'</p>'));
+ (control?"":x.show<q.steps.length?btn("help:"+i,x.show?"Показать следующий шаг":"Показать первый шаг"):(q.kind==="pending"?"":'<p class="answer"><strong>Ответ: </strong>'+q.a.map(a=>rich(a.replace(/^(-?)(\d+)\/(\d+)$/,"$1[[$2/$3]]"))).join(q.kind==="pair"?" / ":"; ")+'</p>'));
  w.innerHTML=inner;
 }
 function metrics(){
@@ -60,11 +60,24 @@ function metrics(){
 }
 function progress(){
  const m=metrics(),p=page();
+ if(control){
+  const entered=qs().filter((q,i)=>q.kind!=="pending"&&st(i).v.some(x=>String(x||"").trim())).length;
+  $("#progress").textContent="Заполнено: "+entered+" из "+m.total+"."+(p.finished?" Работа завершена.":"")+(p.sent?" Уже отправлено.":"");
+  for(const id of ["#summary","#summary-twin"])$(id).textContent=p.finished?"Мой итог":"Завершить работу";
+  for(const id of ["#submit","#submit-twin"])$(id).disabled=!p.finished||!!p.sent;
+  return;
+ }
  $("#progress").textContent="Верно сейчас: "+m.solved+" из "+m.total+". Самостоятельно с первой попытки: "+m.first+"."+(p.sent?" Этот вариант уже отправлен.":"")+(bytes?" Браузер не сохраняет прогресс после закрытия.":"");
  for(const id of ["#submit","#submit-twin"])$(id).disabled=!!p.sent;
 }
 function summary(focus=true){
- const m=metrics();elResult.innerHTML='<h2>Мой итог</h2><p><strong>'+m.solved+' из '+m.total+'</strong> верно. Самостоятельно с первой попытки: '+m.first+'. Разбор открывался в '+m.help+' заданиях.</p><ul>'+m.items.map(({q,x})=>'<li>№ '+clean(q.id)+': '+(x.last==="ok"?(x.first?"верно самостоятельно":x.show?"верно с разбором":"верно после повторной попытки"):x.tries?"ответ пока неверный":x.show?"разбор открыт, ответ не проверен":"не пробовал")+'</li>').join("")+'</ul><p>Просмотр итога ничего не отправляет.</p>';
+ const m=metrics();
+ if(control){
+  if(!page().finished)return;
+  elResult.innerHTML='<h2>Мой итог</h2><p><strong>'+m.solved+' из '+m.total+'</strong> верно. Без ответа: '+(m.total-m.tried)+'.</p><p>Просмотр итога ничего не отправляет.</p>';
+  elResult.hidden=false;if(focus){elResult.focus();elResult.scrollIntoView({block:"start"});}return;
+ }
+ elResult.innerHTML='<h2>Мой итог</h2><p><strong>'+m.solved+' из '+m.total+'</strong> верно. Самостоятельно с первой попытки: '+m.first+'. Разбор открывался в '+m.help+' заданиях.</p><ul>'+m.items.map(({q,x})=>'<li>№ '+clean(q.id)+': '+(x.last==="ok"?(x.first?"верно самостоятельно":x.show?"верно с разбором":"верно после повторной попытки"):x.tries?"ответ пока неверный":x.show?"разбор открыт, ответ не проверен":"не пробовал")+'</li>').join("")+'</ul><p>Просмотр итога ничего не отправляет.</p>';
  elResult.hidden=false;if(focus){elResult.focus();elResult.scrollIntoView({block:"start"});}
 }
 function render(){
@@ -81,9 +94,9 @@ function showVariants(){
  $("#variant").innerHTML=D[work].variants.map((_,i)=>'<option value="'+i+'">Вариант '+(i+1)+'</option>').join("");
  $("#variant").value=String(variant);
 }
-function inputChanged(t){const i=+t.dataset.i,j=+t.dataset.j,x=st(i);if(x.v[j]!==t.value&&x.last!==null){x.last=null;$("#card"+i+" .feedback").textContent="Ответ изменён. Проверь его ещё раз.";}x.v[j]=t.value;save();progress();if(!elResult.hidden)summary(false);}
+function inputChanged(t){if(control&&page().finished)return;const i=+t.dataset.i,j=+t.dataset.j,x=st(i);if(x.v[j]!==t.value&&x.last!==null){x.last=null;$("#card"+i+" .feedback").textContent="Ответ изменён. Проверь его ещё раз.";}x.v[j]=t.value;save();progress();if(!elResult.hidden)summary(false);}
 elTasks.addEventListener("input",e=>{if(e.target.matches("[data-i]"))inputChanged(e.target);});
-elTasks.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-i]")){e.preventDefault();elTasks.querySelector('[data-action="check:'+e.target.dataset.i+'"]').click();}});
+elTasks.addEventListener("keydown",e=>{if(!control&&e.key==="Enter"&&e.target.matches("[data-i]")){e.preventDefault();elTasks.querySelector('[data-action="check:'+e.target.dataset.i+'"]').click();}});
 elTasks.addEventListener("click",e=>{
  const b=e.target.closest("[data-action]");if(!b)return;
  const [a,k]=b.dataset.action.split(":"),i=+k,q=qs()[i],x=st(i);
@@ -94,10 +107,26 @@ elTasks.addEventListener("click",e=>{
 });
 $("#work").onchange=e=>{work=+e.target.value;variant=0;showVariants();changed();};
 $("#variant").onchange=e=>{variant=+e.target.value;changed();};
-$("#summary").onclick=$("#summary-twin").onclick=()=>summary();
+function finishControl(){
+ if(!control||page().finished){summary();return;}
+ const filled=qs().filter((q,i)=>q.kind!=="pending"&&st(i).v.some(x=>String(x||"").trim())).length;
+ if(!filled){$("#progress").textContent="Введи хотя бы один ответ перед завершением.";return;}
+ const bad=qs().filter((q,i)=>q.kind!=="pending"&&grade(q,st(i).v)==="format").map(q=>q.id);
+ if(bad.length){$("#progress").textContent="Проверь формат ответа в задании: "+bad.join(", ")+".";
+  $("#progress").scrollIntoView({block:"nearest"});return;}
+ $("#finish-note").textContent="Ответы зафиксируются. Пустых заданий: "+(metrics().total-filled)+". Преподавателю ничего не уйдёт, пока ты отдельно не нажмёшь «Сдать».";
+ $("#finish-dialog").showModal();
+}
+$("#summary").onclick=$("#summary-twin").onclick=finishControl;
+if(control)$("#finish-dialog").addEventListener("close",e=>{
+ const d=e.currentTarget,ok=d.returnValue==="finish";d.returnValue="";if(!ok||page().finished)return;
+ qs().forEach((q,i)=>{if(q.kind==="pending")return;const x=st(i),v=grade(q,x.v);x.last=v;x.tries=v==="empty"?0:1;x.first=v==="ok";});
+ page().finished=true;save();render();summary();
+});
 $("#reset").onclick=()=>$("#reset-dialog").showModal();
 $("#reset-dialog").addEventListener("close",e=>{const d=e.currentTarget;if(d.returnValue==="reset"){all[stateKey()]=fresh();save();render();$("#reset").focus();}d.returnValue="";});
 $("#submit").onclick=$("#submit-twin").onclick=()=>{
+ if(control&&!page().finished)return;
  const m=metrics();variantTick=stateKey();$("#partial").checked=false;
  $("#partial-label").hidden=m.tried===m.total||!m.tried;
  $("#submit-state").textContent=m.tried?"Проверено "+m.tried+" из "+m.total+" заданий. Отправка относится только к выбранному варианту.":"Сначала проверь ответ хотя бы в одном задании.";
@@ -106,17 +135,17 @@ $("#submit").onclick=$("#submit-twin").onclick=()=>{
 $("#cancel-send").onclick=()=>{if(!sending)dialog.close();};
 dialog.addEventListener("cancel",e=>{if(sending)e.preventDefault();});
 form.onsubmit=async e=>{
- e.preventDefault();if(sending||page().sent||variantTick!==stateKey())return;
+ e.preventDefault();if(sending||page().sent||(control&&!page().finished)||variantTick!==stateKey())return;
  const m=metrics(),name=$("#student").value.trim().replace(/\s+/g," "),p=page();
  if(!m.tried||m.tried<m.total&&!$("#partial").checked){$("#send-message").textContent="Подтверди частичную сдачу.";return;}
  if(!/^[\p{L}\d][\p{L}\p{M}\d .’'\-]{0,59}$/u.test(name)){$("#send-message").textContent="Введи имя или обозначение, по которому преподаватель тебя узнает.";return;}
  const status=m.tried<m.total?"частично":"завершено",head="Дроби · контрольная № "+D[work].n+" · вариант "+(variant+1);
  const report={
-  sid:p.id,test:head,name,kind:"разбор",started:p.started,status,progress:m.tried+"/"+m.total,score:m.first,max:m.total,
+  sid:p.id,test:head,name,kind:control?"контрольная":"разбор",started:p.started,status,progress:m.tried+"/"+m.total,score:m.first,max:m.total,
   grade:Math.round(m.first/m.total*100)+"%",minutes:Math.max(0,Math.round((Date.now()-p.started)/60000)),
   bonus:"Верно всего "+m.solved+"; самостоятельно с первой попытки "+m.first+"; разбор открыт "+m.help,
   tasks:m.items.map(({q,x})=>q.id+(x.first?"+":x.tries||x.show?"~":"-")).join(" "),
-  report:[head,"Результат тренировки, не школьная отметка.","Верно "+m.solved+" из "+m.total+". С первой попытки без разбора "+m.first+".",
+  report:[head,control?"Самостоятельное прохождение, общий балл без шкалы отметок.":"Результат тренировки, не школьная отметка.","Верно "+m.solved+" из "+m.total+". С первой попытки без разбора "+m.first+".",
     ...m.items.map(({q,x})=>"№ "+q.id+": "+(x.last==="ok"?(x.first?"верно самостоятельно":x.show?"верно после разбора":"верно после повторной попытки"):x.tries?"неверно":x.show?"разбор без ответа":"не пробовал"))].join("\n")
  };
  sending=true;$("#send-button").disabled=true;$("#cancel-send").disabled=true;$("#send-message").textContent="Отправляю…";
