@@ -40,7 +40,7 @@ function go(i){
 }
 function render(){
  const m=tally();
- progress.textContent=st.finished?"Попытка завершена.":"Ответы: "+(total-m.empty)+" из "+total+".";
+ progress.textContent=st.finished?"Попытка завершена.":"Ответы: "+(total-m.empty)+" из "+total+"."; $("#quiz-progress").value=total-m.empty; $("#quiz-progress").hidden=st.finished;
  $("#quiz-panel").hidden=st.finished;
  result.hidden=!st.finished;
  if(st.finished){renderResult(m);return;}
@@ -60,7 +60,7 @@ question.onchange=e=>{
  const b=picker.querySelector("[data-i='"+st.i+"']");
  b.dataset.answered="";b.setAttribute("aria-label","Вопрос "+(st.i+1)+", ответ выбран");
  const m=tally();
- progress.textContent="Ответы: "+(total-m.empty)+" из "+total+".";
+ progress.textContent="Ответы: "+(total-m.empty)+" из "+total+"."; $("#quiz-progress").value=total-m.empty;
  $("#finish").disabled=false;
 };
 $("#prev").onclick=()=>go(Math.max(0,st.i-1));
@@ -83,15 +83,15 @@ reset.onclose=()=>{
 };
 const labels={right:"Верно",wrong:"Неверно",empty:"Без ответа"};
 function renderResult(m){
- const sections=Object.entries(C.g).map(([id,title])=>{
+ const misses=id=>Q.reduce((n,q,i)=>n+(q.group===id&&m.marks[i]!=="right"?1:0),0); const sections=Object.entries(C.g).sort((a,b)=>misses(b[0])-misses(a[0])).map(([id,title])=>{
   const ix=Q.map((q,i)=>q.group===id?i:-1).filter(i=>i>=0);
   const hits=ix.filter(i=>m.marks[i]==="right").length;
-  return '<li><a href="#'+esc(id)+'">'+esc(title)+'</a>: <b>'+hits+' из '+ix.length+'</b></li>';
+  return '<li><a href="#'+esc(id)+'">'+esc(title)+'</a> <b class="topic-score'+(hits===ix.length?' complete':'')+'">'+hits+' из '+ix.length+'</b></li>';
  }).join("");
  const review=Q.map((q,i)=>'<li><b>№ '+(i+1)+'. '+rich(q.q)+'</b><p class="'+(m.marks[i]==="right"?"good":"worse")+'">'+labels[m.marks[i]]+
  (m.marks[i]!=="empty"?'. Твой ответ: '+rich(q.o[st.a[i]]):"")+'</p><p><b>Правильный ответ:</b> '+rich(q.o[q.a])+'</p><p>'+rich(q.why)+'</p></li>').join("");
  const prompt=m.right===total?"Все правила применены верно. Можно перейти к практике.":"Посмотри, в каких темах потерялись баллы. Название ведёт к нужному правилу.";
- result.innerHTML='<h3 id="result-title" tabindex="-1">Мой итог</h3><div class="result-count"><span><strong>'+m.right+' / '+total+'</strong> верно</span><span>'+m.wrong+' неверно</span><span>'+m.empty+' без ответа</span></div><p>'+prompt+'</p><ul>'+sections+'</ul><details><summary>Посмотреть ответы и разбор</summary><ol class="review-list">'+review+'</ol></details><div class="actions">'+
+ result.innerHTML='<h3 id="result-title" tabindex="-1">Мой итог</h3><div class="result-count"><span><strong>'+m.right+' / '+total+'</strong> верно</span><span>'+m.wrong+' неверно</span><span>'+m.empty+' без ответа</span></div><p>'+prompt+'</p><ul class="topic-scores">'+sections+'</ul><details><summary>Посмотреть ответы и разбор</summary><ol class="review-list">'+review+'</ol></details><div class="actions">'+
  (st.sent?'<strong class="good">'+st.sent+' преподавателю</strong>':'<button type="button" class="primary" id="send-btn">Сдать преподавателю</button>')+
  '<a class="button" href="zanyatie-05.html">К практическим заданиям</a></div>';
  $("#send-btn")?.addEventListener("click",openSend);
