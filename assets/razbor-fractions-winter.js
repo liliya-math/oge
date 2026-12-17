@@ -127,7 +127,7 @@ form.onsubmit=async e=>{
  }catch{$("#send-message").textContent="Подтверждения нет. Итог остался на странице; можно повторить отправку.";$("#send-button").disabled=false;}
  finally{sending=false;$("#cancel-send").disabled=false;}
 };
-fetch("/assets/razbor-fractions-winter.json?v=1",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("data");return r.json();}).then(data=>{
+fetch("/assets/razbor-fractions-winter.json?v=2",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("data");return r.json();}).then(data=>{
  D=data;
  const u=new URL(location.href), wanted=D.findIndex(x=>String(x.n)===u.searchParams.get("kr"));
  work=Math.max(0,wanted);const v=Number(u.searchParams.get("v"))-1;variant=Number.isInteger(v)&&v>=0&&v<4?v:0;
