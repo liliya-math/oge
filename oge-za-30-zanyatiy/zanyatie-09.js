@@ -1,0 +1,233 @@
+(function(){
+'use strict';
+let counter=0;
+const E=v=>String(v).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const colors=['#154b89','#9d3e12','#166044','#764187'];
+const tick=x=>String(x).replace('-','−');
+function value(g,x){
+ if(g.fn==='line')return g.k*x+g.b;
+ if(g.fn==='quad')return g.a*x*x+g.b*x+g.c;
+ if(g.fn==='hyp')return x===0?NaN:g.k/x;
+ if(g.fn==='cube')return (g.a??1)*x*x*x;
+ if(g.fn==='sqrt')return x<0?NaN:Math.sqrt(x);
+}
+function graph(defs,options={}){
+ const D=Array.isArray(defs)?defs:[defs], box=options.box||D[0].box||[-5,5,-5,5], [x0,x1,y0,y1]=box;
+ const w=308,h=258,m=24, k=Math.min((w-2*m)/(x1-x0),(h-2*m)/(y1-y0)),l=(w-k*(x1-x0))/2,t=(h-k*(y1-y0))/2;
+ const X=x=>+(l+(x-x0)*k).toFixed(2),Y=y=>+(t+(y1-y)*k).toFixed(2);
+ const id='gg-clip-'+(++counter), line=(x,y,X2,Y2,prop='')=>`<line x1="${x}" y1="${y}" x2="${X2}" y2="${Y2}" ${prop}/>`;
+ let out=`<svg class="gg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${E(options.alt||'Координатный график с осями x и y')}"><defs><clipPath id="${id}"><rect x="${X(x0)}" y="${Y(y1)}" width="${k*(x1-x0)}" height="${k*(y1-y0)}"/></clipPath></defs><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="7" fill="#fff3dc"/>`;
+ const xy='stroke="#393a36" stroke-width="1.5"';
+ if(!options.qualitative) {
+  for(let i=Math.ceil(x0);i<=x1;i++)if(i!==0){const x=X(i);out+=line(x,Y(y1),x,Y(y0),'stroke="#dccaad"');}
+  for(let i=Math.ceil(y0);i<=y1;i++)if(i!==0){const y=Y(i);out+=line(X(x0),y,X(x1),y,'stroke="#dccaad"');}
+ }
+ const x=X(0),y=Y(0);
+ if(x0<0&&x1>0){out+=line(x,Y(y0),x,Y(y1),xy)+`<path d="M${x-4} ${Y(y1)+8}L${x} ${Y(y1)}L${x+4} ${Y(y1)+8}" fill="none" ${xy}/><text x="${x+8}" y="${Y(y1)+3}" class="gg-axis">y</text>`;}
+ if(y0<0&&y1>0){out+=line(X(x0),y,X(x1),y,xy)+`<path d="M${X(x1)-8} ${y-4}L${X(x1)} ${y}L${X(x1)-8} ${y+4}" fill="none" ${xy}/><text x="${X(x1)+6}" y="${y-5}" class="gg-axis">x</text>`;}
+ if(!options.qualitative){
+  const step=Math.max(1,Math.ceil(25/k));
+  for(let i=Math.ceil(x0);i<x1;i++)if(i&& (i%step===0||i===1))out+=line(X(i),y-3,X(i),y+3,xy)+`<text x="${X(i)}" y="${y+16}" text-anchor="middle" class="gg-number">${tick(i)}</text>`;
+  for(let i=Math.ceil(y0)+1;i<y1;i++)if(i&&(i%step===0||i===1))out+=line(x-3,Y(i),x+3,Y(i),xy)+`<text x="${x-7}" y="${Y(i)+4}" text-anchor="end" class="gg-number">${tick(i)}</text>`;
+ }
+ out+=`<text x="${x-7}" y="${y+16}" text-anchor="end" class="gg-number">0</text>`;
+ D.forEach((g,j)=>{
+  const c=colors[(j+(options.colorIndex??0))%colors.length];let paths=[];
+  let a=g.fn==='sqrt'?Math.max(0,x0):x0,b=x1;
+  const ss=g.fn==='hyp'?[[a,Math.min(-0.006,b)],[Math.max(0.006,a),b]]:[[a,b]];
+  for(let [L,R] of ss){if(R<=L)continue;let d='';for(let i=0;i<=500;i++){let xx=L+(R-L)*i/500,yy=value(g,xx);if(!Number.isFinite(yy))continue;d+=(d?'L':'M')+X(xx)+' '+Y(Math.max(y0-8,Math.min(y1+8,yy)));}if(d)paths.push(d);}
+  paths.forEach((v)=>{out+=`<path d="${v}" fill="none" stroke="${c}" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#${id})" ${j%2?'stroke-dasharray="7 3"':''}/>`;});
+  const mark=options.point;
+  for(let p of g.points??[]){if(p[0]<x0||p[0]>x1||p[1]<y0||p[1]>y1)continue;out+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.6" fill="${c}" stroke="#fff3dc" stroke-width="1"/>`;}
+  if(mark&&mark[0]>=x0&&mark[0]<=x1&&mark[1]>=y0&&mark[1]<=y1){const [px,py]=mark;out+=line(x,Y(py),X(px),Y(py),'stroke="#923817" stroke-dasharray="5 4" stroke-width="1.6"')+line(X(px),y,X(px),Y(py),'stroke="#923817" stroke-dasharray="5 4" stroke-width="1.6"')+`<circle cx="${X(px)}" cy="${Y(py)}" r="6" fill="#973712" stroke="#fff3dc" stroke-width="2"/>`;}
+ });
+ return out+'</svg>';
+}
+window.Graphs={graph,value};
+})();
+
+(()=>{
+'use strict';
+const data=JSON.parse(document.getElementById('course-data').textContent),hw=document.body.dataset.page==='home',Q=data.questions;
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q));
+const key=hw?'lilimath-oge11-day09-hw-v1':'lilimath-oge11-day09-lesson-v1', area=$('#panel');
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const F=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const M=s=>E(s).replace(/(−?\([a-z0-9₁₂²−+ ·]+\)|−?\d+|k)\s*\/\s*(\([a-z0-9₁₂²−+ ·]+\)|\d+|x)/gi,(_,a,b)=>F(a,b)).replace('−b/(2a)','−'+F('b','2a')).replace(/√([x\d]+)/g,'<span class="radical">√<span>$1</span></span>');
+const N=n=>String(n).replace('-','−');
+function f(g){
+ if(typeof g==='string')return M(g);
+ const term=(n,x)=>n===0?'':(n<0?'−':'')+(Math.abs(n)===1?'':Math.abs(n)===.5?F('1','2'):Math.abs(n))+x;
+ const plus=(n,text='')=>n>0?' + '+n+text:n<0?' − '+Math.abs(n)+text:'';
+ switch(g.fn){
+ case 'line':return 'y = '+(g.k===0?N(g.b):term(g.k,'x')+plus(g.b));
+ case 'quad':return 'y = '+term(g.a,'x²')+(g.b?' '+(g.b>0?'+':'−')+' '+(Math.abs(g.b)===1?'':Math.abs(g.b))+'x':'')+plus(g.c);
+ case 'hyp':return 'y = '+(g.k<0?'−':'')+F(Math.abs(g.k),'x');
+ case 'sqrt':return 'y = '+M('√x');
+ case 'cube':return 'y = x³';
+ }
+}
+const fresh=()=>({draft:{},checked:{},finished:false,sent:'',sid:'',started:0,ended:0,name:''});
+let S=fresh(), durable=true, busy=false;
+try{const val=JSON.parse(localStorage.getItem(key));if(val&&typeof val==='object'&&val.draft&&val.checked){S={...S,...val};}}catch{durable=false}
+function save(){try{localStorage.setItem(key,JSON.stringify(S));durable=true;}catch{durable=false}$('#saved').textContent=durable?'Прогресс сохраняется в этом браузере.':'Хранилище недоступно: прогресс сохранится только до закрытия страницы.';}
+function start(){if(!S.started){S.started=Date.now();S.sid=crypto.randomUUID?.()||'oge11-'+S.started+'-'+Math.random().toString(36).slice(2,10)}}
+const ids=hw?['home','result']:['theory','examples','practice','result'];
+let view=hw?(S.finished?'result':'home'):'theory', ex=0, step=-1, at=0, notice='';
+let lab={type:'line',k:1,b:1,a:1,h:0,m:1};
+const topicLink=q=>({"Оси координат":"axis","Знаки k и b":"line","Коэффициент гиперболы":"hyper","Знак b у параболы":"para","Коэффициент a параболы":"para","Знаки a и c":"para","График квадратного корня":"other","Сопоставление формул":"route"}[q]||'route');
+function focus(sel){const el=$(sel);if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'start'});}}
+function setView(v,anchor){if(!ids.includes(v))return;if(hw&&v==='home'&&S.finished)v='result';view=v;notice='';render();if(anchor)focus(anchor);else focus('#panel-title');}
+function render(){
+ for(const b of $$('[role=tab]')){const on=b.dataset.tab===view;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;}
+ area.setAttribute('aria-labelledby','tab-'+view);
+ if(view==='theory')theory();
+ else if(view==='examples')examples();
+ else if(view==='practice')practice();
+ else if(view==='home')home();
+ else result();
+ $('#saved').textContent=durable?'Прогресс сохраняется в этом браузере.':'Хранилище недоступно: прогресс только до закрытия страницы.';
+}
+const heading=(e,h,txt='')=>`<header class="g-head"><p class="eyebrow">${e}</p><h2 id="panel-title" tabindex="-1">${h}</h2>${txt?'<p>'+txt+'</p>':''}</header>`;
+function picture(gs,opts={}){
+ if(!gs?.length)return '';
+ return `<div class="g-plots ${gs.length===1?'solo':''}">${gs.map((g,i)=>{
+ const letter='АБВ'[i],is=({A:0,B:1,C:2}[opts.mark]===i);
+ return `<figure class="plot ${is?'active':''}">${gs.length>1?`<figcaption><span class="letter">${letter}</span>${is?'<span>Смотрим сюда</span>':''}</figcaption>`:''}${Graphs.graph(g,{qualitative:opts.qualitative,point:is||gs.length===1?opts.point:null,colorIndex:i,alt:(gs.length>1?'График '+letter+'. ':'')+(opts.point&&(is||gs.length===1)?'Выделена точка ('+opts.point.map(N).join('; ')+').':'График с осями x и y.')})}</figure>`;}).join('')}</div>`;
+}
+function theory(){
+ area.innerHTML=heading('Для урока','Теория: как читать графики','Сначала узнай форму, затем проверь оси и характерные точки. Только потом вычисляй коэффициент.')+
+ `<div class="g-nav"><a href="#route">Алгоритм</a>${data.theory.map(t=>`<a href="#${t.id}">${E(t.name)}</a>`).join('')}<a href="#lab">Лаборатория</a></div>
+ <section class="g-card brief" id="route" tabindex="-1"><h3>Один алгоритм для задания № 11</h3><ol><li><b>Назови форму.</b> Прямая, парабола, две ветви гиперболы, график корня или другая кривая?</li><li><b>Прочитай признаки.</b> Где оси? Какой масштаб? Есть ли вершина или пересечение с осью y?</li><li><b>Выбери действие.</b> Для знака достаточно положения графика. Для точного числа возьми удобную точку и подставь координаты.</li><li><b>Проверь формат.</b> Для соответствия запиши цифры в порядке АБВ. Если просят номер варианта, не записывай значение коэффициента вместо номера.</li></ol></section>
+ ${data.theory.map(t=>`<article class="g-card" id="${t.id}" tabindex="-1"><h3>${E(t.name)}</h3><p class="definition"><strong>${E(t.term)}</strong> — ${M(t.definition)}</p><p>${M(t.explain)}</p>${picture([t.graph],{point:t.point})}<ol>${t.steps.map(z=>'<li>'+M(z)+'</li>').join('')}</ol>${t.id==='other'?picture([{fn:'cube',points:[[-2,-8],[-1,-1],[0,0],[1,1],[2,8]],box:[-3,3,-9,9]}]):''}<p class="trap"><strong>Не перепутай:</strong> ${M(t.trap)}</p><details class="teacher"><summary>Вопрос для ученика на уроке</summary><p>${E(t.demo)}</p></details></article>`).join('')}
+ <section class="g-card" id="lab" tabindex="-1"><h3>Лаборатория коэффициентов</h3><p>До движения ползунка предположи, что изменится, а потом проверь на графике.</p><div class="toolbar"><button type="button" class="secondary" data-lab="line" aria-pressed="${lab.type==='line'}">Прямая</button><button type="button" class="secondary" data-lab="quad" aria-pressed="${lab.type==='quad'}">Парабола</button></div><div id="lab-body"></div></section>
+ <div class="toolbar"><button class="primary" data-go="examples">Перейти к примерам</button></div>`;
+ $$('[data-lab]').forEach(x=>x.onclick=()=>{lab.type=x.dataset.lab;$$('[data-lab]').forEach(y=>y.setAttribute('aria-pressed',String(y===x)));setupLab();});
+ setupLab(); bindGo();
+}
+function setupLab(){
+ const is=lab.type==='line', knobs=is?[['k','Наклон k',-3,3],['b','Высота b при x = 0',-4,4]]:[['a','Направление и ширина a',-3,3],['h','Координата x вершины',-3,3],['m','Координата y вершины',-3,3]];
+ $('#lab-body').innerHTML=`<div class="lab-controls">${knobs.map(([k,label,a,b])=>`<label for="slider-${k}">${label} <output id="out-${k}">${N(lab[k])}</output><input type="range" id="slider-${k}" min="${a}" max="${b}" value="${lab[k]}" data-knob="${k}"></label>`).join('')}</div><div id="lab-plot"></div><p id="lab-status" role="status"></p>`;
+ const draw=()=>{
+  const {k,b,a,h,m}=lab;
+  const g=is?{fn:'line',k,b}:{fn:'quad',a,b:-2*a*h,c:a*h*h+m};
+  const p=is?[0,b]:[h,m];
+  $('#lab-plot').innerHTML=picture([g],{point:is||a?p:null});
+  const val=`(${p.map(N).join('; ')})`;
+  $('#lab-status').textContent=is?`${k>0?'Прямая возрастает.':k<0?'Прямая убывает.':'Прямая горизонтальна.'} Пересечение с осью y: ${val}.`:a?`Ветви ${a>0?'направлены вверх':'направлены вниз'}. Вершина ${val}. Ось симметрии x = ${N(h)}.`:'При a = 0 квадратный член исчезает. Получилась горизонтальная прямая, а не парабола.';
+ };
+ $$('[data-knob]').forEach(inp=>inp.oninput=()=>{lab[inp.dataset.knob]=+inp.value;$('#out-'+inp.dataset.knob).textContent=N(+inp.value);draw();});
+ draw();
+}
+function opts(t){return t.options?`<ol class="g-options">${t.options.map(g=>`<li><span class="formula">${f(g)}</span></li>`).join('')}</ol>`:'';}
+function examples(){
+ const t=data.examples[ex],s=t.steps[step], allSteps=t.steps.length;
+ area.innerHTML=heading('Для урока','Разборы по шагам','Сначала дай ученику назвать свой ход. Нажми «Далее», чтобы открыть один шаг.')+
+ `<div class="g-nav example-nav">${data.examples.map((e,i)=>`<button type="button" class="secondary" data-example="${i}" aria-pressed="${i===ex}">${i+1}. ${E(e.name)}</button>`).join('')}</div>
+ <article class="g-card"><h3>${E(t.name)}</h3><p>${M(t.task)}</p>${picture(t.graphs,{qualitative:t.qualitative,point:s?.point,mark:s?.mark})}${opts(t)}
+ <div class="reveal" id="walk-step" tabindex="-1" aria-live="polite">${s?`<p class="eyebrow">Шаг ${step+1} из ${allSteps}</p><h4>${E(s.title)}</h4><p>${M(s.body)}</p>`:'<p>Посмотри на рисунок. Что можно узнать ещё до вычислений?</p>'}</div>
+ <div class="toolbar"><button class="secondary" type="button" id="prev" ${step<0?'disabled':''}>Назад</button><button class="primary" type="button" id="next" ${step>=allSteps-1?'disabled':''}>Далее</button><button class="secondary" type="button" id="reset-example" ${step<0?'disabled':''}>Начать разбор заново</button></div>
+ ${step>=allSteps-1&&ex+1<data.examples.length?'<button type="button" class="secondary" id="next-example">Следующий пример</button>':''}</article>`;
+ const choose=i=>{ex=i;step=-1;examples();focus('.g-card h3')};
+ $$('[data-example]').forEach(b=>b.onclick=()=>choose(+b.dataset.example));
+ const jump=(n)=>{step=n;examples();focus('#walk-step')};
+ $('#prev').onclick=()=>jump(step-1);
+ $('#next').onclick=()=>jump(step+1);
+ $('#reset-example').onclick=()=>jump(-1);
+ $('#next-example')?.addEventListener('click',()=>choose(ex+1));
+}
+function normalize(t,v){
+ const s=String(v??'').trim().replace(/[−–]/g,'-');
+ if(!s)return null;
+ if(t.mode==='choice')return /^[1-4]$/.test(s)?s:undefined;
+ if(t.options)return /^[123]{3}$/.test(s)&&new Set(s).size===3?s:undefined;
+ return /^[-+]?\d+(?:[.,]\d+)?$/.test(s)?String(+s.replace(',','.')):undefined;
+}
+const isRight=(t,v)=>normalize(t,v)===normalize(t,t.answer);
+const tag=(r)=>({right:'Верно',wrong:'Неверно',empty:'Без ответа'}[r]);
+function controls(t,i,raw=''){
+ if(t.mode==='choice')return `<fieldset class="answer choices"><legend>Выбери вариант</legend>${t.options.map((o,j)=>`<label><input type="radio" name="ans-${i}" value="${j+1}" ${String(raw)===String(j+1)?'checked':''}><span>${j+1}. ${f(o)}</span></label>`).join('')}</fieldset>`;
+ return `${opts(t)}<div class="answer"><label for="ans-${i}">${t.options?'Ответ: три цифры без пробелов, в порядке АБВ':'Ответ: число'}</label><input name="ans-${i}" id="ans-${i}" type="text" ${t.options?'inputmode="numeric"':''} value="${E(raw)}" maxlength="24" autocomplete="off"></div>`;
+}
+function question(t,i,raw,heading='h3'){
+ const id='task-'+i;
+ return `<article class="g-card g-task" id="${id}" tabindex="-1"><${heading}>${i+1}. ${E(t.topic)}</${heading}><p>${M(t.task)}</p>${picture(t.graphs,{qualitative:t.qualitative})}${controls(t,i,raw)}</article>`;
+}
+function practice(){
+ const t=Q[at], r=S.checked[at], checked=Object.keys(S.checked).length;
+ area.innerHTML=heading('Практика на уроке','Отработка',`Задание ${at+1} из ${Q.length}. Проверено: ${checked}. Можно пропускать задания и возвращаться к ним.`)+
+ `<div class="g-nav number-nav">${Q.map((q,i)=>`<button type="button" class="secondary" data-at="${i}" aria-pressed="${i===at}" aria-label="Задание ${i+1}${S.checked[i]?', проверено':''}">${i+1}${S.checked[i]?.ok?' ✓':''}</button>`).join('')}</div><form id="practice-form" novalidate>${question(t,at,S.draft[at])}<div class="toolbar"><button type="submit" class="primary">Проверить</button><button type="button" class="secondary" id="practice-next">${at<Q.length-1?'Дальше':'К итогам'}</button></div><p role="status" id="feedback" class="status">${E(notice||(!r?'':r.ok?'Верно.':'В прошлый раз ответ не совпал.'))}</p></form><details class="g-card hint"><summary>Подсказка</summary><p>${M(t.hint)}</p></details>${r?`<details class="g-card hint"><summary>Показать разбор</summary><p>${M(t.explanation)}</p></details>`:''}`;
+ const goto=i=>{at=i;notice='';practice();focus('#task-'+i)};
+ $$('[data-at]').forEach(b=>b.onclick=()=>goto(+b.dataset.at));
+ $('#practice-next').onclick=()=>at+1<Q.length?goto(at+1):setView('result');
+ $('#practice-form').oninput=e=>{if(e.target.name==='ans-'+at){S.draft[at]=e.target.value;save();}};
+ $('#practice-form').onsubmit=e=>{e.preventDefault();const raw=S.draft[at], val=normalize(t,raw);
+ if(val==null){notice=val===null?'Введи ответ.':t.options&&t.mode!=='choice'?'Нужны три разные цифры 1, 2 и 3.':'Проверь формат ответа.';$('#feedback').textContent=notice;return;}
+ const ok=isRight(t,raw);S.checked[at]={ok,n:(r?.n||0)+1};save();notice=ok?'Верно.':'Пока неверно. Можно открыть подсказку и попробовать ещё раз.';practice();focus('#feedback');};
+ $('#feedback').tabIndex=-1;
+}
+function home(){
+ area.innerHTML=heading('Самостоятельная работа','Выполни домашнюю работу','Сначала вопросы по теории, затем задачи с графиками. Можно оставить трудное задание и вернуться к нему позже. До завершения ответов и подсказок нет.')+
+ `<form id="home-form" novalidate><h3 class="part">Часть 1. Теория и её применение</h3>${Q.slice(0,data.theoryCount).map((q,i)=>question(q,i,S.draft[i],'h4')).join('')}<h3 class="part">Часть 2. Практика с графиками</h3>${Q.slice(data.theoryCount).map((q,i)=>question(q,i+data.theoryCount,S.draft[i+data.theoryCount],'h4')).join('')}<div class="toolbar"><button class="primary" type="submit">Завершить и посмотреть итог</button></div><p id="home-feedback" class="status" role="status" tabindex="-1"></p></form>`;
+ const form=$('#home-form');
+ form.oninput=e=>{const m=/^ans-(\d+)$/.exec(e.target.name||'');if(m){start();S.draft[m[1]]=e.target.value;e.target.removeAttribute('aria-invalid');$('#home-feedback').textContent='';save();}};
+ form.onsubmit=e=>{e.preventDefault();const marks=Q.map((t,i)=>normalize(t,S.draft[i]));
+  const bad=marks.findIndex(x=>x===undefined);if(bad>=0){const input=form.elements.namedItem('ans-'+bad);$('#home-feedback').textContent='Проверь формат ответа в задании '+(bad+1)+'.';input.setAttribute('aria-invalid','true');focus('#ans-'+bad);return;}
+  if(marks.every(x=>x===null)){$('#home-feedback').textContent='Ответь хотя бы на один вопрос, чтобы получить итог.';focus('#home-feedback');return;}
+  const blank=marks.filter(x=>x===null).length;
+  $('#finish-text').textContent=blank?'Без ответа: '+blank+'. Они не будут отмечены как неверные.':'Все ответы заполнены. После завершения откроется итог и изменить эту попытку уже нельзя.';
+  $('#finish').showModal();$('#do-finish').onclick=()=>{S.finished=true;S.ended=Date.now();save();$('#finish').close();setView('result');};
+ };
+}
+function metrics(){
+ const wr=Q.map((t,i)=>hw?S.finished?(normalize(t,S.draft[i])==null?'empty':isRight(t,S.draft[i])?'right':'wrong'):'empty':S.checked[i]?(S.checked[i].ok?'right':'wrong'):'empty');
+ const count=(which,ar=wr)=>ar.filter(v=>v===which).length;
+ return {wr,count,right:count('right'),wrong:count('wrong'),empty:count('empty')};
+}
+function result(){
+ const m=metrics(), total=Q.length;
+ if(hw&&!S.finished){area.innerHTML=heading('Домашняя работа','Мой итог','Пока работа не завершена. Здесь появятся балл и разбор ошибок.')+'<button class="primary" data-go="home">Вернуться к заданиям</button>';bindGo();return;}
+ const topics=[...new Set(Q.filter((_,i)=>m.wr[i]!=='right').map(t=>t.topic))];
+ const counts=hw?`<p>Теория: <strong>${m.count('right',m.wr.slice(0,data.theoryCount))} из ${data.theoryCount}</strong>. Практика: <strong>${m.count('right',m.wr.slice(data.theoryCount))} из ${total-data.theoryCount}</strong>.</p>`:'';
+ area.innerHTML=heading(hw?'Домашняя работа':'Результат на уроке','Мой итог')+
+ `<div class="g-card result-card"><p class="score"><strong>${m.right}</strong> из ${total}</p><p>Верно: ${m.right} · Неверно: ${m.wrong} · Без ответа: ${m.empty}</p>${counts}
+ ${topics.length?`<p><b>К чему вернуться:</b> ${topics.map(E).join(', ')}.</p>`:'<p>Все задания решены верно.</p>'}
+ <div class="toolbar">${hw?(S.sent?`<p class="sent" role="status">Отправка подтверждена: ${E(S.sent.toLowerCase())}.</p>`:'<button type="button" class="primary" id="open-send">Сдать преподавателю</button>'):'<a class="primary" href="zanyatie-09-dz.html">Открыть домашнюю работу</a><button type="button" class="secondary" data-go="practice">Вернуться к заданиям</button>'}</div></div>
+ <section class="g-card"><h3>Разбор по заданиям</h3>${Q.map((t,i)=>`<details class="item-review"><summary>${i+1}. ${E(t.topic)}: <strong class="${m.wr[i]}">${tag(m.wr[i])}</strong></summary><p>${M(t.task)}</p>${hw?picture(t.graphs,{qualitative:t.qualitative}):''}${hw?opts(t):''}${hw&&String(S.draft[i]??'').trim()?`<p>Твой ответ: ${M(S.draft[i])}</p>`:''}
+ ${hw||m.wr[i]!=='empty'?`<p>${M(t.explanation)}</p>`:''}${hw?`<a href="zanyatie-09.html#${topicLink(t.topic)}">Повторить правило</a>`:`<button type="button" class="secondary" data-return="${i}">К заданию</button>`}</details>`).join('')}</section>`;
+ bindGo();
+ $('#open-send')?.addEventListener('click',()=>{if(busy)return;$('#student').value=S.name;$('#partial-wrap').hidden=!m.empty;$('#partial').required=!!m.empty;$('#partial').checked=false;$('#send-feedback').textContent='';$('#send-dialog').showModal();});
+ $$('[data-return]').forEach(b=>b.onclick=()=>{at=+b.dataset.return;setView('practice','#task-'+at)});
+}
+function bindGo(){$$('[data-go]').forEach(b=>b.onclick=()=>setView(b.dataset.go));}
+$$('[role=tab]').forEach((b,i)=>{b.onclick=()=>setView(b.dataset.tab);b.onkeydown=e=>{
+ let a=['ArrowLeft','ArrowRight','Home','End'].indexOf(e.key);if(a<0)return;e.preventDefault();
+ const j=[(i+ids.length-1)%ids.length,(i+1)%ids.length,0,ids.length-1][a];setView(ids[j]);$('#tab-'+ids[j]).focus();
+};});
+$('#reset').onclick=()=>{if(!busy)$('#reset-dialog').showModal()};
+$('#do-reset').onclick=()=>{if(busy)return;S=fresh();save();$('#reset-dialog').close();ex=0;at=0;step=-1;setView(ids[0]);};
+$$('[data-close]').forEach(b=>b.onclick=()=>{if(!busy)$('#'+b.dataset.close).close()});
+if(hw){
+ const sd=$('#send-dialog');
+ sd.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+ $('#send-form').onsubmit=async e=>{
+  e.preventDefault();const m=metrics(),total=Q.length;
+  if(busy||!S.finished||S.sent||m.empty===total||(m.empty&&!$('#partial').checked))return;
+  const name=$('#student').value.trim().replace(/\s+/g,' ');
+  if(!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} .’'\-]{0,59}$/u.test(name)){$('#send-feedback').textContent='Укажи имя или обозначение, по которому преподаватель тебя узнает.';$('#student').focus();return;}
+  start();S.name=name;save();busy=true;const el=$$('#send-form button, #send-form input');el.forEach(x=>x.disabled=true);
+  $('#send-feedback').textContent='Отправляю…';
+  const status=m.empty?'Сдано частично':'Сдано';
+  const payload={sid:S.sid,test:'ОГЭ за 30 занятий · занятие 9 · № 11: функции и графики',name,kind:'домашняя работа',started:S.started,status,progress:(total-m.empty)+'/'+total,score:m.right,max:total,grade:Math.round(100*m.right/total)+'%',minutes:Math.max(0,Math.round((S.ended-S.started)/60000)),bonus:'Верно: '+m.right+'; неверно: '+m.wrong+'; без ответа: '+m.empty,tasks:m.wr.map((v,i)=>(i+1)+({right:'+',wrong:'~',empty:'-'}[v])).join(' '),report:['Статус: '+status+'.','Теория: '+m.count('right',m.wr.slice(0,data.theoryCount))+'/'+data.theoryCount+'. Практика: '+m.count('right',m.wr.slice(data.theoryCount))+'/'+(total-data.theoryCount)+'.',...m.wr.map((v,i)=>'№ '+(i+1)+' · '+Q[i].topic+': '+tag(v).toLowerCase())].join('\n')};
+  try{
+   const url='https://script.google.com/macros/s/AKfycbyJKYatO3xdOpYJ1WZzszbxqMnOWZ30lsfr5HH7Y23svvX6iqjNNbIUR-RCUeZ8pB15/exec';
+   const resp=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000),referrerPolicy:'no-referrer'});
+   if(!resp.ok||(await resp.text()).trim().toLowerCase()!=='ok')throw Error('not confirmed');
+   S.sent=status;save();sd.close();result();focus('#panel-title');
+  }catch{$('#send-feedback').textContent='Подтверждение не получено. Итог сохранён здесь. Можно повторить отправку.';}
+  finally{busy=false;el.forEach(x=>x.disabled=false)}
+ };
+}
+render();
+if(!hw&&/^#(?:axis|line|hyper|para|other|lab|route)$/.test(location.hash))requestAnimationFrame(()=>focus(location.hash));
+})();
