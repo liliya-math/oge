@@ -12,36 +12,51 @@ function value(g,x){
  if(g.fn==='sqrt')return x<0?NaN:Math.sqrt(x);
 }
 function graph(defs,options={}){
- const D=Array.isArray(defs)?defs:[defs], box=options.box||D[0].box||[-5,5,-5,5], [x0,x1,y0,y1]=box;
- const w=308,h=258,m=24, k=Math.min((w-2*m)/(x1-x0),(h-2*m)/(y1-y0)),l=(w-k*(x1-x0))/2,t=(h-k*(y1-y0))/2;
+ const D=Array.isArray(defs)?defs:[defs], [x0,x1,y0,y1]=options.box||D[0].box||[-5,5,-5,5];
+ const w=336,h=286,left=40,right=306,top=32,bottom=251;
+ const k=Math.min((right-left)/(x1-x0),(bottom-top)/(y1-y0));
+ const l=left+(right-left-k*(x1-x0))/2,t=top+(bottom-top-k*(y1-y0))/2;
  const X=x=>+(l+(x-x0)*k).toFixed(2),Y=y=>+(t+(y1-y)*k).toFixed(2);
- const id='gg-clip-'+(++counter), line=(x,y,X2,Y2,prop='')=>`<line x1="${x}" y1="${y}" x2="${X2}" y2="${Y2}" ${prop}/>`;
- let out=`<svg class="gg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${E(options.alt||'Координатный график с осями x и y')}"><defs><clipPath id="${id}"><rect x="${X(x0)}" y="${Y(y1)}" width="${k*(x1-x0)}" height="${k*(y1-y0)}"/></clipPath></defs><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="7" fill="#fff3dc"/>`;
- const xy='stroke="#393a36" stroke-width="1.5"';
- if(!options.qualitative) {
-  for(let i=Math.ceil(x0);i<=x1;i++)if(i!==0){const x=X(i);out+=line(x,Y(y1),x,Y(y0),'stroke="#dccaad"');}
-  for(let i=Math.ceil(y0);i<=y1;i++)if(i!==0){const y=Y(i);out+=line(X(x0),y,X(x1),y,'stroke="#dccaad"');}
- }
- const x=X(0),y=Y(0);
- if(x0<0&&x1>0){out+=line(x,Y(y0),x,Y(y1),xy)+`<path d="M${x-4} ${Y(y1)+8}L${x} ${Y(y1)}L${x+4} ${Y(y1)+8}" fill="none" ${xy}/><text x="${x+8}" y="${Y(y1)+3}" class="gg-axis">y</text>`;}
- if(y0<0&&y1>0){out+=line(X(x0),y,X(x1),y,xy)+`<path d="M${X(x1)-8} ${y-4}L${X(x1)} ${y}L${X(x1)-8} ${y+4}" fill="none" ${xy}/><text x="${X(x1)+6}" y="${y-5}" class="gg-axis">x</text>`;}
+ const L=X(x0),R=X(x1),T=Y(y1),B=Y(y0),xx=X(0),yy=Y(0);
+ const haveX=x0<=0&&x1>=0,haveY=y0<=0&&y1>=0;
+ const id='gg-clip-'+(++counter);
+ const line=(x,y,x2,y2,prop='')=>`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" ${prop}/>`;
+ let out=`<svg class="gg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${E(options.alt||'Координатный график с осями x и y')}"><defs><clipPath id="${id}"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"/></clipPath></defs><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="7" fill="#fff3dc"/><g class="gg-plot-area" clip-path="url(#${id})">`;
+ const gx='stroke="#d8c6a9" stroke-width="1"';
+ const xs=[],ys=[];
  if(!options.qualitative){
-  const step=Math.max(1,Math.ceil(25/k));
-  for(let i=Math.ceil(x0);i<x1;i++)if(i&& (i%step===0||i===1))out+=line(X(i),y-3,X(i),y+3,xy)+`<text x="${X(i)}" y="${y+16}" text-anchor="middle" class="gg-number">${tick(i)}</text>`;
-  for(let i=Math.ceil(y0)+1;i<y1;i++)if(i&&(i%step===0||i===1))out+=line(x-3,Y(i),x+3,Y(i),xy)+`<text x="${x-7}" y="${Y(i)+4}" text-anchor="end" class="gg-number">${tick(i)}</text>`;
+  for(let i=Math.ceil(x0);i<=x1;i++){xs.push(i);if(i!==0)out+=line(X(i),T,X(i),B,gx);}
+  for(let i=Math.ceil(y0);i<=y1;i++){ys.push(i);if(i!==0)out+=line(L,Y(i),R,Y(i),gx);}
+  out+=`<path d="M${L} ${T}V${B}H${R}" fill="none" stroke="#998469" stroke-width="1.1"/>`;
+ }else{
+  if(haveX)xs.push(0);if(haveY)ys.push(0);
  }
- out+=`<text x="${x-7}" y="${y+16}" text-anchor="end" class="gg-number">0</text>`;
+ const xy='stroke="#393a36" stroke-width="1.6"';
+ if(haveX)out+=line(xx,B,xx,T,xy)+`<path d="M${xx-4} ${T+8}L${xx} ${T+1}L${xx+4} ${T+8}" fill="none" ${xy}/>`;
+ if(haveY)out+=line(L,yy,R,yy,xy)+`<path d="M${R-8} ${yy-4}L${R-1} ${yy}L${R-8} ${yy+4}" fill="none" ${xy}/>`;
+ // Curves, dots and guides stay inside the plot. Text is laid out later in dedicated gutters.
  D.forEach((g,j)=>{
   const c=colors[(j+(options.colorIndex??0))%colors.length];let paths=[];
   let a=g.fn==='sqrt'?Math.max(0,x0):x0,b=x1;
   const ss=g.fn==='hyp'?[[a,Math.min(-0.006,b)],[Math.max(0.006,a),b]]:[[a,b]];
-  for(let [L,R] of ss){if(R<=L)continue;let d='';for(let i=0;i<=500;i++){let xx=L+(R-L)*i/500,yy=value(g,xx);if(!Number.isFinite(yy))continue;d+=(d?'L':'M')+X(xx)+' '+Y(Math.max(y0-8,Math.min(y1+8,yy)));}if(d)paths.push(d);}
-  paths.forEach((v)=>{out+=`<path d="${v}" fill="none" stroke="${c}" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#${id})" ${j%2?'stroke-dasharray="7 3"':''}/>`;});
+  for(let [L1,R1] of ss){if(R1<=L1)continue;let d='';for(let i=0;i<=500;i++){let x=L1+(R1-L1)*i/500,y=value(g,x);if(!Number.isFinite(y))continue;d+=(d?'L':'M')+X(x)+' '+Y(Math.max(y0-8,Math.min(y1+8,y)));}if(d)paths.push(d);}
+  paths.forEach(v=>{out+=`<path d="${v}" fill="none" stroke="${c}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" ${j%2?'stroke-dasharray="7 3"':''}/>`;});
   const mark=options.point;
   for(let p of g.points??[]){if(p[0]<x0||p[0]>x1||p[1]<y0||p[1]>y1)continue;out+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.6" fill="${c}" stroke="#fff3dc" stroke-width="1"/>`;}
-  if(mark&&mark[0]>=x0&&mark[0]<=x1&&mark[1]>=y0&&mark[1]<=y1){const [px,py]=mark;out+=line(x,Y(py),X(px),Y(py),'stroke="#923817" stroke-dasharray="5 4" stroke-width="1.6"')+line(X(px),y,X(px),Y(py),'stroke="#923817" stroke-dasharray="5 4" stroke-width="1.6"')+`<circle cx="${X(px)}" cy="${Y(py)}" r="6" fill="#973712" stroke="#fff3dc" stroke-width="2"/>`;}
+  if(mark&&mark[0]>=x0&&mark[0]<=x1&&mark[1]>=y0&&mark[1]<=y1){const [px,py]=mark;out+=line(haveX?xx:L,Y(py),X(px),Y(py),'stroke="#923817" stroke-dasharray="5 4" stroke-width="1.6"')+line(X(px),haveY?yy:B,X(px),Y(py),'stroke="#923817" stroke-dasharray="5 4" stroke-width="1.6"')+`<circle cx="${X(px)}" cy="${Y(py)}" r="6" fill="#973712" stroke="#fff3dc" stroke-width="2"/>`;}
  });
- return out+'</svg>';
+ out+='</g><g class="gg-scale-ticks" fill="none" stroke="#69583f" stroke-width="1">';
+ // Use a single regular labeling interval along each axis. Unlabeled minor grid lines still represent one unit.
+ const labelStride=d=>Math.max(1,Math.ceil(d/k));
+ const useX=xs.filter(i=>i%labelStride(22)===0),useY=ys.filter(i=>i%labelStride(17)===0);
+ for(let i of useX)out+=line(X(i),B,X(i),B+4);
+ for(let i of useY)out+=line(L-4,Y(i),L,Y(i));
+ out+='</g><g class="gg-labels" fill="#342c24">';
+ if(haveX)out+=`<text x="${xx}" y="${T-10}" text-anchor="middle" class="gg-axis">y</text>`;
+ if(haveY)out+=`<text x="${R+12}" y="${yy+5}" class="gg-axis">x</text>`;
+ for(let i of useX)out+=`<text x="${X(i)}" y="${B+19}" text-anchor="middle" class="gg-number">${tick(i)}</text>`;
+ for(let i of useY)out+=`<text x="${L-8}" y="${Y(i)+4}" text-anchor="end" class="gg-number">${tick(i)}</text>`;
+ return out+'</g></svg>';
 }
 window.Graphs={graph,value};
 })();

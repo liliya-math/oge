@@ -82,3 +82,15 @@ footer{padding-top:16px;border-top:1px solid var(--edge);margin-top:24px;font-si
 @media(max-width:650px){body{font-size:16px}.g-plots{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1fr) 90px}.hero .mascot{width:90px}.site-path{font-size:.88rem}}
 @media(max-width:400px){.hero{grid-template-columns:minmax(0,1fr) 62px;gap:8px}.hero .mascot{width:62px}.g-plots{grid-template-columns:minmax(0,1fr)}.plot{max-width:350px}.g-card ol,.g-card ul{padding-inline-start:21px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Fit figures to the panel, not the viewport, and keep formulas outside SVGs. */
+.g-plots:not(.solo){grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;align-items:start}
+.g-plots .plot,.orig-graphic{min-width:0;max-width:100%}
+.plot:not(.active) figcaption{color:var(--cream)}
+.gg{overflow:hidden}
+.gg-axis,.gg-number{paint-order:normal;stroke:none;fill:#342c24}
+.gg-axis{font-size:16px}.gg-number{font-size:13px;font-weight:650}
+.g-options{row-gap:12px}
+.g-options .formula{display:inline;white-space:normal;overflow-wrap:normal;word-break:normal}
+.g-options .frac{display:inline-grid;white-space:nowrap;break-inside:avoid}
+@media(max-width:600px){.orig-signs .orig-sign{margin:0}.plot{max-width:none}}
