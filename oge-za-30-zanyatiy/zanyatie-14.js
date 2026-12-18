@@ -66,18 +66,22 @@ function picture(t){
  const figs=t.figures||[], captions=Array.isArray(t.captions)?t.captions:Array.isArray(t.caption)?t.caption:[t.caption||t.diagramNote||t.diagram_note];
  return figs.map((f,i)=>{
   const c=captions[i]||circleCaptions[f.split('/').pop()],a=E(c||'Чертёж: '+(t.name||t.topic||'к теоретическому блоку'));
-  return `<figure class="geo-figure"><img src="${E(f)}" alt="${a}" loading="lazy">${c?`<figcaption>${M(c)}</figcaption>`:''}</figure>`;
+  const id=f.split('/').pop().replace(/\.png$/,'');
+  const raw=/^ex[1-8]$/.test(id)?window.CircleExamples?.make(id,t):window.CircleTheory?.make(id);
+  const svg=raw?.replace('aria-hidden="true"',`role="img" aria-label="${a}"`);
+  if(!svg)return '';
+  return `<figure class="geo-figure" data-diagram="${E(id)}">${svg}${c?`<figcaption>${M(c)}</figcaption>`:''}</figure>`;
  }).join('');
 }
 const list=(v,tag='ul')=>v?.length?`<${tag}>${v.map(x=>'<li>'+M(x)+'</li>').join('')}</${tag}>`:'';
-const notes=t=>[t.clarification,t.note].filter(Boolean).map(s=>`<aside class="editor-note"><strong>Уточнение к источнику:</strong> ${M(Array.isArray(s)?s.join(' '):s)}</aside>`).join('');
+const notes=t=>[t.clarification,t.note].filter(Boolean).map(s=>`<aside class="editor-note"><strong>Уточнение:</strong> ${M(Array.isArray(s)?s.join(' '):s)}</aside>`).join('');
 const prose=v=>(v||[]).map(x=>`<p>${M(x)}</p>`).join('');
 function theory(){
  area.innerHTML=heading('Геометрия · ОГЭ № 16','Теория')+
- `<article class="g-card" id="route"><h3>О чём задание № 16</h3><p class="eyebrow">Текст источника</p><p>${M(data.intro)}</p></article>
+ `<article class="g-card" id="route"><h3>О чём задание № 16</h3><p>${M(data.intro)}</p></article>
  <div class="g-nav">${data.sections.map(s=>`<a href="#${E(s.id)}">${E(s.title)}</a>`).join('')}</div>
- ${data.sections.map(s=>`<article class="g-card" id="${E(s.id)}"><h3>${E(s.title)}</h3>${s.sub?`<p>${M(s.sub)}</p>`:''}${s.blocks.map(b=>`<div class="theory-block">${b.title?`<h4>${E(b.title)}</h4>`:''}<p class="eyebrow">Из источника</p>${prose(b.text)}${b.diagram?picture({name:b.title||s.title,figures:['./circle16/'+b.diagram+'.png'],caption:b.caption}):''}${list(b.items,b.ordered?'ol':'ul')}${b.plain?`<div class="editor-note"><p class="eyebrow">Простыми словами</p>${prose(Array.isArray(b.plain)?b.plain:[b.plain])}</div>`:''}</div>`).join('')}</article>`).join('')}
- <section class="g-card" id="extra"><p class="eyebrow">Пояснения к примерам · не текст источника</p><h3>Что ещё пригодится в задачах</h3>
+ ${data.sections.map(s=>`<article class="g-card" id="${E(s.id)}"><h3>${E(s.title)}</h3>${s.sub?`<p>${M(s.sub)}</p>`:''}${s.blocks.map(b=>`<div class="theory-block">${b.title?`<h4>${E(b.title)}</h4>`:''}${prose(b.text)}${b.diagram?picture({name:b.title||s.title,figures:['./circle16/'+b.diagram+'.png'],caption:b.caption}):''}${list(b.items,b.ordered?'ol':'ul')}${b.plain?`<div class="editor-note"><p class="eyebrow">Простыми словами</p>${prose(Array.isArray(b.plain)?b.plain:[b.plain])}</div>`:''}</div>`).join('')}</article>`).join('')}
+ <section class="g-card" id="extra"><p class="eyebrow">Дополнительные пояснения</p><h3>Что ещё пригодится в задачах</h3>
  <details class="hint"><summary>Зачем нужны катеты, гипотенуза, синус и косинус?</summary><p>Гипотенуза лежит напротив прямого угла; две оставшиеся стороны — катеты. Выбери острый угол. Катет, который с ним не соприкасается, называется противолежащим; другой — прилежащим. Синус сравнивает противолежащий катет с гипотенузой, а косинус — прилежащий с гипотенузой. Тангенс сравнивает два катета: противолежащий с прилежащим.</p><p>Например, для угла напротив катета 3 в треугольнике со сторонами 3, 4, 5 синус равен 3/5, косинус — 4/5, тангенс — 3/4. В треугольниках одинаковой формы эти отношения не меняются.</p></details>
  <details class="hint"><summary>Чем площадь отличается от периметра?</summary><p>Периметр — длина линии по краю фигуры: складываем три стороны. Площадь — сколько места внутри. Площадь равна половине произведения стороны на перпендикулярную ей высоту: S = a · h / 2. Для прямоугольного треугольника берём два катета, потому что они уже перпендикулярны.</p><p>Если даны две стороны a и b и угол α между ними, высота к a равна b · sin α, поэтому S = ab · sin α / 2. Если α тупой, высота строится к продолжению стороны, а sin α = sin (180° − α).</p><p>Для равностороннего треугольника периметр равен 3a. Высота делит основание пополам, и по Пифагору h = a√3/2. Подставляем в формулу площади и получаем S = a²√3/4.</p></details>
  <details class="hint"><summary>Почему площадь меняется не так, как стороны?</summary><p>Если стороны уменьшаем в 2 раза, высота уменьшается во столько же. В формуле площади умножаем сторону на высоту, поэтому площадь уменьшается в 2 · 2 = 4 раза.</p></details>
@@ -85,11 +89,23 @@ function theory(){
  <aside class="g-card"><h3>Как начать решение</h3><ol><li>Отметь на чертеже данные, а не то, что кажется верным на глаз.</li><li>Если ищешь угол, сначала найди его вершину и дугу. Если ищешь длину, отметь, где хорда, секущая, касательная или радиус.</li><li>Сверь ответ с рисунком: длина положительна, а вписанный угол на диаметре равен 90°.</li></ol></aside><div class="toolbar"><button class="primary" data-go="examples">Перейти к примерам</button></div>`;
  bindGo();
 }
+const walkPlan={
+ 1:[[0],[1]],2:[[0],[1],[2]],3:[[0],[1],[2]],4:[[0],[1]],5:[[0],[1],[2]],
+ 6:[[0,1],[2],[3],[4,5],[6,7],[8]],7:[[0],[1]],8:[[0,1],[2],[3]]
+};
+const defaultExplain={
+ 6:['Отрезки касательных от одной внешней точки C равны. Поэтому треугольник ABC равнобедренный.','Углы у A и B по 41°. Угол у C равен 180° − 41° − 41° = 98°.','Радиусы к точкам касания перпендикулярны касательным. Поэтому у A и B в четырёхугольнике AOCB два прямых угла.','На углы у C и O остаётся 180°. От 180° отнимаем 98° и получаем 82°.','Во втором способе работаем с треугольником AOB: OA перпендикулярен CA, поэтому угол OAB равен 90° − 41° = 49°. Радиусы равны, значит, угол OBA тоже 49°.','Третий угол треугольника равен 180° − 49° − 49° = 82°.'],
+ 8:['Окружность касается всех сторон. Сравниваем суммы противоположных сторон: NK и PM против NP и KM.','Подставляем три известные длины в равенство. Справа получаем 41 + 8 = 49.','Вычитаем известную сторону NK = 12. Искомая длина равна 37.']
+};
 function examples(){
- const t=data.examples[ex], n=Math.max(t.source.length,t.steps.length), done=step>=n-1;
+ const t=data.examples[ex],sections=walkPlan[t.num]||t.source.map((_,i)=>[i]),explain=defaultExplain[t.num]||t.steps,n=sections.length,done=step>=n-1;
+ const visibleSteps=sections.slice(0,step+1).map((part,i)=>{
+  const raw=part.map(j=>t.source[j]).filter(Boolean).map(v=>/^I{1,2} способ\.$/.test(v)?`<p class="eyebrow method">${M(v)}</p>`:`<p class="solution-line">${M(v)}</p>`).join('');
+  return `<section class="source-step${i===step?' current-step':''}"><h4>Шаг ${i+1}</h4>${raw}${explain[i]?`<p class="plain-step"><strong>Почему так:</strong> ${M(explain[i])}</p>`:''}</section>`;
+ }).join('');
  area.innerHTML=heading('Разбор с пояснениями','Примеры')+`<div class="g-nav example-nav">${data.examples.map((e,i)=>`<button type="button" class="secondary" data-example="${i}" aria-pressed="${i===ex}" aria-label="${E(e.name)}">${E(e.num)}</button>`).join('')}</div>
- <article class="g-card"><h3 tabindex="-1">${E(t.name)}</h3><p class="eyebrow">Условие из источника</p>${prose(t.task.split('\n'))}${picture(t)}${notes(t)}${t.given.length?`<div class="given">${prose(t.given)}</div>`:''}
- <div class="reveal" id="walk-step" tabindex="-1" aria-live="polite">${step<0?'<p>Нажми «Далее», чтобы открыть первый шаг.</p>':`<p class="eyebrow">Шаг ${step+1} из ${n}</p>${Array.from({length:step+1},(_,i)=>`<section class="source-step"><h4>Шаг ${i+1}</h4>${t.source[i]?`<p class="eyebrow">Из источника</p><p>${M(t.source[i])}</p>`:''}${t.steps[i]?`<p class="eyebrow">Простыми словами</p><p>${M(t.steps[i])}</p>`:''}</section>`).join('')}`}${done&&t.answer?`<p><strong>Ответ: ${M(t.answer)}.</strong></p>`:''}</div>
+ <article class="g-card"><h3 tabindex="-1">${E(t.name)}</h3>${prose(t.task.split('\n'))}${picture(t)}${notes(t)}${t.given.length?`<div class="given">${prose(t.given)}</div>`:''}
+ <div class="reveal" id="walk-step" tabindex="-1" aria-live="polite"><h4 class="walk-heading">Решение</h4>${step<0?'<p>Нажми «Далее», чтобы открыть первый шаг решения.</p>':`<p class="eyebrow">Шаг ${step+1} из ${n}</p>${visibleSteps}`}${done&&t.answer?`<p class="walk-answer"><strong>Ответ: ${M(t.answer)}.</strong></p>`:''}</div>
  <div class="toolbar"><button class="secondary" type="button" id="prev" ${step<0?'disabled':''}>Назад</button><button class="primary" type="button" id="next" ${done?'disabled':''}>Далее</button><button class="secondary" type="button" id="reset-example" ${step<0?'disabled':''}>Начать разбор заново</button></div>
  ${done&&ex+1<data.examples.length?'<button type="button" class="secondary" id="next-example">Следующий пример</button>':''}</article>`;
  const choose=i=>{ex=i;step=-1;examples();focus('.g-card h3')};
@@ -122,7 +138,7 @@ function controls(t,i,raw=''){
 }
 function question(t,i,raw,heading='h3'){
  const id='task-'+i;
- return `<article class="g-card g-task" id="${id}" tabindex="-1"><${heading}>${E(t.topic)}</${heading}>${t.mode==='choice'?'':'<p class="eyebrow">Условие из источника</p>'}${prose(t.task.split('\n'))}${picture(t)}${notes(t)}${controls(t,i,raw)}</article>`;
+ return `<article class="g-card g-task" id="${id}" tabindex="-1"><${heading}>${E(t.topic)}</${heading}>${prose(t.task.split('\n'))}${picture(t)}${notes(t)}${controls(t,i,raw)}</article>`;
 }
 function practice(){
  const t=Q[at], r=S.checked[at], checked=Object.keys(S.checked).length;
