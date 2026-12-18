@@ -61,6 +61,32 @@ function picture(gs,opts={}){
  const letter='АБВ'[i],is=({A:0,B:1,C:2}[opts.mark]===i);
  return `<figure class="plot ${is?'active':''}">${gs.length>1?`<figcaption><span class="letter">${letter}</span>${is?'<span>Смотрим сюда</span>':''}</figcaption>`:''}${Graphs.graph(g,{qualitative:opts.qualitative,point:is||gs.length===1?opts.point:null,colorIndex:i,alt:(gs.length>1?'График '+letter+'. ':'')+(opts.point&&(is||gs.length===1)?'Выделена точка ('+opts.point.map(N).join('; ')+').':'График с осями x и y.')})}</figure>`;}).join('')}</div>`;
 }
+const formulaRows={
+ 'example-1':['t_C = {{5|9}}(86 − 32)','t_C = {{5|9}} · 54','t_C = 5 · 6 = 30 °C'],
+ 'example-2':['F = 1,8 · 29 + 32','F = 52,2 + 32','F = 84,2 °F'],
+ 'example-3':['R = {{10|2 · {{1|3}}}}','R = 10 : {{2|3}}','R = 10 · {{3|2}} = 15'],
+ 'example-4':['5 = {{12 + 35 − c|2}}','10 = 47 − c','c = 47 − 10 = 37'],
+ 'example-5':['W = {{10⁻⁴ · 16²|2}}','W = {{8 · 16|10 000}}','W = {{128|10 000}} = 0,0128 Дж'],
+ 'example-6':['45 = {{d₁ · 16 · {{5|8}}|2}}','45 = {{d₁ · 10|2}} = 5d₁','d₁ = 45 : 5 = 9']
+};
+const formulaTitles={
+ 'example-1':['Подставляем 86','Вычисляем в скобках','Умножаем на дробь'],
+ 'example-2':['Подставляем 29','Сначала умножаем','Прибавляем 32'],
+ 'example-3':['Подставляем сторону и синус','Собираем знаменатель','Делим на дробь'],
+ 'example-4':['Подставляем радиус и катеты','Умножаем обе части на 2','Находим гипотенузу'],
+ 'example-5':['Подставляем ёмкость и напряжение','Упрощаем дробь','Получаем число в джоулях'],
+ 'example-6':['Подставляем известные числа','Упрощаем числовой множитель','Делим обе части на 5']
+};
+const formulaTrap={'f-c':'Сначала вычти 32, затем умножай на дробь.','c-f':'Число 32 не умножаем на 1,8.','rad':'На произведение 2sin α делим целиком.','triangle':'c означает гипотенузу, не один из катетов.','energy':'Квадрат относится только к U.','diagonal':'α — угол между диагоналями, а не между соседними сторонами.'};
+function formulaDiagram(id){
+ const figures={
+ 'rad':['Сторона a лежит напротив угла α; R соединяет центр окружности с вершиной.',`<circle cx="130" cy="82" r="52" stroke="royalblue"/><path d="M130 30L85 108H175Z"/><path d="M130 82H182" stroke="royalblue"/><circle cx="130" cy="82" r="2"/><text x="146" y="76">R</text><text x="128" y="59">α</text><text x="126" y="125">a</text>`],
+ 'triangle':['a и b — катеты, c — гипотенуза. Окружность касается всех трёх сторон.',`<path d="M60 26V116H180Z M60 104H72V116"/><circle cx="90" cy="86" r="30" stroke="royalblue"/><text x="45" y="77">a</text><text x="120" y="134">b</text><text x="128" y="62">c</text>`],
+ 'diagonal':['Диагонали d₁ и d₂ пересекаются; α — один из углов между ними.',`<path d="M52 93L112 26L199 54L171 123Z"/><path d="M52 93L199 54 M112 26L171 123" stroke="royalblue"/><text x="174" y="47">d₁</text><text x="156" y="109">d₂</text><text x="150" y="76">α</text>`]
+ };
+ const f=figures[id];
+ return f?`<figure class="geo-figure"><svg viewBox="0 0 250 155" width="300" style="max-width:100%;height:auto" role="img" aria-label="${E(f[0])}"><rect x="1" y="1" width="248" height="153" fill="#fff3dc" rx="8"/><g fill="none" stroke="#264236" stroke-width="2">${f[1].replace(/<text/g,'<text fill="#264236" stroke="none" font-family="system-ui,sans-serif" font-weight="700"')}</g></svg><figcaption>${E(f[0])}</figcaption></figure>`:'';
+}
 function theory(){
  const blocks=[
  ['f-c','Из °F в °C','t_C = {{5|9}}(t_F − 32)','Найди данное число по шкале Фаренгейта. Подставь его вместо t_F. Сначала вычти 32, затем умножь на дробь.','При t_F = 50: (50 − 32) = 18, а {{5|9}} · 18 = 10 °C.'],
@@ -71,20 +97,21 @@ function theory(){
  ['diagonal','Площадь по диагоналям','S = {{d₁d₂sin α|2}}','d₁ и d₂ — длины диагоналей. Чтобы найти одну, умножь площадь на 2 и раздели на произведение другой диагонали и синуса.','При S = 24, d₂ = 8 и sin α = {{1|2}} имеем 2S = 2 · 24 = 48. Значит, d₁ = 48 : (8 · {{1|2}}) = 12.']
  ];
  area.innerHTML=heading('','Теория')+
- `<article class="g-card" id="route" tabindex="-1"><h3>Задание №12</h3><p class="eyebrow">Текст источника</p><p>${M(data.theory)}</p></article>
+ `<article class="g-card" id="route" tabindex="-1"><h3>Задание №12</h3><p>${M(data.theory)}</p></article>
  <section class="g-card"><h3>Пояснения к формулам</h3><p>Буква обозначает величину, то есть то, что можно измерить или вычислить. В задании сначала назови букву, которую надо найти. Затем выпиши известные числа рядом с их буквами.</p><ol><li>Если искомая буква уже отдельно слева, подставь данные справа и посчитай.</li><li>Если буква спрятана внутри формулы, подставь известное и реши уравнение.</li><li>Проверь знак и единицы. В экзаменационный бланк записывают число, если другой формат не указан.</li></ol></section>
  <div class="g-nav">${blocks.map(([id,n])=>`<a href="#${id}">${E(n)}</a>`).join('')}</div>
- ${blocks.map(([id,n,f,desc,ex])=>`<article class="g-card" id="${id}" tabindex="-1"><h3>${E(n)}</h3><p class="formula-line">${M(f)}</p><p>${M(desc)}</p><p><strong>Быстрый пример:</strong> ${M(ex)}</p></article>`).join('')}
+ ${blocks.map(([id,n,f,desc,ex])=>`<article class="g-card" id="${id}" tabindex="-1"><h3>${E(n)}</h3><p class="formula-line">${M(f)}</p><h4>Как пользоваться формулой</h4><p>${M(desc)}</p>${formulaDiagram(id)}<p class="trap"><strong>Не перепутай:</strong> ${E(formulaTrap[id])}</p><p><strong>Быстрый пример:</strong> ${M(ex)}</p></article>`).join('')}
  <div class="toolbar"><button class="primary" data-go="examples">Перейти к примерам</button></div>`;
  bindGo();
 }
 function opts(t){return t.options?`<ol class="g-options">${t.options.map(g=>`<li><span class="formula">${f(g)}</span></li>`).join('')}</ol>`:'';}
 function examples(){
- const t=data.examples[ex], done=step>=t.steps.length-1, s=t.steps[step];
+ const t=data.examples[ex], done=step>=t.steps.length-1, current=t.steps[step];
+ const rows=formulaRows[t.id], titles=formulaTitles[t.id];
  area.innerHTML=heading('','Примеры')+`<div class="g-nav example-nav">${data.examples.map((e,i)=>`<button type="button" class="secondary" data-example="${i}" aria-pressed="${i===ex}">${E(e.name)}</button>`).join('')}</div>
- <article class="g-card"><h3 tabindex="-1">${E(t.name)}</h3><p class="eyebrow">Условие из источника</p><p>${M(t.source)}</p><details class="hint"><summary>Подсказка</summary><p>${M(t.hint)}</p></details>
- <div class="reveal" id="walk-step" tabindex="-1" aria-live="polite">${s?`<p class="eyebrow">Пояснение · шаг ${step+1} из ${t.steps.length}</p><ol>${t.steps.slice(0,step+1).map(z=>'<li>'+M(z)+'</li>').join('')}</ol>`:'<p>Нажмите «Далее», чтобы открыть первый шаг.</p>'}
- ${done?`<section class="source-solution"><p class="eyebrow">Решение из источника</p><p><i>Решение.</i></p>${t.solution.map(x=>`<p class="formula-line">${M(x)}</p>`).join('')}<p><i>Ответ:</i> ${E(t.answer)}.</p></section>`:''}</div>
+ <article class="g-card"><h3 tabindex="-1">${E(t.name)}</h3><p class="eyebrow">Условие</p><p>${M(t.source)}</p><details class="hint"><summary>Подсказка</summary><p>${M(t.hint)}</p></details>
+ <div class="reveal" id="walk-step" tabindex="-1" aria-live="polite">${current?`<p class="eyebrow">Шаг ${step+1} из ${t.steps.length}</p>${t.steps.slice(0,step+1).map((text,i)=>`<section class="source-step"><h4>${E(titles[i])}</h4><p class="formula-line">${M(rows[i])}</p><p>${M(text)}</p></section>`).join('')}`:'<p>Нажми «Далее», чтобы открыть подстановку.</p>'}
+ ${done?`<p class="formula-line"><strong>Ответ: ${M(t.answer)}.</strong></p><details class="source-solution"><summary>Всё решение одной записью</summary>${t.solution.map(x=>`<p class="formula-line">${M(x)}</p>`).join('')}</details>`:''}</div>
  <div class="toolbar"><button class="secondary" type="button" id="prev" ${step<0?'disabled':''}>Назад</button><button class="primary" type="button" id="next" ${done?'disabled':''}>Далее</button><button class="secondary" type="button" id="reset-example" ${step<0?'disabled':''}>Начать разбор заново</button></div>
  ${done&&ex+1<data.examples.length?'<button type="button" class="secondary" id="next-example">Следующий пример</button>':''}</article>`;
  const choose=i=>{ex=i;step=-1;examples();focus('.g-card h3')};

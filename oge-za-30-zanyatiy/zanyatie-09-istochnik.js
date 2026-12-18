@@ -107,18 +107,42 @@ const heading=(e,h,txt='')=>`<header class="g-head"><p class="eyebrow">${e}</p><
 function picture(gs,opts={}){
  if(!gs?.length)return '';
  return `<div class="g-plots ${gs.length===1?'solo':''}">${gs.map((g,i)=>{
- const letter='АБВ'[i],is=({A:0,B:1,C:2}[opts.mark]===i);
- return `<figure class="plot ${is?'active':''}">${gs.length>1?`<figcaption><span class="letter">${letter}</span>${is?'<span>Смотрим сюда</span>':''}</figcaption>`:''}${Graphs.graph(g,{qualitative:opts.qualitative,point:is||gs.length===1?opts.point:null,colorIndex:i,alt:(gs.length>1?'График '+letter+'. ':'')+(opts.point&&(is||gs.length===1)?'Выделена точка ('+opts.point.map(N).join('; ')+').':'График с осями x и y.')})}</figure>`;}).join('')}</div>`;
+ const letter='АБВ'[i],is=({A:0,B:1,C:2}[opts.mark]===i),p=is||gs.length===1?opts.point:null;
+ const figureId=gs.length>1?'График '+letter:'График функции';
+ const caption=opts.caption|| (p?'На графике отмечена точка ('+p.map(N).join('; ')+').':is?'Смотрим этот график на текущем шаге.':'Смотри на положение линии относительно осей x и y.');
+ return `<figure class="plot ${is?'active':''}">${Graphs.graph(g,{qualitative:opts.qualitative,point:p,colorIndex:i,alt:figureId+'. '+caption})}<figcaption>${gs.length>1?`<span class="letter">${letter}</span>`:''}<span>${E(caption)}</span></figcaption></figure>`;}).join('')}</div>`;
+}
+const theoryNotes={
+ route:['Алгоритм','Назови форму графика, затем найди характерную точку. Для знака достаточно положения графика; для точного значения подставь координаты подходящей точки в формулу.'],
+ line:['Как читать k и b','Слева направо прямая поднимается при k > 0 и опускается при k < 0. Точка пересечения с осью y имеет координаты (0; b).'],
+ 'line-cases':['Два особых случая','Если k = 0, прямая горизонтальна. Если b = 0, она проходит через начало координат; при ненулевом k это график прямой пропорциональности.'],
+ hyper:['Квадранты подсказывают знак','При k > 0 ветви в I и III четвертях, при k < 0 — во II и IV. Чтобы найти k по точке графика, умножь её координаты: k = x · y.'],
+ para:['Быстрые признаки','Знак a подсказывает направление ветвей. Число c — высота точки пересечения с осью y. Не путай её с высотой вершины.'],
+ other:['Откуда начинается график','У графика y = √x начало в (0; 0). Левее оси y точек нет, поскольку под квадратным корнем не бывает отрицательного числа.']
+};
+const theoryCaptions={
+ line:'Прямая возрастает и пересекает ось y выше начала координат.',
+ hyper:'Ветви лежат в I и III четвертях: коэффициент k положительный.',
+ para:'Парабола раскрыта вверх. Ось симметрии проходит через вершину.',
+ other:'График начинается в начале координат и идёт вправо и вверх.'
+};
+function signCaption(g){
+ if(g.fn==='line'){
+  if(g.k===0)return 'Горизонтальная прямая: y не меняется.';
+  return (g.k>0?'Прямая возрастает':'Прямая убывает')+(g.b===0?' и проходит через (0; 0).':g.b>0?' и пересекает ось y выше нуля.':' и пересекает ось y ниже нуля.');
+ }
+ if(g.fn==='hyp')return g.k>0?'Ветви в I и III четвертях.':'Ветви во II и IV четвертях.';
+ return (g.a>0?'Ветви вверх':'Ветви вниз')+(g.c>0?', пересечение с осью y выше нуля.':', пересечение с осью y ниже нуля.');
 }
 function theory(){
  area.innerHTML=heading('','Теория')+
  `<div class="g-nav">${data.theory.map(t=>`<a href="#${t.id}">${E(t.name)}</a>`).join('')}</div>
  ${data.theory.map(t=>`<article class="g-card" id="${t.id}" tabindex="-1"><h3>${E(t.name)}</h3>
- ${t.text?.map(v=>'<p>'+M(v)+'</p>').join('')||''}${t.formula?`<p class="orig-formula">${M(t.formula)}</p>`:''}
+ ${t.text?.map(v=>'<p>'+M(v)+'</p>').join('')||''}${theoryNotes[t.id]?`<div class="definition"><h4>${E(theoryNotes[t.id][0])}</h4><p>${M(theoryNotes[t.id][1])}</p></div>`:''}${t.formula?`<p class="orig-formula formula-line">${M(t.formula)}</p>`:''}
  ${t.columns?`<div class="orig-matrix">${t.columns.map((c,i)=>`<div><strong>${M(c[0])}</strong>
- ${i===1&&t.mainGraph?`<div class="orig-graphic">${Graphs.graph(t.mainGraph,{qualitative:true,alt:'График к разделу «'+t.name+'»'})}</div>`:''}
+ ${i===1&&t.mainGraph?`<figure class="orig-graphic">${Graphs.graph(t.mainGraph,{qualitative:true,alt:theoryCaptions[t.id]||t.name})}<figcaption>${E(theoryCaptions[t.id]||t.name)}</figcaption></figure>`:''}
  ${c.slice(1).map(v=>'<p>'+M(v)+'</p>').join('')}</div>`).join('')}</div>`:''}
- ${t.cards?`<div class="orig-signs">${t.cards.map((g,i)=>`<figure class="orig-sign"><p><strong>${M(g.above)}</strong></p><div class="orig-graphic">${Graphs.graph(g.graph,{qualitative:true,colorIndex:i,alt:g.above})}</div>${g.below.map(v=>'<p>'+M(v)+'</p>').join('')}</figure>`).join('')}</div>`:''}
+ ${t.cards?`<div class="orig-signs">${t.cards.map((g,i)=>`<figure class="orig-sign"><p><strong>${M(g.above)}</strong></p><div class="orig-graphic">${Graphs.graph(g.graph,{qualitative:true,colorIndex:i,alt:signCaption(g.graph)})}</div><figcaption>${E(signCaption(g.graph))}</figcaption>${g.below.map(v=>'<p>'+M(v)+'</p>').join('')}</figure>`).join('')}</div>`:''}
  ${t.after?.map(v=>'<p>'+M(v)+'</p>').join('')||''}</article>`).join('')}
  <div class="toolbar"><button class="primary" data-go="examples">Перейти к примерам</button></div>`;
  bindGo();
@@ -128,14 +152,16 @@ function opts(t){
  return list?`${t.optionsTitle?`<p class="eyebrow">${E(t.optionsTitle)}</p>`:''}<ol class="g-options">${list.map(g=>`<li><span class="formula">${f(g)}</span></li>`).join('')}</ol>`:'';
 }
 function examples(){
- const t=data.examples[ex],s=t.steps[step], allSteps=t.steps.length;
+ const t=data.examples[ex], rows=t.steps.filter(z=>!/^Ответ:/i.test(z.body||''));
+ const groups=(ex===1||ex===2||ex===5)?[rows.slice(0,3),...rows.slice(3).map(z=>[z])]:ex===0?[[rows[0]],[rows[1]],rows.slice(2)]:rows.map(z=>[z]);
+ const steps=groups.flatMap((g,i)=>i<=step?g:[]), s=groups[step]?.at(-1), allSteps=groups.length;
  const stepText=z=>`${z.title?`<h4>${E(z.title)}</h4>`:''}${z.boxTitle?`<strong>${E(z.boxTitle)}</strong>`:''}${z.systems?`<div>${z.systems.map(a=>`<span class="orig-system">${a.map(b=>`<span>${M(b)}</span>`).join('')}</span>`).join('')}</div>`:''}${z.body?`<p class="step-text">${M(z.body)}</p>`:''}`;
  area.innerHTML=heading('','Примеры')+
  `<div class="g-nav example-nav">${data.examples.map((e,i)=>`<button type="button" class="secondary" data-example="${i}" aria-pressed="${i===ex}">${E(e.name)}</button>`).join('')}</div>
  <article class="g-card"><h3 tabindex="-1">${E(t.name)}</h3><span class="orig-note">${E(t.sourcePages)}</span>
  ${t.task?`<p>${M(t.task)}</p>`:''}${t.graphs?.length>1?'<p class="eyebrow">ГРАФИКИ</p>':''}${picture(t.graphs,{qualitative:t.qualitative,point:s?.point,mark:s?.mark})}${opts(t)}
  ${t.instruction?`<p>${M(t.instruction)}</p>`:''}${t.note?`<p class="orig-note">${M(t.note)}</p>`:''}
- <div class="reveal" id="walk-step" tabindex="-1" aria-live="polite">${s?`<p class="eyebrow">${t.supplement?'Дополнительный разбор':'Решение.'} • ${step+1} из ${allSteps}</p>${t.steps.slice(0,step+1).map(stepText).join('')}`:'<p>Нажмите «Далее», чтобы открыть решение.</p>'}</div>
+ <div class="reveal" id="walk-step" tabindex="-1" aria-live="polite">${s?`<p class="eyebrow">${t.supplement?'Дополнительный разбор':'Решение.'} • ${step+1} из ${allSteps}</p>${steps.map(stepText).join('')}${step===allSteps-1?`<p class="formula-line"><strong>Ответ: ${M(t.answer)}.</strong></p>`:''}`:'<p>Нажми «Далее», чтобы открыть первый ход решения.</p>'}</div>
  <div class="toolbar"><button class="secondary" type="button" id="prev" ${step<0?'disabled':''}>Назад</button><button class="primary" type="button" id="next" ${step>=allSteps-1?'disabled':''}>Далее</button><button class="secondary" type="button" id="reset-example" ${step<0?'disabled':''}>Начать разбор заново</button></div>
  ${step>=allSteps-1&&ex+1<data.examples.length?'<button type="button" class="secondary" id="next-example">Следующий пример</button>':''}</article>`;
  const choose=i=>{ex=i;step=-1;examples();focus('.g-card h3')};

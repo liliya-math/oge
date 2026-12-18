@@ -1,0 +1,33 @@
+/* Общая визуальная иерархия опубликованных занятий курса. */
+.course-face{--focus-ink:#ffdfa0;--focus-tint:#293a2b;--focus-border:#b5884f;--support-ink:#cddcc9}
+.course-face .theory-focus{display:block;min-width:0;margin:13px 0 16px;padding:12px 14px;border:1px solid #6b6549;border-left:4px solid #e4ad64;border-radius:4px 10px 10px 4px;background:var(--focus-tint);color:#f5f0d9;line-height:1.55;overflow-wrap:anywhere}
+.course-face .theory-focus b{display:block;margin-bottom:4px;letter-spacing:.045em;font-size:.8em;color:var(--focus-ink)}
+.course-face .theory-focus p{margin:0;font-size:clamp(16px,2.1vw,19px);font-weight:620}
+.course-face .theory-primary>.g-card>h3,.course-face #teoriya>.card>h3,.course-face .theory-content .lesson>h2{font-size:clamp(20px,3vw,26px);line-height:1.23}
+.course-face .theory-primary>.g-card{min-width:0}
+.course-face .theory-primary .theory-block{padding-top:12px;margin:12px 0 0;border-top:1px solid #60715d}
+.course-face .theory-primary .theory-block h4{margin-bottom:7px;color:var(--focus-ink);font-size:clamp(17px,2.5vw,20px)}
+.course-face .theory-term{color:var(--focus-ink);font-weight:750}
+.course-face .theory-primary .orig-formula,.course-face .theory-primary .formula-line,.course-face .lesson .mathline,.course-face #teoriya .formula{min-width:0;max-width:100%;margin-block:12px;padding:9px 10px;border:1px solid #687f68;border-radius:8px;background:#1a2a21;color:#fff4d9;text-align:center;line-height:1.65;overflow-wrap:anywhere}
+.course-face .theory-primary .formula-line,.course-face .theory-primary .orig-formula,.course-face .lesson .mathline{font-size:clamp(16px,2.6vw,22px)}
+.course-face .theory-primary .editor-note{background:#2a3c31;border-color:#94a788;color:#eff2d9;border-radius:0 7px 7px 0}
+.course-face .theory-primary .editor-note .eyebrow{color:var(--support-ink)}
+.course-face .g-plots figcaption,.course-face .geo-figure figcaption,.course-face .orig-sign figcaption,.course-face .numberline figcaption,.course-face .diagram-guide{color:var(--support-ink);font-size:clamp(.875rem,1.9vw,.965rem);line-height:1.45;overflow-wrap:anywhere}
+.course-face .g-plots figcaption{flex-wrap:wrap;min-width:0}
+.course-face .graph-guide{margin:.5rem 0 0;color:var(--support-ink);font-size:.92em;line-height:1.4;overflow-wrap:anywhere}
+.course-face .geo-figure figcaption{margin-top:7px;text-align:left}
+.course-face .solution-line,.course-face .source-step .solution-line{font-size:clamp(16px,2.4vw,20px);line-height:1.55}
+.course-face .current-step,.course-face .calc-current{border-left:3px solid #edba79;padding-left:12px}
+.course-face .walk-heading{margin:0 0 8px}
+.course-face .calc-steps li{padding:7px 4px 7px 9px;margin:5px 0}
+.course-face .calc-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.course-face .calc-controls button{min-height:44px}
+.course-face .calc-controls .calc-next{font-weight:750;background:#ffd99b;color:#231f17}
+.course-face .calc-controls button:disabled{opacity:.6}
+.course-face .calc-status{color:var(--support-ink);margin:8px 0}
+.course-face .diagram-guide{margin:8px 0}
+.course-face .hero>div{min-width:0}
+.course-face .hero h1,.course-face .hero p{overflow-wrap:anywhere}
+@media(max-width:600px){.course-face .hero:has(.seal){grid-template-columns:1fr}.course-face .hero:has(.seal) .seal{display:none}.course-face .hero h1{font-size:clamp(28px,8.5vw,41px)}}
+.course-face .theory-primary>.g-card>h3,.course-face .theory-primary .theory-block h4,.course-face .theory-content .lesson>h2{max-width:100%;overflow-wrap:anywhere;hyphens:auto}
+.course-face .answer.choices label span{min-width:0;overflow-wrap:anywhere}
