@@ -91,9 +91,6 @@
   const panel=document.querySelector('#panel');
   const current=panel?.getAttribute('aria-labelledby')==='tab-theory';
   if(panel)panel.classList.toggle('theory-primary',current);
-  const known=rules[page]||{};
-  for(const [id,value] of Object.entries(known)){const node=document.getElementById(id);if(node)box(node,value);}
-  if(current&&page==='zanyatie-09')for(const node of panel.querySelectorAll(':scope > .g-card[id]'))box(node,byHeading(node.querySelector(':scope > h3')?.textContent||''));
   if(current)markTerms(panel);
  }
  function dayFive(){

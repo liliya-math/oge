@@ -138,7 +138,7 @@ function theory(){
  area.innerHTML=heading('','Теория')+
  `<div class="g-nav">${data.theory.map(t=>`<a href="#${t.id}">${E(t.name)}</a>`).join('')}</div>
  ${data.theory.map(t=>`<article class="g-card" id="${t.id}" tabindex="-1"><h3>${E(t.name)}</h3>
- ${t.text?.map(v=>'<p>'+M(v)+'</p>').join('')||''}${theoryNotes[t.id]?`<div class="definition"><h4>${E(theoryNotes[t.id][0])}</h4><p>${M(theoryNotes[t.id][1])}</p></div>`:''}${t.formula?`<p class="orig-formula formula-line">${M(t.formula)}</p>`:''}
+ ${t.text?.map(v=>'<p>'+M(v)+'</p>').join('')||''}${t.formula?`<p class="orig-formula formula-line">${M(t.formula)}</p>`:''}
  ${t.columns?`<div class="orig-matrix">${t.columns.map((c,i)=>`<div><strong>${M(c[0])}</strong>
  ${i===1&&t.mainGraph?`<figure class="orig-graphic">${Graphs.graph(t.mainGraph,{qualitative:true,alt:theoryCaptions[t.id]||t.name})}<figcaption>${E(theoryCaptions[t.id]||t.name)}</figcaption></figure>`:''}
  ${c.slice(1).map(v=>'<p>'+M(v)+'</p>').join('')}</div>`).join('')}</div>`:''}
@@ -197,14 +197,14 @@ function question(t,i,raw,heading='h3'){
 function practice(){
  const t=Q[at], r=S.checked[at], checked=Q.filter((_,i)=>S.checked[i]).length;
  area.innerHTML=heading('','Задачи для самостоятельного решения',`Задание ${shownNumber(at)} из ${Q.length}. Проверено: ${checked}. Можно пропускать задания и возвращаться к ним.`)+
- `<div class="g-nav number-nav">${questionOrder.map((i,pos)=>`<button type="button" class="secondary" data-at="${i}" aria-pressed="${i===at}" aria-label="Задание ${pos+1}${S.checked[i]?', проверено':''}">${pos+1}${S.checked[i]?.ok?' ✓':''}</button>`).join('')}</div><form id="practice-form" novalidate>${question(t,at,S.draft[at])}<div class="toolbar"><button type="submit" class="primary">Проверить</button><button type="button" class="secondary" id="practice-next">${shownNumber(at)<Q.length?'Дальше':'К итогам'}</button></div><p role="status" id="feedback" class="status">${E(notice||(!r?'':r.ok?'Верно.':'В прошлый раз ответ не совпал.'))}</p></form><details class="g-card hint"><summary>Подсказка</summary><p>${M(t.hint)}</p></details>${r?`<details class="g-card hint"><summary>Показать разбор</summary><p>${M(t.explanation)}</p></details>`:''}`;
+ `<div class="g-nav number-nav">${questionOrder.map((i,pos)=>`<button type="button" class="secondary" data-at="${i}" aria-pressed="${i===at}" aria-label="Задание ${pos+1}${S.checked[i]?', проверено':''}">${pos+1}${S.checked[i]?.ok?' ✓':''}</button>`).join('')}</div><form id="practice-form" novalidate>${question(t,at,S.draft[at])}<div class="toolbar"><button type="submit" class="primary">Проверить</button><button type="button" class="secondary" id="practice-next">${shownNumber(at)<Q.length?'Дальше':'К итогам'}</button></div><p role="status" id="feedback" class="status">${E(notice||(!r?'':r.ok?'Верно.':'В прошлый раз ответ не совпал.'))}</p></form>${hw?`<details class="g-card hint"><summary>Подсказка</summary><p>${M(t.hint)}</p></details>`:''}${r?`<details class="g-card hint"><summary>Показать разбор</summary><p>${M(t.explanation)}</p></details>`:''}`;
  const goto=i=>{at=i;notice='';practice();focus('#task-'+i)};
  $$('[data-at]').forEach(b=>b.onclick=()=>goto(+b.dataset.at));
  $('#practice-next').onclick=()=>shownNumber(at)<Q.length?goto(questionOrder[shownNumber(at)]):setView('result');
  $('#practice-form').oninput=e=>{if(e.target.name==='ans-'+at){S.draft[at]=e.target.value;save();}};
  $('#practice-form').onsubmit=e=>{e.preventDefault();const raw=S.draft[at], val=normalize(t,raw);
  if(val==null){notice=val===null?'Введи ответ.':t.options&&t.mode!=='choice'?'Нужны три разные цифры 1, 2 и 3.':'Проверь формат ответа.';$('#feedback').textContent=notice;return;}
- const ok=isRight(t,raw);S.checked[at]={ok,n:(r?.n||0)+1};save();notice=ok?'Верно.':'Пока неверно. Можно открыть подсказку и попробовать ещё раз.';practice();focus('#feedback');};
+ const ok=isRight(t,raw);S.checked[at]={ok,n:(r?.n||0)+1};save();notice=ok?'Верно.':'Пока неверно. Попробуй ещё раз.';practice();focus('#feedback');};
  $('#feedback').tabIndex=-1;
 }
 function home(){
@@ -235,7 +235,7 @@ function result(){
  ${topics.length?`<p><b>К чему вернуться:</b> ${topics.map(E).join(', ')}.</p>`:'<p>Все задания решены верно.</p>'}
  <div class="toolbar">${hw?(S.sent?`<p class="sent" role="status">Отправка подтверждена: ${E(S.sent.toLowerCase())}.</p>`:'<button type="button" class="primary" id="open-send">Сдать преподавателю</button>'):'<a class="primary" href="zanyatie-09-dz.html">Открыть домашнюю работу</a><button type="button" class="secondary" data-go="practice">Вернуться к заданиям</button>'}</div></div>
  <section class="g-card"><h3>Разбор по заданиям</h3>${questionOrder.map(i=>{const t=Q[i];return `<details class="item-review"><summary>${shownNumber(i)}. ${E(t.topic)}${!hw&&t.orig?' (№ '+t.orig+' в источнике)':''}: <strong class="${m.wr[i]}">${tag(m.wr[i])}</strong></summary><p>${M(t.task)}</p>${hw?picture(t.graphs,{qualitative:t.qualitative}):''}${hw?opts(t):''}${hw&&String(S.draft[i]??'').trim()?`<p>Твой ответ: ${M(S.draft[i])}</p>`:''}
- ${hw||m.wr[i]!=='empty'?`<p>${M(t.explanation)}</p>`:''}${hw?`<a href="zanyatie-09.html#${topicLink(t.topic)}">Повторить правило</a>`:`<button type="button" class="secondary" data-return="${i}">К заданию</button>`}</details>`;}).join('')}</section>`;
+ ${hw?`<p>${M(t.explanation)}</p>`:''}${hw?`<a href="zanyatie-09.html#${topicLink(t.topic)}">Повторить правило</a>`:`<button type="button" class="secondary" data-return="${i}">К заданию</button>`}</details>`;}).join('')}</section>`;
  bindGo();
  $('#open-send')?.addEventListener('click',()=>{if(busy)return;$('#student').value=S.name;$('#partial-wrap').hidden=!m.empty;$('#partial').required=!!m.empty;$('#partial').checked=false;$('#send-feedback').textContent='';$('#send-dialog').showModal();});
  $$('[data-return]').forEach(b=>b.onclick=()=>{at=+b.dataset.return;setView('practice','#task-'+at)});

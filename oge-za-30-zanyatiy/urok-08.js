@@ -52,12 +52,12 @@ function theory(){
  bindGo();
 }
 function examples(){
- const t=data.examples[ex],sections=Array.from({length:Math.max(t.source.length,t.steps.length)},(_,i)=>[i]),explain=t.steps,n=sections.length,done=step>=n-1;
+ const t=data.examples[ex],sections=Array.from({length:t.source.length},(_,i)=>[i]),n=sections.length,done=step>=n-1;
  const visibleSteps=sections.slice(0,step+1).map((part,i)=>{
   const raw=part.map(j=>t.source[j]).filter(Boolean).map(v=>/^I{1,2} способ\.$/.test(v)?`<p class="eyebrow method">${M(v)}</p>`:`<p class="solution-line">${M(v)}</p>`).join('');
-  return `<section class="source-step${i===step?' current-step':''}"><h4>Шаг ${i+1}</h4>${raw}${explain[i]?`<p class="plain-step"><strong>Пояснение:</strong> ${M(explain[i])}</p>`:''}</section>`;
+  return `<section class="source-step${i===step?' current-step':''}"><h4>Шаг ${i+1}</h4>${raw}</section>`;
  }).join('');
- area.innerHTML=heading('Разбор с пояснениями','Примеры','Строки из присланных страниц и дополнительные пояснения показаны отдельно.')+`<div class="g-nav example-nav">${data.examples.map((e,i)=>`<button type="button" class="secondary" data-example="${i}" aria-pressed="${i===ex}" aria-label="${E(e.name)}">${E(e.num)}</button>`).join('')}</div>
+ area.innerHTML=heading('','Примеры')+`<div class="g-nav example-nav">${data.examples.map((e,i)=>`<button type="button" class="secondary" data-example="${i}" aria-pressed="${i===ex}" aria-label="${E(e.name)}">${E(e.num)}</button>`).join('')}</div>
  <article class="g-card"><h3 tabindex="-1">${E(t.name)}</h3>${prose(t.task.split('\n'))}${picture(t)}${notes(t)}${t.given.length?`<div class="given">${prose(t.given)}</div>`:''}
  <div class="reveal" id="walk-step" tabindex="-1" aria-live="polite"><h4 class="walk-heading">Решение</h4>${step<0?'<p>Нажми «Далее», чтобы открыть первый шаг решения.</p>':`<p class="eyebrow">Шаг ${step+1} из ${n}</p>${visibleSteps}`}${done&&t.answer?`<p class="walk-answer"><strong>Ответ: ${M(t.options?t.options[Number(t.answer)-1]:t.answer)}.</strong></p>`:''}</div>
  <div class="toolbar"><button class="secondary" type="button" id="prev" ${step<0?'disabled':''}>Назад</button><button class="primary" type="button" id="next" ${done?'disabled':''}>Далее</button><button class="secondary" type="button" id="reset-example" ${step<0?'disabled':''}>Начать разбор заново</button></div>
@@ -84,7 +84,7 @@ function normalize(t,v){
 
 const isRight=(t,v)=>normalize(t,v)===normalize(t,t.answer);
 const opts=t=>t.options?`<ol>${t.options.map(o=>`<li>${M(o)}</li>`).join('')}</ol>`:'';
-const solution=t=>`${list(t.steps,'ol')}<p><strong>Ответ: ${M(t.options?t.options[Number(t.answer)-1]:t.answer)}.</strong></p>`;
+const solution=t=>`${hw?list(t.steps,'ol'):''}<p><strong>Ответ: ${M(t.options?t.options[Number(t.answer)-1]:t.answer)}.</strong></p>`;
 const tag=(r)=>({right:'Верно',wrong:'Неверно',empty:'Без ответа'}[r]);
 function controls(t,i,raw=''){
  if(t.mode==='choice')return `<fieldset class="answer choices"><legend>Выбери вариант</legend>${t.options.map((o,j)=>`<label><input type="radio" name="ans-${i}" value="${j+1}" ${String(raw)===String(j+1)?'checked':''}><span>${j+1}. ${M(o)}</span></label>`).join('')}</fieldset>`;
@@ -97,7 +97,7 @@ function question(t,i,raw,heading='h3'){
 function practice(){
  const t=Q[at], r=S.checked[at], checked=Object.keys(S.checked).length;
  area.innerHTML=heading('Практика на уроке','Отработка',`Задание ${at+1} из ${Q.length}. Проверено: ${checked}. Можно пропускать задания и возвращаться к ним.`)+
- `<div class="g-nav number-nav">${Q.map((q,i)=>`<button type="button" class="secondary" data-at="${i}" aria-pressed="${i===at}" aria-label="Задание ${q.num}${S.checked[i]?', проверено':''}">${q.num}${S.checked[i]?.ok?' ✓':''}</button>`).join('')}</div><form id="practice-form" novalidate>${question(t,at,S.draft[at])}<div class="toolbar"><button type="submit" class="primary">Проверить</button><button type="button" class="secondary" id="practice-next">${at<Q.length-1?'Дальше':'К итогам'}</button></div><p role="status" id="feedback" class="status">${E(notice||(!r?'':r.ok?'Верно.':'В прошлый раз ответ не совпал.'))}</p></form><details class="g-card hint"><summary>Подсказка</summary><p>${M(t.hint||'Определи, какое правило понадобится для первого шага.')}</p></details>${r?`<details class="g-card hint"><summary>Показать разбор</summary>${solution(t)}</details>`:''}`;
+ `<div class="g-nav number-nav">${Q.map((q,i)=>`<button type="button" class="secondary" data-at="${i}" aria-pressed="${i===at}" aria-label="Задание ${q.num}${S.checked[i]?', проверено':''}">${q.num}${S.checked[i]?.ok?' ✓':''}</button>`).join('')}</div><form id="practice-form" novalidate>${question(t,at,S.draft[at])}<div class="toolbar"><button type="submit" class="primary">Проверить</button><button type="button" class="secondary" id="practice-next">${at<Q.length-1?'Дальше':'К итогам'}</button></div><p role="status" id="feedback" class="status">${E(notice||(!r?'':r.ok?'Верно.':'В прошлый раз ответ не совпал.'))}</p></form>${hw?`<details class="g-card hint"><summary>Подсказка</summary><p>${M(t.hint||'Определи, какое правило понадобится для первого шага.')}</p></details>`:''}${r?`<details class="g-card hint"><summary>Показать разбор</summary>${solution(t)}</details>`:''}`;
  data.excluded?.forEach(t=>area.insertAdjacentHTML('beforeend',`<details class="g-card hint"><summary>Задача № ${E(t.num)} из источника: почему она не оценивается</summary>${prose(t.task.split('\n'))}${picture(t)}${notes(t)}${list(t.steps,'ol')}</details>`));
  const goto=i=>{at=i;notice='';practice();focus('#task-'+i)};
  $$('[data-at]').forEach(b=>b.onclick=()=>goto(+b.dataset.at));
@@ -105,7 +105,7 @@ function practice(){
  $('#practice-form').oninput=e=>{if(e.target.name==='ans-'+at){S.draft[at]=e.target.value;save();}};
  $('#practice-form').onsubmit=e=>{e.preventDefault();const raw=S.draft[at], val=normalize(t,raw);
  if(val==null){notice=val===null?'Введи ответ.':t.options&&t.mode!=='choice'?'Нужны три разные цифры 1, 2 и 3.':'Проверь формат ответа.';$('#feedback').textContent=notice;return;}
- const ok=isRight(t,raw);S.checked[at]={ok,n:(r?.n||0)+1};save();notice=ok?'Верно.':'Пока неверно. Можно открыть подсказку и попробовать ещё раз.';practice();focus('#feedback');};
+ const ok=isRight(t,raw);S.checked[at]={ok,n:(r?.n||0)+1};save();notice=ok?'Верно.':'Пока неверно. Попробуй ещё раз.';practice();focus('#feedback');};
  $('#feedback').tabIndex=-1;
 }
 function home(){
