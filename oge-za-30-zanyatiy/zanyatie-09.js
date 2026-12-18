@@ -68,7 +68,7 @@ const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll
 const key=hw?'lilimath-oge11-day09-hw-v1':'lilimath-oge11-day09-lesson-v1', area=$('#panel');
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const F=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
-const M=s=>E(s).replace(/(−?\([a-z0-9₁₂²−+ ·]+\)|−?\d+|k)\s*\/\s*(\([a-z0-9₁₂²−+ ·]+\)|\d+|x)/gi,(_,a,b)=>F(a,b)).replace('−b/(2a)','−'+F('b','2a')).replace(/√([x\d]+)/g,'<span class="radical">√<span>$1</span></span>');
+const M=s=>E(s).replace(/\{\{([^{}|]+)\|([^{}|]+)\}\}/g,(_,a,b)=>F(a,b)).replace(/(−?\([a-z0-9₁₂²−+ ·]+\)|−?\d+|k)\s*\/\s*(\([a-z0-9₁₂²−+ ·]+\)|\d+|x)/gi,(_,a,b)=>F(a,b)).replace('−b/(2a)','−'+F('b','2a')).replace(/√([x\d]+)/g,'<span class="radical">√<span>$1</span></span>');
 const N=n=>String(n).replace('-','−');
 function f(g){
  if(typeof g==='string')return M(g);
@@ -134,7 +134,7 @@ function setupLab(){
  $$('[data-knob]').forEach(inp=>inp.oninput=()=>{lab[inp.dataset.knob]=+inp.value;$('#out-'+inp.dataset.knob).textContent=N(+inp.value);draw();});
  draw();
 }
-function opts(t){return t.options?`<ol class="g-options">${t.options.map(g=>`<li><span class="formula">${f(g)}</span></li>`).join('')}</ol>`:'';}
+function opts(t){const list=t.sourceOptions||t.options;return list?`${t.optionsTitle?`<p class="eyebrow">${E(t.optionsTitle)}</p>`:''}<ol class="g-options">${list.map(g=>`<li><span class="formula">${f(g)}</span></li>`).join('')}</ol>`:'';}
 function examples(){
  const t=data.examples[ex],s=t.steps[step], allSteps=t.steps.length;
  area.innerHTML=heading('Для урока','Разборы по шагам','Сначала дай ученику назвать свой ход. Нажми «Далее», чтобы открыть один шаг.')+
@@ -160,13 +160,14 @@ function normalize(t,v){
 }
 const isRight=(t,v)=>normalize(t,v)===normalize(t,t.answer);
 const tag=(r)=>({right:'Верно',wrong:'Неверно',empty:'Без ответа'}[r]);
+const sourceInstruction=t=>t.instruction?`<p>${M(t.instruction)}</p>`:'';
 function controls(t,i,raw=''){
- if(t.mode==='choice')return `<fieldset class="answer choices"><legend>Выбери вариант</legend>${t.options.map((o,j)=>`<label><input type="radio" name="ans-${i}" value="${j+1}" ${String(raw)===String(j+1)?'checked':''}><span>${j+1}. ${f(o)}</span></label>`).join('')}</fieldset>`;
- return `${opts(t)}<div class="answer"><label for="ans-${i}">${t.options?'Ответ: три цифры без пробелов, в порядке АБВ':'Ответ: число'}</label><input name="ans-${i}" id="ans-${i}" type="text" ${t.options?'inputmode="numeric"':''} value="${E(raw)}" maxlength="24" autocomplete="off"></div>`;
+ if(t.mode==='choice')return `<fieldset class="answer choices"><legend>Выбери вариант</legend>${t.options.map((o,j)=>`<label><input type="radio" name="ans-${i}" value="${j+1}" ${String(raw)===String(j+1)?'checked':''}><span>${j+1}. ${f(o)}</span></label>`).join('')}</fieldset>${sourceInstruction(t)}`;
+ return `${opts(t)}${sourceInstruction(t)}<div class="answer"><label for="ans-${i}">${t.options?'Ответ: три цифры без пробелов, в порядке АБВ':'Ответ: число'}</label><input name="ans-${i}" id="ans-${i}" type="text" ${t.options?'inputmode="numeric"':''} value="${E(raw)}" maxlength="24" autocomplete="off"></div>`;
 }
 function question(t,i,raw,heading='h3'){
  const id='task-'+i;
- return `<article class="g-card g-task" id="${id}" tabindex="-1"><${heading}>${i+1}. ${E(t.topic)}</${heading}><p>${M(t.task)}</p>${picture(t.graphs,{qualitative:t.qualitative})}${controls(t,i,raw)}</article>`;
+ return `<article class="g-card g-task" id="${id}" tabindex="-1"><${heading}>${i+1}. ${E(t.topic)}</${heading}><p>${M(t.task)}</p>${t.graphs?.length>1?'<p class="eyebrow">ГРАФИКИ</p>':''}${picture(t.graphs,{qualitative:t.qualitative})}${controls(t,i,raw)}</article>`;
 }
 function practice(){
  const t=Q[at], r=S.checked[at], checked=Object.keys(S.checked).length;

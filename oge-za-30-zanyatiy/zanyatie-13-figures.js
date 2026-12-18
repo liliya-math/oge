@@ -35,12 +35,13 @@ function make(id){
   }
   if(id==='midline'){const m=mix(A,B),n=mix(B,C);ln(m,n,'#185b82',2.4);hash(A,m);hash(m,B);hash(B,n,2);hash(n,C,2);caption='Средняя линия соединяет середины AB и BC и параллельна AC.';}
   if(id==='angles'){ang(A,B,C);ang(B,A,C,2);ang(C,B,A,3);caption='Три угла треугольника, при вершинах A, B и C.';}
- }else if(['iso','iso-height','equi','exterior'].includes(id)){
+ }else if(['iso','iso-height','iso-base-angles','iso-bisector','iso-altitude','iso-median','equi','exterior'].includes(id)){
   const {A,B,C}=id==='equi'?{...iso,B:[173,166-101*Math.sqrt(3)*.74],A:[98,166],C:[248,166]}:id==='exterior'?{A:[62,163],B:[121,51],C:[202,163]}:iso;
   poly([A,B,C]);if(id!=='exterior'){hash(A,B);hash(B,C);if(id==='equi')hash(A,C);lab(A,'A',-13,14);lab(B,'B',0,-12);lab(C,'C',14,14);}
-  if(id==='iso-height'){const m=mix(A,C);ln(B,m,'#185b82',2);rect(m,C,B);ang(B,A,m);ang(B,m,C);hash(A,m,2);hash(m,C,2);lab(m,'M',0,17);}
+  if(id==='iso-base-angles'){ang(A,B,C,1,25);ang(C,A,B,1,25);}
+  if(['iso-height','iso-bisector','iso-altitude','iso-median'].includes(id)){const m=mix(A,C);ln(B,m,'#185b82',2);rect(m,C,B);ang(B,A,m,id==='iso-bisector'?2:1,31);ang(B,m,C,id==='iso-bisector'?2:1,31);hash(A,m,1);hash(m,C,1);lab(m,id==='iso-median'?'L':'M',0,17);}
   if(id==='exterior'){const d=[303,C[1]];ln(C,d);ang(A,B,C,3);ang(B,A,C,2);ang(C,d,B,1,25);lab([A[0]+38,A[1]-13],'1');lab([B[0]+1,B[1]+40],'2');lab([C[0]+40,C[1]-16],'3');}
-  caption={iso:'Боковые стороны AB и BC равны. AC — основание.', 'iso-height':'BM — одновременно высота, медиана и биссектриса.',equi:'Засечками отмечены три равные стороны.',exterior:'Угол 3 — внешний. Он равен сумме углов 1 и 2.'}[id];
+  caption={'iso-base-angles':'Дуги у A и C отмечают равные углы при основании.','iso-bisector':'BM — биссектриса; она также перпендикулярна основанию и делит его пополам.','iso-altitude':'BM — высота; она также делит основание и угол при B пополам.','iso-median':'BL — медиана; AL = LC, BL перпендикулярна AC и делит угол B пополам.',iso:'Боковые стороны AB и BC равны. AC — основание.', 'iso-height':'BM — одновременно высота, медиана и биссектриса.',equi:'Засечками отмечены три равные стороны.',exterior:'Угол 3 — внешний. Он равен сумме углов 1 и 2.'}[id];
  }else if(['right','right45','legs','trig','projection','special30','special45'].includes(id)){
   const {A,B,C}=id==='right45'||id==='special45'?{A:[233,162],B:[94,23],C:[94,162]}:id==='special30'?{A:[234,163],B:[153,163-81*Math.sqrt(3)],C:[153,163]}:right;
   poly([A,B,C]);rect(C,A,B);

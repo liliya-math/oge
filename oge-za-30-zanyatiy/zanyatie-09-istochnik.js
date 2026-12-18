@@ -181,13 +181,14 @@ function normalize(t,v){
 }
 const isRight=(t,v)=>normalize(t,v)===normalize(t,t.answer);
 const tag=(r)=>({right:'Верно',wrong:'Неверно',empty:'Без ответа'}[r]);
+const sourceInstruction=t=>t.instruction?`<p>${M(t.instruction)}</p>`:'';
 function controls(t,i,raw=''){
- if(t.mode==='choice')return `<fieldset class="answer choices"><legend>Выбери вариант</legend>${t.options.map((o,j)=>`<label><input type="radio" name="ans-${i}" value="${j+1}" ${String(raw)===String(j+1)?'checked':''}><span>${j+1}. ${f(o)}</span></label>`).join('')}</fieldset>`;
- return `${opts(t)}<div class="answer"><label for="ans-${i}">${t.options?'Ответ: три цифры без пробелов, в порядке АБВ':'Ответ: число'}</label><input name="ans-${i}" id="ans-${i}" type="text" ${t.options?'inputmode="numeric"':''} value="${E(raw)}" maxlength="24" autocomplete="off"></div>`;
+ if(t.mode==='choice')return `<fieldset class="answer choices"><legend>Выбери вариант</legend>${t.options.map((o,j)=>`<label><input type="radio" name="ans-${i}" value="${j+1}" ${String(raw)===String(j+1)?'checked':''}><span>${j+1}. ${f(o)}</span></label>`).join('')}</fieldset>${sourceInstruction(t)}`;
+ return `${opts(t)}${sourceInstruction(t)}<div class="answer"><label for="ans-${i}">${t.options?'Ответ: три цифры без пробелов, в порядке АБВ':'Ответ: число'}</label><input name="ans-${i}" id="ans-${i}" type="text" ${t.options?'inputmode="numeric"':''} value="${E(raw)}" maxlength="24" autocomplete="off"></div>`;
 }
 function question(t,i,raw,heading='h3'){
  const id='task-'+i;
- return `<article class="g-card g-task" id="${id}" tabindex="-1"><${heading}>${i+1}. ${E(t.topic)}</${heading}>${t.orig?`<p class="orig-note">В источнике: № ${t.orig}</p>`:''}<p>${M(t.task)}</p>${t.graphs?.length>1?'<p class="eyebrow">ГРАФИКИ</p>':''}${picture(t.graphs,{qualitative:t.qualitative})}${controls(t,i,raw)}${t.instruction?'<p>'+M(t.instruction)+'</p>':''}${t.erratum?'<p class="trap"><strong>Примечание к источнику:</strong> '+M(t.erratum)+'</p>':''}</article>`;
+ return `<article class="g-card g-task" id="${id}" tabindex="-1"><${heading}>${i+1}. ${E(t.topic)}</${heading}>${t.orig?`<p class="orig-note">В источнике: № ${t.orig}</p>`:''}<p>${M(t.task)}</p>${t.graphs?.length>1?'<p class="eyebrow">ГРАФИКИ</p>':''}${picture(t.graphs,{qualitative:t.qualitative})}${controls(t,i,raw)}${t.erratum?'<p class="trap"><strong>Примечание к источнику:</strong> '+M(t.erratum)+'</p>':''}</article>`;
 }
 function practice(){
  const t=Q[at], r=S.checked[at], checked=Q.filter((_,i)=>S.checked[i]).length;
