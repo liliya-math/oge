@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16231a"><title>Учёт заданий ОГЭ · lili.math</title>
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/oge-za-30-zanyatiy/kurs.css">
+<style>main{width:min(1010px,100%)}header,.card,.notice{border-radius:16px}header{padding:18px;background:#2b3d2b;border:1px solid #8b9a7b}h1{font-size:clamp(30px,6vw,51px);margin-top:8px}h2{font-size:clamp(24px,4vw,32px)}a{color:var(--blue)}.numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0}.metric{min-width:0;background:#203228;border:1px solid #8b9a7b;border-radius:12px;padding:12px}.metric strong{display:block;color:var(--gold);font-size:1.5rem}.lines{display:grid;gap:7px}.line{display:grid;grid-template-columns:minmax(105px,1.5fr) 1fr 1fr;gap:7px;padding:9px;border-bottom:1px solid #64785f;align-items:start}.line div{min-width:0;overflow-wrap:anywhere}.line a{font-weight:700}.line small{display:block;font-size:.88rem;color:var(--sand)}.find{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.find label{min-width:min(100%,200px)}.find input[type=text]{width:100%;margin:3px 0 0}#findout{margin:9px 0 0}.quiet{color:var(--sand)}code{color:var(--gold);overflow-wrap:anywhere}#load{margin:12px 0}.danger{color:#ffd3bd}li{overflow-wrap:anywhere}@media(max-width:400px){.line{grid-template-columns:1fr 1fr}.line div:first-child{grid-column:1/-1}}</style>
+</head><body><main>
+<nav aria-label="Навигация"><a href="index.html">Архив ФИПИ</a><a href="/oge-za-30-zanyatiy/index.html">ОГЭ за 30 занятий</a></nav>
+<header><p class="eyebrow">lili.math / материалы ОГЭ</p><h1>Учёт заданий ОГЭ</h1><p>Сколько заданий уже есть, что подтверждено по источнику и где появился повтор.</p></header>
+<p id="load" role="status">Загружаем страницы сайта…</p>
+<div class="actions"><button type="button" id="reload">Обновить статистику</button></div>
+<section class="numbers" aria-label="Общие показатели">
+<div class="metric"><strong id="unique">—</strong>разных кодов в архиве</div>
+<div class="metric"><strong id="confirmed">—</strong>кодов есть в Навигаторе ФИПИ</div>
+<div class="metric"><strong id="practice">—</strong>в «Практике ОГЭ» без кода</div>
+<div class="metric"><strong id="duplicates">—</strong>групп совпадений</div>
+</section>
+<section class="card" aria-labelledby="coverage"><h2 id="coverage">Что есть по номерам</h2>
+<div id="lines" class="lines"></div>
+<p class="quiet">«Архив ФИПИ» означает, что на сайте у задачи указан код. Совпадение с официальным Навигатором подтверждает код, но не заменяет сверку картинки и условия с оригиналом. Навигатор даёт подборки, а не полный перечень банка.</p>
+<p>Сверка: <a href="https://doc.fipi.ru/navigator-podgotovki/navigator-oge/Ma-9_1_Chisla.pdf#page=3">числа, стр. 3</a> и <a href="https://doc.fipi.ru/navigator-podgotovki/navigator-oge/Ma-9_2_algebra.pdf#page=4">алгебра, стр. 4</a>. <a href="https://fipi.ru/oge/otkrytyy-bank-zadaniy-oge">Официальный банк ФИПИ</a>.</p>
+</section>
+<section class="card" aria-labelledby="search-h"><h2 id="search-h">Проверить перед добавлением</h2>
+<form id="lookup" class="find"><label>Шестизначный код ФИПИ<input id="code" type="text" maxlength="12" autocapitalize="characters" spellcheck="false" placeholder="Например, 453B45"></label><button type="submit">Проверить код</button></form>
+<div id="findout" role="status"></div>
+</section>
+<section class="card" aria-labelledby="dupe-h"><h2 id="dupe-h">Уже в банке: повторы</h2>
+<p id="dupe-note"></p><ul id="matches"></ul>
+<p class="quiet">Проверяем одинаковый код, один и тот же файл, а для подборки графиков ещё и совпадение текста, вариантов и рисунков в том же порядке. Один ответ или один тип задания не считаются повтором. Перерисованные задания с разным оформлением могут требовать ручной сверки.</p>
+<p class="quiet" id="hash-status"></p>
+</section>
+<section class="card"><h2>Что пока вне проверки</h2>
+<p>Прочие номера, уроки, домашки и тренажёры не включены без подтверждённых кодов. В старом <a href="/oge-11-grafiki-trenazher.html">тренажёре №11</a> и в <a href="/oge-2026-32/index.html">32 вариантах</a> источник каждой задачи ещё не сопоставлен. Это не означает, что там нет задач ФИПИ или повторов.</p></section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), archive=/^n(\d{2})\.html$/, root=new URL('./',location.href), practice=new URL('/oge-za-30-zanyatiy/praktika-11-grafiki.html',location.href);
+const norm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[−–—]/g,'-').replace(/\s+/g,'').trim();
+let state={ids:new Map(),partial:true,ready:false,nav:new Set()};
+const el=(name,value)=>{const e=document.createElement(name);if(value)e.textContent=value;return e};
+function a(label,href){const x=el('a',label);x.href=href;return x}
+function group(rows,fn){const groups=new Map();for(const row of rows){const key=fn(row);if(!key)continue;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row)}return groups}
+async function get(url,json=false){const response=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error(String(response.status));return json?response.json():new DOMParser().parseFromString((await response.text()).replace(/(<img\b[^>]*?)\bsrc\s*=/gi,'$1data-registry-src='),'text/html')}
+async function load(){
+ $('reload').disabled=true;$('load').textContent='Сверяем страницы сайта…';$('findout').replaceChildren();
+ const metaP=get(new URL('registry-data.json',root),true).catch(()=>null);
+ let pages=[],errors=[];
+ try{const d=await get(new URL('index.html',root));pages=[...new Set([...d.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')).filter(x=>archive.test(x)))].sort();if(!pages.length)throw Error('no catalog');}
+ catch{errors.push('оглавление архива');pages=['n06.html','n07.html','n08.html','n09.html']}
+ const data=await metaP;
+ const known=new Set(Object.values(data?.navigator||{}).flat());
+ const [archivePages,practiceResult]=await Promise.all([
+   Promise.all(pages.map(async path=>{
+    const n=Number(archive.exec(path)[1]),url=new URL(path,root);
+    try{
+      const d=await get(url), cards=[...d.querySelectorAll('.t[id]')];
+      if(!cards.length||new Set(cards.map(c=>c.id)).size!==cards.length)throw Error('invalid cards');
+      const rows=cards.map(c=>{
+       const h=c.querySelector('h2')?.textContent||'', image=c.querySelector('img[data-registry-src]')?.getAttribute('data-registry-src')||'';
+       const id=h.match(/\b[\dA-F]{6}\b/i)?.[0]?.toUpperCase();
+       let img='';try{const u=new URL(image,url);if(image&&u.origin===root.origin&&u.pathname.startsWith(root.pathname+'img/'))img=decodeURIComponent(u.pathname.slice(root.pathname.length));}catch{}
+       return {n,id,img,hash:data?.assetHash[img],label:'№'+n+' · '+(h.split('·')[0].trim()||c.id),url:url.pathname+'#'+c.id};
+      });
+      return {n,path,rows,title:d.querySelector('h1')?.textContent||('№'+n),ok:true};
+    }catch{return {n,path,rows:[],title:'№'+n,ok:false}}
+   })),
+   get(practice).then(d=>{const list=[...d.querySelectorAll('section.task')];if(!list.length)throw Error('no tasks');return list.map((c,i)=>{
+      const fields=[...c.querySelectorAll('p,.match-grid .formula,svg.graph')].map(x=>x.matches('svg')?[...x.querySelectorAll('path.g-axis,path.g-grid,path.g-curve,text')].map(y=>norm(y.getAttribute('d')||y.textContent)).join('~'):norm(x.textContent));
+      return {label:'Практика ОГЭ №11 · задание '+(i+1),url:practice.pathname+'#t'+(i+1),signature:fields.join('|')};
+   })}).catch(()=>null)
+ ]);
+ archivePages.filter(x=>!x.ok).forEach(x=>errors.push('архив №'+x.n));
+ if(!practiceResult)errors.push('практика №11');
+ if(!data)errors.push('сверка с Навигатором и снимками');
+ const rows=archivePages.flatMap(x=>x.rows), ids=group(rows,x=>x.id);
+ const duplicates=new Map();
+ function add(groups,reason,label){for(const [k,items] of groups){if(items.length<2)continue;const uid=JSON.stringify(items.map(x=>x.url).sort());if(!duplicates.has(uid))duplicates.set(uid,{items,reasons:[]});duplicates.get(uid).reasons.push(label?label(k):reason);}}
+ add(ids,'',k=>'одинаковый код '+k);add(group(rows,x=>x.img),'тот же файл');add(group(rows,x=>x.hash),'одинаковые файлы в проверенном снимке');add(group(practiceResult||[],x=>x.signature),'совпал текст, варианты и рисунки');
+ const brief=errors.length?' (по загруженным разделам)':'';
+ $('unique').textContent=ids.size;$('confirmed').textContent=data?[...ids.keys()].filter(x=>known.has(x)).length:'—';$('practice').textContent=practiceResult?.length??'—';$('duplicates').textContent=duplicates.size;
+ $('load').textContent=errors.length?'Данные неполные: не удалось проверить '+errors.join(', ')+'.':'Проверено страниц: '+(archivePages.filter(x=>x.ok).length+1)+'. Счётчики обновляются при открытии.';
+ $('load').classList.toggle('danger',errors.length>0);
+ $('lines').replaceChildren();
+ for(const {n,path,title,rows,ok} of archivePages){
+   const count=new Set(rows.map(r=>r.id).filter(Boolean)), matches=[...count].filter(x=>known.has(x)),total=data?.navigator[n]?.length;
+   const line=el('div');line.className='line';const name=el('div');name.append(a(title,path));const one=el('div',ok?rows.length+' карточек':'Не загрузилось');if(ok)one.append(el('small',count.size+' разных кодов'));
+   const two=el('div',ok&&total?matches.length+' из '+total:'—');if(ok&&total)two.append(el('small','кодов из подборки ФИПИ'));line.append(name,one,two);$('lines').append(line);
+ }
+ const line=el('div');line.className='line';const name=el('div');name.append(a('№11. Практика ОГЭ',practice.pathname));line.append(name,el('div',practiceResult?practiceResult.length+' заданий':'Не загрузилось'),el('div','Без кода ФИПИ'));$('lines').append(line);
+ $('dupe-note').textContent=duplicates.size?'Найдено групп совпадений'+brief+': '+duplicates.size+'. Ничего не удалено.':'Совпадений по этим критериям'+brief+' не найдено.';
+ $('matches').replaceChildren();const fragment=document.createDocumentFragment();for(const hit of duplicates.values()){
+   const li=el('li'), label=el('strong',hit.reasons.join('; ')+': ');li.append(label);
+   hit.items.forEach((item,i)=>{if(i)li.append(' · ');li.append(a(item.label,item.url))});fragment.append(li);
+ }$('matches').append(fragment);
+ const hashed=rows.filter(r=>r.hash).length;
+ $('hash-status').textContent=data?'Отдельная проверка файлов архива: '+hashed+' из '+rows.length+' по снимку от '+data.snapshot+'. Новые картинки до следующего снимка сравниваются по коду и пути.':'Снимок файлов не загрузился, сверка по содержимому изображений недоступна.';
+ state={ids,partial:errors.length>0,ready:true,nav:known};$('reload').disabled=false;
+}
+$('reload').onclick=load;
+$('lookup').addEventListener('submit',e=>{
+ e.preventDefault();const code=$('code').value.toUpperCase().replace(/\s/g,'').replace(/[АВСЕД]/g,s=>({А:'A',В:'B',С:'C',Е:'E',Д:'D'}[s]));
+ const out=$('findout');out.replaceChildren();
+ if(!/^[0-9A-F]{6}$/.test(code)){out.textContent='Введи 6 цифр или букв A–F, как в коде ФИПИ.';return}
+ if(!state.ready){out.textContent='Сначала дождись загрузки страниц.';return}
+ const found=state.ids.get(code);
+ if(!found){out.textContent=state.partial?'В загруженных разделах код не найден. Проверка неполная.':'В учтённых разделах сайта такого кода нет.';return}
+ out.append(el('strong','Уже в банке: '));found.forEach((item,i)=>{if(i)out.append(' · ');out.append(a(item.label,item.url))});
+ if(state.nav.has(code))out.append(' · код есть в Навигаторе ФИПИ');
+});
+load();
+</script></body></html>

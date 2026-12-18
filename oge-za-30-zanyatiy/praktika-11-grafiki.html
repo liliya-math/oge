@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#16231a"><meta name="description" content="Семь задач на соответствие графиков, формул и коэффициентов.">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="kurs.css">
-<title>ОГЭ № 11. Графики функций: 7 заданий · lili.math</title>
+<title>Практика ОГЭ № 11 · Графики функций · lili.math</title>
 <style>
 :root{--forest:#16231a;--panel:#243629;--cream:#f5e9d5;--sand:#b9a989;--gold:#ffd08d;--blue:#c4d8f4;--white:#fff7e8}
 main{width:min(1072px,100%)}header{padding:clamp(17px,4vw,34px);background:radial-gradient(ellipse at right top,#405a3a,#24382a 65%);border:1px solid #718366;border-radius:24px}
@@ -28,7 +28,7 @@ th{color:var(--gold)}td{padding:3px}select{width:100%;min-height:45px;font:inher
 <a class="skip" href="#exercise">К заданиям</a>
 <main>
 <nav aria-label="Навигация"><a href="index.html#oge-11">ОГЭ за 30 занятий</a> <a href="zanyatie-09.html">Урок № 11</a></nav>
-<header><p class="eyebrow">lili.math / ОГЭ № 11</p><h1>Графики функций</h1><p>7 заданий на соответствие</p></header>
+<header><p class="eyebrow">lili.math / Практика ОГЭ № 11</p><h1>Графики функций</h1><p>7 заданий на соответствие</p></header>
 <div id="exercise">
 <p class="status" id="progress" role="status">Заполнено: 0 из 7</p>
 <div class="task-nav" aria-label="Выбор задания" id="picker"></div>
@@ -271,6 +271,8 @@ const $=id=>document.getElementById(id), tasks=[...document.querySelectorAll('.t
 let page=0, answers=Array.from({length:key.length},()=>['','','']);
 function safeSet(){try{localStorage.setItem(prefix,JSON.stringify({page,answers}));}catch{}}
 try{const old=JSON.parse(localStorage.getItem(prefix)||'null');if(old){if(Number.isInteger(old.page)&&old.page>=0&&old.page<key.length)page=old.page;if(Array.isArray(old.answers))answers=answers.map((row,i)=>row.map((_,j)=>['1','2','3'].includes(old.answers[i]?.[j])?old.answers[i][j]:''));}}catch{}
+const linkTask=location.hash.match(/^#t([1-9][0-9]*)$/);
+if(linkTask&&+linkTask[1]<=tasks.length)page=+linkTask[1]-1;
 const buttons=tasks.map((_,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i+1;b.addEventListener('click',()=>go(i,true));$('picker').append(b);return b;});
 const done=a=>a.every(Boolean);
 function draw(){
@@ -280,7 +282,7 @@ function draw(){
  $('progress').textContent='Заполнено: '+answers.filter(done).length+' из '+key.length;
  $('prev').disabled=page===0;$('next').disabled=page===key.length-1;
 }
-function go(i,focus){if(i<0||i>=key.length)return;page=i;draw();safeSet();if(focus)tasks[i].querySelector('h2').focus();}
+function go(i,focus){if(i<0||i>=key.length)return;page=i;draw();safeSet();try{history.replaceState(null,'','#t'+(i+1));}catch{}if(focus)tasks[i].querySelector('h2').focus();}
 function clearReport(){$('report').hidden=true;$('detail').replaceChildren();}
 $('practice').addEventListener('change',e=>{const s=e.target;if(s.tagName!=='SELECT')return;answers[Number(s.dataset.row)][Number(s.dataset.col)]=s.value;clearReport();draw();safeSet();});
 $('prev').onclick=()=>go(page-1,true);$('next').onclick=()=>go(page+1,true);
