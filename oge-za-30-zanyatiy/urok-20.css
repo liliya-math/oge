@@ -17,11 +17,29 @@
 .rule-nav a{color:#ffdc9a;text-underline-offset:.2em}
 .exact-source[id]{scroll-margin-top:1rem}
 @media (max-width:620px){.rule-nav ol{columns:1}}
-.paper-scan{margin:.58rem 0;max-width:47rem;min-width:0}
-.paper-scan svg{display:block;width:100%;height:auto;background:#fff;border-radius:.4rem}
-.paper-scan figcaption{font-size:.86rem;text-align:right;color:#d8d0b8}
-.paper-scan a{color:#ffdc9a;text-underline-offset:.18em}
-.g-task .printed-lines{white-space:pre-line;overflow-wrap:anywhere}
-.paper-theory>summary,.paper-note>summary{cursor:pointer}
-.paper-theory{margin:.8rem 0}
-.paper-note{margin:1rem 0}
+#original{display:grid;gap:1rem}
+.source-page{display:grid;gap:.85rem;scroll-margin-top:1rem}
+.source-page .g-card{margin:0;min-width:0}
+.source-page h3,.source-page h4{color:#ffdc9a;line-height:1.3;margin-top:0}
+.source-page p,.source-step p,.lesson-example .given p,.printed-lines p{margin:.55rem 0;line-height:1.65}
+.source-page .source-lede{border-left:3px solid #e6bd78}
+.source-page>.source-nav{margin:0}
+.source-page .source-nav a{color:#ffdc9a}
+.source-list{padding-left:1.4em;margin:.5rem 0}
+.source-list li+li{margin-top:.3em}
+.source-math{display:inline-block;vertical-align:middle;line-height:normal}
+.source-math math{font-size:1.07em;font-family:"STIX Two Math","Cambria Math","DejaVu Math TeX Gyre",math}
+.math-row{display:flex;justify-content:center;flex-wrap:wrap;gap:.2em .32em;align-items:center;padding:.4rem .35rem;margin:.5rem 0;font-size:clamp(16px,2.8vw,21px);border-radius:.45rem;background:#1a2a21;max-width:100%;min-width:0}
+.math-row .source-math{flex:none}
+.source-step .math-row{background:#233428}
+.source-output{color:#ffdc9a}
+.vector-line{width:min(100%,35rem);margin:1rem auto;background:#fbf3e1;color:#1f2e24;padding:.5rem .6rem;border-radius:.6rem;box-sizing:border-box}
+.vector-line svg{width:100%;height:auto;display:block}
+.vector-line figcaption{font-size:.92em}
+.source-step:focus-visible{outline:2px solid #ffdc9a}
+@media(max-width:480px){.math-row{gap:.22em;font-size:16px}.source-step{padding:.45rem}.source-step.current-step{padding-left:.45rem}.lesson-example .given{padding-left:.55rem}}
+.source-flow{list-style:none;padding:0;margin:.85rem 0 0;display:grid;gap:1.14rem}
+.source-flow li{position:relative;padding:.55rem .8rem;border:1px solid #718069;border-radius:.45rem;background:#1a2a21}
+.source-flow li+li::before{content:"↓";position:absolute;left:50%;bottom:calc(100% - .1rem);color:#ffdc9a;font-weight:700}
+.paper-note{margin-top:1rem}
+.paper-note summary{cursor:pointer}
