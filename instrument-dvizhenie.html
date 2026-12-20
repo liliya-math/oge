@@ -5,23 +5,78 @@
 <title>Движение | lili.math</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#16231a;color:#eee0c8;font:16px/1.5 system-ui,sans-serif}header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 22px;background:#2b3d2b;border-bottom:3px solid #dd7a3a}h1{font-size:20px;margin:0}header a{color:#eee0c8;margin-left:auto}header span{color:#c9ab82}main{display:grid;grid-template-columns:minmax(250px,320px) minmax(0,900px);gap:20px;padding:18px 22px;align-items:start}aside,article{padding:16px;background:#2b3d2b;border-radius:14px}h2{font-size:17px;border-left:4px solid #dd7a3a;padding-left:9px;margin:0 0 12px}label{display:block;margin:12px 0}input:not([type=checkbox]),select{display:block;width:100%;margin-top:5px;padding:9px;background:#eee0c8;color:#16231a;border:0;border-radius:8px;font:inherit}input[type=checkbox]{accent-color:#dd7a3a}.sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:#fff7e8;color:#16231a;padding:12px;border-radius:12px;min-width:0}.card h3{font-size:16px;margin:0}.card svg{display:block;width:100%;height:auto}.full{grid-column:1/-1}.full svg{max-width:430px;margin:auto}.result{margin-top:12px}.result p{margin:6px 0}.note{color:#e5caa3;font-size:14px}output{color:#f6cf7d}button{font:inherit;color:#16231a;background:#dd7a3a;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}@media(max-width:720px){main{display:block;padding:12px}aside{margin-bottom:12px}}@media(max-width:480px){.sheet{grid-template-columns:1fr}}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.workspace{min-width:0}.board{padding:18px;background:#fff7e8;color:#16231a;border-radius:14px}.board h3{font-size:17px;margin:12px 0 4px}.bar{height:32px;display:flex;border-radius:5px;overflow:hidden;border:1px solid #585e54;background:repeating-linear-gradient(135deg,#cad0c5 0 6px,#b6bfb3 6px 8px)}.metal{background:#dbac42}.board p{margin:5px 0 14px}.board svg{width:100%;display:block}.time{width:100%;accent-color:#dd7a3a}button:disabled{opacity:.5}button{margin:3px 6px 3px 0}[hidden]{display:none!important}.error{color:#ffd78f}.eq{font-size:18px;overflow-wrap:anywhere}.legend{font-size:14px}</style><script src="assets/new-year-decoration.js?v=20261201-snow-control" defer></script><body class="holiday-learning-page">
-<header><h1>Движение</h1><span>lili.math · Текстовые задачи</span><a href="kabinet.html#lilia">Кабинет учителя</a></header><main><aside><h2>Условия задачи</h2><label>Вид движения<select id="kind"><option value="meet">Навстречу друг другу</option><option value="chase">Вдогонку</option><option value="apart">В противоположные стороны</option></select></label><label>Начальное расстояние, км<input type="number" min="0" step="any" id="gap" value="120"></label><div class="pair"><label>Скорость А, км/ч<input type="number" min="0" step="any" id="a" value="40"></label><label>Скорость Б, км/ч<input type="number" min="0" step="any" id="b" value="20"></label></div><label>Длительность наблюдения, ч<input type="number" min="0.01" step="any" id="duration" value="4"></label><button id="reset">Начать заново</button><p id="error" class="error" role="status"></p></aside>
-<section class="workspace"><div class="board"><h2>Положение на дороге</h2><svg id="road" viewBox="0 0 560 208" role="img" aria-label="Участники А и Б на общей шкале расстояний"></svg><label>Прошло <b id="clock">0 ч</b><input class="time" id="time" type="range" min="0" max="1000" step="1" value="0"></label><button id="start">В начало</button><button id="meeting">К моменту встречи</button></div><article class="result"><p id="dist"></p><p id="event"></p></article></section></main>
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.workspace{min-width:0}.board{padding:18px;background:#fff7e8;color:#16231a;border-radius:14px}.board h3{font-size:17px;margin:12px 0 4px}.bar{height:32px;display:flex;border-radius:5px;overflow:hidden;border:1px solid #585e54;background:repeating-linear-gradient(135deg,#cad0c5 0 6px,#b6bfb3 6px 8px)}.metal{background:#dbac42}.board p{margin:5px 0 14px}.board svg{width:100%;display:block}.time{width:100%;accent-color:#dd7a3a}button:disabled{opacity:.5}button{margin:3px 6px 3px 0}[hidden]{display:none!important}.error{color:#ffd78f}.eq{font-size:18px;overflow-wrap:anywhere}.legend{font-size:14px}.board-note{color:#7d321d}.result p{overflow-wrap:anywhere}</style><script src="assets/new-year-decoration.js?v=20261201-snow-control" defer></script><body class="holiday-learning-page">
+<header><h1>Движение</h1><span>lili.math · Текстовые задачи</span><a href="kabinet.html#lilia">Кабинет учителя</a></header><main><aside><h2>Условия задачи</h2><label>Вид движения<select id="kind"><option value="meet">Навстречу друг другу</option><option value="chase">Вдогонку</option><option value="apart">В противоположные стороны</option><option value="water">Движение по воде</option></select></label><div id="land"><label>Начальное расстояние, км<input type="number" min="0" step="any" id="gap" value="120"></label><div class="pair"><label>Скорость А, км/ч<input type="number" min="0" step="any" id="a" value="40"></label><label>Скорость Б, км/ч<input type="number" min="0" step="any" id="b" value="20"></label></div></div><div id="river" hidden><label>Кто и куда плывёт<select id="water-kind"><option value="raft-meet">Плот и лодка навстречу</option><option value="raft-chase">Лодка догоняет плот</option><option value="boats-meet">Две лодки навстречу</option><option value="down">Одна лодка по течению</option><option value="up">Одна лодка против течения</option></select></label><label id="wg-wrap">Расстояние между пристанями, км<input id="wg" type="number" min="0" step="any" value="25"></label><label><span id="water-a-label">Скорость лодки в стоячей воде, км/ч</span><input id="wa" type="number" min="0" step="any" value="16"></label><label id="wb-wrap" hidden>Скорость второй лодки в стоячей воде, км/ч<input id="wb" type="number" min="0" step="any" value="12"></label><label>Скорость течения, км/ч<input id="current" type="number" min="0" step="any" value="2"></label><p class="note">Плот движется со скоростью течения. Для лодки по течению скорость воды прибавляем, против течения — вычитаем.</p></div><label>Длительность наблюдения, ч<input type="number" min="0.01" step="any" id="duration" value="4"></label><button id="reset">Начать заново</button><p id="error" class="error" role="status"></p></aside>
+<section class="workspace"><div class="board"><h2 id="board-head">Положение на дороге</h2><svg id="road" viewBox="0 0 560 208" role="img" aria-label="Участники А и Б на общей шкале расстояний"></svg><label>Прошло <b id="clock">0 ч</b><input class="time" id="time" type="range" min="0" max="1000" step="1" value="0"></label><div id="water-clock" hidden><label>Указать точное время, ч<input id="exact" type="number" min="0" max="1000000" step="any" value="0"></label><button id="set-time" type="button">Показать этот момент</button><p id="clock-error" class="note board-note" role="status"></p></div><button id="start">В начало</button><button id="meeting">К моменту встречи</button></div><article class="result"><p id="speed" hidden></p><p id="dist"></p><p id="event"></p></article></section></main>
 <script>
-const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:4});let time=0,meeting=null;
-function draw(){
- const [gap,a,b,T]=['gap','a','b','duration'].map(id=>$(id).valueAsNumber),kind=$('kind').value;
- const valid=[gap,a,b,T].every(n=>Number.isFinite(n)&&n>=0&&n<=1e6)&&T>=.01;
- document.querySelector('.workspace').hidden=!valid;$('error').textContent=valid?'':'Введи числа от 0 до 1 000 000 и время от 0,01 часа.';if(!valid)return;
- const va=kind==='apart'?-a:a,vb=kind==='meet'?-b:b,relative=va-vb;
- meeting=gap===0?0:relative>0?gap/relative:null;time=Math.min(T,Math.max(0,time));
- const xa=va*time,xb=gap+vb*time,lo=Math.min(0,va*T,gap+vb*T),hi=Math.max(0,gap,va*T,gap+vb*T),x=v=>46+(v-lo)/(hi-lo||1)*468;
- function marker(pos,origin,speed,y,color,name){const X=x(pos),Y=x(origin),dir=Math.sign(speed);return '<path d="M'+Y+' '+y+' H'+X+'" fill="none" stroke="'+color+'" stroke-width="5"/><path d="M'+X+' '+y+' V104" stroke="'+color+'" stroke-dasharray="4 4"/><circle cx="'+X+'" cy="'+y+'" r="14" fill="'+color+'"/><text x="'+X+'" y="'+(y+5)+'" text-anchor="middle" fill="white">'+name+'</text>'+'<text x="'+X+'" y="'+(y===62?32:178)+'" text-anchor="middle" font-size="15" fill="'+color+'">'+fmt(pos)+' км</text>'+(dir?'<path d="M'+(X+dir*17)+' '+y+' h'+(dir*17)+' l'+(-dir*6)+' -4 m'+(dir*6)+' 4 l'+(-dir*6)+' 4" stroke="'+color+'" stroke-width="2" fill="none"/>':'')}
- $('road').innerHTML='<path d="M30 104 H530" stroke="#647368" stroke-width="3"/>'+marker(xa,0,va,62,'#9d461d','А')+marker(xb,gap,vb,148,'#345c86','Б')+'<text x="30" y="194" font-size="15">Начало отсчёта: место старта А</text>';
- const equal=Math.abs(xb-xa)<1e-9;$('clock').textContent=fmt(time)+' ч';$('time').value=time/T*1000;
- $('dist').textContent='Путь А: '+fmt(a*time)+' км. Путь Б: '+fmt(b*time)+' км. Между ними: '+fmt(Math.abs(xb-xa))+' км.';
- $('meeting').disabled=meeting===null||meeting>1e6;$('event').textContent=equal?'Сейчас участники в одной точке.':meeting===null?'При этих направлениях и скоростях встречи не будет.':time>meeting?'Участники уже встретились.':'';
+const $=id=>document.getElementById(id);
+const fmt=n=>(Object.is(n,-0)?0:n).toLocaleString('ru-RU',{maximumFractionDigits:4});
+const n=id=>$(id).valueAsNumber, river=()=>$('kind').value==='water', single=k=>k==='up'||k==='down';
+let time=0,meeting=null;
+function model(){
+ const kind=$('kind').value,T=n('duration');
+ if(kind!=='water'){
+  const [gap,a,b]=['gap','a','b'].map(n);
+  return {gap,T,va:kind==='apart'?-a:a,vb:kind==='meet'?-b:b,values:[gap,a,b,T],names:['А','Б']};
+ }
+ const k=$('water-kind').value,c=n('current'),a=n('wa'),b=n('wb'),gap=single(k)?0:n('wg');
+ let va,vb,names,formula,uphill=null;
+ if(k==='raft-meet'){va=c;vb=c-a;names=['Плот','Лодка'];formula='Плот: '+fmt(c)+' км/ч. '+against(a,c,'Лодка');uphill=a;}
+ if(k==='raft-chase'){va=a+c;vb=c;names=['Лодка','Плот'];formula=along(a,c,'Лодка')+' Плот: '+fmt(c)+' км/ч.';}
+ if(k==='boats-meet'){va=a+c;vb=c-b;names=['Лодка А','Лодка Б'];formula=along(a,c,'Лодка А')+' '+against(b,c,'Лодка Б');uphill=b;}
+ if(k==='down'){va=a+c;vb=0;names=['Лодка',null];formula=along(a,c,'Лодка');}
+ if(k==='up'){va=c-a;vb=0;names=['Лодка',null];formula=against(a,c,'Лодка');uphill=a;}
+ return {gap,T,va,vb,values:[gap,c,a,T,...(k==='boats-meet'?[b]:[])],names,formula,uphill,c};
 }
-document.querySelector('aside').oninput=()=>{time=0;draw()};$('time').oninput=()=>{time=Number($('duration').value)*Number($('time').value)/1000;draw()};$('start').onclick=()=>{time=0;draw()};$('meeting').onclick=()=>{if(meeting!==null){if(meeting>Number($('duration').value))$('duration').value=meeting;time=meeting;draw()}};$('reset').onclick=()=>{for(const [id,v] of Object.entries({a:40,b:20,gap:120,kind:'meet',duration:4}))$(id).value=v;time=0;draw()};draw()
+function along(a,c,name){return name+' по течению: '+fmt(a)+' + '+fmt(c)+' = '+fmt(a+c)+' км/ч.';}
+function against(a,c,name){
+ if(a>c)return name+' против течения: '+fmt(a)+' − '+fmt(c)+' = '+fmt(a-c)+' км/ч.';
+ if(a===c)return name+': '+fmt(a)+' − '+fmt(c)+' = 0 км/ч. Лодка остаётся на месте.';
+ return name+': '+fmt(a)+' − '+fmt(c)+' = '+fmt(a-c)+' км/ч. Течение сильнее: лодку сносит вниз по реке со скоростью '+fmt(c-a)+' км/ч.';
+}
+function draw(){
+ const isWater=river(), wk=$('water-kind').value;
+ $('land').hidden=isWater;$('river').hidden=!isWater;$('water-clock').hidden=!isWater;
+ $('wg-wrap').hidden=single(wk);$('wb-wrap').hidden=wk!=='boats-meet';
+ $('water-a-label').textContent=wk==='boats-meet'?'Скорость первой лодки в стоячей воде, км/ч':'Скорость лодки в стоячей воде, км/ч';
+ $('board-head').textContent=isWater?'Положение на реке':'Положение на дороге';
+ const {gap,T,va,vb,values,names,formula,c}=model(), solo=!names[1];
+ const valid=values.every(v=>Number.isFinite(v)&&v>=0&&v<=1e6)&&T>=.01;
+ document.querySelector('.workspace').hidden=!valid;
+ $('error').textContent=valid?'':'Введи неотрицательные числа до 1 000 000 и время не меньше 0,01 часа.'; if(!valid){meeting=null;return;}
+ time=Math.min(T,Math.max(0,time));
+ const relative=va-vb;
+ meeting=solo?null:gap===0?0:relative>0?gap/relative:null;
+ const xa=va*time, xb=gap+vb*time, lo=Math.min(0,va*T,...(solo?[]:[gap+vb*T])),hi=Math.max(0,gap,va*T,...(solo?[]:[gap+vb*T]));
+ const x=v=>hi===lo?280:55+(v-lo)/(hi-lo)*450;
+ function marker(pos,origin,speed,y,color,name){
+  const X=x(pos),Y=x(origin),d=Math.sign(speed), ty=y===62?(isWater?42:34):178;
+  return '<path d="M'+Y+' '+y+' H'+X+'" fill="none" stroke="'+color+'" stroke-width="5"/><path d="M'+X+' '+y+' V104" stroke="'+color+'" stroke-dasharray="4 4"/><circle cx="'+X+'" cy="'+y+'" r="14" fill="'+color+'"/><text x="'+X+'" y="'+(y+5)+'" text-anchor="middle" fill="white">'+name+'</text><text x="'+X+'" y="'+ty+'" text-anchor="middle" font-size="15" fill="'+color+'">'+fmt(pos)+' км</text>'+(d?'<path d="M'+(X+d*16)+' '+y+' h'+(d*15)+' m'+(-d*6)+' -4 l'+(d*6)+' 4 l'+(-d*6)+' 4" stroke="'+color+'" stroke-width="2" fill="none"/>':'');
+ }
+ const markName=name=>name==='Плот'?'П':name==='Лодка'?'Л':name.slice(-1);
+ const waterLine=isWater?'<rect width="560" height="208" rx="10" fill="#e8f1f5"/><text x="30" y="19" font-size="15" fill="#245581">'+(c>0?'Течение вправо → '+fmt(c)+' км/ч':'Течения нет')+'</text>':'';
+ $('road').innerHTML=waterLine+'<path d="M30 104 H530" stroke="#647368" stroke-width="3"/>'+marker(xa,0,va,62,'#9d461d',markName(names[0]))+(solo?'':marker(xb,gap,vb,148,'#345c86',markName(names[1])))+'<text x="30" y="197" font-size="14">'+(isWater?'0 км: место старта '+names[0].toLowerCase().replace(/плот$/,'плота').replace(/лодка/,'лодки'):'Начало отсчёта: место старта А')+'</text>';
+ $('road').setAttribute('aria-label',isWater?'Схема реки. '+(c?'Течение вправо. ':'')+names.filter(Boolean).join(' и '):'Участники А и Б на общей шкале расстояний');
+ const dist=Math.abs(xb-xa), equal=dist<1e-9;
+ $('clock').textContent=fmt(time)+' ч';$('time').value=time/T*1000;
+ if(document.activeElement!==$('exact'))$('exact').value=String(Number(time.toFixed(9)));
+ $('speed').hidden=!isWater;$('speed').textContent=formula??'';
+ $('dist').textContent=isWater
+   ?(solo?'Путь лодки: '+fmt(Math.abs(va*time))+' км.':names[0]+': '+fmt(Math.abs(va*time))+' км. '+names[1]+': '+fmt(Math.abs(vb*time))+' км. Между ними: '+fmt(dist)+' км.')
+   :'Путь А: '+fmt(Math.abs(va*time))+' км. Путь Б: '+fmt(Math.abs(vb*time))+' км. Между ними: '+fmt(dist)+' км.';
+ $('meeting').hidden=solo;$('meeting').disabled=meeting===null||meeting>1e6;
+ $('event').textContent=solo?'':equal?'Сейчас участники в одной точке.':meeting===null?'При этих направлениях и скоростях встречи не будет.':time>meeting?'Участники уже встретились, теперь расстояние между ними растёт.':isWater?'Встреча через '+fmt(meeting)+' ч после старта.':'';
+}
+document.querySelector('aside').oninput=()=>{time=0;$('clock-error').textContent='';draw()};
+$('time').oninput=()=>{time=n('duration')*Number($('time').value)/1000;$('clock-error').textContent='';draw()};
+$('start').onclick=()=>{time=0;$('clock-error').textContent='';draw()};
+function goExact(){
+ const v=n('exact');if(!Number.isFinite(v)||v<0||v>1e6){$('clock-error').textContent='Введи время от 0 до 1 000 000 часов.';return;}
+ $('clock-error').textContent='';if(v>n('duration'))$('duration').value=v;time=v;draw();
+}
+$('set-time').onclick=goExact;$('exact').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();goExact();}};
+$('meeting').onclick=()=>{if(meeting!==null){if(meeting>n('duration'))$('duration').value=meeting;time=meeting;$('clock-error').textContent='';draw()}};
+$('reset').onclick=()=>{const defaults=river()?{'water-kind':'raft-meet',wg:25,wa:16,wb:12,current:2,duration:4}:{a:40,b:20,gap:120,kind:'meet',duration:4};for(const [id,v] of Object.entries(defaults))$(id).value=v;time=0;$('clock-error').textContent='';draw()};
+if(new URLSearchParams(location.search).get('mode')==='water')$('kind').value='water';
+draw();
 </script></body></html>
