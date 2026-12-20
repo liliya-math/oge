@@ -2729,7 +2729,7 @@ if(controlTasks.some(task=>task[4].variant===controlVariant)){
  function tag(name,props,txt){const e=document.createElementNS(ns,name);for(const [k,v]of Object.entries(props))e.setAttribute(k,String(v));if(txt!=null)e.textContent=txt;return e;}
  function chartLine(a,b,c,w=2){svg.append(tag("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:c,"stroke-width":w,"stroke-linecap":"round"}));}
  function chartText(x,y,t,c="#283d31",sz=22){svg.append(tag("text",{x,y,fill:c,"font-size":sz,"font-family":"system-ui, sans-serif","font-weight":700,"text-anchor":"middle"},t));}
- function mark(q,color,label,labelY){const x=pos(q);chartLine([x,axis-8],[x,labelY+10],color,1.5);svg.append(tag("circle",{cx:x,cy:axis,r:6.2,fill:color,stroke:"#fff7e7","stroke-width":1.4}));chartText(x,labelY,label,color,23);}
+ function mark(q,color,label,labelY){const x=pos(q);chartLine([x,axis-8],[x,75],color,1.5);svg.append(tag("circle",{cx:x,cy:axis,r:6.2,fill:color,stroke:"#fff7e7","stroke-width":1.4}));chartText(x,labelY,label,color,23);}
  function draw(syncNumber=false){
   const n=values[mode], v=Math.abs(n), isVal=mode==="value", left="#8e4018",right="#245982",primary=n<0?left:right;
   if(syncNumber)number.value=fmt(n);
@@ -2771,7 +2771,7 @@ if(controlTasks.some(task=>task[4].variant===controlVariant)){
  range.addEventListener("input",()=>{values[mode]=Number(range.value);clearError();draw(true);});
  op.addEventListener("change",()=>draw());get("modl-print").onclick=()=>window.print();
  get("modl-save").onclick=()=>{
-  const info=get("modl-msg"),img=new Image(),blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml;charset=utf-8"}),url=URL.createObjectURL(blob);
+  const info=get("modl-msg"),img=new Image(),frame=svg.cloneNode(true);frame.setAttribute("width","1440");frame.setAttribute("height","440");const blob=new Blob([new XMLSerializer().serializeToString(frame)],{type:"image/svg+xml;charset=utf-8"}),url=URL.createObjectURL(blob);
   img.onerror=()=>{URL.revokeObjectURL(url);info.textContent="Не удалось сохранить рисунок."};
   img.onload=()=>{URL.revokeObjectURL(url);const c=document.createElement("canvas");c.width=1440;c.height=440;const ctx=c.getContext("2d");if(!ctx){info.textContent="Не удалось сохранить рисунок.";return;}ctx.drawImage(img,0,0,1440,440);c.toBlob(file=>{if(!file){info.textContent="Не удалось сохранить рисунок.";return;}const u=URL.createObjectURL(file),a=document.createElement("a");a.href=u;a.download="lili-math-modul.png";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);info.textContent="Чертёж готов к скачиванию.";});};img.src=url;
  };
