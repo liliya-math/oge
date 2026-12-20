@@ -16,7 +16,7 @@
 </section>
 <section class="card" aria-labelledby="coverage"><h2 id="coverage">Что есть по номерам</h2>
 <div id="lines" class="lines"></div>
-<p class="quiet">«Архив ФИПИ» означает, что на сайте у задачи указан код. Коды №11 прочитаны с присланных снимков и привязаны к тем же условиям в интерактиве. Совпадение с официальным Навигатором подтверждает код, но не заменяет сверку исходного условия. Навигатор даёт подборки, а не полный перечень банка.</p>
+<p class="quiet">«Архив ФИПИ» означает, что на сайте у задачи указан код. Коды №11 и №15–18 сверены с присланными снимками и привязаны к тем же условиям в карточках. Совпадение с официальным Навигатором подтверждает код, но не заменяет сверку исходного условия. Навигатор даёт подборки, а не полный перечень банка.</p>
 <p>Сверка: <a href="https://doc.fipi.ru/navigator-podgotovki/navigator-oge/Ma-9_1_Chisla.pdf#page=3">числа, стр. 3</a> и <a href="https://doc.fipi.ru/navigator-podgotovki/navigator-oge/Ma-9_2_algebra.pdf#page=4">алгебра, стр. 4</a>. <a href="https://fipi.ru/oge/otkrytyy-bank-zadaniy-oge">Официальный банк ФИПИ</a>.</p>
 </section>
 <section class="card" aria-labelledby="search-h"><h2 id="search-h">Проверить перед добавлением</h2>
@@ -45,7 +45,7 @@ async function load(){
  const metaP=get(new URL('registry-data.json',root),true).catch(()=>null);
  let pages=[],errors=[];
  try{const d=await get(new URL('index.html',root));pages=[...new Set([...d.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')).filter(x=>archive.test(x)))].sort();if(!pages.length)throw Error('no catalog');}
- catch{errors.push('оглавление архива');pages=['n06.html','n07.html','n08.html','n09.html']}
+ catch{errors.push('оглавление архива');pages=['n06.html','n07.html','n08.html','n09.html','n15.html','n16.html','n17.html','n18.html']}
  const data=await metaP;
  const known=new Set(Object.values(data?.navigator||{}).flat());
  const [archivePages,practiceResult]=await Promise.all([
@@ -96,8 +96,8 @@ async function load(){
    const li=el('li'), label=el('strong',hit.reasons.join('; ')+': ');li.append(label);
    hit.items.forEach((item,i)=>{if(i)li.append(' · ');li.append(a(item.label,item.url))});fragment.append(li);
  }$('matches').append(fragment);
- const hashed=rows.filter(r=>r.hash).length;
- $('hash-status').textContent=data?'Отдельная проверка файлов архива: '+hashed+' из '+rows.length+' по снимку от '+data.snapshot+'. Новые картинки до следующего снимка сравниваются по коду и пути.':'Снимок файлов не загрузился, сверка по содержимому изображений недоступна.';
+ const images=rows.filter(r=>r.img),hashed=images.filter(r=>r.hash).length;
+ $('hash-status').textContent=data?'Отдельная проверка файлов архива: '+hashed+' из '+images.length+' по снимку от '+data.snapshot+'. Новые картинки до следующего снимка сравниваются по коду и пути.':'Снимок файлов не загрузился, сверка по содержимому изображений недоступна.';
  state={ids,partial:errors.length>0,ready:true,nav:known};$('reload').disabled=false;
 }
 $('reload').onclick=load;
