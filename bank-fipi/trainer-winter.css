@@ -1,0 +1,11 @@
+:root{--fipi-cream:#eee0c8;--fipi-gold:#e2b04a;--fipi-pine:#16231a;--fipi-blue:#b6cbe3}
+body{background-color:var(--fipi-pine);background-image:radial-gradient(ellipse at 14% -20%,#304d3b,transparent 55%),repeating-linear-gradient(0deg,transparent 0 27px,rgba(182,203,227,.035) 27px 28px),repeating-linear-gradient(90deg,transparent 0 27px,rgba(182,203,227,.035) 27px 28px);min-height:100vh}
+body:before{content:"";display:block;height:8px;margin:0 auto 12px;max-width:1100px;background:radial-gradient(circle,#e2b04a 0 3px,transparent 4px) 0 0/52px 8px,radial-gradient(circle,#b6cbe3 0 3px,transparent 4px) 26px 0/52px 8px;opacity:.9;pointer-events:none}
+.fipi-controls{background:#24382d;border:1px solid #c9ab8266;border-radius:18px;padding:14px;margin:12px 0 20px;color:var(--fipi-cream);box-shadow:0 8px 24px #090e0b33}
+.fipi-eyebrow{color:var(--fipi-gold);font-size:13px;letter-spacing:.075em;font-weight:700;text-transform:uppercase;margin:0 0 8px}
+.fipi-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.fipi-row label{display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:100%}
+.fipi-row button,.fipi-row select{max-width:100%;min-height:44px;font:600 16px system-ui;padding:7px 11px;color:var(--fipi-cream);background:#19291f;border:1px solid #c9ab8288;border-radius:10px}.fipi-row button{cursor:pointer}.fipi-row button[data-step="1"]{background:#e2b04a;color:#17241b}.fipi-row button:disabled{opacity:.55;cursor:default}.fipi-row button:focus-visible,.fipi-row select:focus-visible{outline:2px solid var(--fipi-blue);outline-offset:2px}.fipi-controls p[data-position],.fipi-controls p[data-result]{margin:8px 0 0}
+.fipi-manual{border-top:1px solid #c9ab8255;margin-top:14px;padding-top:10px}.fipi-manual p{color:var(--fipi-blue);font-size:15px}.fipi-badge:not([hidden]){display:inline-block;color:#eee0c8;border:1px solid #b6cbe366;border-radius:999px;padding:1px 7px;margin:3px 0}
+.t[hidden],.jump[hidden],.fipi-controls [hidden],.fipi-badge[hidden]{display:none!important}.t:not([hidden]){background:#26372de8}.card{border-color:#c9ab8266}.t .im img{width:auto;max-width:100%;margin:auto}
+@media(max-width:480px){.fipi-controls{padding:11px}.fipi-row{gap:6px}.fipi-row button,.fipi-row select{padding:6px 9px}.fipi-row select{width:min(100%,235px)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

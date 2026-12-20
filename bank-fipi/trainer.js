@@ -1,0 +1,34 @@
+(()=>{'use strict';
+const cards=[...document.querySelectorAll('.t[id]')].filter(c=>c.querySelector('h2')), title=document.querySelector('h1');
+if(!cards.length||!title)return;
+const nav=document.createElement('section');nav.className='fipi-controls';nav.setAttribute('aria-label','Управление тренажёром');
+nav.innerHTML='<p class="fipi-eyebrow">lili.math · Тренажёр ФИПИ</p><div class="fipi-row"><label>Задание <select data-task></select></label><button type="button" data-step="-1">Назад</button><button type="button" data-step="1">Далее</button></div><div class="fipi-row"><button type="button" data-list aria-pressed="false">Все задания</button><button type="button" data-summary aria-expanded="false">Мой итог</button><button type="button" data-reset>Начать заново</button></div><p data-position></p><p data-result role="status" tabindex="-1" hidden></p>';
+const $=s=>nav.querySelector(s), select=$('[data-task]'), pos=$('[data-position]'), result=$('[data-result]'), previous=$('[data-step="-1"]'), next=$('[data-step="1"]');
+const scope='lilimath.fipi.trainer.v1:'+location.pathname.split('/').pop();
+const allowed=new Set(['correct','wrong','done','again']);let data={}, i=0, list=false;
+try{const v=JSON.parse(localStorage.getItem(scope)||'{}');if(v&&typeof v==='object'){data=Object.fromEntries(Object.entries(v).filter(([id,state])=>cards.some(c=>c.id===id)&&allowed.has(state)));}}catch{}
+const save=()=>{try{localStorage.setItem(scope,JSON.stringify(data))}catch{}};
+const titles=cards.map((c,j)=>{const code=c.querySelector('h2').textContent.match(/\b[A-F0-9]{6}\b/i)?.[0];return '№ '+(j+1)+(code?' · '+code:'')});
+const stateText={correct:'Верно',wrong:'Пока неверно',done:'Выполнено',again:'На повторение'};
+const readHash=()=>{let v=location.hash.slice(1);try{v=decodeURIComponent(v)}catch{}return cards.findIndex(c=>c.id===v||c.querySelector('h2')?.textContent.match(/\b[A-F0-9]{6}\b/i)?.[0].toUpperCase()===v.toUpperCase()&&/^[A-F0-9]{6}$/i.test(v))};
+const options=cards.map((card,j)=>{const o=document.createElement('option');o.value=String(j);o.textContent=titles[j];select.append(o);return o});
+const status=cards.map(c=>{const s=document.createElement('span');s.className='fipi-badge';s.hidden=true;c.querySelector('h2').append(' ',s);return s});
+const count=()=>{const stat={correct:0,wrong:0,done:0,again:0};for(const v of Object.values(data))if(allowed.has(v))stat[v]++;return stat};
+const showResult=()=>{const n=count();result.textContent='Верно по автопроверке: '+n.correct+' · Неверно: '+n.wrong+' · Отмечено вручную: '+n.done+' · На повторение: '+n.again+' · Без отметки: '+(cards.length-n.correct-n.wrong-n.done-n.again)+'.';};
+const draw=()=>{cards.forEach((c,j)=>{c.hidden=!list&&j!==i;const state=data[c.id];status[j].hidden=!state;status[j].textContent=state?stateText[state]:'';options[j].textContent=titles[j]+(state?' · '+stateText[state]:'')});select.value=String(i);previous.disabled=i===0;next.disabled=i===cards.length-1;pos.textContent='Задание '+(i+1)+' из '+cards.length;const listButton=$('[data-list]');listButton.textContent=list?'По одному':'Все задания';listButton.setAttribute('aria-pressed',String(list));if(!result.hidden)showResult()};
+const go=(n,focus=false,writeHash=true)=>{if(n<0||n>=cards.length)return;i=n;if(writeHash)try{history.replaceState(null,'','#'+encodeURIComponent(cards[i].id))}catch{}draw();if(focus){const h=cards[i].querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true});if(list)cards[i].scrollIntoView({block:'start'});else nav.scrollIntoView({block:'nearest'});}};
+const mark=(c,state)=>{data[c.id]=state;save();draw()};
+const makeButton=(label,action)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',action);return b};
+cards.forEach(c=>{const form=c.querySelector('form.answer[data-key]'),input=form?.querySelector('input');
+if(form&&input&&Number.isFinite(Number(form.dataset.key))&&form.dataset.key.trim()){form.addEventListener('submit',()=>{const s=input.value.trim().replace(/^−/,'-').replace(',','.');if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s))return;const n=Number(s);if(Number.isFinite(n))mark(c,Math.abs(n-Number(form.dataset.key))<1e-9?'correct':'wrong')});return}
+const raw=document.createElement('div'),line=document.createElement('p');raw.className='fipi-manual';line.textContent=c.querySelector('details')?'Реши на бумаге, затем сверь ход решения и отметь результат.':'Реши на бумаге и отметь выполнение. У этой карточки нет проверенного ключа для автопроверки.';
+const row=document.createElement('div');row.className='fipi-row';row.append(makeButton(c.querySelector('details')?'Сверено, получилось':'Отметить выполненным',()=>mark(c,'done')),makeButton('На повторение',()=>mark(c,'again')));raw.append(line,row);c.append(raw)});
+const jump=document.querySelector('.jump');if(jump){jump.hidden=true}
+const top=document.querySelector('.nav');(top||title).after(nav);
+select.addEventListener('change',()=>go(Number(select.value),true));previous.addEventListener('click',()=>go(i-1,true));next.addEventListener('click',()=>go(i+1,true));
+$('[data-list]').addEventListener('click',()=>{list=!list;draw()});
+$('[data-summary]').addEventListener('click',()=>{result.hidden=!result.hidden;$('[data-summary]').setAttribute('aria-expanded',String(!result.hidden));if(!result.hidden){showResult();result.focus()}});
+$('[data-reset]').addEventListener('click',()=>{if(Object.keys(data).length&&!confirm('Сбросить отметки в этом разделе?'))return;data={};save();cards.forEach(c=>{c.querySelectorAll('.answer input').forEach(x=>x.value='');c.querySelectorAll('.status').forEach(x=>x.textContent='');c.querySelectorAll('details').forEach(d=>d.open=false)});result.hidden=true;$('[data-summary]').setAttribute('aria-expanded','false');list=false;go(0,true)});
+window.addEventListener('hashchange',()=>{const n=readHash();if(n>=0)go(n,true,false)});
+const start=readHash();go(start<0?0:start,false,false);if(start>=0)requestAnimationFrame(()=>cards[i].scrollIntoView({block:'nearest'}));
+})();
