@@ -21,7 +21,16 @@ h1{font:800 clamp(26px,6vw,36px)/1.15 var(--font);letter-spacing:-.02em;margin:6
 .jump{display:flex;gap:8px;align-items:center;margin:0 0 16px}
 .jump input{flex:0 0 120px;background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:8px 10px;font:500 16px var(--font)}
 .jump button{background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:8px 14px;font:600 15px var(--font)}
-.fipi-typed{padding:10px clamp(12px,3vw,22px);line-height:1.55}.fipi-typed p{margin:.3em 0 .65em}.fipi-number-line{display:block;width:min(100%,620px);height:auto;margin:.6em 0}.answer.fipi-choice-form{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:0 clamp(12px,3vw,22px) 8px}.fipi-choice-form .fipi-options{width:100%;max-width:640px;margin:0}.t .fipi-choice-form>button.primary{flex:none;align-self:flex-start;width:auto;min-height:44px;padding:10px 20px;border-radius:11px;font-size:14px;line-height:1.25}.fipi-options{display:grid;gap:.45em;border:0;margin:0 0 .8em;padding:0;min-width:0}.fipi-options legend{margin:0 0 .4em;padding:0}.fipi-options label{display:flex;gap:.6em;align-items:center;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:.25em .7em}.fipi-options input{accent-color:var(--accent);margin:0}.answer+.status{min-height:1.4em;margin:0 clamp(12px,3vw,22px) 6px;color:var(--muted)}</style>
+.fipi-typed{padding:10px clamp(12px,3vw,22px);line-height:1.55}.fipi-typed p{margin:.3em 0 .65em}.fipi-number-line{display:block;width:min(100%,620px);height:auto;margin:.6em 0}.answer.fipi-choice-form{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:0 clamp(12px,3vw,22px) 8px}.fipi-choice-form .fipi-options{width:100%;max-width:640px;margin:0}.t .fipi-choice-form>button.primary{flex:none;align-self:flex-start;width:auto;min-height:44px;padding:10px 20px;border-radius:11px;font-size:14px;line-height:1.25}.fipi-options{display:grid;gap:.45em;border:0;margin:0 0 .8em;padding:0;min-width:0}.fipi-options legend{margin:0 0 .4em;padding:0}.fipi-options label{display:flex;gap:.6em;align-items:center;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:.25em .7em}.fipi-options input{accent-color:var(--accent);margin:0}.answer+.status{min-height:1.4em;margin:0 clamp(12px,3vw,22px) 6px;color:var(--muted)}
+/* Keep the values inside stacked fractions readable on small screens. */
+.fipi-typed math,.fipi-options math{font-size:clamp(20px,1.12em,26px);math-style:normal;vertical-align:middle}
+.fipi-typed .fipi-formula math{font-size:inherit}
+.fipi-typed math mfrac,.fipi-options math mfrac{math-style:normal}
+.fipi-typed math mfrac>*,.fipi-options math mfrac>*{font-size:max(17px,.9em)}
+.fipi-typed math mfrac>mrow>mfrac>*,.fipi-options math mfrac>mrow>mfrac>*{font-size:max(16px,.9em)}
+.fipi-options label{min-height:46px}
+.fipi-typed p{overflow-wrap:break-word}
+</style>
 <script src="/assets/new-year-decoration.js" defer></script>
 <script defer src="/bank-fipi/trainer.js?v=2"></script>
 <link rel="stylesheet" href="/bank-fipi/trainer-template.css?v=1">
