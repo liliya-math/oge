@@ -366,7 +366,7 @@ function math(s){
  return esc(s).replace(/([A-Za-z]+|[αβ0])⃗/g,'<span class="overvec">$1</span>')
  .replace(/\(((?:<span class="overvec">[A-Za-z]+<\/span>)(?: [−+] <span class="overvec">[A-Za-z]+<\/span>)?)\)\/2/g,(_,a)=>F(a,2))
  .replace(/(<span class="overvec">[A-Za-z]+<\/span>)\/2/g,(_,a)=>F(a,2))
- .replace(/(\([^()<>]+\)|[−-]?\d+)\s*\/\s*(\([^()<>]+\)|\d+)/g,(_,a,b)=>F(a.replace(/^\((.*)\)$/,'$1'),b.replace(/^\((.*)\)$/,'$1')))
+ .replace(/(\([^()<>]+\)|[−-]?(?:\d*[A-Za-z][²³]?|\d+))\s*\/\s*(\([^()<>]+\)|(?:\d*[A-Za-z][²³]?|\d+))/g,(_,a,b)=>F(a.replace(/^\((.*)\)$/,'$1'),b.replace(/^\((.*)\)$/,'$1')))
  .replace(/\(([^()<>]{1,34};[^()<>]{1,34})\)/g,'<span class="v-form">($1)</span>');
 }
 function scalar(raw){const mixed=String(raw).trim().match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);if(mixed){const a=+mixed[1],b=+mixed[2],c=+mixed[3];return c>0&&b<c?a+b/c:null;}let s=String(raw).trim().replace(/[−–]/g,'-').replace(/,/g,'.');if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*[+-]?\d+(?:\.\d+)?)?$/.test(s))return null;const p=s.split('/').map(Number),v=p.length===1?p[0]:p[0]/p[1];return Number.isFinite(v)?v:null;}
