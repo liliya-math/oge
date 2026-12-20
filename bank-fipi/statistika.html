@@ -45,7 +45,7 @@ async function load(){
  const metaP=get(new URL('registry-data.json',root),true).catch(()=>null);
  let pages=[],errors=[];
  try{const d=await get(new URL('index.html',root));pages=[...new Set([...d.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')).filter(x=>archive.test(x)))].sort();if(!pages.length)throw Error('no catalog');}
- catch{errors.push('оглавление архива');pages=['n06.html','n07.html','n08.html','n09.html','n15.html','n16.html','n17.html','n18.html','n23.html','n24.html','n25.html']}
+ catch{errors.push('оглавление архива');pages=['n06.html','n07.html','n08.html','n09.html','n15.html','n16.html','n17.html','n18.html','n20.html','n21.html','n22.html','n23.html','n24.html','n25.html']}
  const data=await metaP;
  const known=new Set(Object.values(data?.navigator||{}).flat());
  const [archivePages,practiceResult]=await Promise.all([
