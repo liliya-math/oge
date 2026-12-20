@@ -119,12 +119,61 @@ svg circle[data-field]:hover{fill:rgba(221,122,58,.3)}
  #similarity-control{max-width:none;margin:0;padding:0;border:0;background:white;color:black}
  #control-tasks figure{max-width:320px}
 }
+
+[hidden].modl,#modl-nav[hidden]{display:none!important}
+#modl-nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 22px 0}
+#modl-nav a,.modl button{color:#eee0c8;background:#2b3d2b;border:1px solid #c9ab8266;border-radius:12px;font:inherit;padding:8px 12px;cursor:pointer;text-decoration:none}
+#modl-nav a[aria-current="page"],.modl button[aria-pressed="true"]{background:#e2b04a;color:#16231a;border-color:#e2b04a;font-weight:720}
+.modl{max-width:1080px;margin:16px auto 40px;padding-inline:clamp(12px,3.5vw,29px);font-size:17px;line-height:1.52}
+.modl h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.12}
+.modl h2{font-size:20px;margin:0 0 8px}
+.modl .lead{margin:9px 0 15px;color:#eee0c8;max-width:65ch}
+.modl .leadin,.modl .spec,.modl .controls,.modl .modlCanvas{background:#2b3d2b;border:1px solid #eee0c829;border-radius:18px;padding:clamp(12px,2.5vw,20px)}
+.modl .leadin{margin-bottom:14px}
+.modl .layout{display:grid;grid-template-columns:minmax(210px,270px) minmax(0,1fr);gap:14px;align-items:start}
+.modl [hidden]{display:none!important}.modl .controls label{display:block;margin:10px 0 6px}
+.modl .controls input:not([type=checkbox]){font:inherit;width:100%;max-width:100%;accent-color:#e2b04a}
+.modl #modl-number{padding:6px 10px;background:#16231a;color:#eee0c8;border:1px solid #c9ab82;border-radius:9px}
+.modl :is(a,button,input):focus-visible,#modl-nav a:focus-visible{outline:3px solid #b6cbe3;outline-offset:3px}
+.modl .cmd,.modl .pills{display:flex;gap:7px;flex-wrap:wrap}
+.modl .pills{margin-top:10px}
+.modl .cmd{margin:12px 0 2px}
+.modl .cmd #modl-save{background:#2f5bb5;color:white}
+.modl .modlCanvas svg{display:block;width:100%;height:auto;max-width:100%;border-radius:13px;background:#fff7e7}
+.modl #modl-out{font-size:clamp(21px,3.2vw,30px);font-weight:730;color:#f0c66f;margin:12px 0 3px;min-height:1.6em;font-variant-numeric:tabular-nums}
+.modl #modl-explain{margin:0}
+.modl .spec{margin-top:14px}
+.modl .spec ul{margin:0;padding-left:23px}
+.modl .spec a{color:#b6cbe3}
+.modl .note{color:#e7d6b9;font-size:15px;margin:6px 0}
+.modl .note[role="status"]{min-height:1.35em}
+@media(max-width:710px){.modl .layout{grid-template-columns:1fr}.modl .controls input[type="range"]{width:100%}#modl-nav{padding-inline:12px}}
+@media print{body:has(#modl:not([hidden])){background:#fff;color:#111}body:has(#modl:not([hidden]))>header,body:has(#modl:not([hidden]))>#modl-nav,.modl :is(.controls,.cmd,.spec,#modl-msg){display:none!important}.modl #modl-out{color:#16231a}.modl .layout{display:block}.modl :is(.leadin,.modlCanvas){background:#fff;color:#111;border-color:#ccc}.modl .lead{color:#111}}
+
 </style>
 
 <script src="/assets/new-year-decoration.js" defer></script>
 </head>
 <body>
 <header>lili.math<span>конструктор чертежей</span></header>
+<nav id="modl-nav" aria-label="Разделы конструктора"><a id="modl-home" href="/instrument-konstruktor-chertezhey.html">Чертежи</a><a id="modl-link" href="?razdel=modul">Модуль</a></nav>
+<main class="modl" id="modl" hidden>
+<section class="leadin"><h1>Модуль числа</h1><p class="lead"><strong>Модуль числа</strong> — расстояние от точки с этим числом до нуля на числовой прямой. Движение влево или вправо не меняет расстояние.</p>
+<div class="cmd" role="group" aria-label="Что показать"><button type="button" data-modl-mode="value" aria-pressed="true">Модуль числа</button><button type="button" data-modl-mode="equation" aria-pressed="false">Уравнение |x| = a</button></div></section>
+<div class="layout"><section class="controls" aria-labelledby="modl-settings"><h2 id="modl-settings">Выбери значение</h2>
+<label id="modl-number-label" for="modl-number">Число x</label><input id="modl-number" inputmode="decimal" type="text" value="−4" autocomplete="off" aria-describedby="modl-limits modl-error">
+<label for="modl-range">Или передвинь ползунок</label><input id="modl-range" type="range" min="-10" max="10" step="0.5" value="-4">
+<p id="modl-limits" class="note">От −10 до 10, шаг 0,5.</p><p id="modl-error" class="note" role="status"></p>
+<div class="pills" id="modl-examples" aria-label="Примеры"></div>
+<label id="modl-opp-wrap"><input id="modl-opp" type="checkbox" checked> Показать противоположное число</label>
+</section>
+<section class="modlCanvas" aria-label="Интерактивная числовая прямая">
+<svg id="modl-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" role="img" aria-label="Числовая прямая"></svg>
+<p id="modl-out" aria-live="polite"></p><p id="modl-explain"></p>
+<div class="cmd"><button id="modl-save" type="button">Скачать PNG</button><button id="modl-print" type="button">Распечатать</button></div><p class="note" id="modl-msg" role="status"></p>
+</section></div>
+<section class="spec"><h2>Что важно</h2><ul><li>Расстояние не бывает отрицательным: |x| ≥ 0.</li><li>Противоположные числа равноудалены от нуля: |−x| = |x|.</li><li>Если a &gt; 0, у |x| = a два корня: x = a и x = −a. Если a = 0, корень один: x = 0. Если a &lt; 0, корней нет.</li></ul><p><a href="/urok-uravneniya-s-modulem.html">Полный урок «Уравнения с модулем с нуля»</a></p></section>
+</main>
 <main id="similarity-control" class="vector-panel" hidden>
  <h1>Контрольная работа № 3</h1>
  <p class="control-topic">Геометрия, 8 класс · Подобные треугольники. Применение подобия</p>
@@ -2665,6 +2714,69 @@ if(controlTasks.some(task=>task[4].variant===controlVariant)){
   $('control-tasks').appendChild(item);
  }
 }
+</script>
+<script>
+
+(()=>{"use strict";
+ const get=id=>document.getElementById(id), p=new URLSearchParams(location.search), on=p.get("razdel")==="modul"&&!p.get("kontrolnaya"), nav=get("modl-nav");
+ if(p.get("kontrolnaya"))nav.hidden=true;
+ get(on?"modl-link":"modl-home").setAttribute("aria-current","page");
+ if(!on)return;
+ const box=get("modl"), svg=get("modl-svg"), number=get("modl-number"), range=get("modl-range"), op=get("modl-opp"), out=get("modl-out");
+ get("constructor").hidden=true;box.hidden=false;document.title="Модуль числа · Конструктор чертежей";
+ let mode="value",values={value:-4,equation:4};
+ const fmt=n=>String(n).replace("-","−").replace(".",","), pos=x=>360+x*30, axis=112, ns="http://www.w3.org/2000/svg";
+ function tag(name,props,txt){const e=document.createElementNS(ns,name);for(const [k,v]of Object.entries(props))e.setAttribute(k,String(v));if(txt!=null)e.textContent=txt;return e;}
+ function chartLine(a,b,c,w=2){svg.append(tag("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:c,"stroke-width":w,"stroke-linecap":"round"}));}
+ function chartText(x,y,t,c="#283d31",sz=22){svg.append(tag("text",{x,y,fill:c,"font-size":sz,"font-family":"system-ui, sans-serif","font-weight":700,"text-anchor":"middle"},t));}
+ function mark(q,color,label,labelY){const x=pos(q);chartLine([x,axis-8],[x,labelY+10],color,1.5);svg.append(tag("circle",{cx:x,cy:axis,r:6.2,fill:color,stroke:"#fff7e7","stroke-width":1.4}));chartText(x,labelY,label,color,23);}
+ function draw(syncNumber=false){
+  const n=values[mode], v=Math.abs(n), isVal=mode==="value", left="#8e4018",right="#245982",primary=n<0?left:right;
+  if(syncNumber)number.value=fmt(n);
+  range.value=String(n);range.setAttribute("aria-valuetext",fmt(n));
+  svg.replaceChildren(tag("rect",{width:720,height:220,rx:14,fill:"#fff7e7"}));
+  chartLine([43,axis],[678,axis],"#283d31",2.7);svg.append(tag("path",{d:"M667 106 L678 112 L667 118",fill:"none",stroke:"#283d31","stroke-width":2.7,"stroke-linecap":"round","stroke-linejoin":"round"}));
+  for(let j=-10;j<=10;j++){const x=pos(j),major=j%2===0;chartLine([x,axis-(major?8:4)],[x,axis+(major?8:4)],"#283d31",j===0?3:1.5);if(major)chartText(x,143,fmt(j),"#283d31",j===0?24:20);}
+  if(isVal){out.textContent="|"+fmt(n)+"| = "+fmt(v);
+   get("modl-explain").textContent=n===0?"Точка уже в нуле. Расстояние до нуля равно 0.":"От "+fmt(n)+" до нуля "+fmt(v)+" ед."+ (op.checked?" У противоположного числа "+fmt(-n)+" такое же расстояние.":"");
+   if(v>0){if(op.checked){chartLine([pos(-n),axis],[pos(0),axis],n<0?right:left,4.2);mark(-n,n<0?right:left,fmt(-n),v<=1.5?35:60);}chartLine([pos(n),axis],[pos(0),axis],primary,4.2);mark(n,primary,fmt(n),60);}
+   else mark(0,right,"0",60);
+   chartText(360,188,"Расстояние до нуля: "+fmt(v),"#283d31",22);
+  }else if(n>0){
+   out.textContent="|x| = "+fmt(n)+"  ⇒  x = "+fmt(-n)+" или x = "+fmt(n);
+   get("modl-explain").textContent="На расстоянии "+fmt(n)+" ед. от нуля две точки: одна слева, другая справа.";
+   chartLine([pos(-n),axis],[pos(0),axis],left,4.2);chartLine([pos(0),axis],[pos(n),axis],right,4.2);
+   mark(-n,left,"x = "+fmt(-n),n<=1.5?33:60);mark(n,right,"x = "+fmt(n),60);
+   chartText(360,188,"Две точки на одинаковом расстоянии от 0","#283d31",22);
+  }else if(n===0){out.textContent="|x| = 0  ⇒  x = 0";get("modl-explain").textContent="Только у нуля расстояние до нуля равно нулю.";mark(0,right,"x = 0",60);chartText(360,188,"Одна точка","#283d31",22);
+  }else{out.textContent="|x| = "+fmt(n)+"  ⇒  корней нет";get("modl-explain").textContent="На прямой нет точки с отрицательным расстоянием до нуля.";chartText(360,188,"Расстояние не может быть отрицательным","#283d31",22);}
+  svg.setAttribute("aria-label",out.textContent+". "+get("modl-explain").textContent);
+ }
+ function clearError(){get("modl-error").textContent="";number.removeAttribute("aria-invalid");}
+ function accept(){
+  const raw=number.value.trim().replace("−","-").replace(",",".");
+  const x=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)?Number(raw):NaN;
+  if(!Number.isFinite(x)||x<-10||x>10||!Number.isInteger(x*2)){number.setAttribute("aria-invalid","true");get("modl-error").textContent="Введи число от −10 до 10 с шагом 0,5.";return;}
+  values[mode]=Object.is(x,-0)?0:x;clearError();draw(true);
+ }
+ function examples(){
+  const host=get("modl-examples");host.replaceChildren();
+  for(const x of mode==="value"?[-4,0,4]:[-3,0,4]){const b=document.createElement("button");b.type="button";b.textContent=mode==="value"?fmt(x):"|x| = "+fmt(x);b.onclick=()=>{values[mode]=x;clearError();draw(true);};host.append(b);}
+ }
+ box.querySelectorAll("[data-modl-mode]").forEach(b=>b.onclick=()=>{
+  mode=b.dataset.modlMode;for(const other of box.querySelectorAll("[data-modl-mode]"))other.setAttribute("aria-pressed",String(b===other));
+  get("modl-number-label").textContent=mode==="value"?"Число x":"Правая часть a";get("modl-opp-wrap").hidden=mode!=="value";clearError();examples();draw(true);
+ });
+ number.addEventListener("change",accept);number.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();accept();}});
+ range.addEventListener("input",()=>{values[mode]=Number(range.value);clearError();draw(true);});
+ op.addEventListener("change",()=>draw());get("modl-print").onclick=()=>window.print();
+ get("modl-save").onclick=()=>{
+  const info=get("modl-msg"),img=new Image(),blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml;charset=utf-8"}),url=URL.createObjectURL(blob);
+  img.onerror=()=>{URL.revokeObjectURL(url);info.textContent="Не удалось сохранить рисунок."};
+  img.onload=()=>{URL.revokeObjectURL(url);const c=document.createElement("canvas");c.width=1440;c.height=440;const ctx=c.getContext("2d");if(!ctx){info.textContent="Не удалось сохранить рисунок.";return;}ctx.drawImage(img,0,0,1440,440);c.toBlob(file=>{if(!file){info.textContent="Не удалось сохранить рисунок.";return;}const u=URL.createObjectURL(file),a=document.createElement("a");a.href=u;a.download="lili-math-modul.png";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);info.textContent="Чертёж готов к скачиванию.";});};img.src=url;
+ };
+ examples();draw(true);
+})();
 </script>
 </body>
 </html>
