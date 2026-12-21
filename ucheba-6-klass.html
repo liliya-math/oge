@@ -153,6 +153,7 @@ table.mini th{color:var(--muted);font-size:13px}
 </style><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 
 <script src="/assets/new-year-decoration.js" defer></script>
+<link rel="stylesheet" href="/assets/lesson-paper.css?v=1"><script defer src="/assets/lesson-paper.js?v=1"></script>
 </head><body>
 <div class=amb><i></i><i></i><i></i></div>
 <canvas id=fx></canvas>
@@ -710,4 +711,5 @@ function fxAll(root){
 new MutationObserver(ms=>{ms.forEach(m=>{for(const nd of m.addedNodes){if(nd.nodeType===1&&nd.tagName!=="SCRIPT"&&nd.tagName!=="STYLE")fxAll(nd)}})}).observe($("#app"),{childList:true,subtree:true});
 renderMap();
 if(location.hash){const h=location.hash.slice(1);if(modOf(h))openPractice(h)}
-</script></body></html>
+</script><div class="lili-ppr-trigger"><button id="lili-ppr-show" type="button" aria-controls="lili-ppr-board" aria-expanded="false">Лист в клетку</button></div>
+</body></html>
