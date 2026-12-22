@@ -1,0 +1,389 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#16231a"><title>Статистика и множества · разбор контрольной | lili.math</title><link rel="icon" href="/favicon.svg"><style>:root{--bg:#16231a;--panel:#2b3d2b;--card:#2b3d2b;--line:#2b3d2b;--text:#ffffff;--muted:#c9ab82;--lime:#c9ab82;--orange:#c9ab82;--blue:#b6cbe3;--ink:#2b3d2b;--radius:23px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}button,input{font:inherit}button,a,input{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:default}a{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:4px}button{transition:background .16s,transform .16s,border-color .16s}button:hover:not(:disabled){filter:brightness(1.07)}button:active:not(:disabled){transform:translateY(1px)}.app-shell{display:flex;min-height:100vh}.sidebar{width:249px;flex-shrink:0;border-right:1px solid var(--line);padding:34px 23px 25px;display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;background:#16231a;overflow-y:auto}.brand{font-size:23px;letter-spacing:-1px;text-decoration:none;font-weight:650;display:flex;align-items:center;gap:10px}.brand-icon{background:var(--lime);color:var(--ink);border-radius:11px;width:35px;height:35px;text-align:center;line-height:34px;font-family:Georgia,serif;font-style:italic;font-size:25px}.sidebar-title{font-size:10px;font-weight:700;letter-spacing:1.8px;color:var(--muted);margin:54px 10px 18px}.stage-link{border:1px solid transparent;background:none;color:var(--muted);display:flex;align-items:center;width:100%;gap:12px;padding:12px 11px;margin-bottom:5px;border-radius:13px;text-align:left}.stage-link.active{background:#2b3d2b;border-color:#2b3d2b;color:var(--text)}.stage-index{width:29px;height:29px;border-radius:50%;border:1px solid #2b3d2b;display:grid;place-items:center;font-size:11px;flex-shrink:0}.stage-link.active .stage-index{background:var(--lime);border-color:var(--lime);color:var(--ink)}.stage-link.done .stage-index{color:var(--lime);border-color:var(--lime)}.stage-name{font-size:13px;font-weight:550;line-height:1.4}.stage-name small{display:block;font-size:10px;font-weight:400;color:#c9ab82;margin-top:3px}.lab-nav{margin-top:22px;padding:16px 10px;border:0;border-top:1px solid var(--line);background:none;display:flex;gap:11px;color:var(--text);text-align:left;font-size:12px}.lab-nav small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.lab-symbol{color:var(--orange);font-size:24px;line-height:1.1}.sidebar-bottom{margin-top:auto;padding:45px 10px 5px;display:flex;align-items:flex-start;gap:8px;font-size:10px;color:var(--muted)}.save-dot{height:6px;width:6px;background:var(--lime);border-radius:50%;margin-top:6px;flex-shrink:0}.reset{background:none;color:var(--muted);font-size:10px;border:0;padding:8px 10px;text-align:left;text-decoration:underline;text-underline-offset:4px}.main-shell{margin-left:249px;width:calc(100% - 249px)}.topbar{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 47px;gap:15px}.breadcrumb{font-size:11px;color:var(--muted)}.breadcrumb span{margin:0 13px;color:#c9ab82}.grade-tag{font-size:11px;border:1px solid #2b3d2b;padding:6px 12px;border-radius:100px;white-space:nowrap}main{max-width:1270px;margin:auto;padding:40px 47px 20px}.page-heading{display:flex;justify-content:space-between;gap:15px;align-items:center}.eyebrow{font-size:9px;font-weight:650;letter-spacing:1.8px;color:var(--orange)}h1{font-size:clamp(31px,3.1vw,47px);line-height:1.15;font-weight:500;letter-spacing:-1.8px;margin:14px 0 13px}h1 em{font-family:Georgia,serif;font-weight:400;color:var(--lime)}.page-heading p{color:var(--muted);font-size:13px;margin:0}.percent-mark{font-size:74px;color:var(--lime);line-height:1;font-family:Georgia,serif;transform:rotate(12deg);margin-right:18px}.route-progress{margin:31px 0 26px}.route-progress>div:first-child{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:9px}.progress-track{height:4px;background:#2b3d2b;border-radius:5px;overflow:hidden}.progress-track>div{height:100%;background:var(--lime);transition:width .3s}.exercise-layout{display:grid;grid-template-columns:minmax(0,1fr) 275px;gap:20px;align-items:start}.lesson-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.lesson-top{padding:22px 27px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}.lesson-label{color:var(--lime);font-size:10px;font-weight:650;letter-spacing:1px}.exercise-count{font-size:10px;color:var(--muted)}.lesson-intro{padding:14px 27px 19px}h2{font-size:26px;font-weight:500;letter-spacing:-.6px;line-height:1.25;margin:0 0 12px}.lesson-intro p{font-size:13px;color:var(--muted);margin:0}.lesson-intro strong{font-weight:550;color:var(--text)}.visual-panel{background:#eee0c8;color:var(--ink);margin:0 20px;border-radius:16px;padding:22px 24px}.visual-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}.visual-header>span:first-child{font-size:11px;font-weight:600}.visual-pill{font-size:10px;white-space:nowrap;background:#eee0c8;border-radius:20px;padding:5px 10px}.visual-body{display:flex;gap:23px;align-items:center;justify-content:center}.grid-100{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:160px;flex-shrink:0}.cell{aspect-ratio:1;border-radius:2px;background:#eee0c8}.cell.filled{background:#2b3d2b}.visual-description{max-width:190px}.visual-number{font-family:Georgia,serif;font-size:45px;line-height:1.05;letter-spacing:-2px}.visual-description p{font-size:11px;color:#2b3d2b;margin:10px 0 0}.visual-description strong{color:#2b3d2b}.visual-foot{font-size:10px;margin-top:17px;color:#2b3d2b;border-top:1px solid #eee0c8;padding-top:10px}.answer-area{padding:24px 27px 25px}.task-kicker{font-size:9px;letter-spacing:1.2px;color:var(--orange);font-weight:600;margin-bottom:8px}.question{font-size:19px;line-height:1.45;font-weight:500;letter-spacing:-.25px;margin:0 0 19px}.answer-form{display:flex;gap:10px;align-items:stretch}.input-wrap{flex:1;min-width:0;display:flex;align-items:center;background:#16231a;border:1px solid #2b3d2b;border-radius:11px;padding:0 13px}.input-wrap:focus-within{border-color:var(--lime)}.input-wrap input{width:100%;border:0;outline:0!important;background:none;color:var(--text);padding:12px 0;min-width:0;font-size:18px}.input-wrap input::placeholder{font-size:12px;color:#c9ab82}.answer-unit{color:var(--muted);font-size:12px;margin-left:8px}.primary{background:var(--lime);color:var(--ink);border:1px solid var(--lime);border-radius:11px;font-size:12px;font-weight:650;padding:13px 20px}.secondary{background:transparent;color:var(--text);border:1px solid #c9ab82;border-radius:10px;padding:10px 14px;font-size:11px}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.choice{background:#16231a;border:1px solid #2b3d2b;color:var(--text);border-radius:10px;min-height:46px;padding:11px 14px;text-align:left;font-size:13px}.choice.selected{border-color:var(--lime);background:#2b3d2b}.choice.wrong{border-color:var(--orange)}.feedback{margin-top:15px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:1.65}.feedback.good{background:#2b3d2b;color:#eee0c8;border:1px solid #5f7b3f}.feedback.retry{background:#2b3d2b;color:#eee0c8;border:1px solid #9c6b40}.feedback.neutral{background:#2b3d2b;color:var(--blue)}.feedback strong{display:block;font-weight:650;margin-bottom:2px}.next-row{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}.next-row small{color:var(--muted);font-size:10px}.right-column{display:flex;flex-direction:column;gap:17px}.support-card{border:1px solid var(--line);border-radius:20px;padding:22px 21px;background:#2b3d2b}.support-card h3{font-size:15px;font-weight:550;margin:0 0 4px}.support-caption{font-size:11px;color:var(--muted);margin:0 0 17px}.hint-row{border-top:1px solid var(--line);padding:13px 0}.hint-row:last-of-type{padding-bottom:3px}.hint-trigger{display:flex;align-items:center;gap:9px;background:none;border:0;width:100%;text-align:left;color:var(--text);padding:0;font-size:11px}.hint-number{font-size:9px;border:1px solid #5f7b3f;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;color:var(--lime);flex-shrink:0}.hint-arrow{margin-left:auto;color:var(--muted)}.hint-text{font-size:11px;color:var(--muted);line-height:1.7;margin:10px 0 0 30px}.anchor-card{background:#b6cbe3;color:#16231a;border:0}.anchor-card .anchor-label{font-size:9px;font-weight:650;letter-spacing:1.5px}.anchor-card p{font-size:15px;line-height:1.5;letter-spacing:-.2px;margin:13px 0}.anchor-card small{font-size:10px;color:#2b3d2b}.solution{border-top:1px solid var(--line);margin-top:18px;padding-top:13px}.solution summary{font-size:11px;color:var(--muted);cursor:pointer}.solution ol{padding-left:20px;font-size:12px;color:var(--muted);line-height:1.8}.formula-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.formula-strip span{font-size:10px;border:1px solid #2b3d2b;padding:5px 8px;border-radius:6px;color:var(--lime)}.question-dots{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}.question-dot{width:25px;height:25px;border:1px solid #2b3d2b;border-radius:7px;background:none;color:var(--muted);font-size:10px;padding:0}.question-dot.current{border-color:var(--lime);color:var(--lime)}.question-dot.solved{background:#5f7b3f;color:#eee0c8;border-color:#5f7b3f}.bar-visual{width:100%}.segment-bar{height:76px;display:flex;gap:5px;margin-bottom:10px}.segment{flex:1;border-radius:7px;background:#eee0c8}.segment.filled{background:#2b3d2b}.segment-labels{display:flex;justify-content:space-between;font-size:11px;color:#2b3d2b}.bar-equation{font-size:27px;text-align:center;font-family:Georgia,serif;letter-spacing:-.5px;margin:17px 0 3px}.bar-equation small{font-family:inherit;font-size:18px}.part-caption{text-align:center;font-size:11px;color:#2b3d2b}.page-footer{display:flex;justify-content:space-between;gap:10px;color:#c9ab82;font-size:9px;margin-top:25px}.lab-card{padding:27px}.lab-card .visual-panel{margin:22px 0 0}.lab-toolbar{display:flex;gap:25px;flex-wrap:wrap;margin-top:22px}.lab-toolbar fieldset{border:0;margin:0;padding:0}.lab-toolbar legend{font-size:11px;color:var(--muted);margin-bottom:9px}.segmented{display:flex;gap:6px;flex-wrap:wrap}.segmented button{background:#16231a;border:1px solid #2b3d2b;color:var(--muted);border-radius:8px;padding:9px 15px;font-size:12px}.segmented button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--ink)}.lab-equation{font-size:20px;color:var(--lime);margin-top:21px}.lab-note{font-size:12px;color:var(--muted)}.completion-card{padding:36px;max-width:800px;margin:auto;text-align:center}.completion-icon{font-size:35px;color:var(--lime)}.completion-card h2{font-size:33px;margin-top:14px}.completion-card>p{color:var(--muted);font-size:14px}.recap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0}.recap-item{background:#2b3d2b;border:1px solid #2b3d2b;border-radius:14px;padding:20px 10px}.recap-item strong{display:block;font-size:28px;color:var(--lime);font-family:Georgia,serif;font-weight:400}.recap-item span{font-size:11px;color:var(--muted)}.end-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.review-list{text-align:left;margin:24px 0;padding:18px;border:1px solid var(--line);border-radius:12px}.review-list p{font-size:12px;margin:7px 0;color:var(--muted)}dialog{background:var(--panel);color:var(--text);border:1px solid #c9ab82;border-radius:20px;max-width:450px;width:calc(100% - 32px);padding:28px}dialog::backdrop{background:#16231adb}dialog h2{font-size:23px}dialog p{color:var(--muted);font-size:13px}.dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:23px}[hidden]{display:none!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(min-width:1500px){main{padding-top:52px}.visual-panel{padding-top:28px;padding-bottom:24px}.grid-100{width:190px}.answer-area{padding-top:28px;padding-bottom:30px}.lesson-intro{padding-bottom:24px}}
+@media(max-width:1180px){.sidebar{width:220px;padding:28px 15px}.main-shell{margin-left:220px;width:calc(100% - 220px)}main{padding:32px 28px 20px}.topbar{padding:0 28px}.exercise-layout{grid-template-columns:minmax(0,1fr) 240px;gap:15px}.support-card{padding:19px 17px}.visual-body{gap:17px}.grid-100{width:137px}.visual-panel{padding:19px 17px}.visual-number{font-size:38px}.lesson-intro,.answer-area{padding-left:22px;padding-right:22px}.lesson-top{padding-left:22px;padding-right:22px}.answer-form{flex-wrap:wrap}.answer-form .primary{flex-shrink:0}}
+@media(max-width:950px){.sidebar{width:195px;padding-left:12px;padding-right:12px}.main-shell{margin-left:195px;width:calc(100% - 195px)}.stage-link{padding:11px 7px;gap:8px}.stage-name{font-size:11px}.exercise-layout{grid-template-columns:minmax(0,1fr)}.right-column{display:grid;grid-template-columns:1.25fr 1fr}.percent-mark{font-size:60px}.visual-body{gap:30px}.grid-100{width:160px}.visual-description{max-width:220px}.hint-row{padding:10px 0}.sidebar-title{margin-top:40px}.sidebar-bottom{padding-top:30px}}
+@media(max-width:650px){.app-shell{display:block}.sidebar{position:static;width:100%;padding:17px 19px 13px;border-right:0;border-bottom:1px solid var(--line);display:block;overflow:visible}.brand{font-size:19px}.brand-icon{width:29px;height:29px;font-size:21px;line-height:28px;border-radius:8px}.sidebar-title,.sidebar-bottom,.sidebar .reset,.lab-nav small{display:none}#stage-nav{display:flex;overflow-x:auto;gap:7px;margin:18px -1px 0;padding-bottom:7px;scrollbar-width:thin}.stage-link{width:auto;flex-shrink:0;padding:8px 10px;margin:0;gap:7px;border-color:var(--line);border-radius:10px}.stage-index{width:22px;height:22px;font-size:9px}.stage-name{font-size:10px;white-space:nowrap}.stage-name small{display:none}.lab-nav{position:absolute;top:17px;right:19px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:0;font-size:9px;align-items:center;gap:5px}.lab-symbol{font-size:15px}.main-shell{margin:0;width:100%}.topbar{height:49px;padding:0 21px}.breadcrumb{font-size:9px}.breadcrumb span{margin:0 7px}.grade-tag{font-size:9px;padding:3px 8px}main{padding:25px 18px 20px}.page-heading{gap:0}.eyebrow{font-size:7px;letter-spacing:1.25px}h1{font-size:34px;letter-spacing:-1.3px;max-width:270px;margin:12px 0 10px}.percent-mark{font-size:48px;margin-right:2px}.page-heading p{font-size:11px;max-width:260px}.route-progress{margin:24px 0 19px}.lesson-top{padding:19px 18px 0}.lesson-intro{padding:12px 18px 18px}.lesson-label{font-size:9px}h2{font-size:23px}.lesson-intro p{font-size:12px}.visual-panel{margin:0 12px;padding:17px 14px}.visual-header>span:first-child{font-size:10px}.visual-pill{font-size:9px;padding:4px 8px}.visual-body{gap:17px}.grid-100{width:138px;gap:3px}.visual-description{max-width:132px}.visual-number{font-size:37px}.visual-description p{font-size:10px}.visual-foot{font-size:9px}.answer-area{padding:20px 18px}.question{font-size:18px}.answer-form{flex-wrap:nowrap;gap:7px}.answer-form .primary{padding:12px 13px;font-size:11px}.input-wrap{padding:0 11px}.input-wrap input{font-size:17px}.right-column{display:flex}.support-card{padding:20px}.anchor-card{display:none}.page-footer{font-size:8px}.page-footer>span:last-child{display:none}.next-row small{max-width:130px}.segment-bar{height:65px}.bar-equation{font-size:25px}.lab-card{padding:22px 18px}.lab-toolbar{gap:18px}.segmented button{padding:8px 11px}.completion-card{padding:27px 18px}.completion-card h2{font-size:28px}.recap-grid{gap:7px}.recap-item{padding:16px 5px}.recap-item strong{font-size:25px}.recap-item span{font-size:10px}.dialog-actions{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Site mascot */
+.page-heading>div:first-child{flex:1;min-width:0}
+.mascot-hero{flex:0 0 132px;width:132px;margin:0 0 0 20px;text-align:center}
+.mascot-hero img{display:block;width:132px;height:132px;object-fit:cover;border-radius:25px;border:1px solid #2b3d2b}
+.mascot-hero figcaption{font-size:10px;color:var(--muted);margin-top:9px;line-height:1.4}
+@media(max-width:950px){.mascot-hero{flex-basis:112px;width:112px;margin-left:12px}.mascot-hero img{width:112px;height:112px;border-radius:21px}}
+@media(max-width:650px){.page-heading{gap:12px}.mascot-hero{flex-basis:88px;width:88px;margin-left:0;align-self:center}.mascot-hero img{width:88px;height:88px;border-radius:19px}.mascot-hero figcaption{font-size:8px;margin-top:7px}.page-heading h1{font-size:clamp(25px,7vw,34px)}.page-heading p{max-width:245px}}
+.factor-list{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}.factor{border:1px solid #c9ab82;border-radius:7px;padding:4px 9px}.factor.common{background:#2b3d2b;color:#ffffff}.div-label{font-size:12px;font-weight:600}.nod-inputs{display:flex;gap:14px;flex-wrap:wrap}.nod-inputs label{font-size:12px}.nod-inputs input{display:block;width:110px;margin-top:6px;padding:9px;border:1px solid #c9ab82;border-radius:9px;background:#16231a;color:var(--text)}
+/* Shared visual language for lili.math trainers. */
+:root {
+  --trainer-bg: #16231A;
+  --trainer-panel: #2B3D2B;
+  --trainer-cream: #EEE0C8;
+  --trainer-sand: #C9AB82;
+  --trainer-cobalt: #2F5BB5;
+  --trainer-orange: #DD7A3A;
+  --trainer-gold: #E2B04A;
+  --trainer-blue: #B6CBE3;
+  --trainer-moss: #5F7B3F;
+  --trainer-caramel: #9C6B40;
+  --trainer-border: #EEE0C826;
+  --trainer-card: #2B3D2B66;
+  --trainer-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  --bg: var(--trainer-bg);
+  --fg: var(--trainer-cream);
+  --text: var(--trainer-cream);
+  --cream: var(--trainer-cream);
+  --muted: var(--trainer-sand);
+  --faint: var(--trainer-sand);
+  --line: var(--trainer-border);
+  --mint: var(--trainer-gold);
+  --ok: var(--trainer-gold);
+  --bad: var(--trainer-orange);
+  --miss: var(--trainer-orange);
+  --sans: var(--trainer-font);
+  --display: var(--trainer-font);
+  color-scheme: dark;
+}
+html, body {
+  background: var(--trainer-bg) !important;
+  color: var(--trainer-cream);
+  font-family: var(--trainer-font) !important;
+}
+body *, body *::before, body *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  font-style: normal !important;
+}
+h1, h2, h3, .page-heading h1 { font-family: var(--trainer-font); }
+h1, h2, .page-heading h1 { color: var(--trainer-cream); font-weight: 800; }
+:where(.sub, .lead, .caption, .muted, .small, figcaption) { color: var(--trainer-sand); }
+body :is(.eyebrow, .sidebar-title, .lesson-label, .task-kicker, .anchor-label, .visual-kicker, .sect) {
+  color: var(--trainer-gold);
+}
+body :is(.sidebar, .topbar) { background-image: none; }
+body .sidebar { background-color: var(--trainer-bg); }
+body .board text { font-family: var(--trainer-font); }
+body :is(.amb, .board) { background-image: none; }
+body :is(.mascot-hero, .mascot-hero img) { mask-image: none; }
+body svg.fig text {
+  paint-order: stroke;
+  stroke: var(--trainer-bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+body :is(.brand, .brand b, .trainer-wordmark) {
+  color: var(--trainer-cream);
+  font-family: var(--trainer-font);
+}
+.brand .brand-icon { display: none; }
+.trainer-wordmark { font-size: 1.2rem; font-weight: 800; letter-spacing: -.045em; margin: 0 0 1.2rem; }
+
+body :is(.card, .lesson-card, .support-card, .route-progress, .mode, dialog) {
+  --trainer-card-stripe: var(--trainer-cobalt);
+  color: var(--trainer-cream);
+  background: var(--trainer-card);
+  border: 1px solid var(--trainer-border);
+  border-top: 4px solid var(--trainer-card-stripe);
+  border-radius: 24px;
+}
+body :is(.card, .mode):nth-of-type(6n + 2), body .route-progress {
+  --trainer-card-stripe: var(--trainer-gold);
+}
+body :is(.card, .mode):nth-of-type(6n + 3), body .right-column .support-card:first-child {
+  --trainer-card-stripe: var(--trainer-orange);
+}
+body :is(.card, .mode):nth-of-type(6n + 4), body .right-column .support-card:nth-child(2) {
+  --trainer-card-stripe: var(--trainer-blue);
+}
+body :is(.card, .mode):nth-of-type(6n + 5) { --trainer-card-stripe: var(--trainer-moss); }
+body :is(.card, .mode):nth-of-type(6n + 6) { --trainer-card-stripe: var(--trainer-caramel); }
+body :is(.solution, .why) {
+  background: var(--trainer-card);
+  border-color: var(--trainer-border);
+}
+body .app-shell .visual-panel {
+  background: var(--trainer-cream);
+  color: var(--trainer-bg);
+}
+body .app-shell .visual-panel :is(.visual-description p, .visual-description strong, .visual-foot) {
+  color: var(--trainer-bg);
+}
+body .visual-number { font-family: var(--trainer-font); }
+body dialog { background: var(--trainer-bg); }
+body .mode:hover { border-top-color: var(--trainer-card-stripe); }
+
+body :is(button.primary, button.btn, a.btn, input[type="submit"]) {
+  color: var(--trainer-cream);
+  background: var(--trainer-cobalt);
+  border: 1.5px solid transparent;
+  border-radius: 18px;
+  filter: none;
+}
+body :is(.primary, .btn):is(.apr, .accent),
+body :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) +
+  :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) {
+  color: var(--trainer-bg);
+  background: var(--trainer-orange);
+}
+body :is(.primary, .btn):is(.gold, .yellow),
+body :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) +
+  :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) +
+  :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) {
+  color: var(--trainer-bg);
+  background: var(--trainer-gold);
+}
+body :is(button.secondary, a.secondary, button.ghost, .btn.sec, .btn.ghost, .btn.alt, .btn.secondary) {
+  color: var(--trainer-cream);
+  background: transparent;
+  border: 1.5px solid var(--trainer-cream);
+  border-radius: 18px;
+}
+body :is(.primary, .btn, .secondary):hover:not(:disabled) { filter: none; border-color: var(--trainer-cream); }
+body :is(button, a, input, summary, select):focus-visible {
+  outline: 2px solid var(--trainer-blue);
+  outline-offset: 3px;
+}
+body :is(.chip, .tag, .grade-tag, .pill, .visual-pill, .tile, .tabs button, .segmented button) {
+  color: var(--trainer-blue);
+  background: transparent;
+  border-color: var(--trainer-blue);
+}
+body :is(.chip, .tabs button, .segmented button):is(.on, .active, [aria-pressed="true"]) {
+  color: var(--trainer-gold);
+  background: transparent;
+  border-color: var(--trainer-gold);
+}
+body :is(.stage-link, .row, .choice, .opt) { color: var(--trainer-cream); }
+body :is(.stage-link.active, .row.run, .choice.selected, .opt.sel) {
+  border-color: var(--trainer-gold);
+}
+body :is(.stage-link.done, .row.ok, .row.passed, .row.pass) {
+  border-color: var(--trainer-moss);
+}
+body :is(.row.help, .choice.wrong, .opt.bad, input.bad, [aria-invalid="true"]) {
+  border-color: var(--trainer-orange);
+}
+body :is(.feedback.good, .fb.ok, .msg.good, .done:not(button, .stage-link), .ok:not(input, .row, .opt)) {
+  color: var(--trainer-gold);
+}
+body :is(.feedback.retry, .fb.bad, .msg.bad, .bad:not(input, .opt)) {
+  color: var(--trainer-orange);
+}
+body :is(.feedback.good, .fb.ok) {
+  border-color: var(--trainer-gold);
+  background: #E2B04A15;
+}
+body :is(.feedback.retry, .fb.bad) {
+  border-color: var(--trainer-orange);
+  background: #DD7A3A15;
+}
+body :is(.stage-link.done .stage-index, .row.ok .num) {
+  background: var(--trainer-moss);
+  color: var(--trainer-cream);
+}
+body :is(#progress-fill, .progress-fill, .progress-track > i) { background: var(--trainer-gold); }
+
+body :is(.qbig, .question, .expr, .fx, .cond, .stmt, .bar-equation) {
+  font-family: var(--trainer-font);
+  font-variant-numeric: tabular-nums;
+}
+body :is(.qbig, .expr, .fx, .bar-equation, .question:has(> .trainer-math, > .formula), .cond, .stmt):not(:has(svg:not(.trainer-root-mark, .radical-mark, .rs), canvas)) {
+  background: var(--trainer-cream);
+  color: var(--trainer-bg);
+  border: 1px solid transparent;
+  border-radius: 18px;
+  padding: .45em .65em;
+}
+body :is(.qbig, .expr, .fx, .bar-equation, .question:has(> .trainer-math), .question:has(> .formula), .cond, .stmt)
+  :is(.fr, .rad, .ov, .formula, .rs, .rs path, .rt, .ro, .q, .mid, .ex, .key, .trainer-math) {
+  color: inherit;
+}
+body :is(.qbig, .expr, .fx, .cond, .stmt) .rs path { stroke: currentColor; }
+body :is(.qbig, .expr, .fx, .cond, .stmt) .ov { border-top-color: currentColor; }
+body .rad .ov { padding-top: .16em; }
+.trainer-math, .trainer-root { display: inline-block; white-space: nowrap; }
+.trainer-root, .rt:has(> .trainer-root-mark) { position: relative; display: inline-block; padding-left: .74em; }
+.trainer-root-mark { position: absolute; left: 0; top: 0; width: .77em; height: 100%; overflow: visible; }
+.trainer-radicand, .rt:has(> .trainer-root-mark) > .ro {
+  display: inline-block;
+  padding: .16em .12em 0;
+  margin: 0;
+  border-top: .075em solid currentColor;
+  line-height: 1.15;
+}
+.trainer-frac {
+  display: inline-grid;
+  vertical-align: middle;
+  text-align: center;
+  font-size: .92em;
+  line-height: 1.12;
+}
+.trainer-frac > span { padding: .07em .18em; }
+.trainer-frac > span:first-child { border-bottom: .075em solid currentColor; }
+
+body .route-progress { padding: 10px 16px; }
+body :is(.anchor-card small, .route-progress small) { color: var(--trainer-sand); }
+body .row.run .stt { color: var(--trainer-gold); }
+body .row.help .stt { color: var(--trainer-orange); }
+body :is(input:not([type]), input[type="text"], input[type="number"], input[type="search"], textarea, select) {
+  background-color: var(--trainer-bg);
+  color: var(--trainer-cream);
+  border-color: var(--trainer-border);
+}
+body :is(input, textarea)::placeholder { color: var(--trainer-sand); opacity: 1; }
+body :is(input.bad, [aria-invalid="true"]) { border-color: var(--trainer-orange); }
+body :is(input.ok, input.good) { border-color: var(--trainer-gold); }
+body a:not(:where(.brand, .btn, .secondary, .pill, .chip, .breadcrumb a)) {
+  color: var(--trainer-blue) !important;
+}
+
+/* Cycle all six accents through repeated controls. Text stays light on dark. */
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row) { --trainer-item: var(--trainer-cobalt); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 2) { --trainer-item: var(--trainer-gold); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 3) { --trainer-item: var(--trainer-orange); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 4) { --trainer-item: var(--trainer-blue); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 5) { --trainer-item: var(--trainer-moss); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 6) { --trainer-item: var(--trainer-caramel); }
+body :is(.tabs button, .segmented button, .chips .chip):not(.on, .active, [aria-pressed="true"]) {
+  color: var(--trainer-cream);
+  border-color: var(--trainer-item);
+}
+body :is(.stage-link:not(.active, .done) .stage-index, .hint-row .hint-number) {
+  color: var(--trainer-cream);
+  border-color: var(--trainer-item);
+}
+body .mascot-hero img { object-fit: contain; }
+.trainer-identity { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.trainer-identity .trainer-wordmark { margin: 0; }
+.trainer-identity img {
+  display: block;
+  margin-left: auto;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 18px;
+  border: 1px solid var(--trainer-border);
+}
+.trainer-identity--outer { width: min(100%, 660px); margin: 0 auto; padding: 16px 16px 0; }
+
+.intro-content{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.intro-content>p{flex:1 1 240px}
+.identity-mark{display:block;object-fit:contain;flex:none;border-radius:7px}.identity-label{display:inline-flex;align-items:center;gap:9px}.identity-brand{width:36px;height:36px}.identity-progress,.identity-hint,.identity-footer{width:26px;height:26px}.page-footer .identity-label{gap:7px}
+body, body .sidebar {
+  background-image: linear-gradient(#C9AB8233 1px, transparent 1px),
+                    linear-gradient(90deg, #C9AB8233 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+body .lesson-intro .intro-content > p {
+  font-size: clamp(16px, 1.35vw, 18px);
+  line-height: 1.65;
+  color: var(--trainer-cream);
+}
+body .question { font-size: clamp(17px, 1.5vw, 20px); }
+.math-nowrap { display: inline-block; max-width: 100%; white-space: nowrap; overflow-x: auto; overflow-y: hidden; vertical-align: middle; line-height: 1.35; padding-block: .12em; }
+body :is(.hint-text, .solution ol, .feedback, .anchor-card p) { font-size: clamp(15px, 1.25vw, 17px); line-height: 1.6; }
+body .anchor-card small { font-size: 15px; line-height: 1.5; }
+body .intro-content > p { min-width: 0; }
+body .lesson-intro .math-definition { color: var(--trainer-gold); font-weight: 750; }
+
+body .math-var-x { color: #B6CBE3; font-weight: 800; font-style: normal; }
+body .math-var-y { color: #DD7A3A; font-weight: 800; font-style: normal; }
+body .visual-panel .math-var-x { color: #2F5BB5; }
+body .visual-panel .math-var-y { color: #16231A; }
+
+body .math-var-k { color: #E2B04A; font-weight: 800; }
+body .math-var-b { color: #EEE0C8; font-weight: 800; text-decoration: underline; text-decoration-color: #9C6B40; text-underline-offset: .16em; }
+body :is(.math-var-k, .math-var-b) { font-size: 1.14em; line-height: 1; }
+body .visual-panel .math-var-k { color: #9C6B40; }
+body .visual-panel .math-var-b { color: #2B3D2B; }
+.coordinate-graph { width: 100%; max-width: 500px; min-width: 0; margin: 0 auto; }
+.coordinate-graph svg { display: block; height: auto; }
+.coordinate-graph figcaption { color: #16231A; font-size: 1.15rem; font-weight: 800; }
+.intro-content .coordinate-graph figcaption { color: var(--trainer-cream); }
+.coordinate-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr)); gap: 18px; width: 100%; }
+.coordinate-group .coordinate-graph { max-width: 500px; }
+body .intro-content > p, .intro-content > .coordinate-graph { flex: 0 0 100%; }
+.coordinate-graph svg text { font-weight: 650; }
+@media (min-width: 951px) and (max-width: 1350px) {
+  .exercise-layout:has(.coordinate-graph) { grid-template-columns: minmax(0, 1fr); }
+  .exercise-layout:has(.coordinate-graph) .right-column { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 650px) {
+  .coordinate-group { grid-template-columns: minmax(0,1fr); }
+}
+.lesson-explanation{width:100%;min-width:0;color:var(--trainer-cream)}.lesson-explanation p{font-size:clamp(17px,1.65vw,20px);line-height:1.6}.lesson-explanation h4{margin:1em 0 .35em}.lesson-explanation .coordinate-graph figcaption{color:var(--trainer-cream)}
+[hidden]{display:none!important}.inside{padding:clamp(17px,3vw,34px);font-size:clamp(16px,1.25vw,19px);line-height:1.58}.inside p{margin:.7em 0}.inside h2{font-size:clamp(24px,3vw,35px);margin:.35em 0 .75em}.inside h3{font-size:1.19em;margin:1.1em 0 .4em}.inside h4{font-size:1.05em;margin:.2em 0}.marker{color:var(--trainer-sand);font-weight:700;font-size:.86rem}.statement,.step,.theorem,.checkset,.notebook,.own{border-radius:12px;padding:14px 18px;margin:14px 0;background:var(--trainer-bg);border:1px solid var(--trainer-border)}.statement{border-left:4px solid var(--trainer-gold)}.statement b,.theorem strong,.theorem b{color:var(--trainer-gold)}.graph{max-width:480px;padding:8px;margin:14px auto;background:var(--trainer-cream);border-radius:15px;color:var(--trainer-bg)}.graph svg{display:block;width:100%;height:auto}.graph figcaption{font-size:.86rem;text-align:center;color:var(--ink);margin:3px 3px 7px}.step{border-left:3px solid var(--trainer-blue)}.equation{font:600 clamp(16px,1.8vw,22px)/1.7 Georgia,serif;text-align:center;color:var(--trainer-cream);padding:8px 2px}.lf{display:inline-flex;vertical-align:middle;align-items:stretch;flex-direction:column;text-align:center;line-height:1.12;margin:2px .09em;font-family:Georgia,serif}.lf>span:first-child{border-bottom:1.3px solid;padding:0 .12em .08em}.lf>span+span{padding:.09em .12em 0}.controls,.control{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.action,#lili-ppr-show{border-radius:11px;border:1px solid #c9ab82;background:#203325;color:#eee0c8;padding:9px 15px;min-height:43px;font-weight:600}.action.primary{background:#c9ab82;color:#16231a}.action:disabled{opacity:.45}.inside input{background:#16231a;color:#eee0c8;border:1px solid #c9ab82;border-radius:8px;padding:8px;font-size:17px;width:9em;max-width:100%}.inside label{display:block;margin:8px 0}.inside details{margin:14px 0}.inside summary{cursor:pointer;font-weight:650;color:#b6cbe3;padding:5px 0}.inside details[open] summary{margin-bottom:8px}.summarylist{padding:0}.summarylist li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--trainer-border)}.feedback{color:#eee0c8;font-weight:600}.muteline{color:#c9ab82;font-size:.9em}.breadcrumb a{color:inherit}.main-shell main{max-width:1050px}.page-heading p,.grade-tag,.stage-name,.sidebar-bottom{font-size:.94rem}.stage-name small,.breadcrumb,.reset,.sidebar-title{font-size:.79rem}.inside ol{padding-inline-start:1.4em}.inside li{padding:3px 0}.page-heading{margin-bottom:22px}.sidebar-bottom{margin-top:18px;padding-top:8px}.topbar{height:auto;min-height:65px;flex-wrap:wrap;padding-top:7px;padding-bottom:7px}.stu-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.stage-link{padding:7px 9px}.stage-link.active{outline:1px solid #c9ab82}.lesson-card:focus{outline:0}.lesson-card:focus-visible{outline:2px solid #b6cbe3}.sidebar-title{margin-top:22px;margin-bottom:8px}.inside .controls{margin-top:20px}.stage-index{background:var(--trainer-panel);border-color:var(--trainer-sand)}@media(max-width:840px){.app-shell{display:block}.sidebar{display:block;width:100%;position:static;padding:12px 16px;max-height:none;border:0}.sidebar .brand{font-size:19px}.sidebar .sidebar-title,.sidebar .sidebar-bottom,.sidebar .reset{display:none}#route{display:flex;overflow-x:auto;padding:5px 2px 6px;gap:4px}.stage-link{min-width:96px;width:auto;max-width:165px;margin:2px 0;flex-shrink:0}.stage-index{width:19px;height:19px}.stage-name{font-size:.82rem}.stage-name small{font-size:.7rem}.main-shell{margin:0;width:100%}.topbar{padding:8px 15px}.main-shell main{padding:18px 12px}.page-heading h1{font-size:clamp(25px,5.4vw,35px)}.page-heading p{font-size:.9rem}.inside{padding:16px}.statement,.step,.theorem,.checkset,.notebook,.own{padding:12px}.graph{padding:4px}#route::-webkit-scrollbar{height:5px}.breadcrumb span{margin:0 6px}}@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}.sequence{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:6px;margin:12px 0}.trial{background:#eee0c8;color:#16231a;border:2px solid #c9ab82;border-radius:8px;text-align:center;padding:6px 2px;min-width:0}.trial b{font-size:22px;display:block}.trial small{font-size:13px}.trial.win{background:#b6cbe3;border-color:#42678f}.trial.loss{background:#eacfae;border-color:#a34f1e}.sequence-legend{font-size:.86em;color:#c9ab82}.inside .blue{color:#b6cbe3}.equation{overflow-wrap:normal;white-space:normal}.notebook .equation{text-align:left}.inside input{width:15em}.rules .theorem{background:#243426}.practice-status{display:inline-block;font-size:.86em;color:#c9ab82}.feedback.good{border:1px solid #5f7b3f}.feedback.retry{border:1px solid #a34f1e}@media(max-width:420px){.sequence{grid-template-columns:repeat(5,minmax(0,1fr))}.trial b{font-size:19px}.inside .action{font-size:15px}.inside input{width:100%}.control{align-items:stretch}}.intro-visual{margin:12px 0;padding:12px}.mini-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}.mini-card{border:2px solid #c9ab82;border-radius:11px;background:#f8eedc;color:#16231a;text-align:center;padding:12px 6px;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:center;gap:4px}.mini-card b{font-size:clamp(19px,2.3vw,28px);line-height:1.25}.mini-card span,.mini-card small{display:block;font-size:15px;line-height:1.4}.mini-card.win{background:#b6cbe3;border-color:#42678f}.mini-card.loss{background:#eacfae;border-color:#a34f1e}.formula-center{text-align:center}.checkset>p b{color:#c9ab82}.checkset .intro-visual b{color:#16231a}@media(max-width:400px){.mini-cards.options{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-card span{font-size:14px}.intro-visual{padding:8px}}.inside .equation{font-size:clamp(20px,2.6vw,30px);line-height:1.7;overflow-wrap:anywhere}.rad{display:inline-flex;align-items:flex-start;vertical-align:middle;white-space:nowrap;font-family:Georgia,serif}.rad>span:first-child{font-size:1.35em;line-height:.98}.rad>span+span{border-top:1.4px solid;padding:.05em .1em 0;line-height:1.2}.over{text-decoration:overline;text-decoration-thickness:1.3px}.number-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(43px,1fr));gap:6px;margin:8px 0}.number-strip span{border:2px solid #c9ab82;border-radius:8px;background:#eee0c8;color:#16231a;text-align:center;padding:9px 2px;font-size:clamp(17px,2vw,21px);font-weight:650}.number-strip span.mid{background:#b6cbe3;border-color:#42678f}.number-strip span.end{background:#eacfae;border-color:#a34f1e}.data-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:12px 0;background:#16231a}.data-table th,.data-table td{border:1px solid #c9ab8255;text-align:center;padding:6px 2px;font-size:clamp(14px,1.8vw,18px)}.data-table th{color:#c9ab82;font-weight:650}.data-table tfoot{color:#c9ab82;font-weight:650}.error-note{border-left:3px solid #a34f1e;background:#253829;padding:10px 12px;border-radius:8px}.diagram-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:7px}.diagram-pair .graph{margin:8px 0;max-width:none}.graph svg{max-height:320px}.graph{max-width:530px}.inside input{width:100%;max-width:26em}.inside .action{font-size:15px}.inside .feedback{font-size:16px}.formula-line{font:500 clamp(17px,2vw,23px)/1.8 Georgia,serif}.word-panel{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0}.word-token{background:#eee0c8;color:#16231a;border-radius:8px;padding:9px 13px;font-size:19px;font-weight:650}.word-token.common{background:#b6cbe3}.letter-card{display:inline-block;padding:5px 9px;border:1px solid #c9ab82;border-radius:7px;margin:2px;font-size:19px}.notebook .graph{margin:10px auto}.checkset .action{white-space:normal}.inside .rules .theorem{background:#243426}.choice-answers{display:flex;gap:8px;flex-wrap:wrap}.inside .thin-note{font-size:.88em;color:#c9ab82}@media(max-width:400px){.number-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.inside{padding:14px}.data-table th,.data-table td{font-size:14px}.graph figcaption{font-size:.8rem}}.inside .lf{max-width:100%}.inside .lf>span{overflow-wrap:normal;white-space:normal}</style><link rel="stylesheet" href="/assets/lesson-paper.css?v=5"><script defer src="/assets/new-year-decoration.js"></script><script defer src="/assets/lesson-paper.js?v=5"></script></head><body><div class="app-shell"><aside class="sidebar"><a href="/materialy.html" class="brand"><span class="brand-icon" aria-hidden="true">ℓ</span>lili.math</a><div class="sidebar-title">МАРШРУТ УРОКА</div><nav id="route" aria-label="Разделы урока"></nav><p class="sidebar-bottom" id="savedHint"></p></aside><div class="main-shell"><div class="topbar"><div class="breadcrumb"><a href="/materialy.html">Материалы</a><span>›</span>Вероятность и статистика</div><div class="stu-tools"><button type="button" id="lili-ppr-show" aria-controls="lili-ppr-board">Лист в клетку</button><button type="button" class="action" data-reset>Начать заново</button></div></div><main><header class="page-heading"><div><span class="eyebrow">ВЕРОЯТНОСТЬ И СТАТИСТИКА · 8–9 КЛАСС</span><h1>Статистика и <em>множества</em></h1><p>60 минут · 6 задач с пошаговыми решениями и эталонными записями</p></div><figure class="mascot-hero"><img src="/img/cat-think.jpg" width="132" height="132" alt=""></figure></header><p class="muteline" id="label"></p><article id="scene" class="lesson-card" tabindex="-1"></article><noscript>Для пошагового решения включи JavaScript.</noscript></main></div></div><script>'use strict';const tasks=[{"title":"Числовой набор: пять характеристик","min":17,"condition":"Дан числовой набор: 6, −12, 12, 3, −3, 0, 8, 10. Найдите для данного набора чисел:<br>а) среднее арифметическое; б) медиану; в) размах; г) дисперсию; д) стандартное отклонение.","given":"6, −12, 12, 3, −3, 0, 8, 10; n = 8.","find":"x̄, Me, R, D, σ.","rules":["mean","median","range","dev","var","sigma"],"steps":[["Выпишем исходные данные","Проверим число значений: их восемь. Не заменяем отрицательные числа положительными.","n = 8","orig"],["Упорядочим набор","Располагаем все числа от самого маленького до самого большого. Это нужно для медианы и размаха.","−12; −3; 0; 3; 6; 8; 10; 12","sort"],["а) Найдём среднее","Складываем все восемь чисел со своими знаками. Сумма равна 24. Делим её на 8.","−12 − 3 + 0 + 3 + 6 + 8 + 10 + 12 = 24;<br>x̄ = <span class=\"lf\"><span>24</span><span>8</span></span> = 3","sort"],["б) Найдём медиану","У восьми чисел нет единственного среднего места. Берём 4-е и 5-е числа: 3 и 6. Их нужно СЛОЖИТЬ, а затем разделить на 2.","Me = <span class=\"lf\"><span>3 + 6</span><span>2</span></span> = 4,5","med"],["в) Найдём размах","Вычитаем самое маленькое число из самого большого. Отрицательное число обязательно берём в скобки.","R = 12 − (−12) = 24","range"],["Начинаем дисперсию: отклонения","От каждого числа вычитаем одно и то же среднее 3. Например, −12 − 3 = −15, а −3 − 3 = −6. Заполняем столбец отклонений.","d = x − 3","deviations"],["Возводим отклонения в квадрат","Квадрат отрицательного отклонения положителен: (−15)² = 225; (−6)² = 36. Проверка: сумма отклонений должна быть равна нулю.","225 + 36 + 9 + 0 + 9 + 25 + 49 + 81 = 434","squares"],["г) Находим дисперсию","Делим сумму квадратов отклонений на количество чисел. Больше ничего вычитать не надо.","D = <span class=\"lf\"><span>434</span><span>8</span></span> = 54,25","squares"],["д) Находим стандартное отклонение","Из неотрицательной дисперсии извлекаем квадратный корень. Точное значение и приближение запишем отдельно.","σ = <span class=\"rad\"><span>√</span><span>54,25</span></span> = <span class=\"lf\"><span><span class=\"rad\"><span>√</span><span>217</span></span></span><span>2</span></span> ≈ 7,37","squares"]],"book":["Сумма чисел: −12 − 3 + 0 + 3 + 6 + 8 + 10 + 12 = 24. <br>x̄ = <span class=\"lf\"><span>24</span><span>8</span></span> = 3.","Упорядоченный ряд: −12, −3, 0, 3, 6, 8, 10, 12.","Me = <span class=\"lf\"><span>3 + 6</span><span>2</span></span> = 4,5.","R = 12 − (−12) = 24.","Таблица отклонений и их квадратов (см. ниже). D = <span class=\"lf\"><span>434</span><span>8</span></span> = 54,25.","σ = <span class=\"rad\"><span>√</span><span>54,25</span></span> ≈ 7,37."],"answer":"3; 4,5; 24; 54,25; ≈ 7,37.","note":"В работе среднее (3) и размах (24) найдены правильно. Медиана — не разность двух чисел. Отклонения −15 и −6 нужно возвести в квадрат. Нельзя вычислять дисперсию как 3 − 31,75: D не может быть отрицательной. Другой допустимый способ: D = среднее квадратов исходных чисел − квадрат среднего = <span class=\"lf\"><span>506</span><span>8</span></span> − 3² = 63,25 − 9 = 54,25. Не смешиваем два способа. Нельзя превращать отрицательную дисперсию в положительную, взяв её модуль: нужно исправить вычисление самой дисперсии.","practice":{"text":"Набор −5, −1, 3, 7. Найди медиану и дисперсию.","fields":[["Медиана","1"],["Дисперсия","20"]],"solution":"Среднее 1. Me = <span class=\"lf\"><span>−1 + 3</span><span>2</span></span> = 1. Отклонения −6, −2, 2, 6. D = <span class=\"lf\"><span>36 + 4 + 4 + 36</span><span>4</span></span> = 20."}},{"title":"Объединение и пересечение цифр","min":5,"condition":"Найдите объединение и пересечение множеств цифр, используемых в записи чисел 28073 и 890734.","given":"Числа 28073 и 890734.","find":"A ∪ B и A ∩ B.","rules":["set","union","intersection"],"steps":[["Выпишем цифры каждого числа","Число не равно множеству его цифр: цифры — отдельные элементы. Повторы, если есть, убираем.","A = {2, 8, 0, 7, 3}; B = {8, 9, 0, 7, 3, 4}","digits"],["Найдём общие цифры","Помещаем в общую область те цифры, которые есть и в A, и в B.","A ∩ B = {0, 3, 7, 8}","digitVenn"],["Найдём все цифры","Берём общую область и обе отдельные области. Каждую цифру пишем один раз.","A ∪ B = {0, 2, 3, 4, 7, 8, 9}","digitVenn"]],"book":["A = {0, 2, 3, 7, 8}; B = {0, 3, 4, 7, 8, 9}.","A ∩ B = {0, 3, 7, 8}.","A ∪ B = {0, 2, 3, 4, 7, 8, 9}."],"answer":"A ∩ B = {0, 3, 7, 8}; A ∪ B = {0, 2, 3, 4, 7, 8, 9}.","note":"Оба ответа в работе верные. Закрепляем понятия: символ ∩ — только общее, ∪ — всё без повторов.","practice":{"text":"Числа 1642 и 2468. Найди пересечение множеств цифр. Запиши цифры через запятую.","fields":[["Пересечение","2,4,6","set"]],"solution":"Общие цифры: 2, 4, 6; объединение: {1, 2, 4, 6, 8}."}},{"title":"Слова из заданных букв","min":5,"condition":"Составьте не менее 9 слов, буквы которых образуют подмножество множества A = {в, е, р, о, я, т, н, о, с, т, ь}.","given":"A = {в, е, р, о, я, т, н, с, ь} (каждая буква один раз).","find":"Не менее девяти слов; множество букв каждого слова ⊆ A.","rules":["set","subset"],"steps":[["Разберём условие","Нам разрешены только буквы из A. Множество букв не хранит количество повторов. При записи множества одинаковую букву повторять не нужно.","A = {в, е, р, о, я, т, н, с, ь}","letters"],["Проверим одно слово","Слово «рост»: р есть в A, о есть, с есть, т есть. Значит, множество его букв — подмножество A.","{р, о, с, т} ⊆ A","rost"],["Составим ещё восемь слов","Проверяем каждое слово отдельно, чтобы не попала лишняя буква. Например, «кот» не подходит: буквы к в A нет.","рост, трос, нос, сон, вес, свет, совет, нерв, верность","words"]],"book":["A = {в, е, р, о, я, т, н, с, ь}.","Рост, трос, нос, сон, вес, свет, совет, нерв, верность.","Множество букв каждого из этих девяти слов является подмножеством A."],"answer":"Например: рост, трос, нос, сон, вес, свет, совет, нерв, верность.","note":"Необходимо найти девять разных слов. Повторяющиеся буквы в условии не создают новых элементов множества. Проверяй каждую букву, а не только первую.","practice":{"text":"Какое из слов НЕ подходит для множества A: сон, совет, кот? Запиши это слово.","fields":[["Слово","кот","word"]],"solution":"«Кот» — в A нет буквы к."}},{"title":"Множества букв двух слов","min":5,"condition":"Составьте для каждого из слов своё множество: «тепловоз» и «телевизор». Найдите объединение и пересечение множеств.","given":"Слова «тепловоз» и «телевизор».","find":"A, B, A ∩ B, A ∪ B.","rules":["set","intersection","union"],"steps":[["Составим множества букв","У слова «тепловоз» буква о повторяется. Записываем её только один раз. У слова «телевизор» повторяется е, её также пишем один раз.","A = {т, е, п, л, о, в, з}; B = {т, е, л, в, и, з, о, р}","wordSets"],["Разместим буквы на диаграмме","Общие буквы т, е, л, о, в, з кладём в середину; только A содержит п, только B содержит и, р.","A ∩ B = {т, е, л, о, в, з}","wordVenn"],["Запишем объединение","Берём каждую букву из обеих окружностей, включая общую область ровно один раз.","A ∪ B = {т, е, п, л, о, в, з, и, р}","wordVenn"]],"book":["A = {т, е, п, л, о, в, з}.","B = {т, е, л, в, и, з, о, р}.","A ∩ B = {т, е, л, о, в, з}.","A ∪ B = {т, е, п, л, о, в, з, и, р}."],"answer":"Пересечение {т, е, л, о, в, з}; объединение {т, е, п, л, о, в, з, и, р}.","note":"В пересечении и объединении должны быть множества, а не запись букв с повторами. Порядок перечисления не важен.","practice":{"text":"Для слов «море» и «рама» найди пересечение множеств букв. Запиши буквы через запятую.","fields":[["Пересечение","м,р","set"]],"solution":"{м, о, р, е} ∩ {р, а, м} = {м, р}."}},{"title":"Диаграммы Эйлера по условиям","min":7,"condition":"Изобразите на диаграмме Эйлера множества A и B, для которых выполняются соотношения:<br>а) A ∩ B = A; &nbsp; б) A ∪ B = A; &nbsp; в) A ∩ B = ∅.","given":"а) A ∩ B = A; б) A ∪ B = A; в) A ∩ B = ∅.","find":"Три диаграммы Эйлера.","rules":["subset","intersection","union","empty"],"steps":[["а) Пересечение равно A","Общая часть должна включать всё множество A. Значит, A целиком находится внутри B (возможно равенство).","A ⊆ B","nestedA"],["б) Объединение равно A","Объединение содержит всё из A и всё из B, но новых элементов к A не добавляется. Значит, B целиком находится внутри A.","B ⊆ A","nestedB"],["в) Пересечение пустое","Нет ни одного элемента, который есть в обоих множествах. Круги не имеют общей области.","A ∩ B = ∅","disjoint"]],"book":["а) A ∩ B = A ⇒ A ⊆ B.","б) A ∪ B = A ⇒ B ⊆ A.","в) A ∩ B = ∅ — множества не пересекаются.","Изобразим круги по каждому условию (см. рисунки)."],"answer":"а) A внутри B; б) B внутри A; в) общих элементов нет.","note":"На рисунке в пункте б) направление вложенности перепутано: если A ∪ B = A, внешний круг должен обозначать A, внутренний — B.","practice":{"text":"Если A ∪ B = B, какое множество должно быть внутри другого? Напиши A или B (внутреннее множество).","fields":[["Внутреннее множество","a","latin"]],"solution":"A ⊆ B. Все элементы A уже содержатся в B, поэтому A — внутреннее множество."}},{"title":"Вероятности на диаграмме Эйлера","min":11,"condition":"На рисунке изображена диаграмма Эйлера для случайных событий A и B в некотором случайном опыте. Точками показаны все элементарные события и около каждого указана его вероятность. Найдите вероятность событий: P(A), P(B), P(A ∪ B), P(A ∩ B), P(<span class=\"over\">A</span> ∩ B), P(<span class=\"over\">A ∩ B</span>).","given":"По восстановленным суммам областей: только A — 0,30; A ∩ B — 0,40; только B — 0,15; вне A и B — 0,15.","find":"P(A), P(B), P(A ∪ B), P(A ∩ B), P(<span class=\"over\">A</span> ∩ B), P(<span class=\"over\">A ∩ B</span>).","rules":["event","intersection","union","both","complement"],"steps":[["Разделим рисунок на четыре области","Разделим рисунок на четыре области. Суммы вероятностей этих областей восстановлены по отмеченным верным ответам в тетради; отдельные плохо видимые веса не додумываем. Проверим сумму.","0,30 + 0,40 + 0,15 + 0,15 = 1","probBase"],["Событие A","Берём всё, что находится внутри круга A, включая его общую часть с B.","P(A) = 0,30 + 0,40 = 0,70","probA"],["Событие B","Берём всё, что находится внутри круга B, включая его общую часть с A.","P(B) = 0,40 + 0,15 = 0,55","probB"],["Объединение A ∪ B","Нужно всё, что находится хотя бы в одном круге. Центр не считаем дважды.","P(A ∪ B) = 0,30 + 0,40 + 0,15 = 0,85","probUnion"],["Пересечение A ∩ B","Нужна только общая часть двух кругов.","P(A ∩ B) = 0,40","probInter"],["Не A, но B","Черта только над A означает, что событие A не произошло. Но B должно произойти. Поэтому берём правую область без центра.","P(<span class=\"over\">A</span> ∩ B) = 0,15","probOnlyB"],["Не (A ∩ B)","Черта над ВСЕМ пересечением означает, что события A и B не произошли одновременно. Подходят левая, правая и внешняя области.","P(<span class=\"over\">A ∩ B</span>) = 1 − 0,40 = 0,60","probNotInter"]],"book":["P(A) = 0,30 + 0,40 = 0,70.","P(B) = 0,40 + 0,15 = 0,55.","P(A ∪ B) = 0,30 + 0,40 + 0,15 = 0,85.","P(A ∩ B) = 0,40.","P(<span class=\"over\">A</span> ∩ B) = 0,15.","P(<span class=\"over\">A ∩ B</span>) = 1 − P(A ∩ B) = 1 − 0,40 = 0,60."],"answer":"0,70; 0,55; 0,85; 0,40; 0,15; 0,60.","note":"Последний ответ в тетради 0,15 неверен: это вероятность оказаться вне обоих кругов. Черта над A ∩ B запрещает только общую область; всё остальное подходит. «Не оба» не значит «ни одного». Если черта стоит над A∪B, тогда действительно берём только внешнюю область (здесь 0,15).","practice":{"text":"Вероятности областей: только A — 0,20; оба — 0,35; только B — 0,10; вне обоих — 0,35. Найди P(<span class=\"over\">A</span> ∩ B) и P(<span class=\"over\">A ∩ B</span>).","fields":[["Не A, но B","0.10"],["Не (A ∩ B)","0.65"]],"solution":"Только B: 0,10. Всё, кроме пересечения: 1 − 0,35 = 0,65."},"sourceNote":"На фотографии отдельные числа в левой и общей областях нечитаемы. На схеме показаны суммы четырёх областей, восстановленные по проверенным ответам в тетради. Справа и вне кругов каждая сумма 0,15 состоит из видимых 0,05 и 0,10. Поэтому ни одна нечитаемая вероятность не придумана."}];const rules={"mean":["Среднее арифметическое","Сумма всех чисел, делённая на их количество.","x̄ = <span class=\"lf\"><span>x₁ + … + xₙ</span><span>n</span></span>"],"median":["Медиана","Сначала расположи числа в порядке возрастания. Если чисел нечётное количество — берём середину. Если чётное — среднее арифметическое двух средних чисел.","Me = <span class=\"lf\"><span>x₄ + x₅</span><span>2</span></span> (для восьми чисел)"],"range":["Размах","Разность наибольшего и наименьшего числа набора. Если минимальное число отрицательное, вычитаем его со скобками.","R = xₘₐₓ − xₘᵢₙ"],"dev":["Отклонение","Разность значения и среднего. Отклонения бывают положительными, отрицательными и нулевыми.","dᵢ = xᵢ − x̄"],"var":["Дисперсия","Среднее арифметическое квадратов отклонений каждого значения от среднего. Квадрат неотрицателен, поэтому и дисперсия неотрицательна.","D = <span class=\"lf\"><span>(x₁ − x̄)² + … + (xₙ − x̄)²</span><span>n</span></span>"],"sigma":["Стандартное отклонение","Неотрицательный квадратный корень из дисперсии. Оно измеряет разброс в тех же единицах, что и данные.","σ = <span class=\"rad\"><span>√</span><span>D</span></span>"],"set":["Множество","Совокупность элементов. Каждый элемент записывают один раз; порядок элементов не имеет значения.","{о, т, р} = {р, о, т}"],"union":["Объединение множеств","Все элементы, принадлежащие хотя бы одному из двух множеств. Общие элементы записывают только один раз.","A ∪ B"],"intersection":["Пересечение множеств","Только те элементы, которые принадлежат одновременно и первому, и второму множеству.","A ∩ B"],"subset":["Подмножество","A является подмножеством B, если каждый элемент A входит также в B. Множества могут и совпадать.","A ⊆ B"],"empty":["Пустое множество","Множество, в котором нет ни одного элемента. Если пересечение пусто, у множеств нет общих элементов.","∅"],"event":["Вероятность события","Сумма вероятностей всех элементарных исходов, входящих в событие. Разные элементарные исходы несовместимы.","P(Ω) = 1"],"complement":["Противоположное событие","Происходит тогда, когда исходное событие не происходит. Из единицы вычитают вероятность всего события под чертой.","P(<span class=\"over\">C</span>) = 1 − P(C)"],"both":["Сложение вероятностей","При сложении P(A) и P(B) общая часть считается дважды. Чтобы найти вероятность объединения, вычти вероятность общей части один раз.","P(A ∪ B) = P(A) + P(B) − P(A ∩ B)"]};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const numstr=x=>String(x).replace('-','−').replace('.',',');
+const sorted=[-12,-3,0,3,6,8,10,12];
+function strip(nums,hi=[]){return '<div class="number-strip">'+nums.map((x,i)=>'<span class="'+(hi.includes(i)?hi.length===2&&hi.includes(0)?'end':'mid':'')+'">'+numstr(x)+'</span>').join('')+'</div>'}
+function table(squares){let d=sorted.map(x=>x-3);return '<table class="data-table"><thead><tr><th>Число x</th><th>x − 3</th>'+(squares?'<th>(x − 3)²</th>':'')+'</tr></thead><tbody>'+sorted.map((x,i)=>'<tr><td>'+numstr(x)+'</td><td>'+numstr(d[i])+'</td>'+(squares?'<td>'+d[i]**2+'</td>':'')+'</tr>').join('')+'</tbody><tfoot><tr><td>Сумма</td><td>'+d.reduce((s,x)=>s+x,0)+'</td>'+(squares?'<td>'+d.reduce((s,x)=>s+x*x,0)+'</td>':'')+'</tr></tfoot></table>'}
+let svgCounter=0;
+const graphic=(inner,caption)=>'<figure class="graph"><svg viewBox="0 0 440 230" role="img" aria-label="'+esc(caption)+'" xmlns="http://www.w3.org/2000/svg"><title>'+esc(caption)+'</title>'+inner+'</svg><figcaption>'+esc(caption)+'</figcaption></figure>';
+const txt=(x,y,s,size=20,weight=600)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="middle" font-family="Arial,sans-serif" font-size="'+size+'" font-weight="'+weight+'" fill="#16231a">'+esc(s)+'</text>';
+function nested(inside,outer){return graphic('<circle cx="220" cy="115" r="91" fill="#e3e1c2" stroke="#42678f" stroke-width="3"/><circle cx="220" cy="128" r="42" fill="#b6cbe3" stroke="#16231a" stroke-width="3"/>'+txt(220,48,outer,23)+txt(220,128,inside,25),inside+' ⊆ '+outer+' · '+inside+' внутри '+outer)}
+function disjoint(){return graphic('<circle cx="125" cy="115" r="66" fill="#e3e1c2" stroke="#42678f" stroke-width="3"/><circle cx="315" cy="115" r="66" fill="#b6cbe3" stroke="#16231a" stroke-width="3"/>'+txt(125,115,'A',26)+txt(315,115,'B',26),'Общих элементов нет: A ∩ B = ∅')}
+function venn(kind,active='none'){let id='vn'+(++svgCounter),A='<ellipse cx="165" cy="115" rx="105" ry="76"/>',B='<ellipse cx="275" cy="115" rx="105" ry="76"/>',shapeA=A.replace('/>',' fill="#eee0c8" stroke="none"/>'),shapeB=B.replace('/>',' fill="#eee0c8" stroke="none"/>'),blue='#b6cbe3',gold='#e5b87d',green='#b4c99d';
+let defs='<defs><clipPath id="'+id+'a">'+A+'</clipPath><clipPath id="'+id+'b">'+B+'</clipPath><mask id="'+id+'oa"><rect width="440" height="230" fill="black"/>'+A.replace('/>',' fill="white"/>')+B.replace('/>',' fill="black"/>')+'</mask><mask id="'+id+'ob"><rect width="440" height="230" fill="black"/>'+B.replace('/>',' fill="white"/>')+A.replace('/>',' fill="black"/>')+'</mask><mask id="'+id+'out"><rect width="440" height="230" fill="white"/>'+A.replace('/>',' fill="black"/>')+B.replace('/>',' fill="black"/>')+'</mask></defs>';
+let x=defs+'<rect x="8" y="9" width="424" height="212" rx="8" fill="#f6e7cd" stroke="#9c7951" stroke-width="1.5"/>'+shapeA+shapeB;
+const fill=(col,which)=>'<rect width="440" height="230" fill="'+col+'" '+which+'/>';
+let ao=active==='A'||active==='union'||active==='notInter',bo=active==='B'||active==='union'||active==='onlyB'||active==='notInter',inter=['A','B','inter','union'].includes(active),outside=active==='notInter';
+if(ao)x+=fill(green,'mask="url(#'+id+'oa)"');if(bo)x+=fill(green,'mask="url(#'+id+'ob)"');if(inter)x+=fill(green,'clip-path="url(#'+id+'a)"').replace('<rect','<g clip-path="url(#'+id+'b)"><rect')+'</g>';if(outside)x+=fill(green,'mask="url(#'+id+'out)"');
+x+=A.replace('/>',' fill="none" stroke="#42678f" stroke-width="3"/>')+B.replace('/>',' fill="none" stroke="#a34f1e" stroke-width="3"/>')+txt(104,53,'A',21)+txt(336,53,'B',21);
+if(kind==='digits')x+=txt(115,115,'2')+txt(220,104,'0  3')+txt(220,130,'7  8')+txt(325,115,'4  9');
+if(kind==='words')x+=txt(115,115,'п')+txt(220,92,'т  е')+txt(220,116,'л  о')+txt(220,140,'в  з')+txt(325,115,'и  р');
+if(kind==='prob')x+=txt(115,115,'0,30',19)+txt(220,115,'0,40',19)+txt(325,115,'0,15',19)+txt(220,204,'вне обоих: 0,15',17);
+let captions={none:'Четыре неперекрывающиеся области',A:'Выделено событие A: левая и общая области',B:'Выделено событие B: правая и общая области',union:'Выделено A ∪ B: оба круга целиком',inter:'Выделено A ∩ B: только общая область',onlyB:'Выделено: только B, без общей области',notInter:'Выделено: все области, кроме общей'};
+return graphic(x,kind==='prob'?captions[active]:kind==='words'?'Буквы в общих и отдельных областях':'Цифры в общих и отдельных областях')}
+function chips(words){return '<div class="word-panel">'+words.map(w=>'<span class="word-token">'+esc(w)+'</span>').join('')+'</div>'}
+function diagram(code){switch(code){
+case'orig':return strip([6,-12,12,3,-3,0,8,10]);
+case'sort':return strip(sorted);
+case'med':return strip(sorted,[3,4])+'<p class="thin-note">Выделены позиции 4 и 5.</p>';
+case'range':return strip(sorted,[0,7])+'<p class="thin-note">Выделены минимальное и максимальное значения.</p>';
+case'deviations':return table(false);
+case'squares':return table(true);
+case'digits':return '<div class="theorem"><b>Первое число:</b>'+chips(['2','8','0','7','3'])+'<b>Второе число:</b>'+chips(['8','9','0','7','3','4'])+'</div>';
+case'digitVenn':return venn('digits','inter');
+case'letters':return chips(['в','е','р','о','я','т','н','с','ь']);
+case'rost':return '<div class="theorem">Проверяем каждую букву:'+chips(['р ✓','о ✓','с ✓','т ✓'])+'</div>';
+case'words':return chips(['рост','трос','нос','сон','вес','свет','совет','нерв','верность']);
+case'wordSets':return '<div class="theorem"><b>А · тепловоз</b>'+chips(['т','е','п','л','о','в','з'])+'<b>B · телевизор</b>'+chips(['т','е','л','в','и','з','о','р'])+'</div>';
+case'wordVenn':return venn('words','inter');
+case'nestedA':return nested('A','B');
+case'nestedB':return '<div class="diagram-pair">'+nested('A','B')+nested('B','A')+'</div>';
+case'disjoint':return '<div class="diagram-pair">'+nested('A','B')+nested('B','A')+disjoint()+'</div>';
+case'probBase':return venn('prob');
+case'probA':return venn('prob','A');
+case'probB':return venn('prob','B');
+case'probUnion':return venn('prob','union');
+case'probInter':return venn('prob','inter');
+case'probOnlyB':return venn('prob','onlyB');
+case'probNotInter':return venn('prob','notInter');
+default:return ''}
+}
+function initialDiagram(i){return [()=>diagram('orig'),()=>'<div class="theorem">'+chips(['28073','890734'])+'</div>',()=>diagram('letters'),()=>'<div class="theorem">'+chips(['тепловоз','телевизор'])+'</div>',()=>'<div class="theorem"><p>а) A ∩ B = A</p><p>б) A ∪ B = A</p><p>в) A ∩ B = ∅</p><p>Готового рисунка в условии нет. Построим каждый круг по соотношению.</p></div>',()=>diagram('probBase')][i]()}
+const $=id=>document.getElementById(id),app=$('scene'),nav=$('route'),key='lilimath.statistics.sets.variant1.lesson.v1',names=['Повторение',...tasks.map(t=>t.title),'Мой итог'],times=[6,...tasks.map(t=>t.min),4],base=()=>({view:0,steps:Array(6).fill(0),answers:tasks.map(t=>t.practice.fields.map(()=>'')),checks:tasks.map(t=>t.practice.fields.map(()=>null))});let st=base(),persist=true;
+try{let s=JSON.parse(localStorage.getItem(key)||'null');if(s&&s.steps?.length===6&&s.answers?.length===6&&s.checks?.length===6){st={...st,...s};st.view=Math.max(0,Math.min(7,Math.trunc(Number(st.view)||0)));st.steps=st.steps.map((n,i)=>Math.max(0,Math.min(tasks[i].steps.length+1,Math.trunc(Number(n)||0))))}}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(st))}catch{persist=false}$('savedHint').textContent=persist?'Прогресс сохраняется в этом браузере.':'Прогресс доступен до закрытия страницы.'}
+const btn=(label,attr,prime=false)=>'<button type="button" class="action'+(prime?' primary':'')+'" '+attr+'>'+label+'</button>';
+function jump(v){st.view=v;save();render();app.scrollIntoView?.({block:'start'});app.focus?.({preventScroll:true})}
+const recall=[['Как найти среднее арифметическое?','mean'],['Как найти медиану и размах?',['median','range']],['Что такое отклонение, дисперсия и стандартное отклонение?',['dev','var','sigma']],['Что объединение и пересечение?',['union','intersection']],['Как понять, что множество является подмножеством другого?',['subset','empty']],['Что означает черта над событием?',['complement','event']]];
+function ruleCard(k){let r=rules[k];return '<div class="theorem"><strong>'+r[0]+'.</strong> '+r[1]+'<p class="equation">'+r[2]+'</p></div>'}
+function notebook(i,t){let gr=i===0?diagram('squares'):i===4?diagram('disjoint'):i===5?diagram('probBase'):diagram(t.steps[t.steps.length-1][3]);return '<details class="notebook"><summary>Эталонная запись в тетради (открыть)</summary><p><b>Дано:</b> '+t.given+'</p><p><b>Найти:</b> '+t.find+'</p><p><b>Решение:</b></p><ol>'+t.book.map(s=>'<li class="formula-line">'+s+'</li>').join('')+'</ol>'+gr+'<p><b>Ответ:</b> '+t.answer+'</p></details>'}
+function setNorm(v){return String(v).toLowerCase().replace(/[{}\[\]]/g,' ').split(/[\s,;]+/).filter(Boolean).sort().join(',')}
+function accepted(raw,f){let v=raw.trim().toLowerCase();if(f[2]==='set')return setNorm(v)===setNorm(f[1]);if(f[2]==='latin')return v.replace('а','a').replace('в','b')===f[1];if(f[2]==='word')return v===f[1];let s=v.replace(',','.');return /^[-+]?\d+(?:\.\d+)?$/.test(s)&&Math.abs(Number(s)-Number(f[1]))<1e-9}
+function fb(i,j){return st.checks[i][j]===true?'Верно!':st.checks[i][j]===false?'Пока неверно. Вернись к разобранному примеру.':''}
+function practice(i){let p=tasks[i].practice;return '<section class="checkset"><span class="marker">Проверка понимания</span><h3>Реши похожую задачу</h3><p>'+p.text+'</p>'+p.fields.map((f,j)=>'<form data-pr="'+i+':'+j+'"><label for="pr-'+i+'-'+j+'">'+esc(f[0])+'</label><div class="control"><input id="pr-'+i+'-'+j+'" type="text" maxlength="64" data-answer="'+i+':'+j+'" value="'+esc(st.answers[i][j])+'" autocomplete="off"><button class="action primary" type="submit">Проверить</button></div></form><div id="fb-'+i+'-'+j+'" role="status" class="feedback '+(st.checks[i][j]===true?'good':st.checks[i][j]===false?'retry':'')+'">'+fb(i,j)+'</div>').join('')+'<details><summary>Решение похожей задачи</summary><p>'+p.solution+'</p></details></section>'}
+function render(){let v=st.view;nav.innerHTML=names.map((n,i)=>'<button type="button" class="stage-link '+(i===v?'active':'')+'" data-view="'+i+'" '+(i===v?'aria-current="step"':'')+'><span class="stage-index">'+(i===0?'•':i===7?'✓':i)+'</span><span class="stage-name">'+n+'<small>'+times[i]+' мин</small></span></button>').join('');$('label').textContent=names[v]+' · '+times[v]+' мин';let body='';
+if(v===0){body='<h2>Повторим только нужную теорию</h2>'+recall.map(([q,ks],i)=>'<section class="checkset"><h3>'+(i+1)+'. '+q+'</h3><details><summary>Показать ответ</summary>'+[].concat(ks).map(ruleCard).join('')+'</details></section>').join('')+btn('К заданию 1','data-view="1"',true)}
+else if(v===7){let flat=st.checks.flat(),good=flat.filter(x=>x===true).length,bad=flat.filter(x=>x===false).length;body='<h2>Мой итог</h2><div class="recap-grid"><div class="recap-item"><strong>'+good+'/'+flat.length+'</strong><span>Верно</span></div><div class="recap-item"><strong>'+bad+'</strong><span>Нужно повторить</span></div><div class="recap-item"><strong>'+(flat.length-good-bad)+'</strong><span>Без попытки</span></div></div><ul class="summarylist">'+tasks.map((t,i)=>'<li><button class="secondary" data-view="'+(i+1)+'">'+(i+1)+'. '+t.title+'</button><span>'+st.checks[i].filter(x=>x===true).length+'/'+t.practice.fields.length+'</span></li>').join('')+'</ul><div class="theorem"><h3>Что обязательно проверить в следующий раз</h3><ol><li>При чётном количестве чисел медиана — полусумма двух средних значений.</li><li>Отклонение x − x̄ вычитается со знаками. Дисперсия — среднее квадратов отклонений, не отрицательное число.</li><li>При записи множеств не повторяй элементы. A ∩ B — общее, A ∪ B — всё.</li><li>При A ∪ B = A внутри находится B, снаружи A.</li><li>Черта над всем событием означает дополнение до единицы.</li></ol></div><section class="notebook"><h3>Эталон оформления</h3><p>Выпиши дано и найти; подпиши все области схемы или столбцы таблицы; для каждого пункта назови правило, запиши формулу, подстановку и вычисление. Указывай отдельный ответ на каждый вопрос. Заключительную проверку делай по смыслу: вероятность от 0 до 1, дисперсия неотрицательна, пересечение содержится в обоих множествах.</p></section>'+btn('Вернуться к задачам','data-view="1"',true)}
+else{let i=v-1,t=tasks[i],s=st.steps[i],end=t.steps.length+1,max=s>1?s-2:0;body='<h2>'+t.title+'</h2><div class="statement"><b>№ '+v+' · условие</b><p>'+t.condition+'</p>'+(t.sourceNote?'<p class="thin-note">'+t.sourceNote+'</p>':'')+'</div>'+(s===0?'<p class="muteline">Прочитай условие и назови, что нужно найти. Затем открой исходную схему.</p>':s===1?'<h3>Исходные данные</h3>'+initialDiagram(i)+'<p class="muteline">Все данные из условия учтены. Теперь перейдём к решению.</p>':'<h3>Наглядная схема к текущему шагу</h3>'+diagram(t.steps[max][3])+'<h3>Решение по шагам</h3>'+t.steps.slice(0,s-1).map(([name,line,formula],j)=>'<section class="step"><span class="marker">Шаг '+(j+1)+'</span><h4>'+name+'</h4><p>'+line+'</p><div class="equation">'+formula+'</div></section>').join(''))+'<div class="controls">'+btn('Назад','data-back '+(s===0?'disabled':''))+(s<end?btn(s===0?'Далее: исходная схема':'Далее: шаг '+s+' из '+t.steps.length,'data-next',true):'')+'</div><details class="rules"><summary>Правила и теоремы этой задачи</summary>'+t.rules.map(ruleCard).join('')+'</details>'+notebook(i,t)+(s===end?'<p class="error-note"><b>Что исправить по контрольной.</b> '+t.note+'</p>'+practice(i)+'<div class="controls">'+btn(v===6?'Мой итог':'К следующей задаче','data-view="'+(v+1)+'"',true)+'</div>':'')}
+app.innerHTML='<div class="inside">'+body+'</div>'}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-view],[data-next],[data-back],[data-reset]');if(!b)return;e.preventDefault();if(b.hasAttribute('data-view')){jump(Number(b.dataset.view));return}if(b.hasAttribute('data-reset')){if(confirm('Начать урок заново? Ответы и шаги сбросятся, лист в клетку останется.')){st=base();jump(0)}return}let i=st.view-1;if(i<0||i>5)return;st.steps[i]=Math.max(0,Math.min(tasks[i].steps.length+1,st.steps[i]+(b.hasAttribute('data-next')?1:-1)));save();render();(app.querySelector('.graph')||app.querySelector('.inside'))?.scrollIntoView?.({block:'nearest'})});
+document.addEventListener('input',e=>{if(!e.target.hasAttribute('data-answer'))return;let [i,j]=e.target.dataset.answer.split(':').map(Number);st.answers[i][j]=e.target.value;st.checks[i][j]=null;let f=$('fb-'+i+'-'+j);if(f){f.textContent='';f.className='feedback'}save()});
+document.addEventListener('submit',e=>{let f=e.target.closest('form[data-pr]');if(!f)return;e.preventDefault();let [i,j]=f.dataset.pr.split(':').map(Number),raw=$('pr-'+i+'-'+j).value.trim(),out=$('fb-'+i+'-'+j);st.answers[i][j]=raw;st.checks[i][j]=raw?accepted(raw,tasks[i].practice.fields[j]):null;out.textContent=raw?fb(i,j):'Введи ответ. Пустая строка не считается ошибкой.';out.className='feedback '+(st.checks[i][j]===true?'good':st.checks[i][j]===false?'retry':'');save()});
+render();save();
+</script></body></html>
