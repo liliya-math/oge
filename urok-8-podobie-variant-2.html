@@ -1,0 +1,373 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#16231a"><title>Подобие и средняя линия · Вариант 2 | lili.math</title><link rel="icon" href="/favicon.svg"><style>:root{--bg:#16231a;--panel:#2b3d2b;--card:#2b3d2b;--line:#2b3d2b;--text:#ffffff;--muted:#c9ab82;--lime:#c9ab82;--orange:#c9ab82;--blue:#b6cbe3;--ink:#2b3d2b;--radius:23px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}button,input{font:inherit}button,a,input{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:default}a{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:4px}button{transition:background .16s,transform .16s,border-color .16s}button:hover:not(:disabled){filter:brightness(1.07)}button:active:not(:disabled){transform:translateY(1px)}.app-shell{display:flex;min-height:100vh}.sidebar{width:249px;flex-shrink:0;border-right:1px solid var(--line);padding:34px 23px 25px;display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;background:#16231a;overflow-y:auto}.brand{font-size:23px;letter-spacing:-1px;text-decoration:none;font-weight:650;display:flex;align-items:center;gap:10px}.brand-icon{background:var(--lime);color:var(--ink);border-radius:11px;width:35px;height:35px;text-align:center;line-height:34px;font-family:Georgia,serif;font-style:italic;font-size:25px}.sidebar-title{font-size:10px;font-weight:700;letter-spacing:1.8px;color:var(--muted);margin:54px 10px 18px}.stage-link{border:1px solid transparent;background:none;color:var(--muted);display:flex;align-items:center;width:100%;gap:12px;padding:12px 11px;margin-bottom:5px;border-radius:13px;text-align:left}.stage-link.active{background:#2b3d2b;border-color:#2b3d2b;color:var(--text)}.stage-index{width:29px;height:29px;border-radius:50%;border:1px solid #2b3d2b;display:grid;place-items:center;font-size:11px;flex-shrink:0}.stage-link.active .stage-index{background:var(--lime);border-color:var(--lime);color:var(--ink)}.stage-link.done .stage-index{color:var(--lime);border-color:var(--lime)}.stage-name{font-size:13px;font-weight:550;line-height:1.4}.stage-name small{display:block;font-size:10px;font-weight:400;color:#c9ab82;margin-top:3px}.lab-nav{margin-top:22px;padding:16px 10px;border:0;border-top:1px solid var(--line);background:none;display:flex;gap:11px;color:var(--text);text-align:left;font-size:12px}.lab-nav small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.lab-symbol{color:var(--orange);font-size:24px;line-height:1.1}.sidebar-bottom{margin-top:auto;padding:45px 10px 5px;display:flex;align-items:flex-start;gap:8px;font-size:10px;color:var(--muted)}.save-dot{height:6px;width:6px;background:var(--lime);border-radius:50%;margin-top:6px;flex-shrink:0}.reset{background:none;color:var(--muted);font-size:10px;border:0;padding:8px 10px;text-align:left;text-decoration:underline;text-underline-offset:4px}.main-shell{margin-left:249px;width:calc(100% - 249px)}.topbar{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 47px;gap:15px}.breadcrumb{font-size:11px;color:var(--muted)}.breadcrumb span{margin:0 13px;color:#c9ab82}.grade-tag{font-size:11px;border:1px solid #2b3d2b;padding:6px 12px;border-radius:100px;white-space:nowrap}main{max-width:1270px;margin:auto;padding:40px 47px 20px}.page-heading{display:flex;justify-content:space-between;gap:15px;align-items:center}.eyebrow{font-size:9px;font-weight:650;letter-spacing:1.8px;color:var(--orange)}h1{font-size:clamp(31px,3.1vw,47px);line-height:1.15;font-weight:500;letter-spacing:-1.8px;margin:14px 0 13px}h1 em{font-family:Georgia,serif;font-weight:400;color:var(--lime)}.page-heading p{color:var(--muted);font-size:13px;margin:0}.percent-mark{font-size:74px;color:var(--lime);line-height:1;font-family:Georgia,serif;transform:rotate(12deg);margin-right:18px}.route-progress{margin:31px 0 26px}.route-progress>div:first-child{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:9px}.progress-track{height:4px;background:#2b3d2b;border-radius:5px;overflow:hidden}.progress-track>div{height:100%;background:var(--lime);transition:width .3s}.exercise-layout{display:grid;grid-template-columns:minmax(0,1fr) 275px;gap:20px;align-items:start}.lesson-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.lesson-top{padding:22px 27px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}.lesson-label{color:var(--lime);font-size:10px;font-weight:650;letter-spacing:1px}.exercise-count{font-size:10px;color:var(--muted)}.lesson-intro{padding:14px 27px 19px}h2{font-size:26px;font-weight:500;letter-spacing:-.6px;line-height:1.25;margin:0 0 12px}.lesson-intro p{font-size:13px;color:var(--muted);margin:0}.lesson-intro strong{font-weight:550;color:var(--text)}.visual-panel{background:#eee0c8;color:var(--ink);margin:0 20px;border-radius:16px;padding:22px 24px}.visual-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}.visual-header>span:first-child{font-size:11px;font-weight:600}.visual-pill{font-size:10px;white-space:nowrap;background:#eee0c8;border-radius:20px;padding:5px 10px}.visual-body{display:flex;gap:23px;align-items:center;justify-content:center}.grid-100{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:160px;flex-shrink:0}.cell{aspect-ratio:1;border-radius:2px;background:#eee0c8}.cell.filled{background:#2b3d2b}.visual-description{max-width:190px}.visual-number{font-family:Georgia,serif;font-size:45px;line-height:1.05;letter-spacing:-2px}.visual-description p{font-size:11px;color:#2b3d2b;margin:10px 0 0}.visual-description strong{color:#2b3d2b}.visual-foot{font-size:10px;margin-top:17px;color:#2b3d2b;border-top:1px solid #eee0c8;padding-top:10px}.answer-area{padding:24px 27px 25px}.task-kicker{font-size:9px;letter-spacing:1.2px;color:var(--orange);font-weight:600;margin-bottom:8px}.question{font-size:19px;line-height:1.45;font-weight:500;letter-spacing:-.25px;margin:0 0 19px}.answer-form{display:flex;gap:10px;align-items:stretch}.input-wrap{flex:1;min-width:0;display:flex;align-items:center;background:#16231a;border:1px solid #2b3d2b;border-radius:11px;padding:0 13px}.input-wrap:focus-within{border-color:var(--lime)}.input-wrap input{width:100%;border:0;outline:0!important;background:none;color:var(--text);padding:12px 0;min-width:0;font-size:18px}.input-wrap input::placeholder{font-size:12px;color:#c9ab82}.answer-unit{color:var(--muted);font-size:12px;margin-left:8px}.primary{background:var(--lime);color:var(--ink);border:1px solid var(--lime);border-radius:11px;font-size:12px;font-weight:650;padding:13px 20px}.secondary{background:transparent;color:var(--text);border:1px solid #c9ab82;border-radius:10px;padding:10px 14px;font-size:11px}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.choice{background:#16231a;border:1px solid #2b3d2b;color:var(--text);border-radius:10px;min-height:46px;padding:11px 14px;text-align:left;font-size:13px}.choice.selected{border-color:var(--lime);background:#2b3d2b}.choice.wrong{border-color:var(--orange)}.feedback{margin-top:15px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:1.65}.feedback.good{background:#2b3d2b;color:#eee0c8;border:1px solid #5f7b3f}.feedback.retry{background:#2b3d2b;color:#eee0c8;border:1px solid #9c6b40}.feedback.neutral{background:#2b3d2b;color:var(--blue)}.feedback strong{display:block;font-weight:650;margin-bottom:2px}.next-row{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}.next-row small{color:var(--muted);font-size:10px}.right-column{display:flex;flex-direction:column;gap:17px}.support-card{border:1px solid var(--line);border-radius:20px;padding:22px 21px;background:#2b3d2b}.support-card h3{font-size:15px;font-weight:550;margin:0 0 4px}.support-caption{font-size:11px;color:var(--muted);margin:0 0 17px}.hint-row{border-top:1px solid var(--line);padding:13px 0}.hint-row:last-of-type{padding-bottom:3px}.hint-trigger{display:flex;align-items:center;gap:9px;background:none;border:0;width:100%;text-align:left;color:var(--text);padding:0;font-size:11px}.hint-number{font-size:9px;border:1px solid #5f7b3f;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;color:var(--lime);flex-shrink:0}.hint-arrow{margin-left:auto;color:var(--muted)}.hint-text{font-size:11px;color:var(--muted);line-height:1.7;margin:10px 0 0 30px}.anchor-card{background:#b6cbe3;color:#16231a;border:0}.anchor-card .anchor-label{font-size:9px;font-weight:650;letter-spacing:1.5px}.anchor-card p{font-size:15px;line-height:1.5;letter-spacing:-.2px;margin:13px 0}.anchor-card small{font-size:10px;color:#2b3d2b}.solution{border-top:1px solid var(--line);margin-top:18px;padding-top:13px}.solution summary{font-size:11px;color:var(--muted);cursor:pointer}.solution ol{padding-left:20px;font-size:12px;color:var(--muted);line-height:1.8}.formula-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.formula-strip span{font-size:10px;border:1px solid #2b3d2b;padding:5px 8px;border-radius:6px;color:var(--lime)}.question-dots{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}.question-dot{width:25px;height:25px;border:1px solid #2b3d2b;border-radius:7px;background:none;color:var(--muted);font-size:10px;padding:0}.question-dot.current{border-color:var(--lime);color:var(--lime)}.question-dot.solved{background:#5f7b3f;color:#eee0c8;border-color:#5f7b3f}.bar-visual{width:100%}.segment-bar{height:76px;display:flex;gap:5px;margin-bottom:10px}.segment{flex:1;border-radius:7px;background:#eee0c8}.segment.filled{background:#2b3d2b}.segment-labels{display:flex;justify-content:space-between;font-size:11px;color:#2b3d2b}.bar-equation{font-size:27px;text-align:center;font-family:Georgia,serif;letter-spacing:-.5px;margin:17px 0 3px}.bar-equation small{font-family:inherit;font-size:18px}.part-caption{text-align:center;font-size:11px;color:#2b3d2b}.page-footer{display:flex;justify-content:space-between;gap:10px;color:#c9ab82;font-size:9px;margin-top:25px}.lab-card{padding:27px}.lab-card .visual-panel{margin:22px 0 0}.lab-toolbar{display:flex;gap:25px;flex-wrap:wrap;margin-top:22px}.lab-toolbar fieldset{border:0;margin:0;padding:0}.lab-toolbar legend{font-size:11px;color:var(--muted);margin-bottom:9px}.segmented{display:flex;gap:6px;flex-wrap:wrap}.segmented button{background:#16231a;border:1px solid #2b3d2b;color:var(--muted);border-radius:8px;padding:9px 15px;font-size:12px}.segmented button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--ink)}.lab-equation{font-size:20px;color:var(--lime);margin-top:21px}.lab-note{font-size:12px;color:var(--muted)}.completion-card{padding:36px;max-width:800px;margin:auto;text-align:center}.completion-icon{font-size:35px;color:var(--lime)}.completion-card h2{font-size:33px;margin-top:14px}.completion-card>p{color:var(--muted);font-size:14px}.recap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0}.recap-item{background:#2b3d2b;border:1px solid #2b3d2b;border-radius:14px;padding:20px 10px}.recap-item strong{display:block;font-size:28px;color:var(--lime);font-family:Georgia,serif;font-weight:400}.recap-item span{font-size:11px;color:var(--muted)}.end-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.review-list{text-align:left;margin:24px 0;padding:18px;border:1px solid var(--line);border-radius:12px}.review-list p{font-size:12px;margin:7px 0;color:var(--muted)}dialog{background:var(--panel);color:var(--text);border:1px solid #c9ab82;border-radius:20px;max-width:450px;width:calc(100% - 32px);padding:28px}dialog::backdrop{background:#16231adb}dialog h2{font-size:23px}dialog p{color:var(--muted);font-size:13px}.dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:23px}[hidden]{display:none!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(min-width:1500px){main{padding-top:52px}.visual-panel{padding-top:28px;padding-bottom:24px}.grid-100{width:190px}.answer-area{padding-top:28px;padding-bottom:30px}.lesson-intro{padding-bottom:24px}}
+@media(max-width:1180px){.sidebar{width:220px;padding:28px 15px}.main-shell{margin-left:220px;width:calc(100% - 220px)}main{padding:32px 28px 20px}.topbar{padding:0 28px}.exercise-layout{grid-template-columns:minmax(0,1fr) 240px;gap:15px}.support-card{padding:19px 17px}.visual-body{gap:17px}.grid-100{width:137px}.visual-panel{padding:19px 17px}.visual-number{font-size:38px}.lesson-intro,.answer-area{padding-left:22px;padding-right:22px}.lesson-top{padding-left:22px;padding-right:22px}.answer-form{flex-wrap:wrap}.answer-form .primary{flex-shrink:0}}
+@media(max-width:950px){.sidebar{width:195px;padding-left:12px;padding-right:12px}.main-shell{margin-left:195px;width:calc(100% - 195px)}.stage-link{padding:11px 7px;gap:8px}.stage-name{font-size:11px}.exercise-layout{grid-template-columns:minmax(0,1fr)}.right-column{display:grid;grid-template-columns:1.25fr 1fr}.percent-mark{font-size:60px}.visual-body{gap:30px}.grid-100{width:160px}.visual-description{max-width:220px}.hint-row{padding:10px 0}.sidebar-title{margin-top:40px}.sidebar-bottom{padding-top:30px}}
+@media(max-width:650px){.app-shell{display:block}.sidebar{position:static;width:100%;padding:17px 19px 13px;border-right:0;border-bottom:1px solid var(--line);display:block;overflow:visible}.brand{font-size:19px}.brand-icon{width:29px;height:29px;font-size:21px;line-height:28px;border-radius:8px}.sidebar-title,.sidebar-bottom,.sidebar .reset,.lab-nav small{display:none}#stage-nav{display:flex;overflow-x:auto;gap:7px;margin:18px -1px 0;padding-bottom:7px;scrollbar-width:thin}.stage-link{width:auto;flex-shrink:0;padding:8px 10px;margin:0;gap:7px;border-color:var(--line);border-radius:10px}.stage-index{width:22px;height:22px;font-size:9px}.stage-name{font-size:10px;white-space:nowrap}.stage-name small{display:none}.lab-nav{position:absolute;top:17px;right:19px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:0;font-size:9px;align-items:center;gap:5px}.lab-symbol{font-size:15px}.main-shell{margin:0;width:100%}.topbar{height:49px;padding:0 21px}.breadcrumb{font-size:9px}.breadcrumb span{margin:0 7px}.grade-tag{font-size:9px;padding:3px 8px}main{padding:25px 18px 20px}.page-heading{gap:0}.eyebrow{font-size:7px;letter-spacing:1.25px}h1{font-size:34px;letter-spacing:-1.3px;max-width:270px;margin:12px 0 10px}.percent-mark{font-size:48px;margin-right:2px}.page-heading p{font-size:11px;max-width:260px}.route-progress{margin:24px 0 19px}.lesson-top{padding:19px 18px 0}.lesson-intro{padding:12px 18px 18px}.lesson-label{font-size:9px}h2{font-size:23px}.lesson-intro p{font-size:12px}.visual-panel{margin:0 12px;padding:17px 14px}.visual-header>span:first-child{font-size:10px}.visual-pill{font-size:9px;padding:4px 8px}.visual-body{gap:17px}.grid-100{width:138px;gap:3px}.visual-description{max-width:132px}.visual-number{font-size:37px}.visual-description p{font-size:10px}.visual-foot{font-size:9px}.answer-area{padding:20px 18px}.question{font-size:18px}.answer-form{flex-wrap:nowrap;gap:7px}.answer-form .primary{padding:12px 13px;font-size:11px}.input-wrap{padding:0 11px}.input-wrap input{font-size:17px}.right-column{display:flex}.support-card{padding:20px}.anchor-card{display:none}.page-footer{font-size:8px}.page-footer>span:last-child{display:none}.next-row small{max-width:130px}.segment-bar{height:65px}.bar-equation{font-size:25px}.lab-card{padding:22px 18px}.lab-toolbar{gap:18px}.segmented button{padding:8px 11px}.completion-card{padding:27px 18px}.completion-card h2{font-size:28px}.recap-grid{gap:7px}.recap-item{padding:16px 5px}.recap-item strong{font-size:25px}.recap-item span{font-size:10px}.dialog-actions{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Site mascot */
+.page-heading>div:first-child{flex:1;min-width:0}
+.mascot-hero{flex:0 0 132px;width:132px;margin:0 0 0 20px;text-align:center}
+.mascot-hero img{display:block;width:132px;height:132px;object-fit:cover;border-radius:25px;border:1px solid #2b3d2b}
+.mascot-hero figcaption{font-size:10px;color:var(--muted);margin-top:9px;line-height:1.4}
+@media(max-width:950px){.mascot-hero{flex-basis:112px;width:112px;margin-left:12px}.mascot-hero img{width:112px;height:112px;border-radius:21px}}
+@media(max-width:650px){.page-heading{gap:12px}.mascot-hero{flex-basis:88px;width:88px;margin-left:0;align-self:center}.mascot-hero img{width:88px;height:88px;border-radius:19px}.mascot-hero figcaption{font-size:8px;margin-top:7px}.page-heading h1{font-size:clamp(25px,7vw,34px)}.page-heading p{max-width:245px}}
+.factor-list{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}.factor{border:1px solid #c9ab82;border-radius:7px;padding:4px 9px}.factor.common{background:#2b3d2b;color:#ffffff}.div-label{font-size:12px;font-weight:600}.nod-inputs{display:flex;gap:14px;flex-wrap:wrap}.nod-inputs label{font-size:12px}.nod-inputs input{display:block;width:110px;margin-top:6px;padding:9px;border:1px solid #c9ab82;border-radius:9px;background:#16231a;color:var(--text)}
+/* Shared visual language for lili.math trainers. */
+:root {
+  --trainer-bg: #16231A;
+  --trainer-panel: #2B3D2B;
+  --trainer-cream: #EEE0C8;
+  --trainer-sand: #C9AB82;
+  --trainer-cobalt: #2F5BB5;
+  --trainer-orange: #DD7A3A;
+  --trainer-gold: #E2B04A;
+  --trainer-blue: #B6CBE3;
+  --trainer-moss: #5F7B3F;
+  --trainer-caramel: #9C6B40;
+  --trainer-border: #EEE0C826;
+  --trainer-card: #2B3D2B66;
+  --trainer-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  --bg: var(--trainer-bg);
+  --fg: var(--trainer-cream);
+  --text: var(--trainer-cream);
+  --cream: var(--trainer-cream);
+  --muted: var(--trainer-sand);
+  --faint: var(--trainer-sand);
+  --line: var(--trainer-border);
+  --mint: var(--trainer-gold);
+  --ok: var(--trainer-gold);
+  --bad: var(--trainer-orange);
+  --miss: var(--trainer-orange);
+  --sans: var(--trainer-font);
+  --display: var(--trainer-font);
+  color-scheme: dark;
+}
+html, body {
+  background: var(--trainer-bg) !important;
+  color: var(--trainer-cream);
+  font-family: var(--trainer-font) !important;
+}
+body *, body *::before, body *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  font-style: normal !important;
+}
+h1, h2, h3, .page-heading h1 { font-family: var(--trainer-font); }
+h1, h2, .page-heading h1 { color: var(--trainer-cream); font-weight: 800; }
+:where(.sub, .lead, .caption, .muted, .small, figcaption) { color: var(--trainer-sand); }
+body :is(.eyebrow, .sidebar-title, .lesson-label, .task-kicker, .anchor-label, .visual-kicker, .sect) {
+  color: var(--trainer-gold);
+}
+body :is(.sidebar, .topbar) { background-image: none; }
+body .sidebar { background-color: var(--trainer-bg); }
+body .board text { font-family: var(--trainer-font); }
+body :is(.amb, .board) { background-image: none; }
+body :is(.mascot-hero, .mascot-hero img) { mask-image: none; }
+body svg.fig text {
+  paint-order: stroke;
+  stroke: var(--trainer-bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+body :is(.brand, .brand b, .trainer-wordmark) {
+  color: var(--trainer-cream);
+  font-family: var(--trainer-font);
+}
+.brand .brand-icon { display: none; }
+.trainer-wordmark { font-size: 1.2rem; font-weight: 800; letter-spacing: -.045em; margin: 0 0 1.2rem; }
+
+body :is(.card, .lesson-card, .support-card, .route-progress, .mode, dialog) {
+  --trainer-card-stripe: var(--trainer-cobalt);
+  color: var(--trainer-cream);
+  background: var(--trainer-card);
+  border: 1px solid var(--trainer-border);
+  border-top: 4px solid var(--trainer-card-stripe);
+  border-radius: 24px;
+}
+body :is(.card, .mode):nth-of-type(6n + 2), body .route-progress {
+  --trainer-card-stripe: var(--trainer-gold);
+}
+body :is(.card, .mode):nth-of-type(6n + 3), body .right-column .support-card:first-child {
+  --trainer-card-stripe: var(--trainer-orange);
+}
+body :is(.card, .mode):nth-of-type(6n + 4), body .right-column .support-card:nth-child(2) {
+  --trainer-card-stripe: var(--trainer-blue);
+}
+body :is(.card, .mode):nth-of-type(6n + 5) { --trainer-card-stripe: var(--trainer-moss); }
+body :is(.card, .mode):nth-of-type(6n + 6) { --trainer-card-stripe: var(--trainer-caramel); }
+body :is(.solution, .why) {
+  background: var(--trainer-card);
+  border-color: var(--trainer-border);
+}
+body .app-shell .visual-panel {
+  background: var(--trainer-cream);
+  color: var(--trainer-bg);
+}
+body .app-shell .visual-panel :is(.visual-description p, .visual-description strong, .visual-foot) {
+  color: var(--trainer-bg);
+}
+body .visual-number { font-family: var(--trainer-font); }
+body dialog { background: var(--trainer-bg); }
+body .mode:hover { border-top-color: var(--trainer-card-stripe); }
+
+body :is(button.primary, button.btn, a.btn, input[type="submit"]) {
+  color: var(--trainer-cream);
+  background: var(--trainer-cobalt);
+  border: 1.5px solid transparent;
+  border-radius: 18px;
+  filter: none;
+}
+body :is(.primary, .btn):is(.apr, .accent),
+body :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) +
+  :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) {
+  color: var(--trainer-bg);
+  background: var(--trainer-orange);
+}
+body :is(.primary, .btn):is(.gold, .yellow),
+body :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) +
+  :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) +
+  :is(.primary:not(.secondary), .btn:not(.sec, .ghost, .alt, .secondary)) {
+  color: var(--trainer-bg);
+  background: var(--trainer-gold);
+}
+body :is(button.secondary, a.secondary, button.ghost, .btn.sec, .btn.ghost, .btn.alt, .btn.secondary) {
+  color: var(--trainer-cream);
+  background: transparent;
+  border: 1.5px solid var(--trainer-cream);
+  border-radius: 18px;
+}
+body :is(.primary, .btn, .secondary):hover:not(:disabled) { filter: none; border-color: var(--trainer-cream); }
+body :is(button, a, input, summary, select):focus-visible {
+  outline: 2px solid var(--trainer-blue);
+  outline-offset: 3px;
+}
+body :is(.chip, .tag, .grade-tag, .pill, .visual-pill, .tile, .tabs button, .segmented button) {
+  color: var(--trainer-blue);
+  background: transparent;
+  border-color: var(--trainer-blue);
+}
+body :is(.chip, .tabs button, .segmented button):is(.on, .active, [aria-pressed="true"]) {
+  color: var(--trainer-gold);
+  background: transparent;
+  border-color: var(--trainer-gold);
+}
+body :is(.stage-link, .row, .choice, .opt) { color: var(--trainer-cream); }
+body :is(.stage-link.active, .row.run, .choice.selected, .opt.sel) {
+  border-color: var(--trainer-gold);
+}
+body :is(.stage-link.done, .row.ok, .row.passed, .row.pass) {
+  border-color: var(--trainer-moss);
+}
+body :is(.row.help, .choice.wrong, .opt.bad, input.bad, [aria-invalid="true"]) {
+  border-color: var(--trainer-orange);
+}
+body :is(.feedback.good, .fb.ok, .msg.good, .done:not(button, .stage-link), .ok:not(input, .row, .opt)) {
+  color: var(--trainer-gold);
+}
+body :is(.feedback.retry, .fb.bad, .msg.bad, .bad:not(input, .opt)) {
+  color: var(--trainer-orange);
+}
+body :is(.feedback.good, .fb.ok) {
+  border-color: var(--trainer-gold);
+  background: #E2B04A15;
+}
+body :is(.feedback.retry, .fb.bad) {
+  border-color: var(--trainer-orange);
+  background: #DD7A3A15;
+}
+body :is(.stage-link.done .stage-index, .row.ok .num) {
+  background: var(--trainer-moss);
+  color: var(--trainer-cream);
+}
+body :is(#progress-fill, .progress-fill, .progress-track > i) { background: var(--trainer-gold); }
+
+body :is(.qbig, .question, .expr, .fx, .cond, .stmt, .bar-equation) {
+  font-family: var(--trainer-font);
+  font-variant-numeric: tabular-nums;
+}
+body :is(.qbig, .expr, .fx, .bar-equation, .question:has(> .trainer-math, > .formula), .cond, .stmt):not(:has(svg:not(.trainer-root-mark, .radical-mark, .rs), canvas)) {
+  background: var(--trainer-cream);
+  color: var(--trainer-bg);
+  border: 1px solid transparent;
+  border-radius: 18px;
+  padding: .45em .65em;
+}
+body :is(.qbig, .expr, .fx, .bar-equation, .question:has(> .trainer-math), .question:has(> .formula), .cond, .stmt)
+  :is(.fr, .rad, .ov, .formula, .rs, .rs path, .rt, .ro, .q, .mid, .ex, .key, .trainer-math) {
+  color: inherit;
+}
+body :is(.qbig, .expr, .fx, .cond, .stmt) .rs path { stroke: currentColor; }
+body :is(.qbig, .expr, .fx, .cond, .stmt) .ov { border-top-color: currentColor; }
+body .rad .ov { padding-top: .16em; }
+.trainer-math, .trainer-root { display: inline-block; white-space: nowrap; }
+.trainer-root, .rt:has(> .trainer-root-mark) { position: relative; display: inline-block; padding-left: .74em; }
+.trainer-root-mark { position: absolute; left: 0; top: 0; width: .77em; height: 100%; overflow: visible; }
+.trainer-radicand, .rt:has(> .trainer-root-mark) > .ro {
+  display: inline-block;
+  padding: .16em .12em 0;
+  margin: 0;
+  border-top: .075em solid currentColor;
+  line-height: 1.15;
+}
+.trainer-frac {
+  display: inline-grid;
+  vertical-align: middle;
+  text-align: center;
+  font-size: .92em;
+  line-height: 1.12;
+}
+.trainer-frac > span { padding: .07em .18em; }
+.trainer-frac > span:first-child { border-bottom: .075em solid currentColor; }
+
+body .route-progress { padding: 10px 16px; }
+body :is(.anchor-card small, .route-progress small) { color: var(--trainer-sand); }
+body .row.run .stt { color: var(--trainer-gold); }
+body .row.help .stt { color: var(--trainer-orange); }
+body :is(input:not([type]), input[type="text"], input[type="number"], input[type="search"], textarea, select) {
+  background-color: var(--trainer-bg);
+  color: var(--trainer-cream);
+  border-color: var(--trainer-border);
+}
+body :is(input, textarea)::placeholder { color: var(--trainer-sand); opacity: 1; }
+body :is(input.bad, [aria-invalid="true"]) { border-color: var(--trainer-orange); }
+body :is(input.ok, input.good) { border-color: var(--trainer-gold); }
+body a:not(:where(.brand, .btn, .secondary, .pill, .chip, .breadcrumb a)) {
+  color: var(--trainer-blue) !important;
+}
+
+/* Cycle all six accents through repeated controls. Text stays light on dark. */
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row) { --trainer-item: var(--trainer-cobalt); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 2) { --trainer-item: var(--trainer-gold); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 3) { --trainer-item: var(--trainer-orange); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 4) { --trainer-item: var(--trainer-blue); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 5) { --trainer-item: var(--trainer-moss); }
+body :is(.stage-link, .tabs button, .segmented button, .chips .chip, .hint-row):nth-child(6n + 6) { --trainer-item: var(--trainer-caramel); }
+body :is(.tabs button, .segmented button, .chips .chip):not(.on, .active, [aria-pressed="true"]) {
+  color: var(--trainer-cream);
+  border-color: var(--trainer-item);
+}
+body :is(.stage-link:not(.active, .done) .stage-index, .hint-row .hint-number) {
+  color: var(--trainer-cream);
+  border-color: var(--trainer-item);
+}
+body .mascot-hero img { object-fit: contain; }
+.trainer-identity { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.trainer-identity .trainer-wordmark { margin: 0; }
+.trainer-identity img {
+  display: block;
+  margin-left: auto;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 18px;
+  border: 1px solid var(--trainer-border);
+}
+.trainer-identity--outer { width: min(100%, 660px); margin: 0 auto; padding: 16px 16px 0; }
+
+.intro-content{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.intro-content>p{flex:1 1 240px}
+.identity-mark{display:block;object-fit:contain;flex:none;border-radius:7px}.identity-label{display:inline-flex;align-items:center;gap:9px}.identity-brand{width:36px;height:36px}.identity-progress,.identity-hint,.identity-footer{width:26px;height:26px}.page-footer .identity-label{gap:7px}
+body, body .sidebar {
+  background-image: linear-gradient(#C9AB8233 1px, transparent 1px),
+                    linear-gradient(90deg, #C9AB8233 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+body .lesson-intro .intro-content > p {
+  font-size: clamp(16px, 1.35vw, 18px);
+  line-height: 1.65;
+  color: var(--trainer-cream);
+}
+body .question { font-size: clamp(17px, 1.5vw, 20px); }
+.math-nowrap { display: inline-block; max-width: 100%; white-space: nowrap; overflow-x: auto; overflow-y: hidden; vertical-align: middle; line-height: 1.35; padding-block: .12em; }
+body :is(.hint-text, .solution ol, .feedback, .anchor-card p) { font-size: clamp(15px, 1.25vw, 17px); line-height: 1.6; }
+body .anchor-card small { font-size: 15px; line-height: 1.5; }
+body .intro-content > p { min-width: 0; }
+body .lesson-intro .math-definition { color: var(--trainer-gold); font-weight: 750; }
+
+body .math-var-x { color: #B6CBE3; font-weight: 800; font-style: normal; }
+body .math-var-y { color: #DD7A3A; font-weight: 800; font-style: normal; }
+body .visual-panel .math-var-x { color: #2F5BB5; }
+body .visual-panel .math-var-y { color: #16231A; }
+
+body .math-var-k { color: #E2B04A; font-weight: 800; }
+body .math-var-b { color: #EEE0C8; font-weight: 800; text-decoration: underline; text-decoration-color: #9C6B40; text-underline-offset: .16em; }
+body :is(.math-var-k, .math-var-b) { font-size: 1.14em; line-height: 1; }
+body .visual-panel .math-var-k { color: #9C6B40; }
+body .visual-panel .math-var-b { color: #2B3D2B; }
+.coordinate-graph { width: 100%; max-width: 500px; min-width: 0; margin: 0 auto; }
+.coordinate-graph svg { display: block; height: auto; }
+.coordinate-graph figcaption { color: #16231A; font-size: 1.15rem; font-weight: 800; }
+.intro-content .coordinate-graph figcaption { color: var(--trainer-cream); }
+.coordinate-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr)); gap: 18px; width: 100%; }
+.coordinate-group .coordinate-graph { max-width: 500px; }
+body .intro-content > p, .intro-content > .coordinate-graph { flex: 0 0 100%; }
+.coordinate-graph svg text { font-weight: 650; }
+@media (min-width: 951px) and (max-width: 1350px) {
+  .exercise-layout:has(.coordinate-graph) { grid-template-columns: minmax(0, 1fr); }
+  .exercise-layout:has(.coordinate-graph) .right-column { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 650px) {
+  .coordinate-group { grid-template-columns: minmax(0,1fr); }
+}
+.lesson-explanation{width:100%;min-width:0;color:var(--trainer-cream)}.lesson-explanation p{font-size:clamp(17px,1.65vw,20px);line-height:1.6}.lesson-explanation h4{margin:1em 0 .35em}.lesson-explanation .coordinate-graph figcaption{color:var(--trainer-cream)}
+[hidden]{display:none!important}.inside{padding:clamp(17px,3vw,34px);font-size:clamp(16px,1.25vw,19px);line-height:1.58}.inside p{margin:.7em 0}.inside h2{font-size:clamp(24px,3vw,35px);margin:.35em 0 .75em}.inside h3{font-size:1.19em;margin:1.1em 0 .4em}.inside h4{font-size:1.05em;margin:.2em 0}.marker{color:var(--trainer-sand);font-weight:700;font-size:.86rem}.statement,.step,.theorem,.checkset,.notebook,.own{border-radius:12px;padding:14px 18px;margin:14px 0;background:var(--trainer-bg);border:1px solid var(--trainer-border)}.statement{border-left:4px solid var(--trainer-gold)}.statement b,.theorem strong,.theorem b{color:var(--trainer-gold)}.graph{max-width:480px;padding:8px;margin:14px auto;background:var(--trainer-cream);border-radius:15px;color:var(--trainer-bg)}.graph svg{display:block;width:100%;height:auto}.graph figcaption{font-size:.86rem;text-align:center;color:var(--ink);margin:3px 3px 7px}.step{border-left:3px solid var(--trainer-blue)}.equation{font:600 clamp(16px,1.8vw,22px)/1.7 Georgia,serif;text-align:center;color:var(--trainer-cream);padding:8px 2px}.lf{display:inline-flex;vertical-align:middle;align-items:stretch;flex-direction:column;text-align:center;line-height:1.12;margin:2px .09em;font-family:Georgia,serif}.lf>span:first-child{border-bottom:1.3px solid;padding:0 .12em .08em}.lf>span+span{padding:.09em .12em 0}.controls,.control{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.action,#lili-ppr-show{border-radius:11px;border:1px solid #c9ab82;background:#203325;color:#eee0c8;padding:9px 15px;min-height:43px;font-weight:600}.action.primary{background:#c9ab82;color:#16231a}.action:disabled{opacity:.45}.inside input{background:#16231a;color:#eee0c8;border:1px solid #c9ab82;border-radius:8px;padding:8px;font-size:17px;width:9em;max-width:100%}.inside label{display:block;margin:8px 0}.inside details{margin:14px 0}.inside summary{cursor:pointer;font-weight:650;color:#b6cbe3;padding:5px 0}.inside details[open] summary{margin-bottom:8px}.summarylist{padding:0}.summarylist li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--trainer-border)}.feedback{color:#eee0c8;font-weight:600}.muteline{color:#c9ab82;font-size:.9em}.breadcrumb a{color:inherit}.main-shell main{max-width:1050px}.page-heading p,.grade-tag,.stage-name,.sidebar-bottom{font-size:.94rem}.stage-name small,.breadcrumb,.reset,.sidebar-title{font-size:.79rem}.inside ol{padding-inline-start:1.4em}.inside li{padding:3px 0}.page-heading{margin-bottom:22px}.sidebar-bottom{margin-top:18px;padding-top:8px}.topbar{height:auto;min-height:65px;flex-wrap:wrap;padding-top:7px;padding-bottom:7px}.stu-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.stage-link{padding:7px 9px}.stage-link.active{outline:1px solid #c9ab82}.lesson-card:focus{outline:0}.lesson-card:focus-visible{outline:2px solid #b6cbe3}.sidebar-title{margin-top:22px;margin-bottom:8px}.inside .controls{margin-top:20px}.stage-index{background:var(--trainer-panel);border-color:var(--trainer-sand)}@media(max-width:840px){.app-shell{display:block}.sidebar{display:block;width:100%;position:static;padding:12px 16px;max-height:none;border:0}.sidebar .brand{font-size:19px}.sidebar .sidebar-title,.sidebar .sidebar-bottom,.sidebar .reset{display:none}#route{display:flex;overflow-x:auto;padding:5px 2px 6px;gap:4px}.stage-link{min-width:96px;width:auto;max-width:165px;margin:2px 0;flex-shrink:0}.stage-index{width:19px;height:19px}.stage-name{font-size:.82rem}.stage-name small{font-size:.7rem}.main-shell{margin:0;width:100%}.topbar{padding:8px 15px}.main-shell main{padding:18px 12px}.page-heading h1{font-size:clamp(25px,5.4vw,35px)}.page-heading p{font-size:.9rem}.inside{padding:16px}.statement,.step,.theorem,.checkset,.notebook,.own{padding:12px}.graph{padding:4px}#route::-webkit-scrollbar{height:5px}.breadcrumb span{margin:0 6px}}@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}</style><link rel="stylesheet" href="/assets/lesson-paper.css?v=5"><script defer src="/assets/new-year-decoration.js"></script><script defer src="/assets/lesson-paper.js?v=5"></script></head><body><div class="app-shell"><aside class="sidebar"><a href="/materialy.html" class="brand"><span class="brand-icon" aria-hidden="true">ℓ</span>lili.math</a><div class="sidebar-title">МАРШРУТ УРОКА</div><nav id="route" aria-label="Разделы урока"></nav><p class="sidebar-bottom" id="savedHint"></p></aside><div class="main-shell"><div class="topbar"><div class="breadcrumb"><a href="/materialy.html">Материалы</a><span>›</span>Геометрия</div><div class="stu-tools"><button type="button" id="lili-ppr-show" aria-controls="lili-ppr-board">Лист в клетку</button><button type="button" class="action" data-reset>Начать заново</button></div></div><main><header class="page-heading"><div><span class="eyebrow">8 КЛАСС · ВАРИАНТ 2</span><h1>Подобие и <em>средняя линия</em></h1><p>60 минут · 5 задач с чертежами и записями в тетради</p></div><figure class="mascot-hero"><img src="/img/cat-think.jpg" width="132" height="132" alt=""></figure></header><p class="muteline" id="label"></p><article id="scene" class="lesson-card" tabindex="-1"></article><noscript>Для построения чертежей по шагам включи JavaScript.</noscript></main></div></div><script>'use strict';const tasks=[{"title":"Средняя линия","min":7,"condition":"Точки M и N являются серединами сторон AB и BC треугольника ABC, сторона AB равна 20, сторона BC равна 27, сторона AC равна 28. Найдите MN.","draw":["Построй треугольник ABC. Обведи сторону AC: её длина равна 28.","Отметь середины M на AB и N на BC. Одинаковые штрихи обозначают равные отрезки.","Соедини M и N. Какой стороне параллелен этот отрезок?"],"steps":[["Распознаём среднюю линию","M и N делят две стороны пополам. Поэтому отрезок MN, соединяющий их, называется средней линией.","AM = MB, BN = NC"],["Выбираем нужную сторону","На AB и BC уже стоят середины. Третья сторона, AC, лежит напротив средней линии. Теорема связывает MN именно с AC, поэтому числа 20 и 27 в вычислении не нужны.","MN ∥ AC; MN = AC : 2"],["Находим длину","Берём половину от 28. Результат ожидаемо меньше длины основания вдвое.","MN = 28 : 2 = 14"]],"rules":[["Определение","Средняя линия треугольника соединяет середины двух его сторон."],["Теорема о средней линии","Средняя линия треугольника параллельна третьей стороне и равна половине этой стороны."]],"given":"△ABC; M ∈ AB, AM = MB; N ∈ BC, BN = NC; AB = 20, BC = 27, AC = 28.","find":"MN.","book":["M и N — середины AB и BC, значит, MN — средняя линия △ABC.","По теореме о средней линии MN ∥ AC и MN = AC : 2 = 28 : 2 = 14."],"ans":"14.","practice":"M и N — середины AB и BC. Сторона AC равна 34. Найди MN.","key":17,"hint":"Посмотри на сторону, на которой нет ни M, ни N. Раздели её длину пополам.","proof":"MN = AC : 2 = 34 : 2 = 17."},{"title":"Часть стороны","min":9,"condition":"Прямая, параллельная стороне AC треугольника ABC, пересекает стороны AB и BC в точках M и N соответственно. AB = 9, AC = 18, MN = 8. Найдите AM.","draw":["Начерти △ABC. AB = 9, AC = 18.","На AB отметь M, на BC — N. Проведи MN параллельно AC. MN = 8.","Выдели маленький △MBN. Найди общую вершину B и отрезок AM ниже точки M."],"steps":[["Доказываем подобие","У треугольников MBN и ABC угол B общий. Угол BMN равен углу BAC: их стороны лежат на одной прямой AB и на параллельных MN и AC. Двух пар равных углов достаточно.","△MBN ∼ △ABC"],["Сопоставляем стороны","Обходи вершины в одном порядке: M ↔ A, B ↔ B, N ↔ C. Тогда MN соответствует AC, а BM — BA. В каждом отношении сверху бери сторону маленького треугольника.","BM : BA = MN : AC = 8 : 18"],["Вычисляем BM","Берём от стороны BA ту же долю, какую MN составляет от AC.","BM = 9 · 8 : 18 = 4"],["Отвечаем на вопрос","Нужен не BM, а оставшийся кусок AM. Весь отрезок AB состоит из AM и MB.","AM = AB − BM = 9 − 4 = 5"]],"rules":[["Углы и параллельность","При пересечении параллельных прямых секущей соответственные углы равны."],["Первый признак подобия","Если два угла одного треугольника соответственно равны двум углам другого, треугольники подобны."],["Свойства","У подобных треугольников соответствующие стороны пропорциональны. Если M лежит между A и B, то AB = AM + MB."]],"given":"△ABC; M ∈ AB, N ∈ BC, MN ∥ AC; AB = 9, AC = 18, MN = 8.","find":"AM.","book":["∠MBN = ∠ABC, ∠BMN = ∠BAC (MN ∥ AC). Следовательно, △MBN ∼ △ABC по двум углам.","BM / BA = MN / AC, откуда BM = 9 · 8 / 18 = 4.","AM = AB − BM = 9 − 4 = 5."],"ans":"5.","practice":"В △ABC отрезок MN параллелен AC, M ∈ AB, N ∈ BC. AB = 15, AC = 20, MN = 12. Найди AM.","key":6,"hint":"Найди сначала BM, а затем вычти его из AB.","proof":"BM = 15 · 12 : 20 = 9; AM = 15 − 9 = 6."},{"title":"Диагональ трапеции","min":12,"condition":"Диагонали AC и BD трапеции ABCD с основаниями BC и AD пересекаются в точке O. BC = 10, AD = 14, AC = 48. Найдите AO.","draw":["Начерти трапецию ABCD. Отметь два параллельных основания: BC = 10 и AD = 14.","Проведи диагонали AC и BD. Назови точку пересечения O. Число 48 относится ко всей диагонали AC.","Выдели △AOD снизу и △COB сверху. На диагонали AC отметь искомую часть AO."],"steps":[["Находим равные углы","Углы AOD и COB вертикальные. Углы OAD и OCB равны как накрест лежащие при AD ∥ BC и секущей AC. Значит, нижний и верхний треугольники подобны.","△AOD ∼ △COB"],["Получаем отношение частей","A соответствует C, D — B, O — O. Поэтому AO относится к OC так же, как нижнее основание AD к верхнему BC.","AO : OC = AD : BC = 14 : 10 = 7 : 5"],["Делим целое в данном отношении","AO содержит 7 равных частей, OC — 5 таких же частей. Диагональ AC включает оба отрезка, то есть 12 частей. Узнаём длину одной.","1 часть: 48 : (7 + 5) = 4"],["Находим и проверяем","Отрезок AO соответствует большему основанию, поэтому берём 7 частей. OC составляет 5 частей; вместе получаем длину всей диагонали.","AO = 7 · 4 = 28; OC = 20; 28 + 20 = 48"]],"rules":[["Вертикальные углы","Две пересекающиеся прямые образуют пары равных вертикальных углов."],["Накрест лежащие углы","При параллельных основаниях и секущей накрест лежащие углы равны."],["Подобие и отношение","По двум равным углам треугольники подобны; соответствующие стороны пропорциональны. Чтобы разделить число в отношении 7 : 5, сначала раздели его на 7 + 5 частей."]],"given":"ABCD — трапеция, BC ∥ AD; AC ∩ BD = {O}; BC = 10, AD = 14, AC = 48.","find":"AO.","book":["∠AOD = ∠COB (вертикальные); ∠OAD = ∠OCB (накрест лежащие при AD ∥ BC). Поэтому △AOD ∼ △COB.","AO / OC = AD / BC = 14 / 10 = 7 / 5. Пусть AO = 7x, OC = 5x.","7x + 5x = AC = 48; x = 4. Тогда AO = 7 · 4 = 28."],"ans":"28.","practice":"В трапеции с теми же обозначениями BC = 6, AD = 10, AC = 32. Найди AO.","key":20,"hint":"AO : OC = AD : BC. Длине всей диагонали соответствует сумма частей.","proof":"AO : OC = 10 : 6 = 5 : 3; AO = 32 : 8 · 5 = 20."},{"title":"Площадь остатка","min":9,"condition":"В треугольнике ABC отмечены середины M и N сторон BC и AC соответственно. Площадь треугольника CNM равна 20. Найдите площадь четырёхугольника ABMN.","draw":["Построй △ABC, расположив C сверху. Отметь M на BC и N на AC.","Проверь, что M и N — середины своих сторон. Проведи MN и выдели △CNM. Его площадь равна 20.","Выдели четырёхугольник ABMN ниже MN. Это то, что останется от большого треугольника, если убрать маленький."],"steps":[["Сравниваем стороны","N и M — середины CA и CB. Значит, CN составляет половину CA. Отрезок MN — средняя линия, поэтому MN ∥ AB. У маленького и большого треугольников общий угол C и равные соответственные углы при N и A.","△CNM ∼ △CAB; CN : CA = 1 : 2"],["Переходим от длины к площади","У подобных фигур обе линейные величины, например основание и высота, меняются вдвое. Значит, площадь меняется в 2 · 2 = 4 раза, а не в 2 раза.","S(CNM) : S(CAB) = (1 : 2)² = 1 : 4"],["Находим площадь большого треугольника","Маленький треугольник занимает одну четверть всего треугольника. Если четверть равна 20, то целое равно 80.","S(ABC) = 4 · 20 = 80"],["Находим площадь четырёхугольника","Большой треугольник состоит ровно из двух частей без наложения. Убираем маленький треугольник.","S(ABMN) = 80 − 20 = 60"]],"rules":[["Теорема о средней линии","Отрезок между серединами двух сторон треугольника параллелен третьей стороне и равен её половине."],["Площади подобных треугольников","Отношение площадей равно квадрату отношения соответствующих сторон."],["Сложение площадей","Площадь целой фигуры равна сумме площадей её неперекрывающихся частей."]],"given":"△ABC; M — середина BC, N — середина AC; S(CNM) = 20.","find":"S(ABMN).","book":["MN — средняя линия △ABC, поэтому MN ∥ AB. △CNM ∼ △CAB по двум углам; CN / CA = 1/2.","S(CNM) / S(CAB) = (1/2)² = 1/4, поэтому S(ABC) = 20 · 4 = 80.","S(ABMN) = S(ABC) − S(CNM) = 80 − 20 = 60."],"ans":"60.","practice":"M и N — середины сторон BC и AC, S(CNM) = 12. Найди S(ABMN).","key":36,"hint":"Сначала найди площадь всей фигуры, затем вычти площадь маленького треугольника.","proof":"S(ABC) = 4 · 12 = 48; S(ABMN) = 48 − 12 = 36."},{"title":"Площадь по отношению","min":9,"condition":"Прямая, параллельная стороне AC треугольника ABC, пересекает стороны AB и BC в точках M и N соответственно. AC = 24, MN = 18. Площадь треугольника ABC равна 48. Найдите площадь треугольника MBN.","draw":["Построй △ABC. Обведи его основание AC = 24. Число 48 обозначает площадь всей фигуры.","Отметь M на AB и N на BC. Соедини их так, чтобы MN ∥ AC. MN = 18.","Выдели △MBN. Ему принадлежит основание MN; всей фигуре принадлежит основание AC."],"steps":[["Доказываем подобие","Угол при B общий; ∠BMN = ∠BAC, так как MN ∥ AC. Значит, △MBN и △ABC подобны по двум углам.","△MBN ∼ △ABC"],["Выбираем направление отношения","Ищем маленькую площадь по большой. Сравниваем маленькую сторону с соответствующей большой, а не наоборот.","k = MN : AC = 18 : 24 = 3 : 4"],["Возводим отношение в квадрат","Сторона уменьшилась до 3/4 исходной длины. Высота уменьшилась в той же пропорции, поэтому доля площади равна произведению двух дробей 3/4.","S(MBN) : S(ABC) = (3/4)² = 9/16"],["Находим площадь","Возьми девять шестнадцатых от 48. Раздели на 16, затем умножь на 9. Ответ меньше 48 — так и должно быть.","S(MBN) = 48 : 16 · 9 = 27"]],"rules":[["Подобие по двум углам","Общий угол и равенство соответственных углов при MN ∥ AC дают подобие двух треугольников."],["Коэффициент подобия","Подели сторону первого треугольника на соответствующую сторону второго. Укажи, какой треугольник берёшь первым."],["Отношение площадей","Если отношение соответствующих сторон равно k, то отношение площадей этих же треугольников равно k²."]],"given":"△ABC; M ∈ AB, N ∈ BC, MN ∥ AC; AC = 24, MN = 18, S(ABC) = 48.","find":"S(MBN).","book":["∠MBN = ∠ABC, ∠BMN = ∠BAC (MN ∥ AC). По двум углам △MBN ∼ △ABC.","MN / AC = 18 / 24 = 3/4, поэтому S(MBN) / S(ABC) = (3/4)² = 9/16.","S(MBN) = 48 · 9 / 16 = 27."],"ans":"27.","practice":"MN ∥ AC, M ∈ AB, N ∈ BC. MN = 12, AC = 18, S(ABC) = 54. Чему равна S(MBN)?","key":24,"hint":"Отношение сторон 12 : 18 = 2 : 3. Для площадей возведи это отношение в квадрат.","proof":"S(MBN) = 54 · (2/3)² = 54 · 4 / 9 = 24."}];function figure(i,level){const ink="#2b3d2b",gold="#805612",blue="#395d80",red="#994a2b";
+ const line=(p,q,col=ink,width=2.2,extra="")=>`<path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}" fill="none" stroke="${col}" stroke-width="${width}" ${extra}/>`;
+ const txt=(x,y,s,col=ink,anchor="middle")=>`<text x="${x}" y="${y}" fill="${col}" font-family="Georgia,serif" font-size="17" font-weight="bold" text-anchor="${anchor}" paint-order="stroke" stroke="#eee0c8" stroke-width="3" stroke-linejoin="round">${s}</text>`; 
+ const pt=(p,s,dx,dy)=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.8" fill="${ink}"/>`+txt(p[0]+dx,p[1]+dy,s);
+ const mix=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k];
+ const fill=(points,col)=>`<polygon points="${points.map(p=>p.join(',')).join(' ')}" fill="${col}" fill-opacity=".23"/>`;
+ const hatch=(p,q,c)=>{const a=mix(p,q,.50),dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l;let str="";for(let j=0;j<c;j++){const m=(j-(c-1)/2)*4.5,b=[a[0]+m*ux,a[1]+m*uy];str+=line([b[0]-uy*5,b[1]+ux*5],[b[0]+uy*5,b[1]-ux*5],ink,1.8)}return str};
+ const ax=(a,b,f=.35)=>{const p=mix(a,b,f);return `<path d="M${p[0]-5},${p[1]-4}l5,4 -5,4" fill="none" stroke="${ink}" stroke-width="1.8"/>`};
+ let out="",base="",dots="",over="",under="",desc="";
+ if(i===2){const A=[56,169],D=[280,169],B=[87,40],C=[247,40],O=mix(A,C,7/12);
+ base=line(A,B)+line(B,C,blue,3)+line(C,D)+line(A,D,blue,3)+ax(B,C)+ax(A,D)+txt(167,30,"10")+txt(163,192,"14");
+ if(level>=2){base+=line(A,C)+line(B,D);dots+=pt(O,"O",0,-9)}
+ if(level>=3){under+=fill([A,O,D],red)+fill([C,O,B],blue);over+=line(A,O,red,3.4)}
+ dots+=pt(A,"A",-11,9)+pt(B,"B",-10,0)+pt(C,"C",11,0)+pt(D,"D",12,9);desc=["","Трапеция ABCD с основаниями BC и AD.","Диагонали AC и BD пересекаются в O.","Выделены треугольники AOD и COB. Искомый отрезок AO лежит на нижней части диагонали AC."][level];}
+ else {const A=[54,169],C0=[286,169],B0=i===0?[121,32]:[153,32];const apex=B0,left=A,right=C0,rev=i===3,k=(i===1?4/9:i===4?3/4:.5),L=mix(apex,left,k),R=mix(apex,right,k),m=rev?R:L,n=rev?L:R;
+ if(level>=3&&(i===1||i===4))under+=fill([apex,L,R],blue);if(level>=2&&rev)under+=fill([apex,L,R],blue);if(level>=3&&rev)under+=fill([left,right,R,L],red);
+ base=line(left,apex)+line(apex,right)+line(left,right,blue,2.8);
+ if(level>=2){dots+=pt(m,"M",rev?12:-13,1)+pt(n,"N",rev?-14:13,1);
+ if(i===0||rev)over+=hatch(apex,L,1)+hatch(L,left,1)+hatch(apex,R,2)+hatch(R,right,2);}
+ if(level>=(i===1||rev||i===4?2:3)){base+=line(L,R,gold,2.8)+ax(L,R,.57)+ax(left,right,.57)}
+ if(i===1&&level>=3)over+=line(left,L,red,3.6);
+ if(i===0)base+=txt(170,193,"28");if(i===1||i===4){base+=txt(170,193,i===1?"18":"24");if(level>=2)over+=txt((L[0]+R[0])/2-17,L[1]-5,i===1?"8":"18")}
+ dots+=pt(apex,rev?"C":"B",0,-9)+pt(left,"A",-12,9)+pt(right,rev?"B":"C",12,9);
+ desc=level===1?"Треугольник ABC.":level===2?"Треугольник ABC с точками M и N на сторонах.":"Треугольник ABC с точками M и N и отрезком MN."}
+ return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${desc}" viewBox="0 0 345 200"><title>${desc}</title>${under}${base}${over}${dots}</svg>`}
+function runLesson(){
+ const $=id=>document.getElementById(id),app=$('scene'),nav=$('route'),pKey='lilimath.geometry.variant2.lesson.v1',base={view:0,pos:[0,0,0,0,0],checks:Array(5).fill(null),answers:Array(5).fill(''),warm:false};let state=JSON.parse(JSON.stringify(base)),persist=true;try{const p=JSON.parse(localStorage.getItem(pKey)||'null');if(p&&Array.isArray(p.pos)&&p.pos.length===5&&Array.isArray(p.checks)&&p.checks.length===5&&Array.isArray(p.answers)&&p.answers.length===5){state={...base,...p};state.view=Math.max(0,Math.min(7,Number(state.view)||0));state.pos=state.pos.map((v,i)=>Math.max(0,Math.min(3+tasks[i].steps.length,Number(v)||0)))}}catch{}
+ const save=()=>{try{localStorage.setItem(pKey,JSON.stringify(state))}catch{persist=false} $('savedHint').textContent=persist?'Ход урока сохраняется в этом браузере.':'Сейчас прогресс доступен до закрытия страницы.'};
+ const safe=x=>String(x).replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+ const f=(num,den)=>`<span class="lf" role="math" aria-label="${safe(num)} делить на ${safe(den)}"><span>${safe(num)}</span><span>${safe(den)}</span></span>`;
+ const fm=s=>safe(s).replace(/(\bS\([A-Z]+\)|[A-Z]{1,3}|[0-9]+|n)\s*\/\s*(S\([A-Z]+\)|[A-Z]{1,3}|[0-9]+)/g,(m,n,d)=>f(n,d));
+ const names=['Перед началом',...tasks.map(t=>t.title),'Закрепление','Мой итог'],times=[4,...tasks.map(t=>t.min),8,2];
+ const btn=(s,data,prime=false)=>`<button type="button" class="action${prime?' primary':''}" ${data}>${s}</button>`;
+ const jump=(v)=>{state.view=v;save();render();app.scrollIntoView?.({block:'start'});app.focus?.({preventScroll:true})};
+ const graph=(idx,l,unused=false)=>`<figure class="graph">${figure(idx,l)}<figcaption>Чертёж к задаче · не измеряй длины по рисунку</figcaption></figure>`;
+ const notebook=(i,t)=>`<details class="notebook" open><summary>Эталонная запись в тетради</summary><div><p><b>Дано:</b> ${fm(t.given)}</p><p><b>Найти:</b> ${fm(t.find)}</p><b>Решение</b><ol>${t.book.map(y=>`<li>${fm(y)}</li>`).join('')}</ol><p><b>Ответ:</b> ${fm(t.ans)}</p></div></details>`;
+ function practise(i){const t=tasks[i],ok=state.checks[i],ans=state.answers[i],tag=`practice-${i}`;return `<section class="checkset"><h3>Закрепление ${i+1}. ${t.title}</h3><p>${fm(t.practice)}</p><form data-pr="${i}"><label for="${tag}">Твой ответ</label><div class="control"><input id="${tag}" type="text" inputmode="decimal" autocomplete="off" maxlength="16" data-answer="${i}" value="${safe(ans)}"><button class="action primary">Проверить</button></div></form><p class="feedback" id="feedback-${i}" role="status">${ok===true?'Верно. '+fm(t.proof):ok===false?'Пока неверно. '+t.hint:''}</p><details><summary>Подсказка</summary><p>${fm(t.hint)}</p></details></section>`}
+ function render(){const v=state.view;
+ nav.innerHTML=names.map((n,i)=>`<button type="button" class="stage-link ${i===v?'active':''}" data-view="${i}" ${i===v?'aria-current="step"':''}><span class="stage-index">${i===0?'•':i===7?'✓':i}</span><span class="stage-name">${n}<small>${times[i]} мин</small></span></button>`).join('');
+ $('label').textContent=v===0?'Начало урока':v===7?'Итог':v===6?'Самостоятельная работа':`Задача ${v} из 5`;
+ if(v===0){app.innerHTML=`<div class="inside"><span class="marker">4 минуты · разминка</span><h2>Чем половина стороны отличается от половины площади?</h2><p>К концу занятия ты сможешь распознать среднюю линию, назвать подобные треугольники и записать доказательство, а не только число.</p><div class="theorem"><b>Средняя линия</b> — отрезок, соединяющий середины двух сторон треугольника. Она параллельна третьей стороне и вдвое короче неё.</div><p><strong>Устно:</strong> третья сторона равна 12. Чему равна средняя линия? Если все стороны уменьшить вдвое, во сколько раз уменьшится площадь?</p><details ${state.warm?'open':''} id="warm"><summary>Сверить рассуждение</summary><p>Средняя линия равна 6. Площадь уменьшится в четыре раза: основание и соответствующая высота станут вдвое короче, а в формуле площади они перемножаются.</p></details><p class="muteline">Маршрут: 4 минуты разминки → 46 минут на пять исходных задач → 8 минут закрепления → 2 минуты на итог.</p>${btn('Начать задачу 1','data-view="1"',true)}</div>`; $('warm').ontoggle=()=>{state.warm=$('warm')?.open||false;save()};return}
+ if(v===6){app.innerHTML=`<div class="inside"><span class="marker">8 минут · самостоятельно</span><h2>Пять похожих задач</h2><p>Сначала реши без подсказки. Здесь числа отличаются от разобранных. Пустой ответ ошибкой не считается.</p>${tasks.map((t,i)=>practise(i)).join('')}${btn('Мой итог','data-view="7"',true)}</div>`;return}
+ if(v===7){const good=state.checks.filter(x=>x===true).length,bad=state.checks.filter(x=>x===false).length;app.innerHTML=`<div class="inside"><span class="marker">2 минуты · итог</span><h2>Что получается самостоятельно</h2><p>Верно: <strong>${good} из 5</strong>. Ещё исправить: ${bad}. Без попытки: ${5-good-bad}.</p><ul class="summarylist">${tasks.map((t,i)=>`<li><a href="#zadacha-${i+1}" data-view="${i+1}">${i+1}. ${t.title}</a><span>${state.checks[i]===true?'Верно':state.checks[i]===false?'Нужен повтор':'Без попытки'}</span></li>`).join('')}</ul><p>Объясни своими словами: когда используется коэффициент подобия, а когда его квадрат? Почему в трапеции сумма частей соответствует целой диагонали?</p>${btn('Вернуться к закреплению','data-view="6"',true)}</div>`;return}
+ const i=v-1,t=tasks[i],s=state.pos[i],end=3+t.steps.length;
+ app.innerHTML=`<div class="inside"><span class="marker">Задача ${v} · ${t.min} минут</span><h2>${t.title}</h2><div class="statement"><b>Условие</b><p>${t.condition}</p></div>
+ ${s>0?`<h3>Построение чертежа</h3>${graph(i,Math.min(3,s))}<ol class="drawlist">${t.draw.slice(0,Math.min(s,3)).map(y=>`<li>${fm(y)}</li>`).join('')}</ol>`:'<p class="muteline">Прочитай условие. Назови, что известно и что нужно найти. Затем открой первый шаг чертежа.</p>'}
+ ${s>3?`<h3>Решение по шагам</h3>${t.steps.slice(0,s-3).map(([title,line,formula],idx)=>`<div class="step"><span class="marker">Шаг ${idx+1}</span><h4>${title}</h4><p>${fm(line)}</p><p class="equation">${fm(formula)}</p></div>`).join('')}`:''}
+ ${s>=4?`<details class="rules"><summary>Правила и теоремы этой задачи</summary>${t.rules.map(([name,expl])=>`<div class="theorem"><strong>${name}.</strong> ${fm(expl)}</div>`).join('')}</details>`:''}
+ ${s===end?`${notebook(i,t)}<details class="inlinecheck"><summary>Решить похожую задачу</summary>${practise(i)}</details>`:''}
+ <div class="controls">${btn('Назад','data-back '+(s===0?'disabled':''))}${s<end?btn(s<3?'Далее: чертёж '+(s+1)+' из 3':'Далее: шаг '+(s-2)+' из '+t.steps.length,'data-next',true):btn(v<5?'К задаче '+(v+1):'К закреплению','data-view="'+(v+1)+'"',true)}</div><p class="muteline" aria-live="polite">${s===0?'Только условие':s<4?'Построение: '+s+' из 3':'Открыто шагов решения: '+(s-3)+' из '+t.steps.length}</p></div>`;
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-view],[data-next],[data-back],[data-reset]');if(!b)return;e.preventDefault();if(b.hasAttribute('data-view')){jump(Number(b.dataset.view));return}if(b.hasAttribute('data-reset')){if(confirm('Начать этот урок заново? Сотрутся только шаги и ответы этого урока. Записи на листе в клетку останутся.')){state=JSON.parse(JSON.stringify(base));jump(0)}return}
+ const i=state.view-1,end=3+tasks[i].steps.length;state.pos[i]=Math.max(0,Math.min(end,state.pos[i]+(b.hasAttribute('data-next')?1:-1)));save();render();const target=app.querySelector(state.pos[i]<=3?'.drawlist li:last-child':'.step:last-of-type')||app.querySelector('.controls');if(target)target.scrollIntoView?.({block:'nearest'})});
+ document.addEventListener('input',e=>{if(e.target.hasAttribute('data-answer')){const i=Number(e.target.dataset.answer);state.answers[i]=e.target.value;state.checks[i]=null;const fb=$('feedback-'+i);if(fb)fb.textContent='';save()}});
+ document.addEventListener('submit',e=>{const form=e.target.closest('form[data-pr]');if(!form)return;e.preventDefault();const i=Number(form.dataset.pr),t=tasks[i],raw=$('practice-'+i).value.trim(),fb=$('feedback-'+i);state.answers[i]=raw;if(!raw){state.checks[i]=null;fb.textContent='Введи ответ. Пустая строка не считается ошибкой.'}else{const n=Number(raw.replace(',','.')),ok=/^[+-]?\d+(?:[,.]\d+)?$/.test(raw)&&n===t.key;state.checks[i]=ok;fb.innerHTML=ok?'Верно. '+fm(t.proof):'Пока неверно. '+fm(t.hint)}save()});
+ const hash=location.hash.match(/^#zadacha-([1-5])$/);if(hash)state.view=Number(hash[1]);render();save()
+}
+runLesson();</script></body></html>
