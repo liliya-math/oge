@@ -33,3 +33,24 @@ resetButton.addEventListener('click',()=>{if(Object.keys(data).length&&!confirm(
 window.addEventListener('hashchange',()=>{const n=readHash();if(n>=0)go(n,true,false)});
 const start=readHash();go(start<0?0:start,false,false);if(start>=0)requestAnimationFrame(()=>cards[i].scrollIntoView({block:'nearest'}));
 })();
+
+/* Reuse the lesson's graph-paper overlay on archive task pages only. */
+(() => {
+  if (!/\/bank-fipi\/n\d[\w-]*\.html$/.test(location.pathname) || !document.querySelector('.t[id]')) return;
+  const title = document.querySelector('h1');
+  if (!title || document.getElementById('lili-ppr-show')) return;
+  title.insertAdjacentHTML('afterend', '<div class="lili-ppr-trigger"><button id="lili-ppr-show" type="button" aria-controls="lili-ppr-board" aria-expanded="false">Лист в клетку</button></div>');
+  const button = document.getElementById('lili-ppr-show');
+  const cssURL = '/assets/lesson-paper.css?v=5', jsURL = '/assets/lesson-paper.js?v=5';
+  if (!document.querySelector('link[href="' + cssURL + '"]')) {
+    const style = document.createElement('link'); style.rel = 'stylesheet'; style.href = cssURL;
+    document.head.append(style);
+  }
+  if (document.getElementById('lili-ppr-board')) return;
+  button.disabled = true;
+  const existing = document.querySelector('script[src="' + jsURL + '"]');
+  const script = existing || document.createElement('script');
+  script.addEventListener('load', () => { button.disabled = !document.getElementById('lili-ppr-board'); }, {once:true});
+  script.addEventListener('error', () => { button.textContent = 'Лист не загрузился'; button.title = 'Обнови страницу и попробуй снова'; }, {once:true});
+  if (!existing) { script.src = jsURL; document.head.append(script); }
+})();
