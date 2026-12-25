@@ -1,12 +1,38 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Обновление кабинета · lili.math</title><link rel="stylesheet" href="assets/quiz.css"><main style="max-width:800px"><a href="quiz-builder.html">← К тестам</a><span class="eyebrow">Однократное подключение</span><h1>Обновление кабинета</h1><p class="lead" id="code-version">Проверяю версию опубликованного кода…</p><section class="panel"><ol><li>Нажми «Скопировать код».</li><li>В Google Таблице кабинета открой «Расширения → Apps Script».</li><li>Замени содержимое основного файла скопированным кодом и сохрани.</li><li>«Развернуть → Управление развёртываниями → карандаш → Новая версия → Развернуть». Сохрани прежний адрес веб-приложения.</li><li>Обнови страницу кабинета преподавателя.</li></ol><p class="note">Запускать setup или setupDz не нужно. Ученики, домашка и прежние результаты сохраняются.</p><button id="copy" disabled>Загружаю код…</button><p id="status" role="status"></p><details><summary>Показать код для ручного копирования</summary><textarea id="code" readonly rows="14" aria-label="Код сервера кабинета" style="width:100%"></textarea></details></section></main><script>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Обновление кабинета · lili.math</title><link rel="stylesheet" href="assets/quiz.css"><main style="max-width:800px"><a href="quiz-builder.html">← К тестам</a><span class="eyebrow">Однократное подключение</span><h1>Обновление кабинета</h1><p class="lead" id="code-version">Проверяю версию опубликованного кода…</p><section class="panel"><p class="note"><strong>Важно:</strong> не заменяй действующий файл «Код.gs» целиком. У рабочего кабинета есть отдельные модули, которые нужно сохранить. Обновляй существующий проект Apps Script только точечным патчем с резервной копией.</p><button id="copy" disabled>Проверяю версию кода…</button><p id="status" role="status" aria-live="polite"></p><details id="manual-code" hidden style="display:none"><summary>Показать код для ручного копирования</summary><textarea id="code" readonly disabled rows="14" aria-label="Код сервера кабинета" style="width:100%"></textarea></details></section></main><script>
 'use strict';
-const button=document.getElementById('copy'),status=document.getElementById('status'),code=document.getElementById('code'),version=document.getElementById('code-version');
+const button=document.getElementById('copy'),status=document.getElementById('status'),code=document.getElementById('code'),version=document.getElementById('code-version'),manual=document.getElementById('manual-code');
+// This floor is the installed server version verified on 25 Dec 2026.
+const MIN_SERVER_VERSION='9.7.1';
+function compareServerVersions(a,b){
+  const aa=a.split('.').map(Number),bb=b.split('.').map(Number);
+  for(let i=0;i<Math.max(aa.length,bb.length);i++){
+    const av=aa[i]??0,bv=bb[i]??0;
+    if(av!==bv)return av<bv?-1:1;
+  }
+  return 0;
+}
+function blockCopy(label,message){
+  code.value='';code.disabled=true;button.disabled=true;button.textContent=label;
+  manual.open=false;manual.hidden=true;manual.style.display='none';
+  status.textContent=message;
+}
 fetch('kabinet-apps-script.txt',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text();}).then(s=>{
- const v=s.match(/^\s*const\s+SERVER_VERSION\s*=\s*['"]([0-9]+(?:\.[0-9]+){1,2})['"]\s*;/m)?.[1];
- if(!v||!/^\s*function\s+doPost\s*\(/m.test(s)||!/^\s*function\s+doGet\s*\(/m.test(s))throw Error('Не удалось определить версию или формат файла.');
- code.value=s;version.textContent='Опубликован код версии '+v+'.';status.textContent='Код готов к копированию.';button.disabled=false;button.textContent='Скопировать код';
-}).catch(()=>{status.textContent='Не удалось загрузить код или прочитать его версию. Обнови страницу и попробуй снова.';button.textContent='Код не загружен';});
-button.onclick=async()=>{if(button.disabled||!code.value)return;try{await navigator.clipboard.writeText(code.value);status.textContent='Код скопирован. Теперь вставь его в Apps Script.';}catch(_){code.closest('details').open=true;code.focus();code.select();status.textContent='Выделен весь код. Скопируй сочетанием Ctrl+C или ⌘C.';}};
+  const v=s.match(/^\s*const\s+SERVER_VERSION\s*=\s*['"]([0-9]+(?:\.[0-9]+){1,2})['"]\s*;/m)?.[1];
+  if(!v||!/^\s*function\s+doPost\s*\(/m.test(s)||!/^\s*function\s+doGet\s*\(/m.test(s))throw Error('Не удалось определить версию или формат файла.');
+  if(compareServerVersions(v,MIN_SERVER_VERSION)<0){
+    version.textContent='Опубликованный код '+v+' старее установленной версии '+MIN_SERVER_VERSION+'.';
+    blockCopy('Копирование заблокировано','Не используй этот файл для обновления: он может отменить новые исправления и нарушить работу кабинета. Действующий «Код.gs» не заменяй. Обновление выполняется только точечным патчем.');
+    return;
+  }
+  version.textContent='Опубликован код версии '+v+'.';
+  code.value=s;code.disabled=false;manual.hidden=false;manual.style.display='';
+  status.textContent='Версия не ниже проверенной '+MIN_SERVER_VERSION+'. Скопировать файл можно для сравнения или подготовки патча, но не для полной замены действующего проекта.';
+  button.disabled=false;button.textContent='Скопировать код';
+}).catch(()=>{
+  version.textContent='Версию опубликованного кода подтвердить не удалось.';
+  blockCopy('Код недоступен','Копирование заблокировано до проверки версии. Обнови страницу и попробуй снова.');
+});
+button.onclick=async()=>{if(button.disabled||code.disabled||!code.value)return;try{await navigator.clipboard.writeText(code.value);status.textContent='Код скопирован для сравнения. Не заменяй им действующий проект целиком.';}catch(_){manual.open=true;code.focus();code.select();status.textContent='Выделен весь код. Для сравнения скопируй сочетанием Ctrl+C или ⌘C.';}};
 </script></html>
 
 <script src="/assets/new-year-decoration.js" defer></script>
