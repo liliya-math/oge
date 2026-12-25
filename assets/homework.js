@@ -1,11 +1,13 @@
+/* Permanent math notation, independent of any seasonal decoration. */
+(()=>{if(window.LiliMathNotation||document.querySelector('script[data-lili-math-notation]'))return;const s=document.createElement('script');s.src='/assets/math-notation.js?v=1';s.dataset.liliMathNotation='1';s.async=true;document.head.append(s);})();
 window.Homework=(()=>{
  const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  // A run of mathematical notation stays together. Prose, SVG and explicit
  // line breaks between separate problems keep their existing layout.
  const notation=/[0-9A-Za-zα-ωΑ-Ω∠√∞≤≥≠=<>+−×·÷±:\/^_{}()[\]|∣□∈∉∪∩π!°²³⁰¹⁴⁵⁶⁷⁸⁹₀-₉-](?:(?:[0-9A-Za-zα-ωΑ-Ω∠√∞≤≥≠=<>+−×·÷±:\/^_{}()[\]|∣□∈∉∪∩π!°²³⁰¹⁴⁵⁶⁷⁸⁹₀-₉-]|(?<=\d)[.,](?=\d)|(?<=\d);(?=\s*[-−\d])|[ \u00a0\u202f])*(?<!\s))?/gu;
  const mathSignal=/[∠√∞≤≥≠=<>+−×·÷±\/^_∣□∈∉∪∩π!°²³⁰¹⁴⁵⁶⁷⁸⁹₀-₉]|\d\s*[:–-]\s*\d|\d\s*[a-zA-Z](?![a-zA-Z])/u;
- const operand=String.raw`(?:\([^()]+\)|(?:√[\dA-Za-z]+|\d+(?:[.,]\d+)?|[a-zA-Z])(?:\^\{?-?\d+\}?|_[0-9]+|[²³])?)`;
- const fraction=new RegExp('('+operand+') */ *('+operand+')','g');
+ const operand=String.raw`(?:\([^()]+\)|(?:√[\dA-Za-z]+|\d+(?:[.,]\d+)?(?:[A-Za-z]{1,4})?|[a-zA-Z]{1,4}))(?:\^\{?-?\d+\}?|_[0-9]+|[²³⁴⁵⁶⁷⁸⁹₀-₉])*`;
+ const fraction=new RegExp('(?<![\\p{L}\\p{N}])('+operand+') */ *('+operand+')(?![\\p{L}\\p{N}])','gu');
  function mathGlyphs(value){
   return escape(value).replace(/&lt;=/g,'≤').replace(/&gt;=/g,'≥').replace(/!=/g,'≠')
    .replace(/\^\{?(-?\d+)\}?/g,'<sup>$1</sup>').replace(/_(\d+)/g,'<sub>$1</sub>')
