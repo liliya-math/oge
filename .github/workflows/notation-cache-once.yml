@@ -35,7 +35,7 @@ jobs:
           for f in "${FILES[@]}"; do node --check "$f"; done
           git add -- "${FILES[@]}"
           git diff --cached --check
-          git diff --cached --name-only | python -c 'import sys; files=[s.rstrip() for s in sys.stdin]; allowed={"assets/math-notation.js","assets/new-year-decoration.js","itogovye-5/brand.js","bank-fipi/archive-brand.js","assets/homework.js","assets/lesson-paper.js"}; assert all(f.endswith(".html") or f in allowed for f in files); assert len(files)>=856; assert not any(f.startswith(".github/") for f in files); print("Verified",len(files),"changed files")'
+          git diff --cached --name-only -z | python -c 'import sys; files=[s.decode("utf8") for s in sys.stdin.buffer.read().split(b"\0") if s]; allowed={"assets/math-notation.js","assets/new-year-decoration.js","itogovye-5/brand.js","bank-fipi/archive-brand.js","assets/homework.js","assets/lesson-paper.js"}; assert all(f.endswith(".html") or f in allowed for f in files), [f for f in files if not(f.endswith(".html") or f in allowed)]; assert len(files)==880, len(files); assert not any(f.startswith(".github/") for f in files); print("Verified",len(files),"changed files")'
           git -c user.name='lili.math' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Cache-safe global math notation and SVG fraction labels'
           test "$(git rev-parse HEAD^)" = "$BASE"
           git show --shortstat --oneline HEAD
