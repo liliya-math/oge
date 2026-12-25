@@ -42,12 +42,12 @@ function lastSeq(c){return historyFor(c).reduce((a,x)=>Math.max(a,x.seq||0),0)}
 function merge(c,entries){const m=new Map(historyFor(c).map(x=>[x.id,x]));for(const x of entries)if(x.id)m.set(x.id,x);write(localStorage,journalKey(c),[...m.values()].sort((a,b)=>(a.seq||0)-(b.seq||0)));return [...m.values()]}
 async function retrieve(){const a=await identity();if(!a||a.cls!==9)return [];
  try{const j=await api({t:a.code,fipi:{op:'read',after:lastSeq(a.code)}});merge(a.code,j.events||[])}catch{lastError='Нет связи, показан сохранённый прогресс.'}return historyFor(a.code)}
-const labels={correct:'Верно',wrong:'Ошибка',partial:'Не завершено',self_done:'Сверено самостоятельно',again:'На повторение',request_review:'На проверке',solution:'Открыт разбор'};
+const labels={correct:'Верно',wrong:'Ошибка',partial:'Не завершено',self_done:'Сверено самостоятельно',again:'На повторение',request_review:'На проверке',reviewed:'Проверено преподавателем',needs_revision:'Нужно исправить',needs_help:'Нужна помощь',review_unlinked:'Отправка не найдена в очереди',solution:'Открыт разбор'};
 function aggregate(events){const aliases=new Map();for(const e of events){if(e.code)aliases.set(e.locator,e.code)}const map=new Map();
  for(const e of [...events].sort((a,b)=>(a.seq||0)-(b.seq||0))){const id=aliases.get(e.locator)||e.code||e.task||e.locator;if(!id)continue;let x=map.get(id)||{...e,tries:0,opened:false,errors:0,state:'',answer:'',attemptHistory:[]};
   if(e.state==='solution'){x.opened=true;}
-  else {if(['wrong','correct','partial','request_review','self_done','again'].includes(e.state)){x.tries++;x.attemptHistory.push({state:e.state,at:e.at,answer:e.answer,expected:e.expected})}if(e.state==='wrong')x.errors++;
-    const keep=x.state==='correct'&&e.state==='partial';if(!keep)Object.assign(x,{state:e.state,at:e.at,answer:e.answer,expected:e.expected??x.expected,kind:e.kind,homework:e.homework??x.homework});}
+  else {if(['wrong','correct','partial','request_review','self_done','again','reviewed','needs_revision','needs_help','review_unlinked'].includes(e.state)){x.tries++;x.attemptHistory.push({state:e.state,at:e.at,answer:e.answer,expected:e.expected,feedback:e.feedback,reviewedAt:e.reviewedAt})}if(e.state==='wrong')x.errors++;
+    const keep=x.state==='correct'&&e.state==='partial';if(!keep)Object.assign(x,{state:e.state,at:e.at,answer:e.answer,expected:e.expected??x.expected,kind:e.kind,homework:e.homework??x.homework,feedback:e.feedback||'',reviewedAt:e.reviewedAt||0,reviewStatus:e.reviewStatus||''});}
   x.code=e.code||x.code;x.path=e.path||x.path;x.anchor=e.anchor||x.anchor;x.locator=e.locator||x.locator;x.n=e.n||x.n;x.label=e.label||x.label;map.set(id,x);
  }return [...map.values()]}
 async function record(task,event,answer=''){const a=await identity();if(!a||a.cls!==9)return false;
