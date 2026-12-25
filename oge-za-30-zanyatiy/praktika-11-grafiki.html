@@ -519,7 +519,8 @@ th{color:var(--gold)}td{padding:3px}select{width:100%;min-height:45px;font:inher
 </main>
 <script>
 'use strict';
-const key=["231","231","213","312","321","213","321","123","321","321","321","132","231","132","132","231","312","312","321","321","213","321","312","123","213","231","132","132","123","132"], prefix='lilimath:oge11-7graphs:v1';
+const key=["231","231","213","312","321","213","321","123","321","321","321","132","231","132","132","231","312","312","321","321","213","321","312","123","213","231","132","132","123","132"], prefixBase='lilimath:oge11-7graphs:v1';
+let fipiCode='';try{if(!new URLSearchParams(location.search).has('fipi_teacher'))fipiCode=sessionStorage.getItem('lili-cabinet-this-tab')||(!localStorage.getItem('cab-admin')?JSON.parse(localStorage.getItem('lili-fipi-auth-v1')||'null')?.code||'':'')}catch{};const prefix=prefixBase+(fipiCode?':'+fipiCode:'');let fipiReset=0;try{fipiReset=Number(localStorage.getItem(prefix+':reset')||0)}catch{};
 const $=id=>document.getElementById(id), tasks=[...document.querySelectorAll('.task')], fields=[...document.querySelectorAll('select')];
 let lmList=false;let page=0, answers=Array.from({length:key.length},()=>['','','']);
 function safeSet(){try{localStorage.setItem(prefix,JSON.stringify({page,answers}));}catch{}}
@@ -539,12 +540,21 @@ function go(i,focus){if(i<0||i>=key.length)return;page=i;draw();safeSet();try{hi
 function clearReport(){$('report').hidden=true;$('detail').replaceChildren();}
 $('practice').addEventListener('change',e=>{const s=e.target;if(s.tagName!=='SELECT')return;answers[Number(s.dataset.row)][Number(s.dataset.col)]=s.value;clearReport();draw();safeSet();});
 $('prev').onclick=()=>go(page-1,true);$('next').onclick=()=>go(page+1,true);
-$('restart').onclick=()=>{if(answers.some(row=>row.some(Boolean))&&!confirm('Удалить ответы в этой подборке и начать заново?'))return;answers=answers.map(()=>['','','']);lmList=false;clearReport();go(0,true);};
+$('restart').onclick=()=>{if(answers.some(row=>row.some(Boolean))&&!confirm('Удалить ответы в этой подборке и начать заново?'))return;answers=answers.map(()=>['','','']);fipiReset=Date.now();try{localStorage.setItem(prefix+':reset',String(fipiReset))}catch{}lmList=false;clearReport();go(0,true);};
 $('practice').addEventListener('submit',e=>{e.preventDefault();const correct=answers.filter((a,i)=>a.join('')===key[i]).length;
  $('score').textContent='Мой итог: '+correct+' из '+key.length;
  $('stats').textContent='Отвечено полностью: '+answers.filter(done).length+' из '+key.length+'.';
  $('detail').replaceChildren();answers.forEach((a,i)=>{const li=document.createElement('li');let state='';if(!a.some(Boolean))state='нет ответа';else if(!done(a))state='ответ неполный';else if(a.join('')===key[i]){state='верно';li.className='ok';}else{state='неверно';li.className='wrong';}li.textContent='Задание '+(i+1)+': '+state+'.';$('detail').append(li);});$('report').hidden=false;$('score').focus();
 });
 draw();
+if(new URLSearchParams(location.search).has('fipi_embed')&&location.hash){[$('picker'),$('prev'),$('next'),$('restart'),document.querySelector('[data-list]'),document.querySelector('button[type=submit]')].filter(Boolean).forEach(x=>{x.hidden=true;x.style.display='none'})}
+const fipiScript=document.createElement('script');fipiScript.src='/assets/fipi-sync.js?v=1';fipiScript.onload=async()=>{
+const f=window.LiliFipi;f.addStyle();f.banner(document.querySelector('main')||document.body);const a=await f.identity();
+const previous=await f.retrieve();for(const row of f.aggregate(previous)){if(row.n!==11||row.path!==location.pathname||row.at<=fipiReset||!row.answer)continue;const i=tasks.findIndex(t=>t.dataset.fipiCode===row.code||t.getAttribute('aria-labelledby')===row.anchor);if(i>=0&&/^\d{3}$/.test(row.answer)&&!answers[i].some(Boolean)){answers[i]=row.answer.split('');}}
+draw();safeSet();tasks.forEach((c,i)=>{
+ const t={path:location.pathname,anchor:'t'+(i+1),code:c.dataset.fipiCode,n:11};const out=document.createElement('p');out.className='fipi-sync-feedback';out.setAttribute('role','status');c.append(out);
+ f.addTaskControls(c,t,false,()=>{if(!answers[i].some(Boolean)){out.textContent='Сначала выбери ответы.';return}const complete=done(answers[i]);out.textContent=complete?(answers[i].join('')===key[i]?'Верно!':'Пока неверно. Попробуй ещё раз.'):'Ответ неполный.';f.record(t,complete?'attempt':'partial',answers[i].join(complete?'':','));});
+});f.updateIndicators();window.addEventListener('online',()=>f.flush());
+};document.head.append(fipiScript);
 </script>
 </div></div></body></html>

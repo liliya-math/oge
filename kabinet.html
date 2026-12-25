@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="assets/lili-teaching.css?v=20261031-stage3">
 <link rel="stylesheet" href="assets/lili-week.css?v=7">
 <link rel="stylesheet" href="/assets/grade5-review.css?v=1">
+<style>@media(max-width:640px){.cabnav{grid-template-columns:repeat(3,minmax(0,1fr))!important}.cabnav button{font-size:15px;overflow-wrap:anywhere}}</style>
 <style>
 /* Layout: one centered column; sticky progress bar; glass task card over a slow warm ambient glow */
 :root{
@@ -820,6 +821,8 @@ a.gc{text-decoration:none}
 </style>
 <link rel="stylesheet" href="assets/kabinet-theme.css?v=3">
 <link rel="stylesheet" href="assets/quiz-cabinet.css?v=714">
+<script src="/assets/fipi-sync.js?v=1"></script>
+<script src="/assets/fipi-cabinet.js?v=1"></script>
 <script src="assets/quiz-ui.js?v=ans1"></script>
 <script src="assets/oge-progress.js?v=2"></script>
 <script src="assets/quiz-cabinet.js?v=714"></script>
@@ -1034,7 +1037,7 @@ const API='https://script.google.com/macros/s/AKfycbwg68-wqapNubGW4BuTEB_ri38yu4
 const BASE='https://lilimath.ru/';
 LiliBoardWindows.bind(document, message=>toast(message));
 function openBoardTab(url){return LiliBoardWindows.open(document,url).then(result=>LiliBoardWindows.feedback(result,toast))}
-const RAW=location.hash.slice(1)||'';
+const RAW=location.hash.slice(1)||LiliFipi.getCabinetCode()||'';
 const TM=/^lilia(?:-([a-z0-9]+))?$/i.exec(RAW)||(RAW==='teacher-students'?['','']:null);
 const GOSTU=RAW==='teacher-students';
 const PREVIEW=!!TM?.[1]&&new URLSearchParams(location.search).get('preview')==='1';
@@ -1285,7 +1288,7 @@ function topbar(){return `<header class="top"><div class="toprow">
  <div class="brandrow">${logoMark(30)}<span class="brand">lili.math · <b>Кабинет</b></span></div>
  <span class="sp"></span>
  ${D?`<div class="mseg" role="group" aria-label="Режим"><button id="mKid" aria-pressed="${S.mode==='kid'}">Ученик</button><button id="mPar" aria-pressed="${S.mode==='par'}">Родитель</button></div>`:''}
- <button class="icon-btn" id="snd" aria-label="Звук">${S.sound?I.snd:I.mute}</button>
+ ${LIVE&&!PREVIEW?'<button type="button" class="btn ghost tsm" id="pupil-signout">Выйти</button>':''}<button class="icon-btn" id="snd" aria-label="Звук">${S.sound?I.snd:I.mute}</button>
  <span class="talmini" id="talb" title="${tal().n}">${petSVG(tal().id,'idle')}</span>
 </div></header>`}
 function heroKid(){return `<section class="khero"><div class="hpet" id="hpet" role="button" tabindex="0" aria-label="${tal().n}">${petSVG(tal().id,'idle')}</div><div style="min-width:0"><div class="say" id="say"><b>${tal().n}:</b> ${esc(pick(sayList()))}</div><h1 class="big1">${esc(kidName())}, <em>привет!</em></h1><p class="klead">Здесь твои задания, материалы и результаты работ.</p></div></section>`}
@@ -1631,6 +1634,7 @@ const WF_LABEL={new:'Не начато',opened:'Открыто',solving:'Реш�
 function CAB_TABS(){const t=[['homework','Домашка']];t.push(['materials','Библиотека']);
  if(D.quiz===1||SHOW('exams')||SHOW('grades'))t.push(['progress','Прогресс']);
  if(clsOf()===9||(D.quizHistory||[]).some(LiliOgeProgress.isMock))t.push(['mocks','Пробники ОГЭ']);
+ if(LIVE&&!PREVIEW&&Number(clsOf())===9)t.push(['fipi','Мой ОГЭ']);
  if(SHOW('rewards'))t.push(['rewards','Коллекция']);
  /* вкладка «План» скрыта: планирование идёт по квадратикам на карте */
  return t}
@@ -1642,7 +1646,7 @@ function hwSorted(list){return list.slice().sort((a,b)=>{const ap=['revise','hel
 function cabTab(){return CAB_TABS().some(x=>x[0]===S.cabTab)?S.cabTab:'homework'}
 function cabNav(){const T=CAB_TABS();return `<nav class="cabnav" style="grid-template-columns:repeat(${T.length},minmax(0,1fr))" aria-label="Разделы кабинета">${T.map(([id,label])=>`<button type="button" data-cabtab="${id}" aria-controls="cab-${id}" aria-pressed="${cabTab()===id}">${label}${id==='homework'&&D.hw.filter(h=>!h.old&&['todo','debt'].includes(wfGroup(h))).length?' · '+D.hw.filter(h=>!h.old&&wfGroup(h)==='todo').length:''}</button>`).join('')}</nav>`}
 function cabPanel(id,html){return `<section class="cabpanel" id="cab-${id}" aria-label="${CAB_TABS().find(x=>x[0]===id)[1]}" ${cabTab()===id?'':'hidden'}>${html}</section>`}
-function switchCabTab(id){if(!CAB_TABS().some(x=>x[0]===id))return;S.cabTab=id;save();document.querySelectorAll('.cabpanel').forEach(p=>p.hidden=p.id!=='cab-'+id);document.querySelectorAll('[data-cabtab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cabtab===id));const nv=document.querySelector('.cabnav'),pn=document.getElementById('cab-'+id);if(nv&&pn){const nb=nv.getBoundingClientRect().bottom,pt=pn.getBoundingClientRect().top;if(pt<nb)scrollTo({top:scrollY+pt-nb-10})}}
+function switchCabTab(id){if(!CAB_TABS().some(x=>x[0]===id))return;if(id==='fipi')LiliFipiCabinet.renderStudent(document.getElementById('fipi-student-panel'));S.cabTab=id;save();document.querySelectorAll('.cabpanel').forEach(p=>p.hidden=p.id!=='cab-'+id);document.querySelectorAll('[data-cabtab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cabtab===id));const nv=document.querySelector('.cabnav'),pn=document.getElementById('cab-'+id);if(nv&&pn){const nb=nv.getBoundingClientRect().bottom,pt=pn.getBoundingClientRect().top;if(pt<nb)scrollTo({top:scrollY+pt-nb-10})}}
 const MASC={capy:1,meer:1,rac:1,ham:1,bis:1,otr:1,axo:1},MASC_FEM=['bis','otr','qk','rad'],MASC_FB={axo:{win:'done',cheer:'wait'}};
 const mascotImg=st=>(MASC_FB[S.tal]||{})[st]||MASC_IMG[st]||st;
 const mascotLines=st=>MASC_SAY[st].filter(t=>!(t.startsWith('capy:')&&S.tal!=='capy')&&!(t.startsWith('m:')&&MASC_FEM.includes(S.tal))).map(t=>t.replace(/^(capy|m):/,''));
@@ -1750,10 +1754,12 @@ function prepWarmHTML(){
 }
 function refreshPrepWarm(){const x=document.getElementById('prep-warm-body');if(x)x.outerHTML=prepWarmHTML();}
 function prepTaskHTML(q,withAnswer=false){
+ if(q.fipiHref)return '<div class="prep-t"><b>'+esc(q.n)+'</b> '+esc(q.q||'')+'<br><a class="btn ghost" href="'+esc(q.fipiHref)+'" target="_blank" rel="noopener">Открыть условие и чертёж</a></div>';
  return `<div class="prep-t"><b>№ ${esc(q.n)}</b> ${esc(q.q||'')}${q.options?.length?'<br><span class="note">Варианты: '+q.options.map(esc).join(' · ')+'</span>':''}${q.figure?'<br><img class="qfig" src="quiz-fig/'+encodeURIComponent(q.figure)+'" alt="Рисунок к заданию '+esc(q.n)+'" style="max-width:100%;max-height:260px;background:#fff;border-radius:8px">':''}${withAnswer?'<br><span class="note">Верный ответ: '+esc(q.answer==null?'':q.answer)+'</span>':''}</div>`;
 }
 const prepSources=new Map();
 function prepWorkGet(x){
+ if(x.fipi&&LiliFipi.PAGES.includes(x.path))return fetch(x.path,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Не удалось открыть ФИПИ');return r.text()}).then(h=>{const doc=new DOMParser().parseFromString(h,'text/html'),c=[...doc.querySelectorAll('#practice .t[id],section.task[data-fipi-code]')].find(e=>e.id===x.anchor||e.getAttribute('aria-labelledby')===x.anchor||e.dataset.fipiCode===x.n);if(!c)throw Error('Не найдено задание');c.querySelectorAll('details,form,button,.status,select').forEach(el=>el.remove());return [{n:x.n,q:c.textContent.replace(/\s+/g,' ').trim().slice(0,1600),fipiHref:x.path+'?fipi_teacher=1#'+encodeURIComponent(x.anchor)}]});
  const key=String(x.work)+':'+String(x.version);
  if(!prepSources.has(key))prepSources.set(key,adm('quizGet',{work:x.work,version:x.version}).then(j=>{if(!Array.isArray(j?.work?.tasks))throw Error('Условия задания не найдены.');return j.work.tasks;}).catch(e=>{prepSources.delete(key);throw e;}));
  return prepSources.get(key);
@@ -1975,15 +1981,16 @@ function kidWorkspace(bday){const prog=quizCabinetCard(D)+(SHOW('exams')?chartCa
  return (kidPhoneLayout.matches?today+welcome:welcome+today)+pupilCalendar()+cabNav()
   +cabPanel('homework',courseHwLink()+newHwCard()+(SHOW('notebook')?notebookCard():'')+telegramCard()+(SHOW('letter')?letterCard():'')+contactLine())
   +cabPanel('materials',memorizeCard(false)+(LIB()?routeHistoryCard()+((Number(clsOf())===8||PROG().oge)?'<section class="card"><h2>Алгебра · 8 класс</h2><a class="ttile" style="--c:#2F5BB5;--ink:#EEE0C8" href="pdf-teoriya/kvadratnye-uravneniya-8-modul.pdf" target="_blank" rel="noopener noreferrer"><small>Расширенный модуль · PDF</small>Квадратные уравнения</a></section>':'')+((Number(clsOf())===8||PROG().oge)?'<section class="card"><h2>Геометрия · 8 класс</h2><a class="ttile" style="--c:#2F5BB5;--ink:#EEE0C8" href="pdf-teoriya/podobnye-treugolniki-8-klass.pdf" target="_blank" rel="noopener noreferrer"><small>Полный курс теории · PDF</small>Подобные треугольники</a></section>':'')+(PROG().oge?'<section class="card"><h2>Геометрия ОГЭ</h2><a class="ttile" style="--c:#2F5BB5;--ink:#EEE0C8" href="pdf-teoriya/oge-17-ploshchadi-figur.pdf" target="_blank" rel="noopener noreferrer"><small>№ 17 · PDF</small>Площади фигур</a></section>':'')+materialsFolders()+((D.mats&&D.mats.length)||!D.matsAll?matCard():''):''))
-  +(prog?cabPanel('progress',prog):'')+(CAB_TABS().some(x=>x[0]==='mocks')?cabPanel('mocks',LiliOgeProgress.html(D.quizHistory||[],T_OGE)):'')+(SHOW('rewards')?cabPanel('rewards',stkCard()):'')}
+  +(CAB_TABS().some(x=>x[0]==='fipi')?cabPanel('fipi','<div id="fipi-student-panel"></div>'):'')+(prog?cabPanel('progress',prog):'')+(CAB_TABS().some(x=>x[0]==='mocks')?cabPanel('mocks',LiliOgeProgress.html(D.quizHistory||[],T_OGE)):'')+(SHOW('rewards')?cabPanel('rewards',stkCard()):'')}
 function bindHomeworkRows(){document.querySelectorAll('[data-hwrow] .hwm a').forEach(a=>a.dataset.hwopen=a.closest('[data-hwrow]').dataset.hwrow);document.querySelectorAll('#hw-results .chk').forEach(b=>b.onclick=()=>toggleHW(b.dataset.hw,b));bindWorkflowButtons()}
 function bindWorkspace(){
+ const signout=document.getElementById('pupil-signout');if(signout)signout.onclick=()=>LiliFipi.logout('/kabinet.html');
  if(!PREVIEW){bindPupilCalendar();const pl=document.getElementById('petlink');if(pl)pl.onclick=openPetPicker;const nl=document.getElementById('namelink');if(nl)nl.onclick=openNameDialog;bindNotebook();}
  document.querySelectorAll('[data-cabtab]').forEach(b=>b.onclick=()=>switchCabTab(b.dataset.cabtab));
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>switchCabTab(b.dataset.go));
  document.querySelectorAll('[data-hwfilter]').forEach(b=>b.onclick=()=>{S.hwFilter=b.dataset.hwfilter;save();document.querySelectorAll('[data-hwfilter]').forEach(x=>x.setAttribute('aria-pressed',x===b));paintHwList()});
  const search=document.getElementById('hw-search');if(search)search.oninput=()=>{S.hwQuery=search.value;save();paintHwList()};
- paintHwList();bindWorkflowButtons();
+ paintHwList();bindWorkflowButtons();document.querySelectorAll('.today-work a[data-hwopen]').forEach(a=>{if(LiliFipi.isFipi(a.href))a.target='_self'});if(cabTab()==='fipi')LiliFipiCabinet.renderStudent(document.getElementById('fipi-student-panel'));
 }
 function restrictPreview(root=app){
  const allowed='[data-cabtab],[data-go],[data-hwfilter],#hw-search';
@@ -1997,6 +2004,7 @@ function bindWorkflowButtons(){
  if(PREVIEW){restrictPreview();return;}
  document.querySelectorAll('.hwm a[data-hwopen]').forEach(a=>{
   const u=new URL(a.href,BASE);
+  if(LiliFipi.isFipi(u.href)){u.searchParams.delete('lili_student');u.searchParams.delete('lili_hw');u.searchParams.delete('lili_resume');if(u.pathname==='/bank-fipi/podborka.html')u.searchParams.set('fp_assignment',a.dataset.hwopen);a.href=u.href;a.target='_self';return;}
   if(u.origin!==new URL(BASE).origin||!u.pathname.endsWith('.html'))return;
   u.searchParams.set('lili_student',STUDENT_KEY);
   u.searchParams.set('lili_hw',a.dataset.hwopen);
@@ -2037,7 +2045,7 @@ function load(){
   if(j.error){D=null;try{localStorage.removeItem(CKEY)}catch(e){}
    screen(j.error==='inactive'?'Кабинет на паузе':'Ссылка не найдена',j.error==='inactive'?'Напиши преподавателю, если хочешь продолжить занятия.':'Проверь, что ссылка скопирована целиком, или попроси у преподавателя новую.');return}
   if(j.pet&&TALS.some(t=>t.id===j.pet)){if(S.tal!==j.pet||!S.picked){S.tal=j.pet;S.picked=true;save()}}else if(S.picked&&TALS.some(t=>t.id===S.tal)){fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,pet:S.tal})}).catch(()=>{})}
-  try{sessionStorage.setItem(pupilSessionKey,CODE)}catch(_){}
+  try{sessionStorage.setItem(pupilSessionKey,CODE);LiliFipi.registerCabinet(CODE,j.name,j.cls||9)}catch(_){}
   const first=!D,same=!first&&JSON.stringify(j)===JSON.stringify(D);D=j;syncedAt=Date.now();cacheSave();
   if(same){const sync=document.getElementById('sync');if(sync)sync.textContent='Обновлено '+new Date(syncedAt).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});return;}
   if(first||!document.querySelector('.cab .tile'))render();else{const y=scrollY;render();scrollTo({top:y})}
@@ -2064,7 +2072,7 @@ function start(){
  });
  if(TEACH){tRoute();return}
  if(lessonRequestLink&&!LIVE){openPupilRequestEntry();return}
- if(!LIVE&&!CODE){screen('Нужна личная ссылка','Открой кабинет по ссылке, которую прислала Лилия. Если ссылки нет или она не открывается, напиши ей в Telegram: <a href="https://t.me/ohh_my_lily" target="_blank" rel="noopener" style="color:var(--apricot)">@ohh_my_lily</a>.<br><br><a href="#demo" style="color:var(--muted)">Посмотреть пример кабинета</a>');return}
+ if(!LIVE&&!CODE){location.replace(LiliFipi.loginURL('/kabinet.html'));return;screen('Нужна личная ссылка','Открой кабинет по ссылке, которую прислала Лилия. Если ссылки нет или она не открывается, напиши ей в Telegram: <a href="https://t.me/ohh_my_lily" target="_blank" rel="noopener" style="color:var(--apricot)">@ohh_my_lily</a>.<br><br><a href="#demo" style="color:var(--muted)">Посмотреть пример кабинета</a>');return}
  if(!LIVE){D=demoData();HWdemoInit();render();return}
  const c=cacheLoad();if(c){D=c.d;syncedAt=c.at;render()}else screen('Открываю кабинет…','Секунду, забираю данные у преподавателя.','load');
  load().then(()=>{
@@ -2148,7 +2156,7 @@ function nextAdminRequest(){
 }
 function adm(op,x,options={}){
  const payload=Object.assign({admin:PASS,op,t:CODE},x||{}),body=JSON.stringify(payload);
- const readOnly=['ping','list','get','boardLibraryGet','quizList','quizGet','lessonDefaultsGet','lessonWindows','billingGet','grade5Review'].includes(op);
+ const readOnly=['ping','list','get','boardLibraryGet','quizList','quizGet','lessonDefaultsGet','lessonWindows','billingGet','grade5Review','fipiAdminRead','fipiAdminMatrix'].includes(op);
  if(readOnly&&adminReads.has(body)){
   const job=adminReads.get(body);if(!options.background)job.background=false;
   return job.promise;
@@ -2546,7 +2554,7 @@ function tListRender(){const L=LIST||[];const act=L.filter(s=>s.active);
  <div id="gap-card"></div>
  <div id="week-card"></div>
  <div id="cal-stale"></div>
- <div id="diag-card"></div>
+ <div id="diag-card"></div><div id="fipi-teacher-matrix"></div>
  ${L.some(s=>s.lessonRequestPending)?`<section class="card"><h2>Запросы на занятия</h2><div class="stus">${L.filter(s=>s.lessonRequestPending).map(s=>`<a class="stu" href="#lilia-${esc(s.code)}">${esc([s.name,s.fname].filter(Boolean).join(' '))}</a>`).join('')}</div></section>`:''}
  <div id="tfeed"></div>
  <h2 id="teacher-students">Ученики</h2>${L.some(s=>s.makeupEnabled)?'<button class="btn ghost" type="button" id="payment-import">Разнести поступления из выписки</button>':''}
@@ -2571,7 +2579,7 @@ function tListRender(){const L=LIST||[];const act=L.filter(s=>s.active);
   teacherWeekCalendarVersion=j.lessonCalendar||0;
   renderTeacherWeek();
  }).catch(()=>{});
- tFeed(L);weekCard(L);gapCard(L);calStaleCard(L);diagCard();srvVersion();if(GOSTU)setTimeout(()=>{const e=document.getElementById('teacher-students');if(e)e.scrollIntoView({block:'start'})},60);
+ tFeed(L);weekCard(L);gapCard(L);calStaleCard(L);diagCard();srvVersion();LiliFipiCabinet.renderMatrix(document.getElementById('fipi-teacher-matrix'),adm);if(GOSTU)setTimeout(()=>{const e=document.getElementById('teacher-students');if(e)e.scrollIntoView({block:'start'})},60);
  LiliPersonalBoard.chooser(document,L,LiliBoardLinks,LiliTeaching.boardURL,toast);
  bindTeacherToday(L);
  document.querySelectorAll('.bbrd').forEach(el=>el.onclick=e=>{e.preventDefault();e.stopPropagation();const code=el.dataset.b||'',u=LiliBoardLinks.savedTeacherURL(localStorage,code);if(u)openBoardTab(LiliTeaching.boardURL(u,{code,name:(L.find(x=>x.code===code)||{}).name,teacher:true}));else{location.hash='lilia-'+code;toast('Открой настройки ученика и добавь свою ссылку учителя.')}});
@@ -2831,10 +2839,10 @@ function tRender(keep){setTimeout(()=>journalSync(false),800);LiliTeaching.prese
  app.innerHTML=tTop()+`<div class="cab enter"><section class="card"><div class="sh"><h1>${esc(fullName()||D.name)}</h1><span class="sub">${D.active?'':'В архиве'}</span></div>
  <div class="boardrow"><button class="btn" type="button" id="assign-error-work">Работа над ошибками</button><button class="btn ghost" id="lnkc" type="button">Скопировать ссылку ученика</button><button class="btn" type="button" id="assign-shortcut">Назначить задание</button>${routeActive()?'<button class="btn" id="lesson-route" type="button">Календарь и квадратики</button>':''}${D.makeupEnabled?'<button class="btn ghost" id="billing-open" type="button">Оплаты и занятия</button>':''}<button class="btn ghost" id="open-settings" type="button">Настройки</button></div></section>
  ${lessonCard(true)}${lessonRequestCard(true)}${memorizeCard(true)}${D.prep?prepCard():`<section class="card" id="prep-card"><h2>Подготовка к занятию</h2>${prepLessonActions()}${prepWarmHTML()}</section>`}${routeHistoryCard()}`+(kid
-  ? reviewStudentCard()+quizCabinetCard(D)+tHwCard()+journalCard()+tMatCard()+`<div class="two">${chartCard()}${probCard()}</div>`+tGradesCard()+tLettersCard()+bday
+  ? reviewStudentCard()+(Number(clsOf())===9?'<div id="fipi-teacher-student"></div>':'')+quizCabinetCard(D)+tHwCard()+journalCard()+tMatCard()+`<div class="two">${chartCard()}${probCard()}</div>`+tGradesCard()+tLettersCard()+bday
   : heroPar()+quizCabinetCard(D)+`<div class="two">${chartCard()}${workCard()}</div>`+tGradesCard()+tLettersCard())+adminCard()+foot()+`</div>`;
  Object.keys(dr).forEach(id=>{const i=document.getElementById(id);if(!i)return;if(i.type==='checkbox')i.checked=dr[id];else i.value=dr[id]});
- tBind();const billing=document.getElementById('billing-open');if(billing)billing.onclick=()=>openBilling(billing);const routeButton=document.getElementById('lesson-route');if(routeButton)routeButton.onclick=openLessonRoute;bindJournalCard();scrollTo({top:y});if(foc){const f=document.getElementById(foc);if(f&&f.focus)f.focus({preventScroll:true})}if(bday)bdayFX()}
+ tBind();LiliFipiCabinet.renderTeacher(document.getElementById('fipi-teacher-student'),{request:adm,code:CODE,notify:toast,after:apply,addWarm:row=>{const items=prepWarmRead();if(items.length>=WARMUP_MAX){toast('Пятиминутка уже заполнена.');return;}if(items.some(x=>x.fipi&&x.path===row.path&&x.anchor===row.anchor)){toast('Задание уже в пятиминутке.');return;}items.push({fipi:true,path:row.path,anchor:row.anchor,n:row.code||row.label,title:'ФИПИ №'+(row.n===1?'1–5':row.n)});warmupWrite(items);tRender();toast('Добавлено в пятиминутку');}});const billing=document.getElementById('billing-open');if(billing)billing.onclick=()=>openBilling(billing);const routeButton=document.getElementById('lesson-route');if(routeButton)routeButton.onclick=openLessonRoute;bindJournalCard();scrollTo({top:y});if(foc){const f=document.getElementById(foc);if(f&&f.focus)f.focus({preventScroll:true})}if(bday)bdayFX()}
 
 /* ---------- редактор расписания ---------- */
 let SL=[],STZ='',STC='';
@@ -3606,7 +3614,7 @@ function homeworkPreviewURL(raw){
   return u.href;
  }catch(e){return '';}
 }
-function homeworkURL(h,withContext=true){const raw=h.url||h.file||(h.files||[])[0]?.url;if(!raw)return '';try{const u=new URL(href(raw),BASE);if(!['http:','https:'].includes(u.protocol))return '';if(PREVIEW)return homeworkPreviewURL(u.href);if(withContext&&u.origin===new URL(BASE).origin&&u.pathname.endsWith('.html')){u.searchParams.set('lili_student',STUDENT_KEY);u.searchParams.set('lili_hw',String(h.id));u.searchParams.set('lili_resume','1')}return u.href}catch(e){return ''}}
+function homeworkURL(h,withContext=true){const raw=h.url||h.file||(h.files||[])[0]?.url;if(!raw)return '';try{const u=new URL(href(raw),BASE);if(!['http:','https:'].includes(u.protocol))return '';if(PREVIEW)return homeworkPreviewURL(u.href);if(LiliFipi.isFipi(u.href)){u.searchParams.delete('lili_student');u.searchParams.delete('lili_hw');u.searchParams.delete('lili_resume');if(withContext&&u.pathname==='/bank-fipi/podborka.html')u.searchParams.set('fp_assignment',String(h.id));return u.href;}if(withContext&&u.origin===new URL(BASE).origin&&u.pathname.endsWith('.html')){u.searchParams.set('lili_student',STUDENT_KEY);u.searchParams.set('lili_hw',String(h.id));u.searchParams.set('lili_resume','1')}return u.href}catch(e){return ''}}
 function checkpointText(h){const p=resumeFor(h);return p&&!p.done?p.label:''}
 function geoSeries(id){return /^7G-(10[1-9]|11[0-9]|12[0-4]|50[0-9]|51[0-9]|70[0-8]|95[1-4])$/.test(id)}
 function geoTopic(u){const id=u.searchParams.get('topic');return u.pathname==='/geometry-7.html'&&geoSeries('7G-'+id)?id:''}
