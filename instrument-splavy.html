@@ -26,4 +26,6 @@ function draw(){
  $('solution').innerHTML='<h2>Решение</h2>'+(hide==='mass'?'<p>x + y = '+fmt(total)+'</p><p>'+fmt(p/base)+'x + '+fmt(q/base)+'y = '+fmt(g)+'</p>'+(p===q?'<p>Содержание металла одинаковое. По данным о смеси определить обе массы однозначно нельзя.</p>':'<p>Подставляем y = '+fmt(total)+' − x во второе уравнение. Получаем x = '+fmt(a)+' г, y = '+fmt(b)+' г.</p>'):'')+'<p>Чистый металл в первом сплаве: '+fmt(a)+' × '+fmt(p)+' / '+base+' = '+fmt(g1)+' г.</p><p>Во втором: '+fmt(b)+' × '+fmt(q)+' / '+base+' = '+fmt(g2)+' г.</p><p>Вместе: '+fmt(g1)+' + '+fmt(g2)+' = '+fmt(g)+' г металла на '+fmt(total)+' г смеси.</p><p>'+(pct?'Содержание':'Проба')+' смеси: '+fmt(g)+' / '+fmt(total)+' × '+base+' ≈ '+fmt(r)+unit+'.</p>';
 }
 document.querySelector('aside').oninput=()=>{shown=false;draw()};$('reveal').onclick=()=>{shown=!shown;draw()};$('reset').onclick=()=>{base=1000;for(const [id,value] of Object.entries({unit:1000,m1:20,m2:30,q1:750,q2:500,unknown:'result'}))$(id).value=value;shown=false;draw()};draw()
-</script></body></html>
+</script>
+<script defer src="/assets/math-notation.js?v=2" data-lili-math-notation="1"></script>
+</body></html>

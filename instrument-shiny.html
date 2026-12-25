@@ -59,4 +59,6 @@ function draw(){const ts=[tyre('first'),tyre('second')];$('sheet').replaceChildr
  $('sheet').innerHTML=view;$('result').hidden=!$('answer').checked;
  $('result').innerHTML='<h2>Расчёты</h2>'+ts.map(t=>'<p><b>'+t.name+'</b><br>Высота боковины: '+t.w+' × '+t.p+' / 100 = '+fmt(t.h)+' мм.<br>Диаметр диска: '+t.r+' × 25,4 = '+fmt(t.d)+' мм.<br>Диаметр колеса: '+fmt(t.d)+' + 2 × '+fmt(t.h)+' = '+fmt(t.D)+' мм.</p>').join('')+'<p>Разница наружных диаметров: '+fmt(Math.abs(ts[1].D-ts[0].D))+' мм.</p>'}
 document.querySelector('aside').addEventListener('input',draw);$('reset').onclick=()=>{$('first').value='195/65 R15';$('second').value='205/55 R16';$('measure').value='';$('rd').checked=true;$('overlay').checked=$('answer').checked=false;draw()};draw()
-</script></body></html>
+</script>
+<script defer src="/assets/math-notation.js?v=2" data-lili-math-notation="1"></script>
+</body></html>

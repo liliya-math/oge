@@ -3,7 +3,7 @@
  * payloads and saved progress. This module changes no data or form values. */
 (()=>{'use strict';
 if(window.LiliMathNotation)return;
-const version='1.0', C='lm-notation', source='lm-notation-source', view='lm-notation-view';
+const version='1.1', C='lm-notation', source='lm-notation-source', view='lm-notation-view';
 const skip='script,style,link,meta,template,svg,math,mjx-container,.MathJax,.MathJax_Display,.katex,.katex-display,.frac,.fraction,.mfrac,.vfrac,.lf,.lm-notation,pre,code,kbd,samp,textarea,input,select,option,[contenteditable]:not([contenteditable="false"]),[data-math-notation="off"],.no-math-notation,[role="progressbar"],.answer-blank,.fipi-label';
 const ui='nav,.breadcrumb,.breadcrumbs,.brand,.eyebrow,.kick,.kicker,[role="navigation"],.progress,.progress-bar,.progress-text,.score,.scores,.counter,.task-counter,.step-counter,.badge,.chip,[id*="progress" i],[id*="counter" i],[id="score"],[id="stats"],.calendar,.assessment-cal-grid,.calendar-grid,.date,.due,.timer,.new-year-decoration';
 const lesson=/математ|геометр|алгебр|числ|дроб|решени|уравнен|неравен|формул|вычисл|график|площад|функци|синус|косинус|теорем|катет|отрез|длин|угол|коэффициент|значени|координат|равно|делени|умнож|степен|корн|отношен|радиус|знаменател|числител|высот|скорост|вероятност/iu;
@@ -187,6 +187,43 @@ function crossRuns(el){
 }
 function firstText(el){return document.createTreeWalker(el,NodeFilter.SHOW_TEXT).nextNode();}
 function lastText(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let r;for(let n=w.nextNode();n;n=w.nextNode())r=n;return r;}
+// SVG labels need a separate renderer: never insert HTML spans into <text>.
+// Only plain mathematical labels with a fixed anchor, in audited educational
+// diagrams, are eligible. The source <text> and all graph geometry are retained.
+const SVG_NS='http://www.w3.org/2000/svg', XHTML_NS='http://www.w3.org/1999/xhtml';
+const svgPage=/^(?:bank-fipi\/n\d+|uroki-8-ploshchadi-\d+|planimetriya-spravochnik|materialy-drob|materialy-9-klass|z15-(?:ploshchad|sin-cos-tg-)|z23-trapeciya-|razbory\/t-677\.html)/u;
+function svgEligible(n){return n?.nodeType===1&&n.matches('svg,svg text')&&!n.closest('.lm-svg-notation-foreign')&&svgPage.test(location.pathname.replace(/^\//,''));}
+function svgScan(root){
+ if(!svgPage.test(location.pathname.replace(/^\//,'')))return 0;
+ const labels=root.nodeType===1&&root.matches('svg text')?[root]:Array.from(root.querySelectorAll?.('svg text')||[]);let count=0;
+ for(const t of labels){
+  const raw=t.textContent||'';
+  if(!raw||raw.length>130||!/[\/⁄÷½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅐⅛⅜⅝⅞⅑⅒]/u.test(raw)||t.childElementCount||t.matches('[transform],[rotate],[dx],[dy],[textLength],[id]')||t.closest('svg[data-math-notation="off"],.lm-svg-notation-foreign')||!t.hasAttribute('x')||!t.hasAttribute('y'))continue;
+  if(t.dataset.lmSvgSource===raw)continue;
+  const x=Number(t.getAttribute('x')),y=Number(t.getAttribute('y'));if(!Number.isFinite(x)||!Number.isFinite(y))continue;
+  const ctx={line:raw,block:raw,title:document.title,page:fileName(),math:true,ui:false},ts=tokens(raw,ctx);if(!ts.length)continue;
+  const cs=getComputedStyle(t),fs=parseFloat(cs.fontSize);if(!Number.isFinite(fs)||fs<9||fs>38)continue;
+  // Never change tire designations, units, or content that includes a link.
+  const anchor=cs.textAnchor||t.getAttribute('text-anchor')||'start';let actual=0;try{actual=t.getComputedTextLength()}catch{}
+  // Native measured text width is an upper bound for most stacked labels.
+  let width=Math.max(actual,raw.length*fs*.62)+fs*.6,height=fs*2.6;
+  const base=cs.dominantBaseline||t.getAttribute('dominant-baseline')||'auto';let yy=(/central|middle|hanging/.test(base)?y:y-fs*.38)-height/2;
+  let xx=anchor==='middle'?x-width/2:anchor==='end'?x-width:x;
+  const svg=t.ownerSVGElement,vb=svg?.viewBox?.baseVal;
+  // For direct children, keep the entire label in the SVG viewport. Group-local
+  // coordinates can have their own transform and are not clamped to the outer viewBox.
+  if(vb?.width&&vb?.height&&t.parentNode===svg){xx=Math.max(vb.x,Math.min(xx,vb.x+vb.width-width));yy=Math.max(vb.y,Math.min(yy,vb.y+vb.height-height));}
+  // If width exceeds a very small drawing, the unchanged source is safer.
+  if(vb?.width&&width>vb.width*.95)continue;
+  const f=document.createElementNS(SVG_NS,'foreignObject');f.setAttribute('class','lm-svg-notation-foreign');f.setAttribute('x',String(xx));f.setAttribute('y',String(yy));f.setAttribute('width',String(width));f.setAttribute('height',String(height));f.setAttribute('aria-label',raw);f.setAttribute('role','math');f.style.pointerEvents='none';f.style.overflow='visible';for(const k of ['data-s','data-e'])if(t.hasAttribute(k))f.setAttribute(k,t.getAttribute(k));if(t.style.display)f.style.display=t.style.display;
+  const div=document.createElementNS(XHTML_NS,'div');div.className='lm-svg-notation-line';Object.assign(div.style,{width:'100%',height:'100%',display:'flex',alignItems:'center',justifyContent:anchor==='middle'?'center':anchor==='end'?'flex-end':'flex-start',fontSize:fs+'px',fontFamily:cs.fontFamily,fontWeight:cs.fontWeight,fontStyle:cs.fontStyle,lineHeight:'1.05',color:cs.fill&&cs.fill!=='none'?cs.fill:cs.color,whiteSpace:'nowrap',overflow:'visible',margin:'0',padding:'0',pointerEvents:'none'});
+  const halo=cs.stroke,stroke=parseFloat(cs.strokeWidth);if(halo&&halo!=='none'&&stroke>0){const d=Math.min(2,stroke/2);div.style.textShadow=`${d}px 0 ${halo},${-d}px 0 ${halo},0 ${d}px ${halo},0 ${-d}px ${halo}`;}
+  const content=document.createElementNS(XHTML_NS,'span');content.className=C;content.style.whiteSpace='nowrap';content.append(part(raw,ctx));div.append(content);f.append(div);
+  if(t.nextElementSibling?.classList.contains('lm-svg-notation-foreign'))t.nextElementSibling.remove();
+  t.after(f);t.dataset.lmSvgSource=raw;t.style.setProperty('visibility','hidden','important');count+=ts.length;
+ }
+ return count;
+}
 const style=`
 .lm-notation{display:inline-block!important;position:relative!important;vertical-align:middle!important;white-space:normal!important;max-width:100%;line-height:1.1;box-sizing:border-box;font-variant-numeric:lining-nums tabular-nums}
 .lm-notation-source{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;margin:-1px!important;padding:0!important;border:0!important;pointer-events:none!important}
@@ -203,9 +240,11 @@ const style=`
 let ob=null,pending=new Set(),scheduled=false,busy=false,renders=0,totalMs=0,passes=0;
 function installStyle(){if(document.getElementById('lm-notation-style'))return;const e=document.createElement('style');e.id='lm-notation-style';e.textContent=style;document.head.append(e);}
 function scan(root){
- if(!root?.isConnected||root.nodeType===1&&root.closest(skip))return 0;
+ if(!root?.isConnected)return 0;
+ if(svgEligible(root))return svgScan(root);
+ if(root.nodeType===1&&root.closest(skip))return 0;
  if(root.nodeType===3)return processText(root);
- let count=0;const candidates=[];
+ let count=svgScan(root);const candidates=[];
  if(root.nodeType===1&&root.querySelector(':scope > '+inline.split(',').join(',:scope > ')))candidates.push(root);
  for(const el of root.querySelectorAll(inline)){const p=el.parentElement;if(p&&!p.closest(skip)&&!candidates.includes(p))candidates.push(p);}
  for(const p of candidates)count+=crossRuns(p);
@@ -217,7 +256,7 @@ function flush(){scheduled=false;if(busy||!pending.size)return;busy=true;ob?.dis
  // Discard nested mutation roots: changing math never creates recursive work.
  const top=roots.filter(n=>!roots.some(x=>x!==n&&x.nodeType===1&&x.contains(n)));for(const r of top)try{renders+=scan(r);}catch(e){console.warn('Notation: skipped ambiguous inline markup',e)}
  passes++;totalMs+=performance.now()-started;busy=false;connect();}
-function enqueue(n){if(!n||n.nodeType===1&&n.closest(skip)||n.nodeType===3&&n.parentElement?.closest(skip))return;pending.add(n);if(!scheduled){scheduled=true;setTimeout(flush,0);}}
+function enqueue(n){if(!n||(!svgEligible(n)&&(n.nodeType===1&&n.closest(skip)||n.nodeType===3&&n.parentElement?.closest(skip))))return;pending.add(n);if(!scheduled){scheduled=true;setTimeout(flush,0);}}
 function start(){installStyle();if(!document.body)return;
  ob=new MutationObserver(records=>{for(const r of records){if(r.type==='characterData'){enqueue(r.target.parentElement||r.target);continue;}for(const n of r.addedNodes){if(n.nodeType===3){enqueue(n.parentElement||n);}else if(n.nodeType===1)enqueue(n);}}});pending.add(document.body);flush();}
 window.LiliMathNotation={version,tokens,refresh:el=>enqueue(el||document.body),stats:()=>({renders,passes,totalMs:Math.round(totalMs)})};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();

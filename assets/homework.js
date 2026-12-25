@@ -1,5 +1,5 @@
 /* Permanent math notation, independent of any seasonal decoration. */
-(()=>{if(window.LiliMathNotation||document.querySelector('script[data-lili-math-notation]'))return;const s=document.createElement('script');s.src='/assets/math-notation.js?v=1';s.dataset.liliMathNotation='1';s.async=true;document.head.append(s);})();
+(()=>{if(window.LiliMathNotation||document.querySelector('script[data-lili-math-notation]'))return;const s=document.createElement('script');s.src='/assets/math-notation.js?v=2';s.dataset.liliMathNotation='1';s.async=true;document.head.append(s);})();
 window.Homework=(()=>{
  const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  // A run of mathematical notation stays together. Prose, SVG and explicit

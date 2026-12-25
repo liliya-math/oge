@@ -79,4 +79,6 @@ $('meeting').onclick=()=>{if(meeting!==null){if(meeting>n('duration'))$('duratio
 $('reset').onclick=()=>{const defaults=river()?{'water-kind':'raft-meet',wg:25,wa:16,wb:12,current:2,duration:4}:{a:40,b:20,gap:120,kind:'meet',duration:4};for(const [id,v] of Object.entries(defaults))$(id).value=v;time=0;$('clock-error').textContent='';draw()};
 if(new URLSearchParams(location.search).get('mode')==='water')$('kind').value='water';
 draw();
-</script></body></html>
+</script>
+<script defer src="/assets/math-notation.js?v=2" data-lili-math-notation="1"></script>
+</body></html>

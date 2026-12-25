@@ -53,4 +53,6 @@ function draw(){const mode=$('mode').value,single=mode==='convert';$('group2').h
  const plus=mode==='add',r=plus?p+q:p-q;add('h2',plus?'Сумма':'Разность');add('p',original(a)+(plus?' + ':' − ')+original(b)+' = '+frac(p,l)+(plus?' + ':' − ')+frac(q,l)+' = '+(r<0?'−':'')+mixed(Math.abs(r),l),'math')
  }catch(e){$('error').textContent=e.message}}
 document.querySelector('aside').addEventListener('input',draw);$('reset').onclick=()=>{for(const [id,val] of Object.entries({mode:'convert',w1:0,n1:3,d1:4,w2:0,n2:1,d2:3}))$(id).value=val;$('common').checked=false;draw()};draw()
-</script></body></html>
+</script>
+<script defer src="/assets/math-notation.js?v=2" data-lili-math-notation="1"></script>
+</body></html>

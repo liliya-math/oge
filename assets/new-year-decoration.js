@@ -1,5 +1,5 @@
 /* Permanent math notation, independent of any seasonal decoration. */
-(()=>{if(window.LiliMathNotation||document.querySelector('script[data-lili-math-notation]'))return;const s=document.createElement('script');s.src='/assets/math-notation.js?v=1';s.dataset.liliMathNotation='1';s.async=true;document.head.append(s);})();
+(()=>{if(window.LiliMathNotation||document.querySelector('script[data-lili-math-notation]'))return;const s=document.createElement('script');s.src='/assets/math-notation.js?v=2';s.dataset.liliMathNotation='1';s.async=true;document.head.append(s);})();
 (() => {
   // Новогодний сезон 2026–2027, время Самары (UTC+4).
   const endsAt = Date.parse('2027-01-11T00:00:00+04:00');
