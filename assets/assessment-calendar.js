@@ -20,15 +20,15 @@ function openDialog(ctx,s,day,trigger){
  if(!validDay(day)||!ctx.allowed())return;
  if(document.querySelector('#assessment-assign-dialog'))return;
  const d=el('dialog','workflow-dialog ac-dialog');d.id='assessment-assign-dialog';d.setAttribute('aria-labelledby','ac-dialog-title');
- const title=el('h2','','Назначить проверочную / контрольную');title.id='ac-dialog-title';
- const sub=el('p','note','Дата в календаре ученика: '+dateLabel(day)+'. Результат после сдачи появится в очереди «Проверить».');
+ const title=el('h2','',ctx.draftMode?'Добавить работу в черновики':'Назначить проверочную / контрольную');title.id='ac-dialog-title';
+ const sub=el('p','note','Дата в календаре ученика: '+dateLabel(day)+'. '+(ctx.draftMode?'Черновик не виден ученику до общего назначения.':'Результат после сдачи появится в очереди «Проверить».'));
  const form=el('form','ac-form'), row=el('div','ac-fields'),g=el('select'),type=el('select'),search=el('input'),work=el('select'),level=el('select'),variant=el('select'),due=el('input'),preview=el('a','btn ghost','Предпросмотр'),status=el('p','ferr'),choice=el('p','ac-choice');
  const levelField=field('Уровень',level);
  g.id='ac-grade';type.id='ac-kind';search.id='ac-search';work.id='ac-work';level.id='ac-level';variant.id='ac-variant';due.id='ac-due';due.type='date';due.min=day;due.value=day;due.required=true;search.type='search';search.placeholder='Тема или номер';work.required=true;status.setAttribute('role','status');status.setAttribute('aria-live','polite');preview.target='_blank';preview.rel='noopener';preview.hidden=true;
  for(let c of [5,6,7,8,9]){let op=option(c,c+' класс'+(c>6?' · пока нет работ':''));op.disabled=c>6;g.append(op)}
  g.value=String([5,6].includes(s.grade)?s.grade:[5,6].includes(ctx.grade())?ctx.grade():5);
  row.append(field('Класс',g),field('Вид работы',type));const filters=el('div','ac-fields');filters.append(levelField,field('Вариант',variant));
- const submit=button('Назначить без уведомления','btn');submit.type='submit';const cancel=button('Отмена','btn ghost'),actions=el('div','ac-actions');actions.append(submit,cancel);
+ const submit=button(ctx.draftMode?'Добавить в черновики':'Назначить без уведомления','btn');submit.type='submit';const cancel=button('Отмена','btn ghost'),actions=el('div','ac-actions');actions.append(submit,cancel);
  form.append(row,field('Найти',search),field('Работа',work),filters,field('Выполнить до',due),choice,preview,status,actions);
  d.append(title,sub,form);document.body.append(d);
  let saving=false,selected=null;
@@ -68,18 +68,20 @@ function mount(root,ctx){
  if(!root||!ctx.allowed())return;
  let s=sessions.get(ctx.code);const today=ctx.today();if(!s){const day=validDay(ctx.initialDate)?ctx.initialDate:today;s={day,month:day.slice(0,7),grade:ctx.grade()};sessions.set(ctx.code,s)}
  if(validDay(ctx.initialDate)){s.day=ctx.initialDate;s.month=s.day.slice(0,7);s.autoOpen=true}
+ const batch=window.LiliAssessmentBatch?.mount(ctx,()=>paint());
  function paint(){
   if(!root.isConnected||!ctx.allowed())return;
   const [y,m]=s.month.split('-').map(Number);const month=m-1,first=new Date(Date.UTC(y,month,1)),lead=(first.getUTCDay()+6)%7,days=new Date(Date.UTC(y,month+1,0)).getUTCDate();
-  root.replaceChildren();const heading=el('div','sh ac-heading');heading.append(el('h2','','Календарь ученика'),el('span','sub','Назначения · по дням'));root.append(heading,el('p','note','Выбери нужный день, чтобы назначить самостоятельную, проверочную или контрольную работу.'));
+  root.replaceChildren();const heading=el('div','sh ac-heading');heading.append(el('h2','','Календарь ученика'),el('span','sub','Назначения · по дням'));root.append(heading,el('p','note','Выбери день для домашки, самостоятельной, проверочной или контрольной работы.'));
   const top=el('div','ac-nav'),prev=button('‹','chip'),next=button('›','chip'),now=button('Сегодня','chip');prev.setAttribute('aria-label','Предыдущий месяц');next.setAttribute('aria-label','Следующий месяц');const caption=el('strong','',monthLabel(y,month));top.append(prev,caption,next,now);root.append(top);
   const grid=el('div','ac-grid'),all=ctx.homework(),by=new Map();for(const h of all){const key=ctx.plan(h.t).day||h.due;if(!validDay(key))continue;if(!by.has(key))by.set(key,[]);by.get(key).push(h);}
   for(const label of ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'])grid.append(el('span','ac-weekday',label));
   for(let i=0;i<lead;i++)grid.append(el('span','ac-empty'));
-  for(let i=1;i<=days;i++){const key=monthDay(y,month,i),items=by.get(key)||[],b=button(String(i),'ac-day');b.dataset.acDay=key;b.setAttribute('aria-label',dateLabel(key)+(items.length?', назначений '+items.length:''));b.setAttribute('aria-pressed',String(key===s.day));if(key===today)b.setAttribute('aria-current','date');if(items.length){b.classList.add('ac-has');b.append(el('small','',String(items.length)))}b.onclick=()=>{s.day=key;paint();root.querySelector('[data-ac-day="'+key+'"]')?.focus({preventScroll:true})};grid.append(b)}
-  root.append(grid);const panel=el('div','ac-selected');const selectedTitle=el('h3','',dateLabel(s.day));panel.append(selectedTitle);const action=button('Назначить проверочную / контрольную','btn ac-primary');action.id='ac-assign';action.onclick=()=>openDialog(ctx,s,s.day,action);panel.append(action);
-  if(ctx.grade()===9&&ctx.assignFipi){const f=button('Назначить задания ФИПИ','btn ghost ac-primary');f.id='ac-fipi-assign';f.onclick=()=>ctx.assignFipi(s.day);panel.append(f);}
-  const items=by.get(s.day)||[];const list=el('ul','ac-assigned');for(const h of items){let li=el('li'),txt=el('div'),w=parseWork(h.url),label=ctx.plan(h.t).title;txt.append(el('strong','',label),el('small','',ctx.status(h)+(h.due?' · до '+dateLabel(h.due):'')));li.append(txt);if(h.id!=null){const btn=button(w?'Карточка работы':'Открыть карточку','chip');btn.onclick=()=>ctx.jump(h.id);li.append(btn)}list.append(li)}panel.append(items.length?list:el('p','note','На этот день заданий нет.'));root.append(panel);
+  for(let i=1;i<=days;i++){const key=monthDay(y,month,i),items=by.get(key)||[],b=button(String(i),'ac-day');b.dataset.acDay=key;b.setAttribute('aria-label',dateLabel(key)+(items.length?', назначений '+items.length:''));b.setAttribute('aria-pressed',String(key===s.day));if(key===today)b.setAttribute('aria-current','date');if(items.length){b.classList.add('ac-has');b.append(el('small','',String(items.length)))}const drafts=batch?.count(key)||0;if(drafts){b.classList.add('ac-draftday');b.append(el('small','ac-draftcount','✎ '+drafts));b.setAttribute('aria-label',b.getAttribute('aria-label')+', черновиков '+drafts)}b.onclick=()=>{s.day=key;paint();root.querySelector('[data-ac-day="'+key+'"]')?.focus({preventScroll:true})};grid.append(b)}
+  root.append(grid);const panel=el('div','ac-selected');const selectedTitle=el('h3','',dateLabel(s.day));panel.append(selectedTitle);const draftMode=batch?.mode==='draft',action=button(draftMode?'Проверочная / контрольная в черновики':'Назначить проверочную / контрольную','btn ac-primary');action.id='ac-assign';action.disabled=!!batch?.running;action.onclick=()=>openDialog(draftMode?{...ctx,draftMode:true,assign:async p=>batch.add({...p,kind:'assessment'}),after:()=>{}}:ctx,s,s.day,action);panel.append(action);
+  if(batch){const h=button(draftMode?'Домашка в черновики':'Назначить домашку','btn ghost ac-primary');h.id='ac-homework';h.disabled=batch.running;h.onclick=()=>batch.homework(s.day,h);panel.append(h)}
+  if(ctx.grade()===9&&ctx.assignFipi){const f=button(draftMode?'ФИПИ в черновики':'Назначить задания ФИПИ','btn ghost ac-primary');f.id='ac-fipi-assign';f.disabled=!!batch?.running;f.onclick=()=>ctx.assignFipi(s.day,draftMode?p=>batch.add({...p,kind:'fipi'}):null);panel.append(f);}
+  const items=by.get(s.day)||[];const list=el('ul','ac-assigned');for(const h of items){let li=el('li'),txt=el('div'),w=parseWork(h.url),label=ctx.plan(h.t).title;txt.append(el('strong','',label),el('small','',ctx.status(h)+(h.due?' · до '+dateLabel(h.due):'')));li.append(txt);if(h.id!=null){const btn=button(w?'Карточка работы':'Открыть карточку','chip');btn.onclick=()=>ctx.jump(h.id);li.append(btn)}list.append(li)}panel.append(items.length?list:el('p','note','На этот день назначений пока нет.'));root.append(panel);if(batch)root.append(batch.controls());
   function changeMonth(step){const d=new Date(Date.UTC(y,month+step,1));s.month=d.toISOString().slice(0,7);s.day=monthDay(d.getUTCFullYear(),d.getUTCMonth(),1);paint()}
   prev.onclick=()=>{changeMonth(-1);root.querySelector('.ac-nav button:first-child')?.focus()};next.onclick=()=>{changeMonth(1);root.querySelector('.ac-nav button:nth-of-type(2)')?.focus()};now.onclick=()=>{s.day=today;s.month=today.slice(0,7);paint();root.querySelector('[data-ac-day="'+today+'"]')?.focus()};
  }

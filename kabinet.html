@@ -5,7 +5,7 @@
 <link rel="preload" href="/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/inter.css">
 <link rel="stylesheet" href="assets/lili-teaching.css?v=20261031-stage3">
 <link rel="stylesheet" href="assets/lili-week.css?v=7">
-<link rel="stylesheet" href="/assets/grade5-review.css?v=1"><link rel="stylesheet" href="/assets/assessment-calendar.css?v=1">
+<link rel="stylesheet" href="/assets/grade5-review.css?v=1"><link rel="stylesheet" href="/assets/assessment-calendar.css?v=2">
 <style>@media(max-width:640px){.cabnav{grid-template-columns:repeat(3,minmax(0,1fr))!important}.cabnav button{font-size:15px;overflow-wrap:anywhere}}</style>
 <style>
 /* Layout: one centered column; sticky progress bar; glass task card over a slow warm ambient glow */
@@ -822,7 +822,7 @@ a.gc{text-decoration:none}
 <link rel="stylesheet" href="assets/kabinet-theme.css?v=3">
 <link rel="stylesheet" href="assets/quiz-cabinet.css?v=714">
 <script src="/assets/fipi-sync.js?v=83"></script>
-<script src="/assets/fipi-cabinet.js?v=84"></script>
+<script src="/assets/fipi-cabinet.js?v=85"></script>
 <script src="assets/quiz-ui.js?v=ans1"></script>
 <script src="assets/oge-progress.js?v=2"></script>
 <script src="assets/quiz-cabinet.js?v=714"></script>
@@ -836,7 +836,7 @@ a.gc{text-decoration:none}
 <script src="assets/lili-teaching.js?v=daily61"></script>
 <script src="assets/lili-week.js?v=8"></script>
 <script src="assets/lili-lesson-flow.js?v=lessoncard62"></script>
-<script src="/assets/grade6-cabinet.js?v=1"></script><script src="/assets/grade5-review.js?v=2"></script><script src="/assets/assessment-calendar.js?v=1"></script>
+<script src="/assets/grade6-cabinet.js?v=1"></script><script src="/assets/grade5-review.js?v=2"></script><script src="/assets/assessment-batch.js?v=1"></script><script src="/assets/assessment-calendar.js?v=2"></script>
 <script>
 (() => {
 const TALS=[
@@ -2841,9 +2841,26 @@ function mountAssessmentCalendar(){
  const q=new URLSearchParams(location.search),initialDate=q.get('assignDate')||'';
  if(q.has('assignDate')){q.delete('assignDate');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
  const cal=window.LiliAssessmentCalendar;
+ const selectionKey=raw=>{try{const u=new URL(raw,BASE),parts=(u.searchParams.get('tasks')||'').split('|');if(u.origin!==new URL(BASE).origin||u.pathname!=='/bank-fipi/podborka.html'||!parts.length||parts.length>30||parts.some(x=>{const a=x.split('#');return a.length!==2||!LiliFipi.PAGES.includes(a[0])||!(/^[A-Za-z0-9_-]{1,100}$/).test(a[1])}))return '';return [...new Set(parts)].sort().join('|')}catch{return ''}};
+ const batchAssign=async p=>{
+   if(!allowed()||!cal.validDay(p.day)||!cal.validDay(p.due)||p.due<p.day||!['assessment','fipi','homework'].includes(p.kind))throw Error('bad_value');
+   const text=String(p.title||'').trim(),canonical=window.LiliAssessmentBatch.canonical,work=p.kind==='assessment'?cal.parseWork(p.url):null,sel=p.kind==='fipi'?selectionKey(p.url):'';
+   if(!text||p.url&&!canonical(p.url)||p.kind==='assessment'&&!work||p.kind==='fipi'&&(!sel||!text.startsWith('ФИПИ · ')||Number(clsOf())!==9))throw Error('bad_value');
+   const files=(Array.isArray(p.files)?p.files:[]).map(f=>({name:String(f.name||'PDF'),url:String(f.url||'')}));if(files.some(f=>!canonical(f.url)))throw Error('bad_value');
+   const before=await adm('get',{t:code});if(!allowed()||before.d?.code!==code||before.d.active===false||p.kind==='fipi'&&Number(before.d.cls)!==9)throw Error('changed');
+   const plain=p.kind==='assessment'?cal.titleFor(work.w,work.l,work.v):text;
+   const payload={t:code,text:planTitle(p.day,plain),url:p.url||'',label:p.kind==='assessment'?'Открыть работу':p.kind==='fipi'?'Решать':p.label||'Открыть работу',due:p.due,n:p.kind==='homework'?p.n||'':'',file:'',sec:p.kind==='fipi'?'огэ':p.kind==='homework'?p.sec||'':'',files,notify:false};
+   const canonicalFiles=fs=>(fs||[]).map(f=>canonical(f.url)).sort().join('\u001f');
+   const found=(before.d.hw||[]).find(h=>{if(planParts(h.t).day!==p.day)return false;if(p.kind==='assessment')return cal.sameAssignment(h,p,planParts);if(p.kind==='fipi')return selectionKey(h.url)===sel;return h.t===payload.text&&canonical(h.url)===canonical(payload.url)&&canonicalFiles(h.files)===canonicalFiles(files)});
+   if(found)return {...before,assessmentAlready:true};if(p.verifyOnly)throw Error('save_unknown');
+   let result;try{result=await adm('hwAdd',payload)}catch(err){if(err.message!=='save_unknown')throw err;result=await adm('get',{t:code}).catch(()=>null);if(!result?.d||!findSavedHomework(before.d.hw||[],result.d.hw||[],payload))throw err;}
+   if(result?.d?.code!==code||!findSavedHomework(before.d.hw||[],result.d.hw||[],payload))throw Error('save_unknown');return result;
+ };
  cal.mount(root,{
    code,allowed,initialDate,grade:()=>Number(clsOf()),today:()=>errorLocalDay(stuTz()||'Europe/Samara'),
    homework:()=>D.hw||[],plan:planParts,status:h=>WF_LABEL[wfStatus(h)]||'Назначено',error:errText,
+   catalog:async()=>{if(!CAT.length)await hbLoad();return CAT.filter(i=>i.class==null||Number(i.class)===Number(clsOf())).map(i=>({file:i.file,title:i.title,sec:hbSec(i),n:hbN(i)}))},
+   upload:async(f,name)=>{if(!allowed())throw Error('changed');return adm('upload',{t:code,fname:name,mime:f.type||'application/pdf',data:await readB64(f)})},assignBatch:batchAssign,batchAfter:j=>{if(allowed())apply(j,true)},
    jump:id=>{const x=document.getElementById('teacher-hw-'+id);if(x){x.scrollIntoView({block:'center'});x.focus({preventScroll:true})}},
    assign:async p=>{
     if(!allowed()||!cal.validDay(p.day)||!cal.validDay(p.due)||p.due<p.day||!cal.parseWork(p.url))throw Error('bad_value');
@@ -2857,11 +2874,11 @@ function mountAssessmentCalendar(){
     if(result?.d?.code!==code||!findSavedHomework(before.d.hw||[],result.d.hw||[],payload))throw Error('save_unknown');
     return result;
    },
-   assignFipi:day=>{
+   assignFipi:(day,saveDraft=null)=>{
     if(!allowed()||Number(clsOf())!==9||!cal.validDay(day))return;
-    const selectionKey=raw=>{try{const u=new URL(raw,BASE),parts=(u.searchParams.get('tasks')||'').split('|');if(u.origin!==new URL(BASE).origin||u.pathname!=='/bank-fipi/podborka.html'||!parts.length||parts.length>30||parts.some(x=>!x.includes('#')||!LiliFipi.PAGES.includes(x.split('#')[0])))return '';return [...new Set(parts)].sort().join('|')}catch{return ''}};
-    LiliFipiCabinet.chooseDialog({code,day,notify:()=>{},after:j=>{if(allowed()){apply(j,true);toast(j.assessmentAlready?'Эти задания уже назначены на '+shortDate(day):'Подборка ФИПИ назначена на '+shortDate(day)+' без уведомления.')}},request:async(op,b)=>{
+    LiliFipiCabinet.chooseDialog({code,day,draftMode:!!saveDraft,notify:()=>{},after:j=>{if(!saveDraft&&allowed()){apply(j,true);toast(j.assessmentAlready?'Эти задания уже назначены на '+shortDate(day):'Подборка ФИПИ назначена на '+shortDate(day)+' без уведомления.')}},request:async(op,b)=>{
       if(op!=='hwAdd'||!allowed()||Number(clsOf())!==9||b.t!==code||!selectionKey(b.url)||!cal.validDay(b.due)||b.due<day)throw Error('bad_value');
+      if(saveDraft)return saveDraft({day,due:b.due,url:b.url,title:planParts(b.text).title});
       const before=await adm('get',{t:code});if(!allowed()||before.d?.code!==code||Number(before.d.cls)!==9)throw Error('changed');
       const key=selectionKey(b.url),found=(before.d.hw||[]).find(h=>planParts(h.t).day===day&&selectionKey(h.url)===key);
       if(found)return {...before,assessmentAlready:true};
