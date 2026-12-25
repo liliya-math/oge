@@ -1,0 +1,43 @@
+name: Build one-time notation cache patch
+on:
+  push:
+    branches: [notation-cache-prep-20261225]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout authorized staging branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 1
+      - name: Build and verify versioned notation includes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'liliya-math/oge'
+          test "$GITHUB_REF_NAME" = 'notation-cache-prep-20261225'
+          BASE=4eb556a231f0adfba5db753199275b74a41524ba
+          READY=notation-cache-ready-20261225
+          git fetch --depth=1 origin refs/heads/main:refs/remotes/origin/main
+          test "$(git rev-parse refs/remotes/origin/main)" = "$BASE"
+          test -z "$(git ls-remote --heads origin "refs/heads/$READY")"
+          TMPDIR_LOCAL=$(mktemp -d)
+          trap 'rm -rf "$TMPDIR_LOCAL"' EXIT
+          cp .github/notation-cache.py "$TMPDIR_LOCAL/notation-cache.py"
+          FILES=(assets/math-notation.js assets/new-year-decoration.js itogovye-5/brand.js bank-fipi/archive-brand.js assets/homework.js assets/lesson-paper.js)
+          for f in "${FILES[@]}"; do mkdir -p "$TMPDIR_LOCAL/$(dirname "$f")"; cp "$f" "$TMPDIR_LOCAL/$f"; done
+          git switch --detach "$BASE"
+          for f in "${FILES[@]}"; do cp "$TMPDIR_LOCAL/$f" "$f"; done
+          python "$TMPDIR_LOCAL/notation-cache.py"
+          for f in "${FILES[@]}"; do node --check "$f"; done
+          git add -- "${FILES[@]}"
+          git diff --cached --check
+          git diff --cached --name-only | python -c 'import sys; files=[s.rstrip() for s in sys.stdin]; allowed={"assets/math-notation.js","assets/new-year-decoration.js","itogovye-5/brand.js","bank-fipi/archive-brand.js","assets/homework.js","assets/lesson-paper.js"}; assert all(f.endswith(".html") or f in allowed for f in files); assert len(files)>=856; assert not any(f.startswith(".github/") for f in files); print("Verified",len(files),"changed files")'
+          git -c user.name='lili.math' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Cache-safe global math notation and SVG fraction labels'
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          git show --shortstat --oneline HEAD
+          git push origin "HEAD:refs/heads/$READY"
+          git rev-parse HEAD
