@@ -548,7 +548,7 @@ $('practice').addEventListener('submit',e=>{e.preventDefault();const correct=ans
 });
 draw();
 if(new URLSearchParams(location.search).has('fipi_embed')&&location.hash){[$('picker'),$('prev'),$('next'),$('restart'),document.querySelector('[data-list]'),document.querySelector('button[type=submit]')].filter(Boolean).forEach(x=>{x.hidden=true;x.style.display='none'})}
-const fipiScript=document.createElement('script');fipiScript.src='/assets/fipi-sync.js?v=1';fipiScript.onload=async()=>{
+const fipiScript=document.createElement('script');fipiScript.src='/assets/fipi-sync.js?v=83';fipiScript.onload=async()=>{
 const f=window.LiliFipi;f.addStyle();f.banner(document.querySelector('main')||document.body);const a=await f.identity();
 const previous=await f.retrieve();for(const row of f.aggregate(previous)){if(row.n!==11||row.path!==location.pathname||row.at<=fipiReset||!row.answer)continue;const i=tasks.findIndex(t=>t.dataset.fipiCode===row.code||t.getAttribute('aria-labelledby')===row.anchor);if(i>=0&&/^\d{3}$/.test(row.answer)&&!answers[i].some(Boolean)){answers[i]=row.answer.split('');}}
 draw();safeSet();tasks.forEach((c,i)=>{
