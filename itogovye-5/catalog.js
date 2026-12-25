@@ -1,0 +1,3 @@
+(()=>{'use strict';const f=document.querySelector('#filter'),s=document.querySelector('#search'),count=document.querySelector('#count'),empty=document.querySelector('#empty');if(!f)return;
+const norm=t=>t.toLowerCase().replaceAll('ё','е').replaceAll('№','').replace(/[–—‐]/g,'-').replace(/\s+/g,' ').trim();
+function apply(){let n=0;for(const row of document.querySelectorAll('[data-work]')){let show=(!f.value||f.value===row.dataset.kind)&&norm(row.dataset.work+' '+row.textContent).includes(norm(s.value));row.hidden=!show;if(show)n++}for(const sec of document.querySelectorAll('[data-group]'))sec.hidden=!sec.querySelector('[data-work]:not([hidden])');count.textContent='Работ: '+n;empty.hidden=!!n}f.onchange=s.oninput=apply;apply()})();
