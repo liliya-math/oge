@@ -4,11 +4,15 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.quer
 const elTasks=$("#tasks"), elResult=$("#result"), form=$("#send-form"), dialog=$("#submit-dialog");
 const control=document.body.dataset.mode==="control", key=control?"lilimath-fraction-control-6-v1":"lilimath-batch-dec17-fraction-v1", endpoint="https://script.google.com/macros/s/AKfycbyJKYatO3xdOpYJ1WZzszbxqMnOWZ30lsfr5HH7Y23svvX6iqjNNbIUR-RCUeZ8pB15/exec";
 let D=[], work=0, variant=0, all={}, bytes=false, variantTick="", sending=false;
+const g6=control&&window.LiliGrade6Cabinet, cab=g6?g6.context():{preview:false,requested:false,info:null};
+let cabAssignment=null,cabReady=false,cabConfirmed=false,cabName='';
+const cabinetState=()=>cab.preview?'Предпросмотр: сдача отключена.':cab.requested?(cabConfirmed?'Работа сдана. Результат в кабинете.':cabReady?'Назначенная работа. Сдача в личный кабинет и очередь преподавателя.':'Проверяю назначение в кабинете…'):'';
+const cabStatus=()=>{let node=$('#cab6-status');if(node)node.textContent=cabinetState()};
 const clean=(v)=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rich=(v)=>clean(v).replace(/\[\[([^\/]+)\/([^\]]+)\]\]/g,(_,n,d)=>'<span class="frac" role="math" aria-label="'+n+' дробь '+d+'"><span>'+n+'</span><span>'+d+'</span></span>').replace(/\^(\d+)/g,'<sup>$1</sup>');
 const btn=(a,t,cls="")=>'<button type="button" class="'+cls+'" data-action="'+a+'">'+t+'</button>';
 try{all=JSON.parse(localStorage.getItem(key))||{};}catch{}
-const stateKey=()=>D[work].n+"-"+(variant+1);
+const stateKey=()=>(cab.requested&&cab.info?("cab:"+cab.info.code+":"+cab.info.id+":"):cab.preview?"preview:":"")+D[work].n+"-"+(variant+1);
 const fresh=()=>({id:"frac-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2)),started:Date.now(),answers:{},sent:false,finished:false});
 function page(){return all[stateKey()]||(all[stateKey()]=fresh());}
 function save(){try{localStorage.setItem(key,JSON.stringify(all));}catch{bytes=true;}}
@@ -61,10 +65,11 @@ function metrics(){
 function progress(){
  const m=metrics(),p=page();
  if(control){
+  cabStatus();
   const entered=qs().filter((q,i)=>q.kind!=="pending"&&st(i).v.some(x=>String(x||"").trim())).length;
   $("#progress").textContent="Заполнено: "+entered+" из "+m.total+"."+(p.finished?" Работа завершена.":"")+(p.sent?" Уже отправлено.":"");
   for(const id of ["#summary","#summary-twin"])$(id).textContent=p.finished?"Мой итог":"Завершить работу";
-  for(const id of ["#submit","#submit-twin"])$(id).disabled=!p.finished||!!p.sent;
+  for(const id of ["#submit","#submit-twin"])$(id).disabled=!p.finished||!!p.sent||cab.preview||cab.requested&&(!cabReady||cabConfirmed);
   return;
  }
  $("#progress").textContent="Верно сейчас: "+m.solved+" из "+m.total+". Самостоятельно с первой попытки: "+m.first+"."+(p.sent?" Этот вариант уже отправлен.":"")+(bytes?" Браузер не сохраняет прогресс после закрытия.":"");
@@ -94,7 +99,7 @@ function showVariants(){
  $("#variant").innerHTML=D[work].variants.map((_,i)=>'<option value="'+i+'">Вариант '+(i+1)+'</option>').join("");
  $("#variant").value=String(variant);
 }
-function inputChanged(t){if(control&&page().finished)return;const i=+t.dataset.i,j=+t.dataset.j,x=st(i);if(x.v[j]!==t.value&&x.last!==null){x.last=null;$("#card"+i+" .feedback").textContent="Ответ изменён. Проверь его ещё раз.";}x.v[j]=t.value;save();progress();if(!elResult.hidden)summary(false);}
+function inputChanged(t){if(control&&page().finished)return;const i=+t.dataset.i,j=+t.dataset.j,x=st(i);if(x.v[j]!==t.value&&x.last!==null){x.last=null;const out=$("#card"+i+" .feedback");if(out)out.textContent="Ответ изменён. Проверь его ещё раз.";}x.v[j]=t.value;save();progress();if(!elResult.hidden)summary(false);}
 elTasks.addEventListener("input",e=>{if(e.target.matches("[data-i]"))inputChanged(e.target);});
 elTasks.addEventListener("keydown",e=>{if(!control&&e.key==="Enter"&&e.target.matches("[data-i]")){e.preventDefault();elTasks.querySelector('[data-action="check:'+e.target.dataset.i+'"]').click();}});
 elTasks.addEventListener("click",e=>{
@@ -105,8 +110,8 @@ elTasks.addEventListener("click",e=>{
  save();renderTask(i);progress();if(!elResult.hidden)summary(false);
  const out=$("#card"+i);(out.querySelector('[data-action="'+a+':'+i+'"]')||out.querySelector("h3")).focus({preventScroll:true});
 });
-$("#work").onchange=e=>{work=+e.target.value;variant=0;showVariants();changed();};
-$("#variant").onchange=e=>{variant=+e.target.value;changed();};
+$("#work").onchange=e=>{if(cab.requested)return;work=+e.target.value;variant=0;showVariants();changed();};
+$("#variant").onchange=e=>{if(cab.requested)return;variant=+e.target.value;changed();};
 function finishControl(){
  if(!control||page().finished){summary();return;}
  const filled=qs().filter((q,i)=>q.kind!=="pending"&&st(i).v.some(x=>String(x||"").trim())).length;
@@ -123,14 +128,14 @@ if(control)$("#finish-dialog").addEventListener("close",e=>{
  qs().forEach((q,i)=>{if(q.kind==="pending")return;const x=st(i),v=grade(q,x.v);x.last=v;x.tries=v==="empty"?0:1;x.first=v==="ok";});
  page().finished=true;save();render();summary();
 });
-$("#reset").onclick=()=>$("#reset-dialog").showModal();
+$("#reset").onclick=()=>{if(cabConfirmed)return;$("#reset-dialog").showModal()};
 $("#reset-dialog").addEventListener("close",e=>{const d=e.currentTarget;if(d.returnValue==="reset"){all[stateKey()]=fresh();save();render();$("#reset").focus();}d.returnValue="";});
 $("#submit").onclick=$("#submit-twin").onclick=()=>{
- if(control&&!page().finished)return;
+ if(control&&!page().finished||cab.preview||cab.requested&&(!cabReady||cabConfirmed))return;
  const m=metrics();variantTick=stateKey();$("#partial").checked=false;
  $("#partial-label").hidden=m.tried===m.total||!m.tried;
  $("#submit-state").textContent=m.tried?"Проверено "+m.tried+" из "+m.total+" заданий. Отправка относится только к выбранному варианту.":"Сначала проверь ответ хотя бы в одном задании.";
- $("#send-button").disabled=!m.tried;$("#send-message").textContent="";dialog.showModal();
+ $("#send-button").disabled=!m.tried;$("#send-message").textContent="";if(cab.requested){$("#student").value=cabName;$("#student").readOnly=true;}dialog.showModal();
 };
 $("#cancel-send").onclick=()=>{if(!sending)dialog.close();};
 dialog.addEventListener("cancel",e=>{if(sending)e.preventDefault();});
@@ -138,7 +143,7 @@ form.onsubmit=async e=>{
  e.preventDefault();if(sending||page().sent||(control&&!page().finished)||variantTick!==stateKey())return;
  const m=metrics(),name=$("#student").value.trim().replace(/\s+/g," "),p=page();
  if(!m.tried||m.tried<m.total&&!$("#partial").checked){$("#send-message").textContent="Подтверди частичную сдачу.";return;}
- if(!/^[\p{L}\d][\p{L}\p{M}\d .’'\-]{0,59}$/u.test(name)){$("#send-message").textContent="Введи имя или обозначение, по которому преподаватель тебя узнает.";return;}
+ if(!cab.requested&&!/^[\p{L}\d][\p{L}\p{M}\d .’'\-]{0,59}$/u.test(name)){$("#send-message").textContent="Введи имя или обозначение, по которому преподаватель тебя узнает.";return;}
  const status=m.tried<m.total?"частично":"завершено",head="Дроби · контрольная № "+D[work].n+" · вариант "+(variant+1);
  const report={
   sid:p.id,test:head,name,kind:control?"контрольная":"разбор",started:p.started,status,progress:m.tried+"/"+m.total,score:m.first,max:m.total,
@@ -150,6 +155,13 @@ form.onsubmit=async e=>{
  };
  sending=true;$("#send-button").disabled=true;$("#cancel-send").disabled=true;$("#send-message").textContent="Отправляю…";
  try{
+  if(cab.requested){
+   if(!cabReady||cabConfirmed||!cabAssignment)throw Error('assignment');
+   const note=g6.report(D[work].n,variant+1,D[work].title,m.items);
+   if(note.length>2000){$("#send-message").textContent="В отчёте больше 2000 символов. Сократи длинные ответы; черновик сохранён.";$("#send-button").disabled=false;return}
+   await g6.submit(cab.info,cabAssignment.chosen,note);
+   p.sent=true;cabConfirmed=true;cabReady=false;save();progress();summary(false);$("#send-message").textContent="Сдача подтверждена. Результат в личном кабинете и очереди «Проверить».";$("#reset").disabled=true;return;
+  }
   const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(report),signal:AbortSignal.timeout(15000),referrerPolicy:"no-referrer"});
   if(!r.ok||(await r.text()).trim().toLowerCase()!=="ok")throw Error("receipt");
   p.sent=true;save();progress();summary(false);$("#send-message").textContent="Результат принят таблицей преподавателя.";
@@ -161,7 +173,24 @@ fetch("/assets/razbor-fractions-winter.json?v=2",{cache:"no-cache"}).then(r=>{if
  const u=new URL(location.href), wanted=D.findIndex(x=>String(x.n)===u.searchParams.get("kr"));
  work=Math.max(0,wanted);const v=Number(u.searchParams.get("v"))-1;variant=Number.isInteger(v)&&v>=0&&v<4?v:0;
  $("#work").innerHTML=D.map((t,i)=>'<option value="'+i+'">№ '+t.n+' · '+clean(t.title)+'</option>').join("");$("#work").value=String(work);
- showVariants();$("#load-status").hidden=true;$("#panel").hidden=false;render();
+ showVariants();
+ if(cab.requested){
+  $("#work").disabled=$("#variant").disabled=true;
+  if(!cab.info){$("#load-status").textContent="Не удалось определить назначение. Открой работу из личного кабинета.";return;}
+  return g6.lookup(cab.info).then(f=>{
+   cabAssignment=f;cabName=String(f.d.name||'Ученик').slice(0,60);
+   const idx=D.findIndex(x=>+x.n===f.chosen.kr);if(idx<0||!D[idx].variants[f.chosen.v-1])throw Error('assignment');
+   work=idx;variant=f.chosen.v-1;$("#work").value=String(work);showVariants();
+   const here=new URL(location.href);here.searchParams.set('kr',String(D[work].n));here.searchParams.set('v',String(variant+1));history.replaceState(history.state,'',here.pathname+here.search+here.hash);
+   cabConfirmed=g6.done(f.h);cabReady=!cabConfirmed;
+   if(cabConfirmed){page().sent=true;page().finished=true;$("#reset").disabled=true;if(!Object.values(page().answers).some(x=>x.v?.some(v=>String(v).trim()))){$("#summary").disabled=$("#summary-twin").disabled=true;}}
+   else if(page().sent||f.h.status==='revise'){page().sent=false;page().finished=false;save();}
+   const link=$('a[href="/kabinet.html"]');if(link)link.href='/kabinet.html#'+encodeURIComponent(cab.info.code);
+   $("#load-status").hidden=true;$("#panel").hidden=false;render();
+  }).catch(()=>{$("#load-status").textContent="Не удалось подтвердить назначение. Открой работу из личного кабинета снова.";});
+ }
+ if(cab.preview){$("#work").disabled=$("#variant").disabled=true;$("#reset").disabled=false;}
+ $("#load-status").hidden=true;$("#panel").hidden=false;render();
 }).catch(()=>{$("#load-status").textContent="Не получилось открыть варианты. Проверь интернет и обнови страницу.";});
 })();
 

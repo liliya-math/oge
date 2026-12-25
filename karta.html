@@ -722,16 +722,18 @@ function nextCardHTML(){
    +(n&&n.res?'<p class="dim">Прошлый раз ('+esc(shortD(n.d))+'): '+esc(n.res)+'</p>':'')
    +(memo.length?'<p>Спросить наизусть: '+memo.map(esc).join(', ')+'</p>':'')+'</div>';
 }
+let assessmentCalDay='';
 function renderCal(){
   const box=document.getElementById('cal');if(!box||!myMode)return;
   const days=(String(myMode.st.days||'').split('|')[0].toLowerCase().match(/пн|вт|ср|чт|пт|сб|вс/g)||[]);
   const lessonWd=new Set(days.map(x=>WD.map(w=>w.toLowerCase()).indexOf(x)));
   const now=new Date();now.setHours(0,0,0,0);const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7)+calWeek*7);
-  let h='<h2>Календарь</h2><p class="lead">Перетащи квадратик на день (дни занятий ученика закрашены оранжевым). Или открой квадратик и нажми на день. Занятие можно перетащить на другой день, ✕ убирает из календаря.</p>'+nextCardHTML()+'<div class="dayclose"><button type="button" data-day-done>Завершить урок</button></div><div id="day-close" class="dclose" hidden></div><div id="day-receipts"></div><p class="dstat" id="day-status" role="status"></p><div style="display:flex;gap:8px;margin-bottom:10px"><button type="button" data-cw="-1">←</button><button type="button" data-cw="0">Сегодня</button><button type="button" data-cw="1">→</button></div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(assessmentCalDay))assessmentCalDay=isoD(now);
+  let h='<h2>Календарь</h2><p class="lead">Перетащи квадратик на день (дни занятий ученика закрашены оранжевым). Или открой квадратик и нажми на день. Занятие можно перетащить на другой день, ✕ убирает из календаря. Кнопка + в дне открывает назначение проверочной или контрольной работы.</p>'+nextCardHTML()+'<div class="dayclose"><button type="button" data-day-done>Завершить урок</button></div><div id="day-close" class="dclose" hidden></div><div id="day-receipts"></div><p class="dstat" id="day-status" role="status"></p><div style="display:flex;gap:8px;margin-bottom:10px"><button type="button" data-cw="-1">←</button><button type="button" data-cw="0">Сегодня</button><button type="button" data-cw="1">→</button></div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">';
   for(let w=0;w<4;w++)for(let i=0;i<7;i++){
     const d=new Date(mon);d.setDate(mon.getDate()+w*7+i);const iso=isoD(d),on=lessonWd.has(d.getDay()),today=iso===isoD(now);
     const chips=myMode.st.cal.filter(y=>y.d===iso).map(y=>{const l=myMode.lessons.find(x=>x.id===y.id);const done=l&&/^✓/.test(l.mark||'');return `<div draggable="true" data-chip="${esc(y.id)}" style="font-size:11px;line-height:1.25;overflow-wrap:anywhere;padding:3px 4px;margin-top:3px;border-radius:6px;background:${(l&&l.col)||'#E2B04A'};color:${INK[l&&l.col]||'#16231A'};${done?'opacity:.6;':''};cursor:grab">${done?'✓ ':''}${esc(y.title)} <span data-x="${esc(y.id)}" style="cursor:pointer;opacity:.7">✕</span></div>`}).join('');
-    h+=`<div data-day="${iso}" style="min-height:74px;min-width:0;overflow:hidden;padding:4px;border-radius:8px;border:${on?'0':'1px'} solid ${today?'#E2B04A':'rgba(238,224,200,.28)'};background:${on?'#DD7A3A':'transparent'};color:${on?'#16231A':'inherit'}"><b style="font-size:11px;white-space:nowrap;display:block">${WD[d.getDay()]} ${shortD(iso)}</b>${chips}</div>`;
+    h+=`<div data-day="${iso}" style="min-height:74px;min-width:0;overflow:hidden;padding:4px;border-radius:8px;border:${on?'0':'1px'} solid ${today?'#E2B04A':'rgba(238,224,200,.28)'};background:${on?'#DD7A3A':'transparent'};color:${on?'#16231A':'inherit'}"><b style="font-size:11px;white-space:nowrap;display:block">${WD[d.getDay()]} ${shortD(iso)}</b>${chips}<button type="button" data-assessment-day="${iso}" aria-label="Назначить проверочную или контрольную на ${iso}" title="Назначить работу" style="display:block;width:100%;min-height:44px;color:inherit;background:transparent;border:1px dashed currentColor;border-radius:5px;margin-top:4px;padding:1px;font-size:18px">＋</button></div>`;
   }
   box.innerHTML=h+'</div>';
   const dd=box.querySelector('[data-day-done]');if(dd)dd.onclick=closeDay;
@@ -742,6 +744,7 @@ function renderCal(){
     c.ondrop=e=>{e.preventDefault();const t=e.dataTransfer.getData('text/plain');if(/^[tc]:/.test(t))calSet(t.slice(2),c.dataset.day)};
     c.onclick=e=>{if(e.target.closest('[data-chip]'))return;if(selectedLesson)calSet(selectedLesson,c.dataset.day)};
   });
+  box.querySelectorAll('[data-assessment-day]').forEach(b=>b.onclick=e=>{e.stopPropagation();const day=b.dataset.assessmentDay,code=myMode?.code;if(!code||!/^\d{4}-\d{2}-\d{2}$/.test(day))return;assessmentCalDay=day;location.href='kabinet.html?assignDate='+encodeURIComponent(day)+'#lilia-'+encodeURIComponent(code)});
   box.querySelectorAll('[data-chip]').forEach(c=>c.ondragstart=e=>e.dataTransfer.setData('text/plain','c:'+c.dataset.chip));
   box.querySelectorAll('[data-x]').forEach(x=>x.onclick=e=>{e.stopPropagation();calSet(x.dataset.x,'')});
 }

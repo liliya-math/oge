@@ -1,0 +1,39 @@
+.ac-calendar,.ac-calendar *,.ac-dialog,.ac-dialog *{box-sizing:border-box}
+.ac-calendar{scroll-margin:15px;min-width:0}
+.ac-heading{flex-wrap:wrap}
+.ac-nav{display:flex;align-items:center;gap:7px;justify-content:space-between;margin:14px 0 10px;flex-wrap:wrap}
+.ac-nav .chip{min-height:44px;min-width:44px}
+.ac-nav strong{flex:1;text-align:center;text-transform:capitalize;font-size:1rem}
+.ac-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:100%}
+.ac-weekday{text-align:center;font-size:.82rem;opacity:.78}
+.ac-day{position:relative;min-width:0;min-height:46px;border:1px solid rgba(238,224,200,.28);border-radius:9px;background:rgba(238,224,200,.035);color:inherit;font:inherit;text-align:center;cursor:pointer;padding:4px 1px;font-weight:650}
+.ac-day small{display:block;font-size:.72rem;line-height:1.05;color:#e8be70}
+.ac-day[aria-current=date]{border-color:#e2b04a}
+.ac-day[aria-pressed=true]{background:#e8bf71;color:#16231a;border-color:#e8bf71}
+.ac-day[aria-pressed=true] small{color:#16231a}
+.ac-day:focus-visible,.ac-dialog :focus-visible{outline:2px solid #e2b04a;outline-offset:2px}
+.ac-selected{padding:13px 0 0;margin-top:12px;border-top:1px solid rgba(238,224,200,.17)}
+.ac-selected h3{margin:3px 0 9px;font-size:1.08rem}
+.ac-primary{min-height:44px;white-space:normal;text-align:center;max-width:100%}
+.ac-assigned{list-style:none;margin:12px 0 0;padding:0}
+.ac-assigned li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid rgba(238,224,200,.14);padding:10px 0;min-width:0}
+.ac-assigned li>div{min-width:0;flex:1;overflow-wrap:anywhere}
+.ac-assigned small{display:block;opacity:.75;margin-top:3px}
+.ac-assigned .chip{min-height:44px;white-space:normal;flex-shrink:1}
+.ac-dialog{width:min(550px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:17px}
+.ac-dialog h2{font-size:1.2rem;margin:0 0 8px}
+.ac-dialog .fld{min-width:0;margin-top:10px}
+.ac-dialog .fld>span{font-size:.9rem}
+.ac-dialog input,.ac-dialog select{min-width:0;max-width:100%;width:100%;min-height:44px;font-size:16px}
+.ac-dialog [hidden]{display:none!important}
+.ac-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ac-choice{border-left:3px solid #e2b04a;padding:9px;margin:12px 0;overflow-wrap:anywhere}
+.ac-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ac-actions button,.ac-dialog>a,.ac-form>a{min-height:44px;white-space:normal}
+@media(max-width:480px){.ac-grid{gap:3px}.ac-day{min-height:44px;border-radius:6px}.ac-day small{font-size:.69rem}.ac-nav .chip{min-width:38px}.ac-assigned li{align-items:flex-start;flex-direction:column}.ac-primary{width:100%;font-size:14px}.ac-fields{grid-template-columns:1fr}.ac-dialog{padding:12px}.ac-actions button{flex:1}}
+
+#ac-fipi-assign{margin-left:8px}@media(max-width:480px){#ac-fipi-assign{margin:8px 0 0}}
+/* The shared holiday credits must not expand the cabinet viewport on phones. */
+.new-year-music-credit:not([open]) .new-year-credit-panel{display:none!important}
+@media(max-width:640px){.new-year-music-credit[open] .new-year-credit-panel{position:fixed;left:12px;right:12px;width:auto;max-width:calc(100vw - 24px);bottom:calc(114px + env(safe-area-inset-bottom));}}
+@media(max-width:640px){.cab .mpeek::before{inset-inline:0!important}}
