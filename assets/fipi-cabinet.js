@@ -17,6 +17,7 @@ async function renderStudent(target){if(!target)return;F.addStyle();target.inner
  await F.flush();const rows=F.aggregate(await F.retrieve());if(!target.isConnected)return;
  const unfinished=rows.filter(x=>['wrong','partial','again','needs_revision','needs_help'].includes(x.state)).sort((a,b)=>b.at-a.at),last=rows.slice().sort((a,b)=>b.at-a.at)[0];const errorSelection=unfinished.filter(x=>x.state==='wrong').slice(0,30);
  target.innerHTML='<section class="card"><span class="eyebrow">Мой архив ФИПИ</span><h2>Мой ОГЭ · '+E(a.name)+'</h2><p>Практика сохраняется после проверки задания. Сдача вручную — отдельное действие.</p><div class="fipi-controls"><a class="btn" href="/bank-fipi/index.html">Открыть весь архив</a>'+(last?'<a class="btn ghost" href="'+E(F.safePublicLink(last))+'">Продолжить</a>':'')+(errorSelection.length?'<a class="btn" href="'+E(F.selectionURL(errorSelection))+'">Повторить ошибки · '+errorSelection.length+'</a>':'')+'<button type="button" class="btn ghost" data-fipi-refresh>Обновить</button></div><div class="fipi-grid">'+ns.map(n=>tile(n,rows)).join('')+'</div><p class="note">Без отметки — ещё не проверено. Пропуски не считаются ошибками. № 1–5 объединены в практические блоки.</p></section><section class="card">'+sections(rows)+'</section>';
+ window.LiliLessonJournal?.student(target);
  target.querySelector('[data-fipi-refresh]').onclick=()=>renderStudent(target);
 }
 async function chooseDialog({request,code,notify=()=>{},after=()=>{},day='',draftMode=false}){

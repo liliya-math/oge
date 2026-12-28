@@ -156,3 +156,5 @@ if(!document.querySelector('script[src*="/assets/fipi-assignment-delivery.js"]')
 // The archive index loads this bridge dynamically, sometimes after pageshow.
 if(document.readyState!=='loading'&&currentOwner()?.cls===9)queueMicrotask(wakeSync);
 })();
+
+;(()=>{if(!window.LiliLessonJournal&&!document.querySelector("script[data-lj-load]")&&location.pathname!=="/kabinet.html"){const s=document.createElement("script");s.src="/assets/fipi-lesson-journal.js?v=journal1";s.dataset.ljLoad="1";document.head.append(s)}})();

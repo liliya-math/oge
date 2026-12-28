@@ -822,7 +822,8 @@ a.gc{text-decoration:none}
 <link rel="stylesheet" href="assets/kabinet-theme.css?v=3">
 <link rel="stylesheet" href="assets/quiz-cabinet.css?v=714">
 <script src="/assets/fipi-sync.js?v=83"></script>
-<script src="/assets/fipi-cabinet.js?v=85"></script>
+<script src="/assets/fipi-cabinet.js?v=journal1"></script>
+<script src="/assets/fipi-lesson-journal.js?v=journal1"></script>
 <script src="assets/quiz-ui.js?v=ans1"></script>
 <script src="assets/oge-progress.js?v=2"></script>
 <script src="assets/quiz-cabinet.js?v=714"></script>
@@ -838,7 +839,7 @@ a.gc{text-decoration:none}
 <style>[data-pvdownload][hidden]{display:none!important}[data-pvbox]{flex-wrap:wrap;overflow-wrap:anywhere}</style>
 <script src="assets/lili-private-attachment.js?v=pv-test1"></script>
 <script src="assets/lili-lesson-flow.js?v=pv-test1"></script>
-<script src="/assets/grade6-cabinet.js?v=1"></script><script src="/assets/grade5-review.js?v=2"></script><script src="/assets/assessment-batch.js?v=1"></script><script src="/assets/assessment-calendar.js?v=2"></script>
+<script src="/assets/grade6-cabinet.js?v=1"></script><script src="/assets/grade5-review.js?v=2"></script><script src="/assets/assessment-batch.js?v=journal1"></script><script src="/assets/assessment-calendar.js?v=journal1"></script>
 <script>
 (() => {
 const TALS=[
@@ -2875,7 +2876,7 @@ function mountAssessmentCalendar(){
    if(result?.d?.code!==code||!findSavedHomework(before.d.hw||[],result.d.hw||[],payload))throw Error('save_unknown');return result;
  };
  cal.mount(root,{
-   code,allowed,initialDate,grade:()=>Number(clsOf()),today:()=>errorLocalDay(stuTz()||'Europe/Samara'),
+   code,allowed,initialDate,journalName:()=>fullName()||D.name,grade:()=>Number(clsOf()),today:()=>errorLocalDay(stuTz()||'Europe/Samara'),
    homework:()=>D.hw||[],plan:planParts,status:h=>WF_LABEL[wfStatus(h)]||'Назначено',error:errText,
    catalog:async()=>{if(!CAT.length)await hbLoad();return CAT.filter(i=>i.class==null||Number(i.class)===Number(clsOf())).map(i=>({file:i.file,title:i.title,sec:hbSec(i),n:hbN(i)}))},
    upload:async(f,name)=>{if(!allowed())throw Error('changed');return adm('upload',{t:code,fname:name,mime:f.type||'application/pdf',data:await readB64(f)})},assignBatch:batchAssign,batchAfter:j=>{if(allowed())apply(j,true)},
