@@ -23,10 +23,12 @@ async function logout(returnTo=location.pathname+location.search+location.hash){
  auth=null;location.assign(loginURL(returnTo));
 }
 window.addEventListener('lili:session-ended',e=>{if(e.detail.role==='pupil'&&auth?.token===e.detail.token){auth=null;location.reload()}});
-function safeReturn(raw){try{const u=new URL(raw||CAB,location.origin);if(u.origin!==location.origin||u.username||u.password||!([CAB,'/bank-fipi/index.html','/bank-fipi/','/bank-fipi/podborka.html','/bank-fipi/moy-oge.html'].includes(u.pathname)||PAGES.includes(u.pathname)))return CAB;
+function examPath(p){return /^\/bank-fipi\/probniki\/(?:index|mock-fipi-\d{3})\.html$/.test(p)}
+function safeReturn(raw){try{const u=new URL(raw||CAB,location.origin);if(u.origin!==location.origin||u.username||u.password||!([CAB,'/bank-fipi/index.html','/bank-fipi/','/bank-fipi/podborka.html','/bank-fipi/moy-oge.html'].includes(u.pathname)||PAGES.includes(u.pathname)||examPath(u.pathname)))return CAB;
+ if(examPath(u.pathname))return u.pathname+(/^#n(?:[1-9]|1\d|2[0-5])$/.test(u.hash)?u.hash:'');
  for(const k of ['lili_student','student','code','t','admin','lili_hw','lili_resume'])u.searchParams.delete(k);if(u.pathname===CAB)u.hash='';return u.pathname+u.search+u.hash;}catch{return CAB}}
 function loginURL(target){return LOGIN+'?return='+encodeURIComponent(safeReturn(target))}
-function isFipi(raw){try{const u=new URL(raw,location.origin);return u.origin===location.origin&&(PAGES.includes(u.pathname)||['/bank-fipi/podborka.html','/bank-fipi/moy-oge.html','/bank-fipi/index.html','/bank-fipi/'].includes(u.pathname))}catch{return false}}
+function isFipi(raw){try{const u=new URL(raw,location.origin);return u.origin===location.origin&&!u.username&&!u.password&&(PAGES.includes(u.pathname)||examPath(u.pathname)||['/bank-fipi/podborka.html','/bank-fipi/moy-oge.html','/bank-fipi/index.html','/bank-fipi/'].includes(u.pathname))}catch{return false}}
 async function api(payload){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const r=await LmAuth.fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),cache:'no-store',signal:controller.signal});if(!r.ok)throw Error('Сервер пока недоступен');const j=await r.json();if(j.error)throw Error(j.error);return j}finally{clearTimeout(timer)}}
 let auth=null,authPromise=null;
 async function authenticate(code,remember){const c=String(code||'').trim().toLowerCase();if(!validCode(c))throw Error('Нужен личный код из 10 символов.');auth=await LmAuth.pupilLogin(c,remember);return auth;}

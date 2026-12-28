@@ -1,0 +1,42 @@
+/* Exact diagram declarations reused from the archive. */
+.frac{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;text-align:center;line-height:1.13;margin:.06em .14em}
+.frac>span{padding:0 .14em}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding-bottom:.06em}
+.frac>span:last-child{padding-top:.06em}
+.route-map{max-width:580px;margin:14px auto}
+.route-map svg{display:block;width:100%;height:auto}
+.route-map figcaption{font-size:.95rem;margin-top:6px}
+.plan-num{font:700 22px system-ui;fill:#273944}
+.plan-note{font:700 19px system-ui;fill:#243741;stroke:#fff7e7;stroke-width:3;paint-order:stroke}
+.route-source{margin:16px 0}
+.route-source h2{font-size:1rem}
+.match-table{width:100%;max-width:710px;border-collapse:collapse;font-size:clamp(.88rem,2.55vw,1rem);margin:14px 0;table-layout:fixed}
+.match-table th,.match-table td{padding:6px 3px;border:1px solid var(--line);overflow-wrap:anywhere;text-align:center}
+.match-table td{height:30px}
+.math{display:inline-block;max-width:100%}
+.graph{margin:12px 0;max-width:520px}
+.graph svg{width:100%;height:auto;display:block;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.graph figcaption{color:var(--muted);font-size:14px;margin-top:5px}
+
+#mock-root [hidden]{display:none!important}
+#mock-root #practice article,#mock-story{scroll-margin-top:80px}
+/* Functional additions: no new palette, typography, navigation or cards. */
+.mock-config{display:grid;gap:.7rem}
+.mock-config fieldset{margin:0;padding:.9rem;border:1px solid currentColor;border-radius:12px}
+.mock-config label{display:flex;gap:.65rem;align-items:center;padding:.35rem 0;line-height:1.4}
+.mock-config input[type=number]{max-width:100px}
+.mock-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;position:sticky;top:0;z-index:2;padding:10px;border-radius:12px;background:var(--panel,#243629);border:1px solid #748367;color:var(--cream,#f5e9d5)}
+.mock-toolbar p{margin:0}.mock-time{font-variant-numeric:tabular-nums;font-size:1.15rem;font-weight:700}
+.mock-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}.mock-actions button{min-height:44px}
+#picker button[data-entered=true]{outline:2px solid #f4c47e;outline-offset:-3px}
+#picker button[data-correct=true]{text-decoration:underline;text-underline-offset:4px}
+#practice article[hidden],#practice section[hidden],.mock-config[hidden],[data-locked][hidden]{display:none!important}
+.mock-answer-text{display:block;box-sizing:border-box;width:100%;min-height:140px;resize:vertical;border-radius:12px;padding:12px;font:inherit}
+.mock-status{min-height:1.4rem}.mock-statement svg,.mock-statement img{height:auto;max-width:100%}
+.mock-statement .graph-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.mock-statement .graph-grid svg{width:100%}
+.mock-statement .graph-grid figure{min-width:0}
+.mock-statement .formula{overflow-wrap:anywhere}
+.mock-source-heading{margin:0}.mock-catalogue{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:.8rem}
+@media(max-width:699px){#mock-root #practice article,#mock-story{scroll-margin-top:20px}.mock-toolbar{top:0;position:static}.mock-statement .graph-grid{grid-template-columns:1fr}.mock-actions button{flex:1 1 140px}}
+@media print{.sidebar,.mock-toolbar,.mock-actions,#picker,.mock-config,.fipi-account,.mock-status,form.answer,nav,#report,footer{display:none!important}#practice .t[hidden]{display:block!important}}
