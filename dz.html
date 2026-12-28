@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru">
-<head>
+<head><meta name="referrer" content="no-referrer"><script referrerpolicy="no-referrer" src="/assets/lm-auth.js?v=auth2"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16231A">
@@ -93,7 +93,7 @@ async function send(){
   if(left&&!confirm('Не заполнено ответов: '+left+'. Отправить так?'))return;
   b.disabled=true;er.textContent='';
   try{
-    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,dz:{work:WORK,row:ROW,answers:S.a,seconds:S.t0?Math.round((Date.now()-S.t0)/1000):0}})}).then(r=>r.json());
+    const r=await LmAuth.fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,dz:{work:WORK,row:ROW,answers:S.a,seconds:S.t0?Math.round((Date.now()-S.t0)/1000):0}})}).then(r=>r.json());
     if(r.error)throw new Error(r.error);
     try{localStorage.removeItem(KEY)}catch(e){}
     result(r,!!r.again);
@@ -106,7 +106,7 @@ async function send(){
   if(!WORK)return msg('Нет задания','Открой домашку из своего кабинета.',[ 'kabinet.html','Открыть кабинет']);
   if(!CODE)return msg('Нужна личная ссылка','Открой задание из своего кабинета, чтобы результат сохранился.',['kabinet.html','Открыть кабинет']);
   try{
-    const j=await fetch(API+'?t='+encodeURIComponent(CODE)+'&w='+encodeURIComponent(WORK)+'&row='+ROW,{cache:'no-store'}).then(r=>r.json());
+    const j=await LmAuth.fetch(API+'?t='+encodeURIComponent(CODE)+'&w='+encodeURIComponent(WORK)+'&row='+ROW,{cache:'no-store'}).then(r=>r.json());
     if(j.error==='no_work')return msg('Задание не найдено','Напиши Лилии, она всё исправит.');
     if(j.error)return msg('Ссылка не подошла','Открой задание заново из кабинета.',[back(),'В кабинет']);
     if(j.done)return result(j.done,true);

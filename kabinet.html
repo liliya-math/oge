@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#16231A"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="lili.math"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!doctype html><html lang="ru"><head><meta name="referrer" content="no-referrer"><script referrerpolicy="no-referrer" src="/assets/lm-auth.js?v=auth2"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#16231A"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="lili.math"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Кабинет ученика</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
@@ -1400,7 +1400,7 @@ function sendLetter(){
  if(txt.length<3){er.textContent='Напиши хотя бы пару слов.';return}
  er.textContent='';b.disabled=true;
  if(D.demo){ta.value='';b.disabled=false;toast('Демо: письма здесь не отправляются. В живом кабинете Преподаватель его получит.')}
- else fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,letter:txt.slice(0,2000)})})
+ else LmAuth.fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,letter:txt.slice(0,2000)})})
   .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'fail');ta.value='';toast('Письмо отправлено. Спасибо, что написал(а).')})
   .catch(err=>{er.textContent=errText(err)})
   .finally(()=>{b.disabled=false})
@@ -1519,7 +1519,7 @@ function telegramCard(){
 function bindTelegram(){
  const button=document.getElementById('tg-connect');if(!button)return;
  button.onclick=async()=>{const status=document.getElementById('tg-status');button.disabled=true;status.textContent='Готовлю ссылку…';
-  try{const response=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,telegram:'connect'})});
+  try{const response=await LmAuth.fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,telegram:'connect'})});
    const data=await response.json();if(data.error)throw new Error(data.error);
    if(!/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?start=[A-Za-z0-9_-]{32,64}$/.test(data.url||''))throw new Error('net');
    const link=document.getElementById('tg-open');link.href=data.url;link.hidden=false;button.hidden=true;
@@ -1613,7 +1613,7 @@ function toggleHW(id,btn){
 }
 function push(h,val){
  if(!API)return;
- fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,id:h.id,text:h.t,done:val})})
+ LmAuth.fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,id:h.id,text:h.t,done:val})})
   .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'fail');cacheSave()})
   .catch(err=>{h.done=!val;paintHW(h);toast(String(err.message)==='changed'?'Домашнее задание только что изменилось. Обнови страницу.':'Не сохранилось. Проверь интернет и отметь ещё раз.')});
 }
@@ -1633,14 +1633,14 @@ function openNameDialog(){const d=document.createElement('dialog');d.className='
  d.querySelector('form').onsubmit=async e=>{e.preventDefault();const v=inp.value.replace(/\s+/g,' ').trim().slice(0,24),b=d.querySelector('#nk-s');
   if(D.demo||!LIVE||!API){D.nick=v;d.close();render();return}
   b.disabled=true;E.textContent='';
-  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,nick:v})}),j=await r.json();
+  try{const r=await LmAuth.fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,nick:v})}),j=await r.json();
    if(j&&j.nickSaved){D.nick=j.nick;D.name=j.name;d.close();render();toast(j.nick?'Имя сохранено':'Вернула обычное имя');return}
    E.textContent=j&&j.error==='too_many'?'Слишком много изменений за час. Попробуй позже.':j&&j.error==='bad_value'?'Это имя не подходит.':'Пока не получается сохранить. Напиши преподавателю.';
   }catch(x){E.textContent='Нет связи. Попробуй ещё раз.'}
   b.disabled=false}
  d.showModal();inp.focus()}
 function choosePet(id){if(!TALS.some(t=>t.id===id))return;S.tal=id;S.picked=true;save();render();react('neu','','Теперь я с тобой. Погнали.');
- if(LIVE&&API)fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,pet:id})}).catch(()=>{})}
+ if(LIVE&&API)LmAuth.fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,pet:id})}).catch(()=>{})}
 /* Uses the current cabinet data and feature-detects Apps Script 7.6. */
 const WF_LABEL={new:'Не начато',opened:'Открыто',solving:'Решаю',submitted:'На проверке',checked:'Проверено',revise:'Нужно исправить',help:'Нужна помощь',done:'Выполнено'};
 function CAB_TABS(){const t=[['homework','Домашка']];t.push(['materials','Библиотека']);
@@ -2042,12 +2042,12 @@ function bindWorkflowButtons(){
   catch(e){b.disabled=false;toast(errText(e));}
  });
 }
-async function workflowSave(h,fields){if(PREVIEW)return;syncNotebook();if(D.demo){Object.assign(h,fields,{studentNote:fields.note===undefined?h.studentNote:fields.note,revision:Date.now()});h.done=['submitted','checked','done'].includes(h.status);return}const body={t:CODE,id:h.id,text:h.t,revision:h.revision||'',...fields};let j;if(TEACH)j=await adm('hwReview',body);else{const response=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,workflow:true})});j=await response.json();if(j.error||!j.ok)throw new Error(j.error||'net')}if(TEACH)D=j.d;else if(j.hw){Object.assign(h,j.hw);cacheSave()}else throw new Error('net')}
+async function workflowSave(h,fields){if(PREVIEW)return;syncNotebook();if(D.demo){Object.assign(h,fields,{studentNote:fields.note===undefined?h.studentNote:fields.note,revision:Date.now()});h.done=['submitted','checked','done'].includes(h.status);return}const body={t:CODE,id:h.id,text:h.t,revision:h.revision||'',...fields};let j;if(TEACH)j=await adm('hwReview',body);else{const response=await LmAuth.fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,workflow:true})});j=await response.json();if(j.error||!j.ok)throw new Error(j.error||'net')}if(TEACH)D=j.d;else if(j.hw){Object.assign(h,j.hw);cacheSave()}else throw new Error('net')}
 function openWorkflow(h,mode){const review=mode==='review',help=mode==='help',dlg=document.createElement('dialog');dlg.className='workflow-dialog';dlg.setAttribute('aria-labelledby','wf-title');const current=wfStatus(h),g5=!!(review&&TEACH&&!PREVIEW&&window.LiliGrade5Review?.isWork(h));if(g5)dlg.classList.add('g5-review-dialog');dlg.innerHTML=`<form><h2 id="wf-title">${review?'Проверка работы':help?'Нужна помощь':'Отправить на проверку'}</h2><p class="note">${esc(h.t)}</p>${g5?window.LiliGrade5Review.host(h.id,true):''}${review?`<label>Результат проверки<select name="status"><option value="checked" ${current==='checked'?'selected':''}>Проверено</option><option value="revise" ${current==='revise'?'selected':''}>Нужно исправить</option></select></label>`:help?`<label>Где возникла трудность<select name="reason"><option>Не понимаю условие</option><option>Не знаю, с чего начать</option><option>Ответ не сходится</option></select></label>`:''}<label>${review?'Комментарий ученику':help?'Что уже попробовал сделать':'Ход мысли или вопрос (необязательно)'}<textarea name="note" maxlength="2000">${esc(review?h.feedback||'':h.studentNote||'')}</textarea></label>${review?(h.solutionUrl?`<a href="${esc(href(h.solutionUrl))}" target="_blank" rel="noopener">Открыть решение ученика →</a>`:''):`<label>Фото решения или PDF (до 5 МБ)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></label><p class="note">Можно прикрепить фото тетради или написать ход решения выше.</p>`}<p class="ferr" role="alert"></p><div class="focus-actions"><button type="button" class="btn ghost" data-close>Отмена</button><button type="submit" class="btn">${review?'Сохранить':help?'Отправить вопрос':'Отправить работу'}</button></div></form>`;document.body.appendChild(dlg);dlg.onclose=()=>dlg.remove();dlg.querySelector('[data-close]').onclick=()=>dlg.close();dlg.addEventListener('cancel',e=>{if(dlg.dataset.busy)e.preventDefault()});dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,error=dlg.querySelector('.ferr'),submit=f.querySelector('[type=submit]');error.textContent='';const note=f.elements.note.value.trim(),photo=f.elements.photo?.files[0];if(photo&&photo.size>5*1024*1024){error.textContent='Файл больше 5 МБ. Пришли фото меньшего размера.';return}if(!review&&!help&&!note&&!photo&&!h.solutionUrl){error.textContent='Добавь фото решения или напиши ход решения.';return}if(review&&f.elements.status.value==='revise'&&!note){error.textContent='Напиши, что нужно исправить.';return}submit.disabled=true;dlg.dataset.busy='1';f.querySelector('[data-close]').disabled=true;try{const fields=review?{status:f.elements.status.value,feedback:note}:{status:help?'help':'submitted',note:help?f.elements.reason.value+(note?'\n'+note:''):note};if(photo)fields.photo={name:photo.name,mime:photo.type,data:await readB64(photo)};await workflowSave(h,fields);dlg.close();if(TEACH)tRender();else render();toast(D.demo?'Демо: изменение показано только в этом примере.':review?'Проверка сохранена':help?'Вопрос сохранён — Преподаватель увидит его в кабинете':'Работа отправлена на проверку')}catch(err){error.textContent=errText(err);submit.disabled=false;delete dlg.dataset.busy;f.querySelector('[data-close]').disabled=false}};dlg.showModal();if(g5)window.LiliGrade5Review.activate(dlg)}
 
 /* ---------- загрузка ---------- */
 const CKEY='cab-data-'+CODE;
-function cacheSave(){try{localStorage.setItem(CKEY,JSON.stringify({at:syncedAt,d:D}))}catch(e){}}
+function cacheSave(){if(!LmAuth.pupil()?.remember)return;try{localStorage.setItem(CKEY,JSON.stringify({at:syncedAt,d:D}))}catch(e){}}
 function cacheLoad(){try{const c=JSON.parse(localStorage.getItem(CKEY));return c&&c.d&&c.d.map?c:null}catch(e){return null}}
 let studentLoad=null;
 function load(){
@@ -2056,7 +2056,7 @@ function load(){
  studentLoad=tableRequest(API+'?t='+encodeURIComponent(CODE),{cache:'no-store'},true).then(j=>{
   if(j.error){D=null;try{localStorage.removeItem(CKEY)}catch(e){}
    screen(j.error==='inactive'?'Кабинет на паузе':'Ссылка не найдена',j.error==='inactive'?'Напиши преподавателю, если хочешь продолжить занятия.':'Проверь, что ссылка скопирована целиком, или попроси у преподавателя новую.');return}
-  if(j.pet&&TALS.some(t=>t.id===j.pet)){if(S.tal!==j.pet||!S.picked){S.tal=j.pet;S.picked=true;save()}}else if(S.picked&&TALS.some(t=>t.id===S.tal)){fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,pet:S.tal})}).catch(()=>{})}
+  if(j.pet&&TALS.some(t=>t.id===j.pet)){if(S.tal!==j.pet||!S.picked){S.tal=j.pet;S.picked=true;save()}}else if(S.picked&&TALS.some(t=>t.id===S.tal)){LmAuth.fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:CODE,pet:S.tal})}).catch(()=>{})}
   try{sessionStorage.setItem(pupilSessionKey,CODE);LiliFipi.registerCabinet(CODE,j.name,j.cls||9)}catch(_){}
   const first=!D,same=!first&&JSON.stringify(j)===JSON.stringify(D);D=j;syncedAt=Date.now();cacheSave();
   if(same){const sync=document.getElementById('sync');if(sync)sync.textContent='Обновлено '+new Date(syncedAt).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});return;}
@@ -2070,23 +2070,23 @@ async function loadTeacherPreview(){
  screen('Предпросмотр преподавателя','Загружаю кабинет…','load');
  try{
   if(!PASS)throw new Error('Войди как преподаватель.');
-  await adm('get');
-  const data=await tableRequest(API+'?t='+encodeURIComponent(CODE),{cache:'no-store'},true);
+  const data=(await adm('teacherPublicPreview')).d;
   if(data.error)throw new Error('Кабинет ученика недоступен.');
   D=data;if(data.pet&&TALS.some(t=>t.id===data.pet))S.tal=data.pet;
   render();
  }catch(e){screen('Предпросмотр не открылся',esc(errText(e))+' '+back);}
 }
-function start(){
+async function start(){
  if(PREVIEW){loadGrades().then(loadTeacherPreview);return;}
  loadGrades().then(()=>{
   if(D){const y=scrollY;TEACH?tRender():render();scrollTo({top:y})}
  });
  if(TEACH){tRoute();return}
+ if(LIVE&&CODE!==LmAuth.pupil()?.code){try{if(LmAuth.pupil()){screen('Сначала выйди из своего кабинета','Чтобы перейти в другой кабинет, выйди из текущего.');return} await LiliFipi.authenticate(CODE,false);const u=new URL(location.href);u.hash='';location.replace(u.href);return}catch(e){screen('Не удалось войти',esc(errText(e))+' <a href="vhod-uchenika.html">Войти ученику</a>');return}}
  if(lessonRequestLink&&!LIVE){openPupilRequestEntry();return}
  if(!LIVE&&!CODE){location.replace(LiliFipi.loginURL('/kabinet.html'));return;screen('Нужна личная ссылка','Открой кабинет по ссылке, которую прислала Лилия. Если ссылки нет или она не открывается, напиши ей в Telegram: <a href="https://t.me/ohh_my_lily" target="_blank" rel="noopener" style="color:var(--apricot)">@ohh_my_lily</a>.<br><br><a href="#demo" style="color:var(--muted)">Посмотреть пример кабинета</a>');return}
  if(!LIVE){D=demoData();HWdemoInit();render();return}
- const c=cacheLoad();if(c){D=c.d;syncedAt=c.at;render()}else screen('Открываю кабинет…','Секунду, забираю данные у преподавателя.','load');
+ const c=LmAuth.pupil()?.remember?cacheLoad():null;if(c){D=c.d;syncedAt=c.at;render()}else screen('Открываю кабинет…','Секунду, забираю данные у преподавателя.','load');
  load().then(()=>{
   if(!lessonRequestLink||!D)return;
   const url=new URL(location.href);
@@ -2122,12 +2122,12 @@ function openPupilRequestEntry(){
  };
 }
 function HWdemoInit(){D.hw.forEach(h=>{if(h.done&&!(h.id in S.hw))S.hw[h.id]=true})}
-addEventListener('hashchange',()=>location.reload());
+addEventListener('lili:session-ended',e=>{if((TEACH||PREVIEW)&&e.detail.role==='teacher'&&PASS===e.detail.token){PASS='';tCacheClear();tLogin('Сеанс завершён.');}else if(LIVE&&e.detail.role==='pupil'){D=null;location.replace('/vhod-uchenika.html')}});addEventListener('hashchange',()=>location.reload());
 addEventListener('online',()=>{if(LIVE)load()});
 document.addEventListener('visibilitychange',()=>{if(LIVE&&document.visibilityState==='visible'&&Date.now()-syncedAt>5*6e4)load()});
 setInterval(()=>{const e=document.getElementById('cd');if(!e||!D)return;const t=nextLesson();if(!t)return;const c=countdown(t);e.className='cd'+(c.live?' live':'');e.innerHTML='<i></i>'+c.s},30000);
 /* ===== Режим учителя: kabinet.html#lilia ===== */
-let PASS='';try{PASS=localStorage.getItem('cab-admin')||''}catch(e){}
+let PASS='';try{PASS=LmAuth.teacherToken()}catch(e){}
 let busy=0,busyWrites=0,LIST=null;
 const ERR={lesson_opening_limit:'Уже открыто 100 разовых окон.',lesson_extra_limit:'У ученика уже 25 запланированных дополнительных занятий и переносов.',lesson_request_pending:'Один запрос уже ждёт решения преподавателя.',lesson_request_stale:'Это окно или исходный урок изменились. Проверь расписание и выбери другое время.',lesson_day_limit:'С этим переносом в выбранный день будет больше семи часов занятий. Выбери другую дату.',lesson_break:'После трёх уроков подряд нужен перерыв не меньше часа. Выбери другое окно.',lesson_conflict:'Это окно уже занято. Обнови список и выбери другое время.',lesson_unavailable:'Это время вне рабочих часов или закрыто. Обнови список и выбери другое окно.',board_library_corrupt:'Не удалось прочитать библиотеку аккаунта. Локальные материалы сохранены.',board_library_too_large:'Библиотека превышает 40 МБ или 100 материалов. Выгрузи резервную копию.',board_library_bad_template:'Сервер отклонил повреждённый шаблон.',board_library_bad_link:'Не удалось проверить ссылку личной доски.',board_library_bad_request:'Запрос синхронизации некорректен. Открой синхронизацию ещё раз.',locked:'Слишком много неверных паролей. Подожди 15 минут.',too_many:'Слишком много сообщений за час. Попробуй позже.',telegram_not_configured:'Сначала подключи Telegram-бота через меню Google-таблицы.',telegram_not_connected:'Ученик ещё не подключил Telegram-бота.',telegram_paused:'Уведомления на паузе.',telegram_blocked:'Ученик отключил бота. Нужно подключить его заново.',telegram_api_error:'Telegram временно недоступен. Попробуй уведомить позже.',telegram_network_error:'Не удалось связаться с Telegram. Попробуй уведомить позже.',no_password:'Сначала задай пароль в таблице: меню «Кабинет → Пароль для режима учителя».',
  old:'В таблице старая версия скрипта. Вставь новый код и сделай новую версию развёртывания.',
@@ -2143,7 +2143,7 @@ async function tableRequest(url,options={},readOnly=false){
  for(let attempt=0;attempt<(readOnly?2:1);attempt++){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),readOnly?30000:60000);
   try{
-   const response=await fetch(url,{...options,signal:controller.signal});
+   const response=await LmAuth.fetch(url,{...options,signal:controller.signal});
    if(!response.ok)throw new Error('net');
    const j=await response.json();
    if(!j||typeof j!=='object'||Array.isArray(j))throw new Error('net');
@@ -2176,14 +2176,14 @@ function adm(op,x,options={}){
  busy++;if(!readOnly)busyWrites++;setBusy();
  const job={background:readOnly&&!!options.background};
  job.execute=()=>tableRequest(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body},readOnly)
-  .then(j=>{if(j.error==='bad_password'){if(PASS===payload.admin)logout(true);throw new Error('bad_password')}if(j.error)throw new Error(j.error);return j})
+  .then(j=>{if(['bad_password','auth_required','auth_expired'].includes(j.error)){if(PASS===payload.admin)logout(true);throw new Error(j.error)}if(j.error)throw new Error(j.error);return j})
   .finally(()=>{busy--;if(!readOnly)busyWrites--;setBusy();if(readOnly&&adminReads.get(body)===job)adminReads.delete(body)});
  job.promise=new Promise((resolve,reject)=>{job.resolve=resolve;job.reject=reject});
  if(readOnly)adminReads.set(body,job);
  adminQueue.push(job);nextAdminRequest();
  return job.promise;
 }
-function logout(bad){PASS='';tCacheClear();try{localStorage.removeItem('cab-admin')}catch(e){}tLogin(bad?'Пароль не подошёл. Введи ещё раз.':'')}
+async function logout(bad){if(bad)LmAuth.endExpired('teacher',PASS);else if(!await LmAuth.logout('teacher')){toast('Не удалось завершить сеанс на сервере. Повтори при наличии связи.');return;}PASS='';tCacheClear();tLogin(bad?'Сеанс закончился. Войди ещё раз.':'')}
 function copy(txt,btn){const label=btn.textContent,ok=()=>{btn.textContent='Скопировано';setTimeout(()=>btn.textContent=label,1600)};try{navigator.clipboard.writeText(txt).then(ok,()=>{btn.textContent='Выдели и скопируй'})}catch(e){btn.textContent='Выдели и скопируй'}}
 
 function tTop(){try{document.title=CODE?'Кабинет ученика':'Кабинет учителя'}catch(e){}return `<header class="top"><div class="toprow">
@@ -2194,23 +2194,23 @@ function tTop(){try{document.title=CODE?'Кабинет ученика':'Каб�
 </div></header>`}
 
 /* ---------- вход ---------- */
-function tLogin(msg){D=null;
+function tLogin(msg){tChecked=false;D=null;
  app.innerHTML=tTop()+`<div class="cab enter"><section class="khero"><div class="hpet">${petSVG(tal().id,'idle')}</div>
  <div style="min-width:0"><h1 class="big1" style="font-size:clamp(28px,6.5vw,40px)">Режим <em>учителя</em></h1>
  <p class="klead">Здесь ты ведёшь кабинеты учеников. Пароль задаётся в таблице: «Кабинет → Пароль для режима учителя».</p></div></section>
- <form class="card formbox" id="lgf" style="border-top:1px solid var(--line);margin:0"><label class="fld"><span>Пароль</span><input id="lgp" type="password" autocomplete="current-password" required></label>
+ <form class="card formbox" id="lgf" style="border-top:1px solid var(--line);margin:0"><label class="fld"><span>Пароль</span><input id="lgp" type="password" autocomplete="current-password" required></label><label><input id="lgkeep" type="checkbox"> Личное устройство: сохранить только временный сеанс для других вкладок</label>
  <div class="ferr" id="lge">${esc(msg||'')}</div><button class="btn" id="lgb">Войти</button></form>${foot()}</div>`;
  LiliPersonalBoard.bind(document,LiliBoardLinks,toast);
  LiliBoardCloud.bind(document,{password:()=>PASS,request:adm,links:LiliBoardLinks,notify:toast});
- document.getElementById('lgf').onsubmit=e=>{e.preventDefault();const b=document.getElementById('lgb'),er=document.getElementById('lge');PASS=document.getElementById('lgp').value.trim();if(!PASS)return;b.disabled=true;er.textContent='';
-  adm('ping').then(()=>{try{localStorage.setItem('cab-admin',PASS)}catch(e){}tRoute()})
-  .catch(err=>{b.disabled=false;const m=String(err.message);if(m==='bad_password')return;er.textContent=m==='not_found'||m==='no_task'?ERR.old:errText(err)})};
+ document.getElementById('lgf').onsubmit=e=>{e.preventDefault();const b=document.getElementById('lgb'),er=document.getElementById('lge');const secret=document.getElementById('lgp').value;document.getElementById('lgp').value='';if(!secret)return;b.disabled=true;er.textContent='';
+  LmAuth.teacherLogin(secret,document.getElementById('lgkeep').checked).then(a=>{PASS=a.token;return adm('ping')}).then(()=>tRoute())
+  .catch(err=>{b.disabled=false;const m=String(err.message);if(m==='bad_password'){er.textContent='Пароль не подошёл';return;}er.textContent=m==='not_found'||m==='no_task'?ERR.old:errText(err)})};
 }
 
 /* ---------- список учеников ---------- */
-function tCacheGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
-function tCacheSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function tCacheClear(){try{Object.keys(localStorage).filter(k=>k.startsWith('cab-t-')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+const tCache=new Map();function tCacheGet(k){return tCache.get(k)||null}
+function tCacheSet(k,v){tCache.set(k,v)}
+function tCacheClear(){tCache.clear()}
 function tList(){
  const c=tCacheGet('cab-t-list');let shown=false;
  if(c&&Array.isArray(c)){LIST=c;shown=true;tListRender()}
@@ -2497,7 +2497,7 @@ function weekCard(L){
  paint(null);adm('routeEdits',{}).then(j=>paint(j&&j.mats||{})).catch(()=>{});
 }
 /* ===== Версия сервера, устаревший календарь, результаты старых страниц ===== */
-const REQ_SERVER='9.6';
+const REQ_SERVER='9.8.0';
 function srvVersion(){const el=document.getElementById('srv-ver');if(!el)return;
  adm('ping').then(j=>{const v=j&&j.ver;el.innerHTML=v&&String(v).localeCompare(REQ_SERVER,'en',{numeric:true})>=0?'<span class="note">Сервер кабинета '+esc(v)+': подключён.</span>':'<span style="color:var(--amber);font-size:14px">Сервер кабинета: '+(v?esc(v):'старый, без номера')+', на сайте нужен '+REQ_SERVER+'. Скопируй код со страницы kabinet-code.html и вставь в Apps Script.</span>'}).catch(()=>{})}
 /* ===== Чего не хватает впереди: ближайшие квадратики всех учеников без теории/работ, по главам ===== */
@@ -3673,7 +3673,7 @@ function readB64(f){return new Promise((res,rej)=>{const r=new FileReader();r.on
 function loadPages(){return loadCatalog().then(j=>{const seen=new Set();
   PAGES=j.items.filter(i=>i&&i.status==='public'&&i.title&&/\.(html|pdf)$/.test(i.file)&&i.file!=='kabinet.html'&&!seen.has(i.file)&&seen.add(i.file)).map(i=>[i.file,i.title]);
   const dl=document.getElementById('sitepages');if(dl)dl.innerHTML=PAGES.map(p=>`<option value="${esc(p[0])}">${esc(p[1])}</option>`).join('')}).catch(()=>{})}
-function tRoute(){LiliBoardCloud.bind(document,{password:()=>PASS,request:adm,links:LiliBoardLinks,notify:toast});loadPages();hbLoad();if(!API)return tFail(new Error('Кабинет не подключён к таблице'),tRoute);if(!PASS)return tLogin('');if(CODE)tStudent();else tList()}
+let tChecked=false;async function tRoute(){LiliBoardCloud.bind(document,{password:()=>PASS,request:adm,links:LiliBoardLinks,notify:toast});loadPages();hbLoad();if(!API)return tFail(new Error('Кабинет не подключён к таблице'),tRoute);if(!PASS)return tLogin('');if(!tChecked){try{await adm('ping');tChecked=true}catch(e){return}}if(CODE)tStudent();else tList()}
 
 /* Homework workspace: readable cards, local checkpoints, correction notebook. */
 const STUDENT_KEY=LIVE?CODE:'demo';

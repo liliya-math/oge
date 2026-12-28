@@ -11,7 +11,7 @@
   if (!CODE || !HW || CODE === 'demo' || CODE.length > 100 || !/^\d+$/.test(HW)) return;
   const API = 'https://script.google.com/macros/s/AKfycbwg68-wqapNubGW4BuTEB_ri38yu41uV8hoQPOhluE84y4ZSRfZ9-sFl--uwv7T7AA_xA/exec';
   const RES = 'AKfycbyJKYatO3xdOpYJ1WZzszbxqMnOWZ30lsfr5HH7Y23svvX6iqjNNbIUR-RCUeZ8pB15';
-  const orig = window.fetch.bind(window);
+  const orig = LmAuth.fetch;
   let hw = null, ready = false, busy = false, queued = null, lastKey = '', lastAt = 0, closed = false;
 
   function load() {

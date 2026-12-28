@@ -114,7 +114,7 @@ async function call(method,payload){
   else u.searchParams.set("t",pair.t);
  }
  if(method==="POST"){options.headers={"Content-Type":"text/plain;charset=utf-8"};options.body=JSON.stringify(payload);}
- const r=await fetch(u,options);
+ const r=await LmAuth.fetch(u,options);
  if(!r.ok)throw Error("http");
  const v=await r.json();if(v.error)throw Error("remote");
  return v;

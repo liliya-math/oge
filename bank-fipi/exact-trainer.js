@@ -1,7 +1,7 @@
 /* Visual shell: archived practice 11 (2045a96). Original task sources, keys and anchors remain in the HTML and are available without scripting. */
 (()=>{'use strict';
 const $=s=>document.querySelector(s), raw=[...document.querySelectorAll('#practice .t[id]')].filter(e=>e.querySelector('h2')),scopeBase='lilimath.fipi.trainer.v1:'+location.pathname.split('/').pop();
-let accountCode='';try{if(!new URLSearchParams(location.search).has('fipi_teacher'))accountCode=sessionStorage.getItem('lili-cabinet-this-tab')||(!localStorage.getItem('cab-admin')?JSON.parse(localStorage.getItem('lili-fipi-auth-v1')||'null')?.code||'':'')}catch{};const scope=scopeBase+(accountCode?':'+accountCode:'');let bridge=null,resetTime=0,pendingEvents=[];try{resetTime=Number(localStorage.getItem(scope+':reset')||0)}catch{}
+let accountCode='';try{if(!new URLSearchParams(location.search).has('fipi_teacher')&&!LmAuth.teacherToken()) accountCode=LmAuth.pupil()?.code||'';}catch{};const scope=scopeBase+(accountCode?':'+accountCode:'');let bridge=null,resetTime=0,pendingEvents=[];try{resetTime=Number(localStorage.getItem(scope+':reset')||0)}catch{}
 if(!raw.length)return;
 const tabs=$('#picker'),select=$('[data-task]'),summary=$('[data-summary]'),reset=$('[data-reset]'),prev=$('#prev'),next=$('#next'),all=$('[data-list]'),report=$('#report'),score=$('#score'),stats=$('#stats'),progress=$('#progress');
 const states={correct:'Верно',wrong:'Пока неверно',done:'Выполнено',again:'На повторение'};let data={},index=0,list=false;

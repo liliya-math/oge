@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru">
-<head>
+<head><meta name="referrer" content="no-referrer"><script referrerpolicy="no-referrer" src="/assets/lm-auth.js?v=auth2"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#16231a"><meta name="description" content="Тридцать задач на соответствие графиков, формул и коэффициентов.">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="kurs.css">
@@ -521,7 +521,7 @@ th{color:var(--gold)}td{padding:3px}select{width:100%;min-height:45px;font:inher
 <script>
 'use strict';
 const key=["231","231","213","312","321","213","321","123","321","321","321","132","231","132","132","231","312","312","321","321","213","321","312","123","213","231","132","132","123","132"], prefixBase='lilimath:oge11-7graphs:v1';
-let fipiCode='';try{if(!new URLSearchParams(location.search).has('fipi_teacher'))fipiCode=sessionStorage.getItem('lili-cabinet-this-tab')||(!localStorage.getItem('cab-admin')?JSON.parse(localStorage.getItem('lili-fipi-auth-v1')||'null')?.code||'':'')}catch{};const prefix=prefixBase+(fipiCode?':'+fipiCode:'');let fipiReset=0;try{fipiReset=Number(localStorage.getItem(prefix+':reset')||0)}catch{};
+let fipiCode='';try{if(!new URLSearchParams(location.search).has('fipi_teacher')&&!LmAuth.teacherToken()) fipiCode=LmAuth.pupil()?.code||'';}catch{};const prefix=prefixBase+(fipiCode?':'+fipiCode:'');let fipiReset=0;try{fipiReset=Number(localStorage.getItem(prefix+':reset')||0)}catch{};
 const $=id=>document.getElementById(id), tasks=[...document.querySelectorAll('.task')], fields=[...document.querySelectorAll('select')];
 let lmList=false;let page=0, answers=Array.from({length:key.length},()=>['','','']);
 function safeSet(){try{localStorage.setItem(prefix,JSON.stringify({page,answers}));}catch{}}

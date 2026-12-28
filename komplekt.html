@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#16231A"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Комплект квадратика · lili.math</title>
+<!doctype html><html lang="ru"><head><meta name="referrer" content="no-referrer"><script referrerpolicy="no-referrer" src="/assets/lm-auth.js?v=auth2"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#16231A"><meta name="robots" content="noindex,nofollow"><title>Комплект квадратика · lili.math</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#16231a;color:#EEE0C8;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;height:100vh}
 header{padding:12px 16px;border-bottom:1px solid rgba(238,224,200,.13)}h1{margin:0 0 8px;font-size:18px}
@@ -18,7 +18,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}p.m{padding:16px;margin:0}a{co
 <script defer>
 addEventListener('DOMContentLoaded',async()=>{
 const U=LiliQuizUI,$=i=>document.getElementById(i),p=new URLSearchParams(location.search),id=(p.get('id')||'').replace(/[^\w-]/g,''),t=p.get('t')||id;
-$('ttl').textContent='Комплект: '+t;let pass='';try{pass=localStorage.getItem('cab-admin')||''}catch(_){}
+$('ttl').textContent='Комплект: '+t;let pass='';try{pass=LmAuth.teacherToken()}catch(_){}
 if(!id){$('msg').textContent='Не указан квадратик.';return}
 const items=window.LiliOgeEntryMaterials?.(id)||[];
 let loadError='';
