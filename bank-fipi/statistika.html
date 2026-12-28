@@ -39,19 +39,35 @@
 </main>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), archive=/^n(\d{2}(?:-\d{2})?)(?:-uchastok|-maslovka|-bumaga|-osinovka|-shiny|-shinyb|-shinyc|-shinyd|-shinye|-shinyf|-shinyg|-grushevka|-avdeevo|-pechi|-pribor|-elochki|-kvartira|-shinyh|-yasnaya)?\.html$/, root=new URL('./',location.href), practice=new URL('/oge-za-30-zanyatiy/praktika-11-grafiki.html',location.href);
+const $=id=>document.getElementById(id), archive=/^n(\d{2}(?:-\d{2})?)(?:-uchastok|-maslovka|-bumaga|-osinovka|-shiny|-shinyb|-shinyc|-shinyd|-shinye|-shinyf|-shinyg|-grushevka|-avdeevo|-pechi|-pribor|-elochki|-kvartira|-shinyh|-yasnaya|-tarify|-pirozhki|-shinyi)?\.html$/, root=new URL('./',location.href), practice=new URL('/oge-za-30-zanyatiy/praktika-11-grafiki.html',location.href);
 const norm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[−–—]/g,'-').replace(/\s+/g,'').trim();
 let state={ids:new Map(),partial:true,ready:false,nav:new Set()};
+let catalogIds=new Map(),activeQuery=null,catalogEpoch=0;
 const el=(name,value)=>{const e=document.createElement(name);if(value)e.textContent=value;return e};
 function a(label,href){const x=el('a',label);x.href=href;return x}
 function group(rows,fn){const groups=new Map();for(const row of rows){const key=fn(row);if(!key)continue;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row)}return groups}
 async function get(url,json=false){const response=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error(String(response.status));return json?response.json():new DOMParser().parseFromString((await response.text()).replace(/(<img\b[^>]*?)\bsrc\s*=/gi,'$1data-registry-src='),'text/html')}
+async function loadCatalog(epoch){
+ try{
+  const data=await get(new URL('/assets/fipi-lesson-catalog.json',location.href),true);
+  if(!data || typeof data!=='object' || Array.isArray(data))throw Error('invalid catalog');
+  const map=new Map();
+  for(const [url,row] of Object.entries(data)){
+   if(!Array.isArray(row)||!Number.isInteger(row[0])||typeof row[2]!=='string'||!/^[0-9A-F]{6}$/.test(row[1])||!/^\/(?:bank-fipi\/n[0-9A-Za-z-]+\.html|oge-za-30-zanyatiy\/praktika-11-grafiki\.html)#[0-9A-Za-z-]+$/.test(url))continue;
+   const code=row[1],label='№'+(row[0]===1?'1–5':row[0])+' · '+row[2];
+   if(!map.has(code))map.set(code,[]);
+   map.get(code).push({url,label});
+  }
+  if(epoch===catalogEpoch){catalogIds=map;renderLookup();}
+ }catch{/* the full archive scan still determines the answer */}
+}
 async function load(){
- $('reload').disabled=true;$('load').textContent='Сверяем страницы сайта…';$('findout').replaceChildren();
+ $('reload').disabled=true;$('load').textContent='Сверяем страницы сайта…';
+ state.ready=false;state.partial=true;catalogIds=new Map();const epoch=++catalogEpoch;renderLookup();void loadCatalog(epoch);
  const metaP=get(new URL('registry-data.json',root),true).catch(()=>null);
  let pages=[],errors=[];
  try{const d=await get(new URL('index.html',root));pages=[...new Set([...d.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')).filter(x=>archive.test(x)))].sort();if(!pages.length)throw Error('no catalog');}
- catch{errors.push('оглавление архива');pages=['n01-05.html','n01-05-uchastok.html','n01-05-avdeevo.html','n01-05-pechi.html','n01-05-pribor.html','n01-05-elochki.html','n01-05-kvartira.html','n01-05-yasnaya.html','n01-05-shinyh.html','n01-05-maslovka.html','n01-05-bumaga.html','n01-05-osinovka.html','n01-05-shiny.html','n01-05-shinyb.html','n01-05-shinyc.html','n01-05-grushevka.html','n01-05-shinyd.html','n01-05-shinye.html','n01-05-shinyf.html','n01-05-shinyg.html','n06.html','n07.html','n08.html','n09.html','n10.html','n12.html','n13.html','n14.html','n15.html','n16.html','n17.html','n18.html','n19.html','n20.html','n21.html','n22.html','n23.html','n24.html','n25.html']}
+ catch{errors.push('оглавление архива');pages=['n01-05.html','n01-05-uchastok.html','n01-05-avdeevo.html','n01-05-pechi.html','n01-05-pribor.html','n01-05-elochki.html','n01-05-kvartira.html','n01-05-yasnaya.html','n01-05-tarify.html','n01-05-pirozhki.html','n01-05-shinyi.html','n01-05-shinyh.html','n01-05-maslovka.html','n01-05-bumaga.html','n01-05-osinovka.html','n01-05-shiny.html','n01-05-shinyb.html','n01-05-shinyc.html','n01-05-grushevka.html','n01-05-shinyd.html','n01-05-shinye.html','n01-05-shinyf.html','n01-05-shinyg.html','n06.html','n07.html','n08.html','n09.html','n10.html','n12.html','n13.html','n14.html','n15.html','n16.html','n17.html','n18.html','n19.html','n20.html','n21.html','n22.html','n23.html','n24.html','n25.html']}
  const data=await metaP;
  const known=new Set(Object.values(data?.navigator||{}).flat());
  const [archivePages,practiceResult]=await Promise.all([
@@ -104,18 +120,22 @@ async function load(){
  }$('matches').append(fragment);
  const images=rows.filter(r=>r.img),hashed=images.filter(r=>r.hash).length;
  $('hash-status').textContent=data?'Отдельная проверка файлов архива: '+hashed+' из '+images.length+' по снимку от '+data.snapshot+'. Новые картинки до следующего снимка сравниваются по коду и пути.':'Снимок файлов не загрузился, сверка по содержимому изображений недоступна.';
- state={ids,partial:errors.length>0,ready:true,nav:known};$('reload').disabled=false;
+ state={ids,partial:errors.length>0,ready:true,nav:known};$('reload').disabled=false;renderLookup();
 }
 $('reload').onclick=load;
-$('lookup').addEventListener('submit',e=>{
- e.preventDefault();const code=$('code').value.toUpperCase().replace(/\s/g,'').replace(/[АВСЕД]/g,s=>({А:'A',В:'B',С:'C',Е:'E',Д:'D'}[s]));
- const out=$('findout');out.replaceChildren();
+function renderLookup(){
+ if(activeQuery===null)return;
+ const code=activeQuery,out=$('findout');out.replaceChildren();
  if(!/^[0-9A-F]{6}$/.test(code)){out.textContent='Введи 6 цифр или букв A–F, как в коде ФИПИ.';return}
- if(!state.ready){out.textContent='Сначала дождись загрузки страниц.';return}
- const found=code==='F6B6DD'&&state.ids.has('2C4E7E')?[{label:'№1–5 · Ясная и Майское, блок F6B6DD',url:'/bank-fipi/n01-05-yasnaya.html#plan'}]:code==='23D305'&&state.ids.has('0A4D44')?[{label:'№12 · то же условие, что 0A4D44',url:'/bank-fipi/n12.html#0A4D44'}]:code==='EF7420'&&state.ids.has('F9F909')?[{label:'№1–5 · План двухкомнатной квартиры, блок EF7420',url:'/bank-fipi/n01-05-kvartira.html#plan'}]:code==='0ACF28'&&state.ids.has('A8A4F2')?[{label:'№1–5 · Шины и диски, блок 0ACF28',url:'/bank-fipi/n01-05-shinyh.html#plan'}]:code==='856918'&&state.ids.has('D9D19B')?[{label:'№1–5 · Участок в СНТ «Прибор», блок 856918',url:'/bank-fipi/n01-05-pribor.html#plan'}]:code==='35C016'&&state.ids.has('80B9B5')?[{label:'№1–5 · Ёлочки и Кленовое, блок 35C016',url:'/bank-fipi/n01-05-elochki.html#plan'}]:code==='B64540'&&state.ids.has('E30C8F')?[{label:'№1–5 · План местности, блок B64540',url:'/bank-fipi/n01-05.html#plan'}]:code==='5BF94C'&&state.ids.has('AA5926')?[{label:'№1–5 · Дачный участок, блок 5BF94C',url:'/bank-fipi/n01-05-uchastok.html#plan'}]:code==='650747'&&state.ids.has('C9CC62')?[{label:'№1–5 · Масловка и Захарово, блок 650747',url:'/bank-fipi/n01-05-maslovka.html#plan'}]:code==='B9A7F7'&&state.ids.has('187F35')?[{label:'№1–5 · Форматы бумаги, блок B9A7F7',url:'/bank-fipi/n01-05-bumaga.html#plan'}]:code==='BA66FC'&&state.ids.has('50AAED')?[{label:'№1–5 · Осиновка и Николаево, блок BA66FC',url:'/bank-fipi/n01-05-osinovka.html#plan'}]:code==='DB5DF7'&&state.ids.has('F6E670')?[{label:'№1–5 · Шины и диски, блок DB5DF7',url:'/bank-fipi/n01-05-shiny.html#plan'}]:code==='B1570A'&&state.ids.has('82FAFF')?[{label:'№1–5 · Шины и диски, блок B1570A',url:'/bank-fipi/n01-05-shinyb.html#plan'}]:code==='47E80B'&&state.ids.has('16B444')?[{label:'№1–5 · Шины и диски, блок 47E80B',url:'/bank-fipi/n01-05-shinyc.html#plan'}]:code==='C09A0A'&&state.ids.has('9DA1CD')?[{label:'№1–5 · Грушёвка и Абрамово, блок C09A0A',url:'/bank-fipi/n01-05-grushevka.html#plan'}]:code==='AAE77F'&&state.ids.has('9731EF')?[{label:'№1–5 · Шины и диски, блок AAE77F',url:'/bank-fipi/n01-05-shinyd.html#plan'}]:code==='89CE07'&&state.ids.has('F38BF0')?[{label:'№1–5 · Шины и диски, блок 89CE07',url:'/bank-fipi/n01-05-shinye.html#plan'}]:code==='272C13'&&state.ids.has('29F1E0')?[{label:'№1–5 · Участок в Авдееве, блок 272C13',url:'/bank-fipi/n01-05-avdeevo.html#plan'}]:code==='8889B9'&&state.ids.has('FEDFE6')?[{label:'№1–5 · Печи для бани, блок 8889B9',url:'/bank-fipi/n01-05-pechi.html#plan'}]:code==='62541F'&&state.ids.has('2D1A30')?[{label:'№1–5 · Шины и диски, блок 62541F',url:'/bank-fipi/n01-05-shinyf.html#plan'}]:code==='EAAB14'&&state.ids.has('DD443A')?[{label:'№1–5 · Шины и диски, блок EAAB14',url:'/bank-fipi/n01-05-shinyg.html#plan'}]:state.ids.get(code);
- if(!found){out.textContent=state.partial?'В загруженных разделах код не найден. Проверка неполная.':'В учтённых разделах сайта такого кода нет.';return}
+ const available={has:c=>(state.ready&&state.ids.has(c))||catalogIds.has(c),get:c=>(state.ready&&state.ids.get(c))||catalogIds.get(c)};
+ const found=code==='8C173F'&&available.has('A07F51')?[{label:'№1–5 · Пирожки и Княжеское, блок 8C173F',url:'/bank-fipi/n01-05-pirozhki.html#plan'}]:code==='CF1833'&&available.has('89A022')?[{label:'№1–5 · Шины и диски, блок CF1833',url:'/bank-fipi/n01-05-shinyi.html#plan'}]:code==='F4978F'&&available.has('B86331')?[{label:'№1–5 · Мобильная связь и интернет, блок F4978F',url:'/bank-fipi/n01-05-tarify.html#plan'}]:code==='F6B6DD'&&available.has('2C4E7E')?[{label:'№1–5 · Ясная и Майское, блок F6B6DD',url:'/bank-fipi/n01-05-yasnaya.html#plan'}]:code==='23D305'&&available.has('0A4D44')?[{label:'№12 · то же условие, что 0A4D44',url:'/bank-fipi/n12.html#0A4D44'}]:code==='EF7420'&&available.has('F9F909')?[{label:'№1–5 · План двухкомнатной квартиры, блок EF7420',url:'/bank-fipi/n01-05-kvartira.html#plan'}]:code==='0ACF28'&&available.has('A8A4F2')?[{label:'№1–5 · Шины и диски, блок 0ACF28',url:'/bank-fipi/n01-05-shinyh.html#plan'}]:code==='856918'&&available.has('D9D19B')?[{label:'№1–5 · Участок в СНТ «Прибор», блок 856918',url:'/bank-fipi/n01-05-pribor.html#plan'}]:code==='35C016'&&available.has('80B9B5')?[{label:'№1–5 · Ёлочки и Кленовое, блок 35C016',url:'/bank-fipi/n01-05-elochki.html#plan'}]:code==='B64540'&&available.has('E30C8F')?[{label:'№1–5 · План местности, блок B64540',url:'/bank-fipi/n01-05.html#plan'}]:code==='5BF94C'&&available.has('AA5926')?[{label:'№1–5 · Дачный участок, блок 5BF94C',url:'/bank-fipi/n01-05-uchastok.html#plan'}]:code==='650747'&&available.has('C9CC62')?[{label:'№1–5 · Масловка и Захарово, блок 650747',url:'/bank-fipi/n01-05-maslovka.html#plan'}]:code==='B9A7F7'&&available.has('187F35')?[{label:'№1–5 · Форматы бумаги, блок B9A7F7',url:'/bank-fipi/n01-05-bumaga.html#plan'}]:code==='BA66FC'&&available.has('50AAED')?[{label:'№1–5 · Осиновка и Николаево, блок BA66FC',url:'/bank-fipi/n01-05-osinovka.html#plan'}]:code==='DB5DF7'&&available.has('F6E670')?[{label:'№1–5 · Шины и диски, блок DB5DF7',url:'/bank-fipi/n01-05-shiny.html#plan'}]:code==='B1570A'&&available.has('82FAFF')?[{label:'№1–5 · Шины и диски, блок B1570A',url:'/bank-fipi/n01-05-shinyb.html#plan'}]:code==='47E80B'&&available.has('16B444')?[{label:'№1–5 · Шины и диски, блок 47E80B',url:'/bank-fipi/n01-05-shinyc.html#plan'}]:code==='C09A0A'&&available.has('9DA1CD')?[{label:'№1–5 · Грушёвка и Абрамово, блок C09A0A',url:'/bank-fipi/n01-05-grushevka.html#plan'}]:code==='AAE77F'&&available.has('9731EF')?[{label:'№1–5 · Шины и диски, блок AAE77F',url:'/bank-fipi/n01-05-shinyd.html#plan'}]:code==='89CE07'&&available.has('F38BF0')?[{label:'№1–5 · Шины и диски, блок 89CE07',url:'/bank-fipi/n01-05-shinye.html#plan'}]:code==='272C13'&&available.has('29F1E0')?[{label:'№1–5 · Участок в Авдееве, блок 272C13',url:'/bank-fipi/n01-05-avdeevo.html#plan'}]:code==='8889B9'&&available.has('FEDFE6')?[{label:'№1–5 · Печи для бани, блок 8889B9',url:'/bank-fipi/n01-05-pechi.html#plan'}]:code==='62541F'&&available.has('2D1A30')?[{label:'№1–5 · Шины и диски, блок 62541F',url:'/bank-fipi/n01-05-shinyf.html#plan'}]:code==='EAAB14'&&available.has('DD443A')?[{label:'№1–5 · Шины и диски, блок EAAB14',url:'/bank-fipi/n01-05-shinyg.html#plan'}]:available.get(code);
+ if(!found){out.textContent=!state.ready?'Ищем код в архиве… Результат появится автоматически.':state.partial?'В загруженных разделах и каталоге код не найден. Проверка неполная.':'В учтённых разделах сайта такого кода нет.';return}
  out.append(el('strong','Уже в банке: '));found.forEach((item,i)=>{if(i)out.append(' · ');out.append(a(item.label,item.url))});
- if(state.nav.has(code))out.append(' · код есть в Навигаторе ФИПИ');
+ if(state.ready&&state.nav.has(code))out.append(' · код есть в Навигаторе ФИПИ');
+}
+$('code').addEventListener('input',()=>{activeQuery=null;$('findout').replaceChildren();});
+$('lookup').addEventListener('submit',e=>{
+ e.preventDefault();activeQuery=$('code').value.toUpperCase().replace(/\s/g,'').replace(/[АВСЕД]/g,s=>({А:'A',В:'B',С:'C',Е:'E',Д:'D'}[s]));renderLookup();
 });
 load();
 </script></div></div></body></html>
