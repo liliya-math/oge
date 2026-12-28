@@ -26,8 +26,8 @@
 <p>Сверка: <a href="https://doc.fipi.ru/navigator-podgotovki/navigator-oge/Ma-9_1_Chisla.pdf#page=3">числа, стр. 3</a> и <a href="https://doc.fipi.ru/navigator-podgotovki/navigator-oge/Ma-9_2_algebra.pdf#page=4">алгебра, стр. 4</a>. <a href="https://fipi.ru/oge/otkrytyy-bank-zadaniy-oge">Официальный банк ФИПИ</a>.</p>
 </section>
 <section class="card" aria-labelledby="search-h"><h2 id="search-h">Проверить перед добавлением</h2>
-<form id="lookup" class="find"><label>Шестизначный код ФИПИ<input id="code" type="text" maxlength="12" autocapitalize="characters" spellcheck="false" placeholder="Например, 453B45"></label><button type="submit">Проверить код</button></form>
-<div id="findout" role="status"></div>
+<form id="lookup" class="find"><label>Шестизначный код ФИПИ<input id="code" type="text" disabled maxlength="12" autocapitalize="characters" spellcheck="false" placeholder="Например, 453B45"></label><button type="submit" disabled>Проверить код</button></form>
+<div id="findout" role="status">Подготавливаем поиск…</div>
 </section>
 <section class="card" aria-labelledby="dupe-h"><h2 id="dupe-h">Уже в банке: повторы</h2>
 <p id="dupe-note"></p><ul id="matches"></ul>
@@ -137,5 +137,6 @@ $('code').addEventListener('input',()=>{activeQuery=null;$('findout').replaceChi
 $('lookup').addEventListener('submit',e=>{
  e.preventDefault();activeQuery=$('code').value.toUpperCase().replace(/\s/g,'').replace(/[АВСЕД]/g,s=>({А:'A',В:'B',С:'C',Е:'E',Д:'D'}[s]));renderLookup();
 });
+$('code').disabled=false;$('lookup').querySelector('button[type="submit"]').disabled=false;$('findout').replaceChildren();
 load();
 </script></div></div></body></html>
