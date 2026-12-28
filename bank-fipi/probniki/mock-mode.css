@@ -40,3 +40,12 @@
 .mock-source-heading{margin:0}.mock-catalogue{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:.8rem}
 @media(max-width:699px){#mock-root #practice article,#mock-story{scroll-margin-top:20px}.mock-toolbar{top:0;position:static}.mock-statement .graph-grid{grid-template-columns:1fr}.mock-actions button{flex:1 1 140px}}
 @media print{.sidebar,.mock-toolbar,.mock-actions,#picker,.mock-config,.fipi-account,.mock-status,form.answer,nav,#report,footer{display:none!important}#practice .t[hidden]{display:block!important}}
+
+/* Verified teacher's read-only preview; use the archive's original palette. */
+#mock-teacher-preview{min-height:44px}
+#mock-teacher-hint{margin:0}
+.mock-teacher-view .mock-preview-practice article,.mock-teacher-view .mock-preview-story{scroll-margin-top:80px}
+.mock-teacher-view .mock-preview-choices{display:grid;gap:.55rem;margin:.8rem 0}
+.mock-teacher-view .mock-preview-choice{border:1px solid var(--line);border-radius:10px;padding:.65rem .8rem;min-width:0;overflow-wrap:break-word}
+.mock-teacher-view .mock-preview-head button{min-height:44px}
+@media(max-width:699px){.mock-teacher-view .mock-preview-practice article,.mock-teacher-view .mock-preview-story{scroll-margin-top:20px}.mock-teacher-view [data-preview-return]{max-width:100%;white-space:normal}}

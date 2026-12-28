@@ -17,6 +17,145 @@ function fresh(mode,p1,p2){const t=now();return {version:1,variantId,attemptId:a
 function sane(s){return !!(s&&s.version===1&&s.variantId===variantId&&['none','full','parts'].includes(s.mode)&&typeof s.attemptId==='string'&&Number.isFinite(s.startedAt)&&Array.isArray(s.answers)&&s.answers.length===25&&s.answers.every(a=>a&&typeof a.final==='string'&&Array.isArray(a.attempts)))}
 function save(){if(!state||!key)return false;try{localStorage.setItem(key,JSON.stringify(state));volatile=false;return true}catch{volatile=true;status.textContent='Не удалось записать черновик на устройство. Не закрывай страницу до сохранения или сдачи.';return false}}
 function load(){try{const a=JSON.parse(localStorage.getItem(key)||'null');return sane(a)?a:null}catch{return null}}
+
+// Teacher preview is an independent, read-only view of the original statements.
+// Never creates/restores/edits an exam draft or exposes a key. A strict teacher
+// session must pass the existing server-side read-only admin ping.
+const previewButton=document.createElement('button');
+previewButton.type='button';previewButton.id='mock-teacher-preview';previewButton.className='primary';
+previewButton.textContent='Просмотреть задания';previewButton.hidden=true;
+previewButton.setAttribute('aria-expanded','false');previewButton.setAttribute('aria-controls','mock-teacher-view');
+const previewHint=document.createElement('p');previewHint.id='mock-teacher-hint';previewHint.hidden=true;
+previewHint.textContent='Режим преподавателя: только условия и рисунки, без таймера, ответов и отправки результатов.';
+config.append(previewButton,previewHint);
+let teacherVerified='',previewPanel=null,previewAt=1,previewAll=false,previewCheck=null;
+const teacherToken=()=>{try{const t=window.LmAuth?.teacherToken();return /^ts1_[a-f0-9]{64}$/.test(t||'')?t:''}catch{return ''}};
+function hideTeacherPreview(){
+ teacherVerified='';previewButton.hidden=true;previewHint.hidden=true;
+ if(previewPanel)closePreview(false);
+}
+function closePreview(focus=true){
+ if(!previewPanel)return;
+ previewPanel.remove();previewPanel=null;account.hidden=false;previewButton.setAttribute('aria-expanded','false');
+ if(!state){config.hidden=false;if(focus&&!previewButton.hidden)previewButton.focus()}
+}
+async function verifyTeacher(){
+ const token=teacherToken();
+ if(!token||state||!F?.api){hideTeacherPreview();return false}
+ if(previewCheck&&previewCheck.token===token)return previewCheck.promise;
+ const check={token,promise:null};
+ check.promise=(async()=>{
+  try{
+   const r=await F.api({admin:token,op:'ping'});
+   if(r?.ok!==true||teacherToken()!==token||state){hideTeacherPreview();return false}
+   teacherVerified=token;previewButton.hidden=false;previewHint.hidden=false;return true;
+  }catch{hideTeacherPreview();return false}
+  finally{if(previewCheck===check)previewCheck=null}
+ })();
+ previewCheck=check;return check.promise;
+}
+function previewClean(node){
+ // The task statements and choice text are cloned, never the answer form or
+ // a pupil's attempted values. Matching selections become empty table cells.
+ node.querySelectorAll('form,input,select,textarea,button,details,.status,.mock-status,script').forEach(el=>el.remove());
+ for(const el of [node,...node.querySelectorAll('*')]){
+  for(const a of [...el.attributes]){
+   if(a.name.startsWith('on')||['contenteditable','data-answer','data-mock-input','data-key','data-choice','tabindex'].includes(a.name))el.removeAttribute(a.name);
+  }
+ }
+ return node;
+}
+function previewIds(node){
+ const map=new Map();
+ node.querySelectorAll('[id]').forEach(el=>{
+  const old=el.id,n='teacher-preview-'+old;map.set(old,n);el.id=n;
+ });
+ for(const el of [node,...node.querySelectorAll('*')]){
+  for(const a of [...el.attributes]){
+   let val=a.value;
+   if(['href','xlink:href'].includes(a.name)&&val.startsWith('#'))val='#'+(map.get(val.slice(1))||val.slice(1));
+   if(['aria-labelledby','aria-describedby','for'].includes(a.name))val=val.split(/\s+/).map(x=>map.get(x)||x).join(' ');
+   val=val.replace(/url\(#([^\)]+)\)/g,(m,id)=>'url(#'+(map.get(id)||id)+')');
+   if(val!==a.value)el.setAttribute(a.name,val);
+  }
+ }
+}
+function renderPreview(){
+ if(!previewPanel)return;
+ if(teacherToken()!==teacherVerified||!teacherVerified||state){hideTeacherPreview();return}
+ const box=previewPanel.querySelector('.mock-preview-practice');
+ const cs=[...box.querySelectorAll('article')];cs.forEach((c,i)=>c.hidden=!previewAll&&i+1!==previewAt);
+ box.querySelector('.mock-preview-story').hidden=!previewAll&&previewAt>5;
+ const nav=previewPanel.querySelector('.task-nav');nav.replaceChildren(...cs.map((c,i)=>{
+  const b=document.createElement('button');b.type='button';b.textContent=String(i+1);
+  b.setAttribute('aria-current',i+1===previewAt?'step':'false');
+  b.onclick=()=>{previewAt=i+1;renderPreview();(previewAt<=5?box.querySelector('.mock-preview-story'):cs[i]).scrollIntoView({block:'start'})};return b
+ }));
+ previewPanel.querySelector('[data-preview-list]').setAttribute('aria-pressed',String(previewAll));
+ previewPanel.querySelector('[data-preview-back]').disabled=previewAt===1;
+ previewPanel.querySelector('[data-preview-next]').disabled=previewAt===25;
+}
+function showPreview(){
+ if(state||!teacherVerified||teacherToken()!==teacherVerified)return;
+ if(previewPanel)return;
+ previewAt=1;previewAll=false;previewPanel=document.createElement('section');
+ previewPanel.id='mock-teacher-view';previewPanel.className='mock-teacher-view';
+ previewPanel.setAttribute('aria-label','Просмотр заданий преподавателем');
+ previewPanel.innerHTML='<div class="t mock-preview-head"><h2>Просмотр заданий</h2><p>Режим преподавателя: только условия и рисунки. Ответы, решения, таймер, попытки и отправка результатов недоступны.</p><button type="button" class="primary" data-preview-return>Вернуться к режиму пробника</button></div><div class="lm-exercise-head"><button type="button" class="lm-all-tasks" data-preview-list aria-pressed="false">Все задания</button></div><div class="task-nav" aria-label="Выбор задания"></div><div class="mock-preview-practice"></div><div class="mock-actions"><button type="button" data-preview-back>Назад</button><button type="button" data-preview-next>Далее</button><button type="button" class="primary" data-preview-return>Вернуться к режиму пробника</button></div>';
+ const box=previewPanel.querySelector('.mock-preview-practice');
+ const copyStory=previewClean(story.cloneNode(true));copyStory.hidden=false;copyStory.classList.add('mock-preview-story');box.append(copyStory);
+ cards.forEach((c,i)=>{
+  const article=document.createElement('article');article.className=c.className;article.id='n'+(i+1);
+  const h=c.querySelector('h2');if(h)article.append(h.cloneNode(true));
+  const st=c.querySelector('.mock-statement');if(st)article.append(previewClean(st.cloneNode(true)));
+  // Multiple-choice wording belongs to conditions, but radio buttons and
+  // selected state belong only to the exam. Render each option as plain text.
+  const field=c.querySelector('form[data-mock-input] fieldset');
+  if(field){
+   const list=document.createElement('div');list.className='mock-preview-choices';list.setAttribute('role','list');list.setAttribute('aria-label','Варианты ответа');
+   for(const label of field.querySelectorAll('label')){
+    const item=document.createElement('div');item.className='mock-preview-choice';item.setAttribute('role','listitem');
+    for(const child of label.childNodes)if(child.nodeType!==1||child.tagName!=='INPUT')item.append(child.cloneNode(true));
+    list.append(previewClean(item))
+   }
+   if(list.childElementCount)article.append(list)
+  }
+  box.append(article)
+ });
+ // Re-ID all statement SVG clip paths/markers/masks to avoid collisions with
+ // the untouched, hidden exam DOM. Preserve existing source-specific layout.
+ previewIds(box);
+ for(const style of document.head.querySelectorAll('style')){
+  const css=style.textContent||'';
+  if(!css.includes('#mock-story table.pechi-source-table')&&!css.includes('#practice #n5 .match-table'))continue;
+  const copy=document.createElement('style');
+  copy.textContent=css.replaceAll('#mock-story','#teacher-preview-mock-story').replaceAll('#practice #n5','.mock-preview-practice #teacher-preview-n5');
+  previewPanel.prepend(copy)
+ }
+ previewPanel.querySelectorAll('[data-preview-return]').forEach(b=>b.onclick=()=>closePreview());
+ previewPanel.querySelector('[data-preview-list]').onclick=()=>{previewAll=!previewAll;renderPreview()};
+ previewPanel.querySelector('[data-preview-back]').onclick=()=>{previewAt=Math.max(1,previewAt-1);renderPreview()};
+ previewPanel.querySelector('[data-preview-next]').onclick=()=>{previewAt=Math.min(25,previewAt+1);renderPreview()};
+ config.hidden=true;account.hidden=true;root.insertBefore(previewPanel,exercise);
+ previewButton.setAttribute('aria-expanded','true');renderPreview();
+ previewPanel.querySelector('[data-preview-return]').focus()
+}
+previewButton.onclick=async()=>{previewButton.disabled=true;try{if(await verifyTeacher())showPreview()}finally{previewButton.disabled=false}};
+window.addEventListener('lili:session-ended',e=>{if(e.detail?.role==='teacher')hideTeacherPreview()});
+function teacherSessionChanged(){
+ if(teacherVerified&&teacherToken()!==teacherVerified)hideTeacherPreview();
+ if(!state&&teacherToken())void verifyTeacher();
+}
+window.addEventListener('focus',teacherSessionChanged);
+window.addEventListener('storage',teacherSessionChanged);
+window.addEventListener('pageshow',teacherSessionChanged);
+window.addEventListener('pagehide',()=>{if(previewPanel)closePreview(false)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)teacherSessionChanged()});
+setInterval(()=>{if(teacherVerified&&teacherToken()!==teacherVerified)hideTeacherPreview()},1000);
+// When a teacher leaves the preview open, revalidate on the same strict
+// server route. This interval never runs for a student, a guest or an exam.
+setInterval(()=>{if(previewPanel&&!document.hidden)void verifyTeacher()},60000);
+void verifyTeacher();
 function textFor(which){return String(state?.answers[which-1]?.final||'')}
 function submittedText(a){return a.final.trim()?a.final:(Array.isArray(a.match)&&a.match.some(Boolean)?a.match.map(x=>x||'—').join(''):'')}
 function answered(s){return s.answers.filter(a=>submittedText(a).trim()).length}
@@ -59,7 +198,7 @@ function paintCards(){
  state.cursor=at;
 }
 function go(i){if(!allowed(i)||i<1||i>25)return;at=i;state.cursor=i;paintCards();save();if(!all){(i<=5?story:cards[i-1]).scrollIntoView({block:'start'})}}
-function restore(){config.hidden=true;exercise.hidden=false;at=Math.max(1,Math.min(25,state.cursor||1));changingMatch=true;cards.forEach((c,i)=>{inputs[i].value=textFor(i+1);inputs[i].dispatchEvent(new Event('input',{bubbles:true}))});changingMatch=false;const m=state.answers[10].match||state.answers[10].final.split('');matchSelects.forEach((s,i)=>s.value=/^[123]$/.test(m[i]||'')?m[i]:'');paintClock();paintCards()}
+function restore(){hideTeacherPreview();config.hidden=true;exercise.hidden=false;at=Math.max(1,Math.min(25,state.cursor||1));changingMatch=true;cards.forEach((c,i)=>{inputs[i].value=textFor(i+1);inputs[i].dispatchEvent(new Event('input',{bubbles:true}))});changingMatch=false;const m=state.answers[10].match||state.answers[10].final.split('');matchSelects.forEach((s,i)=>s.value=/^[123]$/.test(m[i]||'')?m[i]:'');paintClock();paintCards()}
 function draft(i,v){if(!state||!ownerStillHere()||state.pending||state.receipt||!editable(i))return;let a=state.answers[i-1];const final=String(v).slice(0,i<=19?24:2000);if(final===a.final)return;
  a.final=final;if(a.checkedValue!==final){a.verdict='';a.checkedValue='';showFeedback(i)}save();
  $('#progress').textContent='Заполнено: '+answered(state)+' из 25';
