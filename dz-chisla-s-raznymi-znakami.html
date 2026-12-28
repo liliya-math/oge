@@ -3,7 +3,7 @@
 
 <script src="/assets/new-year-decoration.js" defer></script>
 <script defer src="assets/homework-lessons.js"></script><script defer src="assets/homework.js"></script><script defer src="assets/homework-intro.js" data-lesson="6-136" data-exam="short"></script><script defer src="/assets/math-notation.js?v=2" data-lili-math-notation="1"></script>
-</head><body>
+<style media="screen">@media(max-width:400px){.hero,.stack{grid-template-columns:minmax(0,1fr)}.facts .pill{white-space:normal;max-width:100%}}</style></head><body>
 <title>ДЗ Числа с разными знаками · 9 класс · lili.math</title>
 
 <link rel="preload" href="/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/inter.css">
@@ -802,7 +802,8 @@ function renderStart(){
     ${resume?`<div class="startrow"><button class="btn" id="go">Продолжить с задания ${L[Math.min(S.i,L.length-1)].n}</button><button class="btn ghost" id="reset">Начать заново</button></div>`
     :`<div class="stack"><div><span class="lab">Кто будет болеть за тебя?</span>
       <div class="tals">${TALS.map(t=>`<button class="tal${S.tal===t.id?' sel':''}" data-id="${t.id}">${pet(t.id,S.tal===t.id?'joy':'idle',96)}<span>${t.n}</span><small class="ttag">${t.tag}</small></button>`).join('')}</div></div>
-      <div class="startrow">${S.name?'':`<input class="field" id="nm" placeholder="Как тебя зовут?" autocomplete="given-name">`}<button class="btn" id="go"${tal()?'':' disabled'}>${tal()?'Поехали':'Сначала выбери'}</button></div>
+      <p class="note" id="result-privacy">Имя, ход работы и результат передаются преподавателю через сервис Google. На этом устройстве также сохраняется прогресс.</p>
+      <div class="startrow">${S.name?'':`<input class="field" id="nm" aria-label="Как тебя зовут?" aria-describedby="result-privacy" placeholder="Как тебя зовут?" autocomplete="given-name">`}<button class="btn" id="go"${tal()?'':' disabled'}>${tal()?'Поехали':'Сначала выбери'}</button></div>
       <p class="note">Включи звук, так интереснее. Выключить можно в любой момент.</p></div>`}
   </section>`;
   const go=document.getElementById('go'),nm=document.getElementById('nm');

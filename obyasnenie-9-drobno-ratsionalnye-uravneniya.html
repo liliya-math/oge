@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#ffffff;color:#000000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="ru"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#ffffff;color:#000000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* ---- объяснение: экраны темы, рамка формулы, реплика зверя, шпаргалка, рисунки ---- */
 .ih{font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:-.02em;line-height:1.15;margin:0 0 10px;text-wrap:balance;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content;max-width:100%}
 .fbox{margin:14px 0 4px;padding:18px 20px;border-radius:20px;border:1.5px solid var(--apricot);background:rgba(221,122,58,.08);font-family:var(--display);font-weight:600;font-size:21px;line-height:1.45;text-wrap:balance}
@@ -90,7 +90,7 @@
 
 <script src="/assets/new-year-decoration.js" defer></script>
 <script defer src="/assets/math-notation.js?v=2" data-lili-math-notation="1"></script>
-</head><body>
+<style media="screen">@media(max-width:400px){.hero,.stack{grid-template-columns:minmax(0,1fr)}.facts .pill{white-space:normal;max-width:100%}}</style></head><body>
 <title>Дробные рациональные уравнения: урок</title>
 
 <link rel="preload" href="/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/inter.css">
@@ -1095,7 +1095,8 @@ function renderStart(){
     ${resume?`<div class="startrow"><button class="btn" id="go">Продолжить с экрана ${Math.min(S.i+1,L.length)}</button><button class="btn ghost" id="reset">Начать заново</button></div>`
     :`<div class="stack"><div><span class="lab">Кто будет болеть за тебя?</span>
       <div class="tals">${TALS.map(t=>`<button class="tal${S.tal===t.id?' sel':''}" data-id="${t.id}">${pet(t.id,S.tal===t.id?'joy':'idle',96)}<span>${t.n}</span><small class="ttag">${t.tag}</small></button>`).join('')}</div></div>
-      <div class="startrow">${S.name?'':`<input class="field" id="nm" placeholder="Как тебя зовут?" autocomplete="given-name">`}<button class="btn" id="go"${tal()?'':' disabled'}>${tal()?'Поехали':'Сначала выбери'}</button></div>
+      <p class="note" id="result-privacy">Имя, ход работы и результат передаются преподавателю через сервис Google. На этом устройстве также сохраняется прогресс.</p>
+      <div class="startrow">${S.name?'':`<input class="field" id="nm" aria-label="Как тебя зовут?" aria-describedby="result-privacy" placeholder="Как тебя зовут?" autocomplete="given-name">`}<button class="btn" id="go"${tal()?'':' disabled'}>${tal()?'Поехали':'Сначала выбери'}</button></div>
       <p class="note">Включи звук, так интереснее. Выключить можно в любой момент.</p></div>`}
   </section>`;
   const go=document.getElementById('go'),nm=document.getElementById('nm');

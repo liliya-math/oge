@@ -74,40 +74,41 @@ test('transfer windows start on the hour even when working hours start at half p
   assert.deepEqual(Array.from(windows), ['10:00', '11:00'].map(time => samara(friday, time)));
 });
 
-test('a transfer cannot extend or join a run past three lessons without an hour break', () => {
+test('consecutive lessons need no additional break, but overlap remains forbidden', () => {
   const {ctx} = load();
   const at = time => samara(friday, time);
   const busy = ['09:00', '10:00', '11:00'].map(at);
-  assert.equal(ctx.lrMoveError_(at('08:00'), busy), 'lesson_break');
-  assert.equal(ctx.lrMoveError_(at('12:00'), busy), 'lesson_break');
-  assert.equal(ctx.lrMoveError_(at('12:30'), busy), 'lesson_break');
+  assert.equal(ctx.lrMoveError_(at('08:00'), busy), '');
+  assert.equal(ctx.lrMoveError_(at('12:00'), busy), '');
+  assert.equal(ctx.lrMoveError_(at('12:30'), busy), '');
   assert.equal(ctx.lrMoveError_(at('13:00'), busy), '');
   assert.equal(ctx.lrMoveError_(at('11:30'), busy), 'lesson_conflict');
-  assert.equal(ctx.lrMoveError_(at('11:00'), ['09:00', '10:00', '12:30'].map(at)), 'lesson_break');
+  assert.equal(ctx.lrMoveError_(at('11:00'), ['09:00', '10:00', '12:30'].map(at)), '');
   assert.equal(ctx.lrMoveError_(at('11:00'), ['09:00', '10:00', '13:00'].map(at)), '');
   const availability = {week: workweek, blocks: []};
   const windows = ctx.lrWindows_(availability, busy, at('08:00'), samara(saturday, '00:00'));
-  assert.deepEqual(Array.from(windows), ['13:00', '14:00'].map(at));
+  assert.deepEqual(Array.from(windows), ['12:00', '13:00', '14:00'].map(at));
 });
 
-test('daily limit allows the seventh hour and excludes the eighth, including lessons earlier today', () => {
+test('published working hours permit an eighth non-overlapping lesson', () => {
   const {ctx} = load();
   const at = time => samara(friday, time);
   const six = ['08:00', '09:00', '10:00', '12:00', '13:00', '14:00'].map(at);
   assert.equal(ctx.lrMoveError_(at('20:00'), six), '');
   const seven = six.concat(at('16:00'));
-  assert.equal(ctx.lrMoveError_(at('20:00'), seven), 'lesson_day_limit');
+  assert.equal(ctx.lrMoveError_(at('20:00'), seven), '');
   const availability = {week: workweek.map((hours, day) => day === 5 ? [480, 1320] : hours), blocks: []};
-  assert.deepEqual(Array.from(ctx.lrWindows_(availability, seven, at('19:00'), samara(saturday, '00:00'))), []);
+  assert.deepEqual(Array.from(ctx.lrWindows_(availability, seven, at('19:00'), samara(saturday, '00:00'))), ['20:00','21:00'].map(at));
   assert.equal(ctx.lrMoveError_(samara(saturday, '20:00'), seven), '');
 });
 
-test('a late lesson counts only for the part that falls on the target Samara date', () => {
+test('a lesson spanning midnight blocks overlapping time but not an unrelated evening', () => {
   const {ctx} = load();
   const at = time => samara(friday, time);
   const busy = ['08:00', '09:00', '10:00', '12:00', '13:00', '14:00'].map(at);
   const previous = samara('2026-11-05', '23:30');
-  assert.equal(ctx.lrMoveError_(at('18:00'), [previous, ...busy]), 'lesson_day_limit');
+  assert.equal(ctx.lrMoveError_(at('00:00'), [previous, ...busy]), 'lesson_conflict');
+  assert.equal(ctx.lrMoveError_(at('18:00'), [previous, ...busy]), '');
   assert.equal(ctx.lrMoveError_(at('18:00'), [previous - hour, ...busy]), '');
 });
 
@@ -302,7 +303,7 @@ test('extra lesson approval rechecks availability while the request is pending',
   assert.equal(rows[0][4],'пт 10:00');
 });
 
-test('only saved extra lesson requests use the new Telegram notice, and delivery failure keeps the request', () => {
+test('saved extra and transfer requests use the teacher notice; simulated delivery failure keeps the request', () => {
   const start = samara(friday, '11:00');
   const {ctx, sheet, rows} = load(
     [{code:'pupil',days:'пт 10:00',active:true}], {}, {week:workweek,blocks:[]}
@@ -319,9 +320,13 @@ test('only saved extra lesson requests use the new Telegram notice, and delivery
   let locked = false;
   ctx.LockService = {getScriptLock:()=>({waitLock:()=>{locked=true;},releaseLock:()=>{locked=false;}})};
   const notices = [];
-  ctx.telegramNotifyTeacher_ = (text, code) => {
+  ctx.telegramAvailable_ = () => true;
+  ctx.telegramTeacherChat_ = () => 'test-teacher';
+  ctx.telegramApi_ = (method, body) => {
+    assert.equal(method, 'sendMessage');
+    assert.equal(body.chat_id, 'test-teacher');
     assert.equal(locked,false);
-    notices.push({text,code});
+    notices.push(body);
     throw new Error('test delivery failure');
   };
   const submit = to => ctx.doPostRun_({postData:{contents:JSON.stringify({
@@ -332,8 +337,8 @@ test('only saved extra lesson requests use the new Telegram notice, and delivery
   assert.equal(submit(start).ok,true);
   assert.equal(submit(start).error,'lesson_request_pending');
   assert.equal(notices.length,1);
-  assert.equal(notices[0].code,'pupil');
-  assert.match(notices[0].text,/Запрос на дополнительное занятие\nУченик Тестовый/);
+  assert.ok(notices[0].reply_markup.inline_keyboard[0].length >= 2);
+  assert.match(notices[0].text,/Ученик Тестовый\nДополнительное занятие/);
   assert.match(notices[0].text,/11:00 по Самаре/);
   assert.equal(ctx.lrConfig_('pupil').request.status,'pending');
   assert.equal(ctx.lrDecideRequest_(sheet,'pupil',{row:rows[0],time:''},{id:'request-id',approve:false},samara(friday,'08:00')).ok,true);
@@ -341,5 +346,6 @@ test('only saved extra lesson requests use the new Telegram notice, and delivery
   assert.equal(ctx.doPostRun_({postData:{contents:JSON.stringify({
     t:'pupil',lessonRequest:{kind:'once',from:original,expected:original,to:start}
   })}}).ok,true);
-  assert.equal(notices.length,1);
+  assert.equal(notices.length,2);
+  assert.match(notices[1].text,/Перенос занятия/);
 });

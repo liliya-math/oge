@@ -3,15 +3,15 @@ const cellsFor=(single,len)=>single?1:Math.max(8,len);
 const normal=v=>v.replace(/[−–—]/g,'-').replace(/\./g,',').replace(/\s/g,'');
 document.querySelectorAll('form.answer[data-key]').forEach(form=>{
  const input=form.querySelector('input[type=text]');if(!input)return;
- const single=form.classList.contains('fipi-choice-form');
+ const single=form.classList.contains('fipi-choice-form'),digits=form.dataset.answerKind==='digits';
  const rowLabel=input.id && [...form.querySelectorAll('label')].find(l=>l.htmlFor===input.id);
  const wrap=document.createElement('div');wrap.className='fipi-blank-wrap';
  const surface=document.createElement('span');surface.className='fipi-blank'+(single?'':' fipi-blank--number');
  const row=document.createElement('div');row.className='fipi-blank-row';
- const minus=single?null:document.createElement('button');
+ const minus=single||digits?null:document.createElement('button');
  if(minus){minus.type='button';minus.className='fipi-blank-minus';minus.textContent='−';minus.setAttribute('aria-label','Поставить или убрать минус в начале ответа');minus.setAttribute('aria-pressed','false');}
  const visual=document.createElement('span');visual.className='fipi-blank-cells';visual.setAttribute('aria-hidden','true');
- const note=document.createElement('small');note.className='fipi-blank-note';note.id=input.id+'-blank-note';note.textContent=single?'Впиши номер варианта одной цифрой.':'Начни с первой клетки. Цифры, минус и запятая занимают по одной клетке. Кнопка «−» ставит или убирает минус.';
+ const note=document.createElement('small');note.className='fipi-blank-note';note.id=input.id+'-blank-note';note.textContent=digits?'Впиши '+form.dataset.key.length+' цифры подряд без пробелов и других знаков.':single?'Впиши номер варианта одной цифрой.':'Начни с первой клетки. Цифры, минус и запятая занимают по одной клетке. Кнопка «−» ставит или убирает минус.';
  input.setAttribute('aria-describedby',([input.getAttribute('aria-describedby'),note.id].filter(Boolean)).join(' '));
  input.classList.add('fipi-blank-input');
  if(single)input.maxLength=1;
@@ -20,7 +20,7 @@ document.querySelectorAll('form.answer[data-key]').forEach(form=>{
  const radios=single?[...form.querySelectorAll('input[type=radio]')]:[];
  function sync(){
    const raw=input.value, at=input.selectionStart??raw.length, end=input.selectionEnd??at;
-   const val=single?raw.replace(/\s/g,'').slice(0,1):normal(raw);
+   const val=single?raw.replace(/\s/g,'').slice(0,1):digits?raw:normal(raw);
    if(val!==raw){input.value=val;const k=single?val.length:normal(raw.slice(0,at)).length;input.setSelectionRange(k,k);}
    const caret=input.selectionStart??val.length,to=input.selectionEnd??caret, sel=document.activeElement===input;
    const n=cellsFor(single,val.length);
