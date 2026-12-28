@@ -2,7 +2,7 @@
 (()=>{'use strict';
 const API='https://script.google.com/macros/s/AKfycbwg68-wqapNubGW4BuTEB_ri38yu41uV8hoQPOhluE84y4ZSRfZ9-sFl--uwv7T7AA_xA/exec';
 const AUTH='lili-fipi-auth-v1',TAB='lili-cabinet-this-tab',LOGIN='/vhod-uchenika.html',CAB='/kabinet.html';
-const PAGES=['n01-05','n01-05-avdeevo','n01-05-bumaga','n01-05-elochki','n01-05-grushevka','n01-05-kvartira','n01-05-maslovka','n01-05-osinovka','n01-05-pechi','n01-05-pribor','n01-05-shiny','n01-05-shinyb','n01-05-shinyc','n01-05-shinyd','n01-05-shinye','n01-05-shinyf','n01-05-shinyg','n01-05-shinyh','n01-05-uchastok','n06','n07','n08','n09','n10','n12','n13','n14','n15','n16','n17','n18','n19','n20','n21','n22','n23','n24','n25'].map(x=>'/bank-fipi/'+x+'.html').concat('/oge-za-30-zanyatiy/praktika-11-grafiki.html');
+const PAGES=['n01-05','n01-05-avdeevo','n01-05-bumaga','n01-05-elochki','n01-05-grushevka','n01-05-kvartira','n01-05-maslovka','n01-05-osinovka','n01-05-pechi','n01-05-pribor','n01-05-shiny','n01-05-shinyb','n01-05-shinyc','n01-05-shinyd','n01-05-shinye','n01-05-shinyf','n01-05-shinyg','n01-05-shinyh','n01-05-uchastok','n01-05-yasnaya','n06','n07','n08','n09','n10','n12','n13','n14','n15','n16','n17','n18','n19','n20','n21','n22','n23','n24','n25'].map(x=>'/bank-fipi/'+x+'.html').concat('/oge-za-30-zanyatiy/praktika-11-grafiki.html');
 const validCode=x=>/^[a-z0-9]{10}$/i.test(String(x||'')),validAnchor=x=>/^[A-Za-z0-9_-]{1,100}$/.test(String(x||''));
 const read=(s,k,d=null)=>{try{return JSON.parse(s.getItem(k)||'null')??d}catch{return d}},write=(s,k,v)=>{try{s.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const rawTab=()=>{try{return sessionStorage.getItem(TAB)||''}catch{return ''}};
