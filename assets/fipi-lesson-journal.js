@@ -1,5 +1,5 @@
 (()=>{'use strict';if(window.LiliLessonJournal)return;
-const F=window.LiliFipi,A=window.LmAuth,S={easy:'Легко',help:'С подсказкой',repeat:'Нужно повторить'},FIPI='/assets/fipi-lesson-catalog.json?v=lesson1',CSS='/assets/fipi-lesson-journal.css?v=lesson1';
+const F=window.LiliFipi,A=window.LmAuth,S={easy:'Легко',help:'С подсказкой',repeat:'Нужно повторить'},FIPI='/assets/fipi-lesson-catalog.json?v=lesson2',CSS='/assets/fipi-lesson-journal.css?v=lesson1';
 const countWord=n=>n%10===1&&n%100!==11?'задание':n%10>=2&&n%10<=4&&!(n%100>=12&&n%100<=14)?'задания':'заданий';
 const n=(tag,text='',d=document)=>{const a=d.createElement(tag);if(text)a.textContent=text;return a},btn=(s,d=document)=>{const b=n('button',s,d);b.type='button';b.className='btn ghost';return b},opt=(v,t,d=document)=>{const o=n('option',t,d);o.value=v;return o},label=(s,c,d=document)=>{const l=n('label',s,d);l.append(c);return l},date=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d,fmt=d=>date(d)?d.split('-').reverse().join('.'):d;
 function css(d=document){if(d.querySelector('link[data-lj-css]'))return;const c=n('link','',d);c.rel='stylesheet';c.href=CSS;c.dataset.ljCss='';d.head.append(c)}
