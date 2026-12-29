@@ -192,6 +192,10 @@ function protectLegacyLink(){
    const say=(title,info)=>{h.textContent=title;msg.textContent=info;buttons.replaceChildren()};
    function go(a){
      const target=new URL(clean,location.origin);
+     // A return is always this same protected document, never a caller-supplied external destination.
+     if(target.origin!==location.origin||target.pathname!==u.pathname){
+       raw='';say('Открой личный кабинет','Не удалось безопасно вернуться к заданию. Найди его в своём кабинете.');link('Перейти в кабинет','/kabinet.html');return;
+     }
      if(cab){target.hash='';}
      else{target.searchParams.set('lili_student',a.code);}
      if(target.pathname==='/bank-fipi/podborka.html'&&/^\d{1,15}$/.test(target.searchParams.get('lili_hw')||'')){target.searchParams.set('fp_assignment',target.searchParams.get('lili_hw'));target.searchParams.delete('lili_hw')}
@@ -202,22 +206,52 @@ function protectLegacyLink(){
    }
    function guest(){
      say('Открыть личное задание','Это личная ссылка. Войди по ней, чтобы продолжить. Черновики других учеников не будут затронуты.');
-     button('Войти по этой ссылке',check);link('Отмена — общий вход','/vhod-uchenika.html');
+     button('Войти по этой ссылке',check);if(!cab)button('Ввести личный код',recovery);link('Отмена — общий вход','/vhod-uchenika.html');
+   }
+   function recovery(){
+     say('Вход для выполнения задания','Эта ссылка открывает назначение. Введи личный код или всю личную ссылку, которую прислала Лилия. После входа откроется именно эта работа.');
+     const label=document.createElement('label'),input=document.createElement('input'),hint=document.createElement('p');
+     label.textContent='Личный код или личная ссылка';input.type='password';input.autocomplete='current-password';input.maxLength=200;
+     input.style.cssText='display:block;box-sizing:border-box;width:100%;margin:.5rem 0;padding:.75rem;border-radius:.5rem;font:inherit;color:#16231a;background:#fff';
+     label.append(input);hint.setAttribute('role','alert');buttons.append(label,hint);
+     let busy=false;const submit=button('Войти и открыть задание',signIn);input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();signIn()}});
+     link('Перейти ко входу','/vhod-uchenika.html');
+     async function signIn(){
+       if(busy)return;
+       // Do not change or log out an account which appeared in another tab while the form was open.
+       const current=pupil();if(current){if(current.code===raw){go(current);return}mismatch();return}
+       let invite=input.value.trim().toLowerCase();input.value='';
+       if(invite.startsWith('https://')){try{const p=new URL(invite);if(p.origin!==location.origin||p.pathname!=='/kabinet.html'||p.search||p.username||p.password)throw Error('wrong');invite=p.hash.slice(1)}catch{hint.textContent='Вставь личный код или ссылку на свой кабинет lilimath.ru.';return}}
+       if(!/^[a-z0-9]{10}$/.test(invite)){hint.textContent='Проверь личный код: нужно 10 символов.';return}
+       busy=true;submit.disabled=true;hint.textContent='Проверяю вход…';
+       try{
+         const a=await pupilLogin(invite,false);
+         // The authenticated server-issued scope must be the same scope as the deep link.
+         // A genuine old raw invitation is also permitted, but a different pupil cannot open this assignment.
+         if(a.code!==raw&&invite!==raw){mismatch();return}
+         go(a);
+       }catch(e){hint.textContent=['not_found','invalid_invite','bad_invite','invite_invalid','denied'].includes(e.message)?'Код не подошёл. Проверь его или попроси Лилию прислать личную ссылку.':e.message==='account_changed'?'Открыт другой кабинет. Вернись ко входу.':'Не удалось проверить вход. Попробуй снова.';}
+       finally{invite='';busy=false;submit.disabled=false;}
+     }
+   }
+   function mismatch(){
+     say('Ссылка другого кабинета','Ты уже вошёл в другой кабинет. Для смены ученика сначала явно выйди из текущего. Неотправленные ответы сохранятся для его следующего входа.');
+     button('Выйти и открыть эту ссылку',async()=>{
+       say('Выход из текущего кабинета','Сохраняю черновики на устройстве и подтверждаю выход на сервере.');
+       if(!await logout('pupil')){say('Не удалось выйти','Нет подтверждения выхода. Текущий кабинет и черновики не изменены. Повтори при наличии связи.');button('Повторить проверку',check);link('Вернуться в текущий кабинет','/kabinet.html');return}
+       guest();
+     });link('Остаться в текущем кабинете','/kabinet.html');
    }
    async function check(){
      say('Проверяю личную ссылку','Сверяю её с кабинетом. Это не отправка работы.');
      try{const a=await resolveLegacyLink(raw);if(a)go(a);else throw Error('session_ended')}
      catch(e){
-       if(e.message==='invite_mismatch'){
-         say('Ссылка другого кабинета','Ты уже вошёл в другой кабинет. Для смены ученика сначала явно выйди из текущего. Неотправленные ответы сохранятся для его следующего входа.');
-         button('Выйти и открыть эту ссылку',async()=>{
-           say('Выход из текущего кабинета','Сохраняю черновики на устройстве и подтверждаю выход на сервере.');
-           if(!await logout('pupil')){say('Не удалось выйти','Нет подтверждения выхода. Текущий кабинет и черновики не изменены. Повтори при наличии связи.');button('Повторить проверку',check);link('Вернуться в текущий кабинет','/kabinet.html');return}
-           guest();
-         });link('Остаться в текущем кабинете','/kabinet.html');return;
-       }
+       if(e.message==='invite_mismatch'){mismatch();return;}
        if(e.message==='session_ended'){guest();return;}
        const bad=['invalid_invite','bad_invite','no_student','denied','auth_required','not_found','invite_invalid'].includes(e.message);
+       // Older or copied links can contain a session alias, not an invitation. Never authorize by alias alone;
+       // offer explicit login using the real code, and verify the exact scope before returning to this assignment.
+       if(bad&&!cab){if(pupil()){mismatch();return}recovery();return}
        say(bad?'Личная ссылка не действует':'Не удалось проверить ссылку',bad?'Открой новую личную ссылку от преподавателя.':'Проверь подключение к интернету, затем повтори. Не закрывай страницу, если хочешь сохранить эту ссылку для повторной проверки.');
        if(!bad)button('Повторить',check);
        link('Вернуться ко входу','/vhod-uchenika.html');
